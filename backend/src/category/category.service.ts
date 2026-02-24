@@ -1,0 +1,81 @@
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { CreateCategoryDto } from './dto/create-category.dto';
+import { UpdateCategoryDto } from './dto/update-category.dto';
+import { PrismaService } from 'src/prisma/prisma.service';
+import { Category } from 'src/generated/prisma/client';
+
+@Injectable()
+export class CategoryService {
+  constructor(private readonly prismaService: PrismaService) {}
+
+  async create(createCategoryDto: CreateCategoryDto): Promise<Category> {
+    const existing = await this.prismaService.category.findFirst({
+      where: { name: createCategoryDto.name },
+    });
+
+    if (existing) {
+      throw new ConflictException('Category with this name already exists');
+    }
+
+    return this.prismaService.category.create({
+      data: {
+        name: createCategoryDto.name,
+        subcategories: createCategoryDto.subcategories?.length
+          ? { create: createCategoryDto.subcategories }
+          : undefined,
+      },
+      include: { subcategories: true },
+    });
+  }
+
+  findAll(): Promise<Category[]> {
+    return this.prismaService.category.findMany({
+      include: { subcategories: true },
+    });
+  }
+
+  async findOne(id: number): Promise<Category> {
+    const category = await this.prismaService.category.findUnique({
+      where: { id },
+      include: { subcategories: true },
+    });
+
+    if (!category) {
+      throw new NotFoundException(`Category with ID ${id} not found`);
+    }
+
+    return category;
+  }
+
+  async update(
+    id: number,
+    updateCategoryDto: UpdateCategoryDto,
+  ): Promise<Category> {
+    await this.findOne(id);
+
+    const { subcategories, ...data } = updateCategoryDto;
+
+    return this.prismaService.category.update({
+      where: { id },
+      data: {
+        ...data,
+        subcategories: subcategories?.length
+          ? { create: subcategories }
+          : undefined,
+      },
+      include: { subcategories: true },
+    });
+  }
+
+  async remove(id: number): Promise<Category> {
+    await this.findOne(id);
+
+    return this.prismaService.category.delete({
+      where: { id },
+    });
+  }
+}

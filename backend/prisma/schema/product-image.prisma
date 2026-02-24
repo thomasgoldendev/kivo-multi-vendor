@@ -1,0 +1,10 @@
+model ProductImage {
+  id        Int      @id @default(autoincrement())
+  url       String
+  alt       String?
+  productId Int
+  createdAt DateTime @default(now())
+
+  product            Product  @relation("ProductImages", fields: [productId], references: [id], onDelete: Cascade)
+  thumbnailOfProduct Product? @relation("ProductThumbnail")
+}

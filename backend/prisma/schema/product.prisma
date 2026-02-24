@@ -1,0 +1,16 @@
+model Product {
+  id            Int      @id @default(autoincrement())
+  name          String
+  description   String
+  price         Float
+  displayPrice  Float
+  subcategoryId Int
+  thumbnailId   Int?     @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  subcategory Subcategory    @relation(fields: [subcategoryId], references: [id])
+  thumbnail   ProductImage?  @relation("ProductThumbnail", fields: [thumbnailId], references: [id])
+  images      ProductImage[] @relation("ProductImages")
+  tags        ProductTag[]   @relation("ProductTags")
+}

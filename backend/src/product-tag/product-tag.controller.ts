@@ -1,0 +1,70 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
+import { ProductTagService } from './product-tag.service';
+import { CreateProductTagDto } from './dto/create-product-tag.dto';
+import { UpdateProductTagDto } from './dto/update-product-tag.dto';
+
+@ApiTags('Product Tags')
+@Controller('product-tag')
+export class ProductTagController {
+  constructor(private readonly productTagService: ProductTagService) {}
+
+  @Post()
+  @ApiOperation({
+    summary: 'Create a new product tag',
+    description: 'Creates a unique product tag',
+  })
+  create(@Body() createProductTagDto: CreateProductTagDto) {
+    return this.productTagService.create(createProductTagDto);
+  }
+
+  @Get()
+  @ApiOperation({
+    summary: 'Get all product tags',
+    description: 'Returns all product tags',
+  })
+  findAll() {
+    return this.productTagService.findAll();
+  }
+
+  @Get(':id')
+  @ApiOperation({
+    summary: 'Get a product tag by ID',
+    description: 'Returns a single product tag',
+  })
+  @ApiParam({ name: 'id', type: Number, description: 'Product Tag ID' })
+  findOne(@Param('id') id: string) {
+    return this.productTagService.findOne(+id);
+  }
+
+  @Patch(':id')
+  @ApiOperation({
+    summary: 'Update a product tag',
+    description: 'Updates a product tag by ID',
+  })
+  @ApiParam({ name: 'id', type: Number, description: 'Product Tag ID' })
+  update(
+    @Param('id') id: string,
+    @Body() updateProductTagDto: UpdateProductTagDto,
+  ) {
+    return this.productTagService.update(+id, updateProductTagDto);
+  }
+
+  @Delete(':id')
+  @ApiOperation({
+    summary: 'Delete a product tag',
+    description: 'Deletes a product tag by ID',
+  })
+  @ApiParam({ name: 'id', type: Number, description: 'Product Tag ID' })
+  remove(@Param('id') id: string) {
+    return this.productTagService.remove(+id);
+  }
+}
