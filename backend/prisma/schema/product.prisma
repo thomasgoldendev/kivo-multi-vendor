@@ -4,13 +4,20 @@ model Product {
   description   String
   price         Float
   displayPrice  Float
+  stock         Int
+  status        ProductStatus @default(AVAILABLE)
   subcategoryId Int
   thumbnailId   Int?     @unique
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+  storeId       Int
 
   subcategory Subcategory    @relation(fields: [subcategoryId], references: [id])
   thumbnail   ProductImage?  @relation("ProductThumbnail", fields: [thumbnailId], references: [id])
   images      ProductImage[] @relation("ProductImages")
   tags        ProductTag[]   @relation("ProductTags")
+
+  store Store @relation(fields: [storeId], references: [id])
+
+  orderItems OrderItems[]
 }

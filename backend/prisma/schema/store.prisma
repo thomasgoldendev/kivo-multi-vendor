@@ -1,0 +1,14 @@
+model Store{
+    id         Int      @id @default(autoincrement())
+    name       String
+    description String
+    logoUrl    String?
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
+    userId     Int
+
+    products Product[]
+
+    user User @relation(fields: [userId], references: [id])
+
+}
