@@ -7,7 +7,9 @@ model Store{
     updatedAt  DateTime @updatedAt
     userId     Int
 
-    products Product[]
+    products   Product[]
+    orders     Order[]
+    statusLogs StoreStatusLog[]
 
     user User @relation(fields: [userId], references: [id])
 

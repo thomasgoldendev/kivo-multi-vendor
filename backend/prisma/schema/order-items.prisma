@@ -3,7 +3,8 @@ model OrderItems{
     orderId    Int
     productId  Int
     quantity   Int
-    price      Float
+    unitPrice  Float
+    subtotal   Float
 
     createdAt  DateTime @default(now())
     updatedAt  DateTime @updatedAt

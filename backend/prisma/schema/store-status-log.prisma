@@ -1,0 +1,13 @@
+model StoreStatusLog {
+  id          Int               @id @default(autoincrement())
+  status      StoreStatus       @default(PENDING)
+  reason      StoreStatusReason?
+  title       String
+  description String?
+  isResolved  Boolean           @default(false)
+  resolvedAt  DateTime?
+  createdAt   DateTime          @default(now())
+
+  storeId     Int
+  store       Store             @relation(fields: [storeId], references: [id])
+}
