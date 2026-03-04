@@ -52,10 +52,15 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Category: 'Category',
+  OrderItems: 'OrderItems',
+  Order: 'Order',
   ProductImage: 'ProductImage',
   ProductTag: 'ProductTag',
   Product: 'Product',
-  Subcategory: 'Subcategory'
+  StoreStatusLog: 'StoreStatusLog',
+  Store: 'Store',
+  Subcategory: 'Subcategory',
+  User: 'User'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -84,6 +89,39 @@ export const CategoryScalarFieldEnum = {
 export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
 
 
+export const OrderItemsScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  productId: 'productId',
+  quantity: 'quantity',
+  unitPrice: 'unitPrice',
+  subtotal: 'subtotal',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrderItemsScalarFieldEnum = (typeof OrderItemsScalarFieldEnum)[keyof typeof OrderItemsScalarFieldEnum]
+
+
+export const OrderScalarFieldEnum = {
+  id: 'id',
+  city: 'city',
+  state: 'state',
+  country: 'country',
+  zipCode: 'zipCode',
+  streetAddress: 'streetAddress',
+  notes: 'notes',
+  userId: 'userId',
+  storeId: 'storeId',
+  status: 'status',
+  totalAmount: 'totalAmount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
+
+
 export const ProductImageScalarFieldEnum = {
   id: 'id',
   url: 'url',
@@ -109,13 +147,44 @@ export const ProductScalarFieldEnum = {
   description: 'description',
   price: 'price',
   displayPrice: 'displayPrice',
+  stock: 'stock',
+  status: 'status',
   subcategoryId: 'subcategoryId',
   thumbnailId: 'thumbnailId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  storeId: 'storeId'
 } as const
 
 export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeof ProductScalarFieldEnum]
+
+
+export const StoreStatusLogScalarFieldEnum = {
+  id: 'id',
+  status: 'status',
+  reason: 'reason',
+  title: 'title',
+  description: 'description',
+  isResolved: 'isResolved',
+  resolvedAt: 'resolvedAt',
+  createdAt: 'createdAt',
+  storeId: 'storeId'
+} as const
+
+export type StoreStatusLogScalarFieldEnum = (typeof StoreStatusLogScalarFieldEnum)[keyof typeof StoreStatusLogScalarFieldEnum]
+
+
+export const StoreScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  logoUrl: 'logoUrl',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId'
+} as const
+
+export type StoreScalarFieldEnum = (typeof StoreScalarFieldEnum)[keyof typeof StoreScalarFieldEnum]
 
 
 export const SubcategoryScalarFieldEnum = {
@@ -127,6 +196,20 @@ export const SubcategoryScalarFieldEnum = {
 } as const
 
 export type SubcategoryScalarFieldEnum = (typeof SubcategoryScalarFieldEnum)[keyof typeof SubcategoryScalarFieldEnum]
+
+
+export const UserScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  email: 'email',
+  password: 'password',
+  role: 'role',
+  phone: 'phone',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -152,6 +235,18 @@ export const NullsOrder = {
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
 
+export const OrderOrderByRelevanceFieldEnum = {
+  city: 'city',
+  state: 'state',
+  country: 'country',
+  zipCode: 'zipCode',
+  streetAddress: 'streetAddress',
+  notes: 'notes'
+} as const
+
+export type OrderOrderByRelevanceFieldEnum = (typeof OrderOrderByRelevanceFieldEnum)[keyof typeof OrderOrderByRelevanceFieldEnum]
+
+
 export const ProductImageOrderByRelevanceFieldEnum = {
   url: 'url',
   alt: 'alt'
@@ -175,9 +270,36 @@ export const ProductOrderByRelevanceFieldEnum = {
 export type ProductOrderByRelevanceFieldEnum = (typeof ProductOrderByRelevanceFieldEnum)[keyof typeof ProductOrderByRelevanceFieldEnum]
 
 
+export const StoreStatusLogOrderByRelevanceFieldEnum = {
+  title: 'title',
+  description: 'description'
+} as const
+
+export type StoreStatusLogOrderByRelevanceFieldEnum = (typeof StoreStatusLogOrderByRelevanceFieldEnum)[keyof typeof StoreStatusLogOrderByRelevanceFieldEnum]
+
+
+export const StoreOrderByRelevanceFieldEnum = {
+  name: 'name',
+  description: 'description',
+  logoUrl: 'logoUrl'
+} as const
+
+export type StoreOrderByRelevanceFieldEnum = (typeof StoreOrderByRelevanceFieldEnum)[keyof typeof StoreOrderByRelevanceFieldEnum]
+
+
 export const SubcategoryOrderByRelevanceFieldEnum = {
   name: 'name'
 } as const
 
 export type SubcategoryOrderByRelevanceFieldEnum = (typeof SubcategoryOrderByRelevanceFieldEnum)[keyof typeof SubcategoryOrderByRelevanceFieldEnum]
+
+
+export const UserOrderByRelevanceFieldEnum = {
+  name: 'name',
+  email: 'email',
+  password: 'password',
+  phone: 'phone'
+} as const
+
+export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
 

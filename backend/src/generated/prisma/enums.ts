@@ -9,7 +9,53 @@
 * 🟢 You can import this file directly.
 */
 
+export const OrderStatus = {
+  PENDING: 'PENDING',
+  CONFIRMED: 'CONFIRMED',
+  PROCESSING: 'PROCESSING',
+  SHIPPED: 'SHIPPED',
+  DELIVERED: 'DELIVERED',
+  CANCELLED: 'CANCELLED',
+  REFUNDED: 'REFUNDED'
+} as const
+
+export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const ProductStatus = {
+  AVAILABLE: 'AVAILABLE',
+  UNAVAILABLE: 'UNAVAILABLE'
+} as const
+
+export type ProductStatus = (typeof ProductStatus)[keyof typeof ProductStatus]
+
+
+export const StoreStatusReason = {
+  VIOLATION_OF_TERMS: 'VIOLATION_OF_TERMS',
+  EMAIL_VERIFICATION: 'EMAIL_VERIFICATION',
+  LEGAL_DOCUMENTS: 'LEGAL_DOCUMENTS',
+  PAYMENT_ISSUES: 'PAYMENT_ISSUES',
+  SCAM_SUSPICION: 'SCAM_SUSPICION',
+  OTHER: 'OTHER'
+} as const
+
+export type StoreStatusReason = (typeof StoreStatusReason)[keyof typeof StoreStatusReason]
+
+
+export const StoreStatus = {
+  PENDING: 'PENDING',
+  ACTIVE: 'ACTIVE',
+  SUSPENDED: 'SUSPENDED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type StoreStatus = (typeof StoreStatus)[keyof typeof StoreStatus]
+
+
+export const UserRole = {
+  CUSTOMER: 'CUSTOMER',
+  SELLER: 'SELLER',
+  ADMIN: 'ADMIN'
+} as const
+
+export type UserRole = (typeof UserRole)[keyof typeof UserRole]

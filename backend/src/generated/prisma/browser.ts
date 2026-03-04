@@ -23,6 +23,16 @@ export * from './enums.js';
  */
 export type Category = Prisma.CategoryModel
 /**
+ * Model OrderItems
+ * 
+ */
+export type OrderItems = Prisma.OrderItemsModel
+/**
+ * Model Order
+ * 
+ */
+export type Order = Prisma.OrderModel
+/**
  * Model ProductImage
  * 
  */
@@ -38,7 +48,22 @@ export type ProductTag = Prisma.ProductTagModel
  */
 export type Product = Prisma.ProductModel
 /**
+ * Model StoreStatusLog
+ * 
+ */
+export type StoreStatusLog = Prisma.StoreStatusLogModel
+/**
+ * Model Store
+ * 
+ */
+export type Store = Prisma.StoreModel
+/**
  * Model Subcategory
  * 
  */
 export type Subcategory = Prisma.SubcategoryModel
+/**
+ * Model User
+ * 
+ */
+export type User = Prisma.UserModel
