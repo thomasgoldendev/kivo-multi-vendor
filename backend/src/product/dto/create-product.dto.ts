@@ -26,6 +26,11 @@ export class CreateProductDto {
   @IsNotEmpty({ message: 'Product description is required' })
   description: string;
 
+  @ApiProperty({ description: 'Available stock quantity', example: 100 })
+  @IsInt()
+  @IsNotEmpty({ message: 'Stock is required' })
+  stock: number;
+
   @ApiProperty({ description: 'Actual price of the product', example: 12.99 })
   @IsNumber()
   @IsNotEmpty({ message: 'Product price is required' })
@@ -46,6 +51,14 @@ export class CreateProductDto {
   @IsInt()
   @IsNotEmpty({ message: 'Subcategory ID is required' })
   subcategoryId: number;
+
+  @ApiProperty({
+    description: 'ID of the store this product belongs to',
+    example: 1,
+  })
+  @IsInt()
+  @IsNotEmpty({ message: 'Store ID is required' })
+  storeId: number;
 
   @ApiPropertyOptional({
     description: 'List of product tag IDs to attach',

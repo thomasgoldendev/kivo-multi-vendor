@@ -1,0 +1,55 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
+import { ProductImageService } from './product-image.service';
+import { CreateProductImageDto } from './dto/create-product-image.dto';
+import { UpdateProductImageDto } from './dto/update-product-image.dto';
+
+@ApiTags('Product Images')
+@Controller('product-image')
+export class ProductImageController {
+  constructor(private readonly productImageService: ProductImageService) {}
+
+  @Post()
+  @ApiOperation({ summary: 'Upload a product image' })
+  create(@Body() createProductImageDto: CreateProductImageDto) {
+    return this.productImageService.create(createProductImageDto);
+  }
+
+  @Get()
+  @ApiOperation({ summary: 'Get all product images' })
+  findAll() {
+    return this.productImageService.findAll();
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get a product image by ID' })
+  @ApiParam({ name: 'id', type: Number })
+  findOne(@Param('id') id: string) {
+    return this.productImageService.findOne(+id);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Update a product image' })
+  @ApiParam({ name: 'id', type: Number })
+  update(
+    @Param('id') id: string,
+    @Body() updateProductImageDto: UpdateProductImageDto,
+  ) {
+    return this.productImageService.update(+id, updateProductImageDto);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Delete a product image' })
+  @ApiParam({ name: 'id', type: Number })
+  remove(@Param('id') id: string) {
+    return this.productImageService.remove(+id);
+  }
+}

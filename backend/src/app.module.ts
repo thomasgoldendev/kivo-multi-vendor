@@ -6,9 +6,15 @@ import { CategoryModule } from './category/category.module';
 import { SubCategoryModule } from './sub-category/sub-category.module';
 import { ProductModule } from './product/product.module';
 import { ProductTagModule } from './product-tag/product-tag.module';
+import { OrderModule } from './order/order.module';
+import { OrderItemsModule } from './order-items/order-items.module';
+import { ProductImageModule } from './product-image/product-image.module';
+import { StoreStatusLogModule } from './store-status-log/store-status-log.module';
+import { UserModule } from './user/user.module';
+import { StoreModule } from './store/store.module';
 
 @Module({
-  imports: [PrismaModule, CategoryModule, SubCategoryModule, ProductModule, ProductTagModule],
+  imports: [PrismaModule, CategoryModule, SubCategoryModule, ProductModule, ProductTagModule, OrderModule, OrderItemsModule, ProductImageModule, StoreStatusLogModule, UserModule, StoreModule],
   controllers: [AppController],
   providers: [AppService],
 })

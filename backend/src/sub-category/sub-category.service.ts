@@ -32,9 +32,6 @@ export class SubCategoryService {
       data: {
         name: createSubCategoryDto.name,
         categoryId: createSubCategoryDto.categoryId,
-        products: createSubCategoryDto.products?.length
-          ? { create: createSubCategoryDto.products }
-          : undefined,
       },
       include: { category: true, products: true },
     });
@@ -65,14 +62,9 @@ export class SubCategoryService {
   ): Promise<Subcategory> {
     await this.findOne(id);
 
-    const { products, ...data } = updateSubCategoryDto;
-
     return this.prismaService.subcategory.update({
       where: { id },
-      data: {
-        ...data,
-        products: products?.length ? { create: products } : undefined,
-      },
+      data: updateSubCategoryDto,
       include: { category: true, products: true },
     });
   }
