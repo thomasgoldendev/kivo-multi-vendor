@@ -471,10 +471,6 @@ export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type StoreStatusLogCreateNestedManyWithoutStoreInput = {
   create?: Prisma.XOR<Prisma.StoreStatusLogCreateWithoutStoreInput, Prisma.StoreStatusLogUncheckedCreateWithoutStoreInput> | Prisma.StoreStatusLogCreateWithoutStoreInput[] | Prisma.StoreStatusLogUncheckedCreateWithoutStoreInput[]
   connectOrCreate?: Prisma.StoreStatusLogCreateOrConnectWithoutStoreInput | Prisma.StoreStatusLogCreateOrConnectWithoutStoreInput[]

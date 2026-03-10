@@ -6,7 +6,7 @@ model Store{
     currentStatus StoreStatus @default(ACTIVE)
     createdAt  DateTime @default(now())
     updatedAt  DateTime @updatedAt
-    userId     Int
+    userId     String
 
     products   Product[]
     orders     Order[]

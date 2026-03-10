@@ -28,12 +28,10 @@ export type AggregateStore = {
 
 export type StoreAvgAggregateOutputType = {
   id: number | null
-  userId: number | null
 }
 
 export type StoreSumAggregateOutputType = {
   id: number | null
-  userId: number | null
 }
 
 export type StoreMinAggregateOutputType = {
@@ -44,7 +42,7 @@ export type StoreMinAggregateOutputType = {
   currentStatus: $Enums.StoreStatus | null
   createdAt: Date | null
   updatedAt: Date | null
-  userId: number | null
+  userId: string | null
 }
 
 export type StoreMaxAggregateOutputType = {
@@ -55,7 +53,7 @@ export type StoreMaxAggregateOutputType = {
   currentStatus: $Enums.StoreStatus | null
   createdAt: Date | null
   updatedAt: Date | null
-  userId: number | null
+  userId: string | null
 }
 
 export type StoreCountAggregateOutputType = {
@@ -73,12 +71,10 @@ export type StoreCountAggregateOutputType = {
 
 export type StoreAvgAggregateInputType = {
   id?: true
-  userId?: true
 }
 
 export type StoreSumAggregateInputType = {
   id?: true
-  userId?: true
 }
 
 export type StoreMinAggregateInputType = {
@@ -209,7 +205,7 @@ export type StoreGroupByOutputType = {
   currentStatus: $Enums.StoreStatus
   createdAt: Date
   updatedAt: Date
-  userId: number
+  userId: string
   _count: StoreCountAggregateOutputType | null
   _avg: StoreAvgAggregateOutputType | null
   _sum: StoreSumAggregateOutputType | null
@@ -243,7 +239,7 @@ export type StoreWhereInput = {
   currentStatus?: Prisma.EnumStoreStatusFilter<"Store"> | $Enums.StoreStatus
   createdAt?: Prisma.DateTimeFilter<"Store"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Store"> | Date | string
-  userId?: Prisma.IntFilter<"Store"> | number
+  userId?: Prisma.StringFilter<"Store"> | string
   products?: Prisma.ProductListRelationFilter
   orders?: Prisma.OrderListRelationFilter
   statusLogs?: Prisma.StoreStatusLogListRelationFilter
@@ -277,7 +273,7 @@ export type StoreWhereUniqueInput = Prisma.AtLeast<{
   currentStatus?: Prisma.EnumStoreStatusFilter<"Store"> | $Enums.StoreStatus
   createdAt?: Prisma.DateTimeFilter<"Store"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Store"> | Date | string
-  userId?: Prisma.IntFilter<"Store"> | number
+  userId?: Prisma.StringFilter<"Store"> | string
   products?: Prisma.ProductListRelationFilter
   orders?: Prisma.OrderListRelationFilter
   statusLogs?: Prisma.StoreStatusLogListRelationFilter
@@ -311,7 +307,7 @@ export type StoreScalarWhereWithAggregatesInput = {
   currentStatus?: Prisma.EnumStoreStatusWithAggregatesFilter<"Store"> | $Enums.StoreStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Store"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Store"> | Date | string
-  userId?: Prisma.IntWithAggregatesFilter<"Store"> | number
+  userId?: Prisma.StringWithAggregatesFilter<"Store"> | string
 }
 
 export type StoreCreateInput = {
@@ -335,7 +331,7 @@ export type StoreUncheckedCreateInput = {
   currentStatus?: $Enums.StoreStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  userId: number
+  userId: string
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutStoreInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutStoreInput
   statusLogs?: Prisma.StoreStatusLogUncheckedCreateNestedManyWithoutStoreInput
@@ -362,7 +358,7 @@ export type StoreUncheckedUpdateInput = {
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   products?: Prisma.ProductUncheckedUpdateManyWithoutStoreNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutStoreNestedInput
   statusLogs?: Prisma.StoreStatusLogUncheckedUpdateManyWithoutStoreNestedInput
@@ -376,7 +372,7 @@ export type StoreCreateManyInput = {
   currentStatus?: $Enums.StoreStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  userId: number
+  userId: string
 }
 
 export type StoreUpdateManyMutationInput = {
@@ -396,7 +392,7 @@ export type StoreUncheckedUpdateManyInput = {
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type StoreScalarRelationFilter = {
@@ -423,7 +419,6 @@ export type StoreCountOrderByAggregateInput = {
 
 export type StoreAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
 }
 
 export type StoreMaxOrderByAggregateInput = {
@@ -450,7 +445,6 @@ export type StoreMinOrderByAggregateInput = {
 
 export type StoreSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
 }
 
 export type StoreListRelationFilter = {
@@ -567,7 +561,7 @@ export type StoreUncheckedCreateWithoutOrdersInput = {
   currentStatus?: $Enums.StoreStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  userId: number
+  userId: string
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutStoreInput
   statusLogs?: Prisma.StoreStatusLogUncheckedCreateNestedManyWithoutStoreInput
 }
@@ -608,7 +602,7 @@ export type StoreUncheckedUpdateWithoutOrdersInput = {
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   products?: Prisma.ProductUncheckedUpdateManyWithoutStoreNestedInput
   statusLogs?: Prisma.StoreStatusLogUncheckedUpdateManyWithoutStoreNestedInput
 }
@@ -633,7 +627,7 @@ export type StoreUncheckedCreateWithoutProductsInput = {
   currentStatus?: $Enums.StoreStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  userId: number
+  userId: string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutStoreInput
   statusLogs?: Prisma.StoreStatusLogUncheckedCreateNestedManyWithoutStoreInput
 }
@@ -674,7 +668,7 @@ export type StoreUncheckedUpdateWithoutProductsInput = {
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutStoreNestedInput
   statusLogs?: Prisma.StoreStatusLogUncheckedUpdateManyWithoutStoreNestedInput
 }
@@ -699,7 +693,7 @@ export type StoreUncheckedCreateWithoutStatusLogsInput = {
   currentStatus?: $Enums.StoreStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  userId: number
+  userId: string
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutStoreInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutStoreInput
 }
@@ -740,7 +734,7 @@ export type StoreUncheckedUpdateWithoutStatusLogsInput = {
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   products?: Prisma.ProductUncheckedUpdateManyWithoutStoreNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutStoreNestedInput
 }
@@ -807,7 +801,7 @@ export type StoreScalarWhereInput = {
   currentStatus?: Prisma.EnumStoreStatusFilter<"Store"> | $Enums.StoreStatus
   createdAt?: Prisma.DateTimeFilter<"Store"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Store"> | Date | string
-  userId?: Prisma.IntFilter<"Store"> | number
+  userId?: Prisma.StringFilter<"Store"> | string
 }
 
 export type StoreCreateManyUserInput = {
@@ -958,7 +952,7 @@ export type $StorePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     currentStatus: $Enums.StoreStatus
     createdAt: Date
     updatedAt: Date
-    userId: number
+    userId: string
   }, ExtArgs["result"]["store"]>
   composites: {}
 }
@@ -1339,7 +1333,7 @@ export interface StoreFieldRefs {
   readonly currentStatus: Prisma.FieldRef<"Store", 'StoreStatus'>
   readonly createdAt: Prisma.FieldRef<"Store", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Store", 'DateTime'>
-  readonly userId: Prisma.FieldRef<"Store", 'Int'>
+  readonly userId: Prisma.FieldRef<"Store", 'String'>
 }
     
 

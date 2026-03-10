@@ -38,10 +38,10 @@ export class CreateOrderDto {
   @IsString()
   notes?: string;
 
-  @ApiProperty({ example: 1 })
-  @IsInt()
+  @ApiProperty({ example: 'abc123' })
+  @IsString()
   @IsNotEmpty()
-  userId: number;
+  userId: string;
 
   @ApiProperty({ example: 1 })
   @IsInt()

@@ -6,7 +6,7 @@ model Order{
     zipCode    String
     streetAddress String
     notes        String?
-    userId       Int
+    userId       String
     storeId      Int
     status       OrderStatus @default(PENDING)
     totalAmount  Float

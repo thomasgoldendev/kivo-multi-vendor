@@ -1,10 +1,4 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import * as bcrypt from 'bcryptjs';
-import { CreateUserDto } from './dto/create-user.dto';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { User } from 'src/generated/prisma/client';
@@ -13,37 +7,13 @@ import { User } from 'src/generated/prisma/client';
 export class UserService {
   constructor(private readonly prismaService: PrismaService) {}
 
-  private exclude(user: User): Omit<User, 'password'> {
-    const { password: _, ...rest } = user;
-    return rest;
-  }
-
-  async create(createUserDto: CreateUserDto) {
-    const existing = await this.prismaService.user.findUnique({
-      where: { email: createUserDto.email },
-    });
-
-    if (existing) {
-      throw new ConflictException('User with this email already exists');
-    }
-
-    const hashed = await bcrypt.hash(createUserDto.password, 12);
-
-    const user = await this.prismaService.user.create({
-      data: { ...createUserDto, password: hashed },
-    });
-
-    return this.exclude(user);
-  }
-
-  async findAll() {
-    const users = await this.prismaService.user.findMany({
+  async findAll(): Promise<User[]> {
+    return this.prismaService.user.findMany({
       include: { stores: true, orders: true },
     });
-    return users.map((u) => this.exclude(u));
   }
 
-  async findOne(id: number) {
+  async findOne(id: string): Promise<User> {
     const user = await this.prismaService.user.findUnique({
       where: { id },
       include: { stores: true, orders: true },
@@ -53,34 +23,23 @@ export class UserService {
       throw new NotFoundException(`User with ID ${id} not found`);
     }
 
-    return this.exclude(user);
+    return user;
   }
 
-  async update(id: number, updateUserDto: UpdateUserDto) {
+  async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {
     await this.findOne(id);
 
-    const data = updateUserDto.password
-      ? {
-          ...updateUserDto,
-          password: await bcrypt.hash(updateUserDto.password, 12),
-        }
-      : updateUserDto;
-
-    const user = await this.prismaService.user.update({
+    return this.prismaService.user.update({
       where: { id },
-      data,
+      data: updateUserDto,
     });
-
-    return this.exclude(user);
   }
 
-  async remove(id: number) {
+  async remove(id: string): Promise<User> {
     await this.findOne(id);
 
-    const user = await this.prismaService.user.delete({
+    return this.prismaService.user.delete({
       where: { id },
     });
-
-    return this.exclude(user);
   }
 }

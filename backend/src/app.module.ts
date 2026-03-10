@@ -12,9 +12,23 @@ import { ProductImageModule } from './product-image/product-image.module';
 import { StoreStatusLogModule } from './store-status-log/store-status-log.module';
 import { UserModule } from './user/user.module';
 import { StoreModule } from './store/store.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
-  imports: [PrismaModule, CategoryModule, SubCategoryModule, ProductModule, ProductTagModule, OrderModule, OrderItemsModule, ProductImageModule, StoreStatusLogModule, UserModule, StoreModule],
+  imports: [
+    PrismaModule,
+    CategoryModule,
+    SubCategoryModule,
+    ProductModule,
+    ProductTagModule,
+    OrderModule,
+    OrderItemsModule,
+    ProductImageModule,
+    StoreStatusLogModule,
+    UserModule,
+    StoreModule,
+    AuthModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

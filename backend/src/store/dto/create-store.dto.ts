@@ -1,11 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  IsInt,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  IsUrl,
-} from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, IsUrl } from 'class-validator';
 
 export class CreateStoreDto {
   @ApiProperty({ example: 'Paws & Claws' })
@@ -23,8 +17,8 @@ export class CreateStoreDto {
   @IsUrl()
   logoUrl?: string;
 
-  @ApiProperty({ example: 1 })
-  @IsInt()
+  @ApiProperty({ example: 'abc123' })
+  @IsString()
   @IsNotEmpty()
-  userId: number;
+  userId: string;
 }

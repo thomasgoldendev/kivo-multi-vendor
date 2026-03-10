@@ -28,14 +28,12 @@ export type AggregateOrder = {
 
 export type OrderAvgAggregateOutputType = {
   id: number | null
-  userId: number | null
   storeId: number | null
   totalAmount: number | null
 }
 
 export type OrderSumAggregateOutputType = {
   id: number | null
-  userId: number | null
   storeId: number | null
   totalAmount: number | null
 }
@@ -48,7 +46,7 @@ export type OrderMinAggregateOutputType = {
   zipCode: string | null
   streetAddress: string | null
   notes: string | null
-  userId: number | null
+  userId: string | null
   storeId: number | null
   status: $Enums.OrderStatus | null
   totalAmount: number | null
@@ -64,7 +62,7 @@ export type OrderMaxAggregateOutputType = {
   zipCode: string | null
   streetAddress: string | null
   notes: string | null
-  userId: number | null
+  userId: string | null
   storeId: number | null
   status: $Enums.OrderStatus | null
   totalAmount: number | null
@@ -92,14 +90,12 @@ export type OrderCountAggregateOutputType = {
 
 export type OrderAvgAggregateInputType = {
   id?: true
-  userId?: true
   storeId?: true
   totalAmount?: true
 }
 
 export type OrderSumAggregateInputType = {
   id?: true
-  userId?: true
   storeId?: true
   totalAmount?: true
 }
@@ -247,7 +243,7 @@ export type OrderGroupByOutputType = {
   zipCode: string
   streetAddress: string
   notes: string | null
-  userId: number
+  userId: string
   storeId: number
   status: $Enums.OrderStatus
   totalAmount: number
@@ -286,7 +282,7 @@ export type OrderWhereInput = {
   zipCode?: Prisma.StringFilter<"Order"> | string
   streetAddress?: Prisma.StringFilter<"Order"> | string
   notes?: Prisma.StringNullableFilter<"Order"> | string | null
-  userId?: Prisma.IntFilter<"Order"> | number
+  userId?: Prisma.StringFilter<"Order"> | string
   storeId?: Prisma.IntFilter<"Order"> | number
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   totalAmount?: Prisma.FloatFilter<"Order"> | number
@@ -328,7 +324,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   zipCode?: Prisma.StringFilter<"Order"> | string
   streetAddress?: Prisma.StringFilter<"Order"> | string
   notes?: Prisma.StringNullableFilter<"Order"> | string | null
-  userId?: Prisma.IntFilter<"Order"> | number
+  userId?: Prisma.StringFilter<"Order"> | string
   storeId?: Prisma.IntFilter<"Order"> | number
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   totalAmount?: Prisma.FloatFilter<"Order"> | number
@@ -371,7 +367,7 @@ export type OrderScalarWhereWithAggregatesInput = {
   zipCode?: Prisma.StringWithAggregatesFilter<"Order"> | string
   streetAddress?: Prisma.StringWithAggregatesFilter<"Order"> | string
   notes?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
-  userId?: Prisma.IntWithAggregatesFilter<"Order"> | number
+  userId?: Prisma.StringWithAggregatesFilter<"Order"> | string
   storeId?: Prisma.IntWithAggregatesFilter<"Order"> | number
   status?: Prisma.EnumOrderStatusWithAggregatesFilter<"Order"> | $Enums.OrderStatus
   totalAmount?: Prisma.FloatWithAggregatesFilter<"Order"> | number
@@ -403,7 +399,7 @@ export type OrderUncheckedCreateInput = {
   zipCode: string
   streetAddress: string
   notes?: string | null
-  userId: number
+  userId: string
   storeId: number
   status?: $Enums.OrderStatus
   totalAmount: number
@@ -436,7 +432,7 @@ export type OrderUncheckedUpdateInput = {
   zipCode?: Prisma.StringFieldUpdateOperationsInput | string
   streetAddress?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   storeId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -453,7 +449,7 @@ export type OrderCreateManyInput = {
   zipCode: string
   streetAddress: string
   notes?: string | null
-  userId: number
+  userId: string
   storeId: number
   status?: $Enums.OrderStatus
   totalAmount: number
@@ -482,7 +478,7 @@ export type OrderUncheckedUpdateManyInput = {
   zipCode?: Prisma.StringFieldUpdateOperationsInput | string
   streetAddress?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   storeId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -519,7 +515,6 @@ export type OrderCountOrderByAggregateInput = {
 
 export type OrderAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
   storeId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
 }
@@ -558,7 +553,6 @@ export type OrderMinOrderByAggregateInput = {
 
 export type OrderSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
   storeId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
 }
@@ -585,10 +579,6 @@ export type OrderUpdateOneRequiredWithoutOrderItemsNestedInput = {
   upsert?: Prisma.OrderUpsertWithoutOrderItemsInput
   connect?: Prisma.OrderWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutOrderItemsInput, Prisma.OrderUpdateWithoutOrderItemsInput>, Prisma.OrderUncheckedUpdateWithoutOrderItemsInput>
-}
-
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
 }
 
 export type EnumOrderStatusFieldUpdateOperationsInput = {
@@ -702,7 +692,7 @@ export type OrderUncheckedCreateWithoutOrderItemsInput = {
   zipCode: string
   streetAddress: string
   notes?: string | null
-  userId: number
+  userId: string
   storeId: number
   status?: $Enums.OrderStatus
   totalAmount: number
@@ -749,7 +739,7 @@ export type OrderUncheckedUpdateWithoutOrderItemsInput = {
   zipCode?: Prisma.StringFieldUpdateOperationsInput | string
   streetAddress?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   storeId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -780,7 +770,7 @@ export type OrderUncheckedCreateWithoutStoreInput = {
   zipCode: string
   streetAddress: string
   notes?: string | null
-  userId: number
+  userId: string
   status?: $Enums.OrderStatus
   totalAmount: number
   createdAt?: Date | string
@@ -825,7 +815,7 @@ export type OrderScalarWhereInput = {
   zipCode?: Prisma.StringFilter<"Order"> | string
   streetAddress?: Prisma.StringFilter<"Order"> | string
   notes?: Prisma.StringNullableFilter<"Order"> | string | null
-  userId?: Prisma.IntFilter<"Order"> | number
+  userId?: Prisma.StringFilter<"Order"> | string
   storeId?: Prisma.IntFilter<"Order"> | number
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   totalAmount?: Prisma.FloatFilter<"Order"> | number
@@ -898,7 +888,7 @@ export type OrderCreateManyStoreInput = {
   zipCode: string
   streetAddress: string
   notes?: string | null
-  userId: number
+  userId: string
   status?: $Enums.OrderStatus
   totalAmount: number
   createdAt?: Date | string
@@ -928,7 +918,7 @@ export type OrderUncheckedUpdateWithoutStoreInput = {
   zipCode?: Prisma.StringFieldUpdateOperationsInput | string
   streetAddress?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -944,7 +934,7 @@ export type OrderUncheckedUpdateManyWithoutStoreInput = {
   zipCode?: Prisma.StringFieldUpdateOperationsInput | string
   streetAddress?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1104,7 +1094,7 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     zipCode: string
     streetAddress: string
     notes: string | null
-    userId: number
+    userId: string
     storeId: number
     status: $Enums.OrderStatus
     totalAmount: number
@@ -1489,7 +1479,7 @@ export interface OrderFieldRefs {
   readonly zipCode: Prisma.FieldRef<"Order", 'String'>
   readonly streetAddress: Prisma.FieldRef<"Order", 'String'>
   readonly notes: Prisma.FieldRef<"Order", 'String'>
-  readonly userId: Prisma.FieldRef<"Order", 'Int'>
+  readonly userId: Prisma.FieldRef<"Order", 'String'>
   readonly storeId: Prisma.FieldRef<"Order", 'Int'>
   readonly status: Prisma.FieldRef<"Order", 'OrderStatus'>
   readonly totalAmount: Prisma.FieldRef<"Order", 'Float'>
