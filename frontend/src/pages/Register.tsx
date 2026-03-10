@@ -10,6 +10,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useNavigate } from "react-router-dom";
+import { signUp } from "@/lib/auth-client";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -19,11 +20,25 @@ export default function Register() {
     password: "",
     confirmPassword: "",
   });
+  const [error, setError] = useState("");
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: Implement register logic
-    console.log("Register:", formData);
+    setError("");
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
+    const { error } = await signUp.email({
+      name: formData.name,
+      email: formData.email,
+      password: formData.password,
+    });
+    if (error) {
+      setError(error.message ?? "Registration failed");
+      return;
+    }
+    navigate("/");
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -83,6 +98,7 @@ export default function Register() {
                 onChange={handleChange}
               />
             </div>
+            {error && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="w-full">
               Create Account
             </Button>
