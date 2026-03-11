@@ -3,9 +3,12 @@ import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { PrismaClient } from '../generated/prisma/client';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import { sendEmail } from './mailer';
 
 const adapter = new PrismaMariaDb(process.env.DATABASE_URL!);
 const prisma = new PrismaClient({ adapter } as any);
+
+const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:5173';
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -23,9 +26,32 @@ export const auth = betterAuth({
   },
   secret: process.env.BETTER_AUTH_SECRET!,
   baseURL: process.env.BETTER_AUTH_URL ?? 'http://localhost:3000',
-  trustedOrigins: [process.env.FRONTEND_URL ?? 'http://localhost:5173'],
+  trustedOrigins: [frontendUrl],
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
+    requireEmailVerification: true,
+  },
+  emailVerification: {
+    sendVerificationEmail: async ({ user, url }) => {
+      console.log(`[auth] Sending verification email to ${user.email}`);
+      await sendEmail({
+        to: user.email,
+        subject: 'Verify your Cheebo account',
+        html: `
+          <div style="font-family:sans-serif;max-width:480px;margin:auto;padding:32px">
+            <h2 style="margin-bottom:8px">Welcome to Cheebo!</h2>
+            <p style="color:#555">Thanks for signing up. Click the button below to verify your email address.</p>
+            <a href="${url}" style="display:inline-block;margin-top:16px;padding:12px 24px;background:#000;color:#fff;border-radius:6px;text-decoration:none;font-weight:600">
+              Verify Email
+            </a>
+            <p style="margin-top:24px;font-size:12px;color:#999">
+              If you did not create a Cheebo account, you can safely ignore this email.
+            </p>
+          </div>
+        `,
+      });
+    },
+    autoSignInAfterVerification: true,
   },
 });
