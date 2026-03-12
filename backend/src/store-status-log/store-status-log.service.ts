@@ -47,12 +47,15 @@ export class StoreStatusLogService {
   ): Promise<StoreStatusLog> {
     await this.findOne(id);
 
-    const { storeId, ...data } = updateStoreStatusLogDto;
+    const { storeId, isResolved, ...data } = updateStoreStatusLogDto;
 
     return this.prismaService.storeStatusLog.update({
       where: { id },
       data: {
         ...data,
+        ...(isResolved != null
+          ? { isResolved, resolvedAt: isResolved ? new Date() : null }
+          : {}),
         ...(storeId ? { store: { connect: { id: storeId } } } : {}),
       },
       include: { store: true },

@@ -8,6 +8,14 @@ import { Product } from 'src/generated/prisma/client';
 export class ProductService {
   constructor(private readonly prismaService: PrismaService) {}
 
+  private readonly includeRelations = {
+    store: true,
+    subcategory: true,
+    images: true,
+    tags: true,
+    thumbnail: true,
+  } as const;
+
   async create(createProductDto: CreateProductDto): Promise<Product> {
     const { tagIds, ...data } = createProductDto;
 
@@ -18,20 +26,20 @@ export class ProductService {
           ? { connect: tagIds.map((id) => ({ id })) }
           : undefined,
       },
-      include: { subcategory: true, images: true, tags: true, thumbnail: true },
+      include: this.includeRelations,
     });
   }
 
   findAll(): Promise<Product[]> {
     return this.prismaService.product.findMany({
-      include: { subcategory: true, images: true, tags: true, thumbnail: true },
+      include: this.includeRelations,
     });
   }
 
   async findOne(id: number): Promise<Product> {
     const product = await this.prismaService.product.findUnique({
       where: { id },
-      include: { subcategory: true, images: true, tags: true, thumbnail: true },
+      include: this.includeRelations,
     });
 
     if (!product) {
@@ -55,7 +63,7 @@ export class ProductService {
         ...data,
         tags: tagIds ? { set: tagIds.map((id) => ({ id })) } : undefined,
       },
-      include: { subcategory: true, images: true, tags: true, thumbnail: true },
+      include: this.includeRelations,
     });
   }
 
