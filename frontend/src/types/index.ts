@@ -1,13 +1,24 @@
 // ─── Enums ────────────────────────────────────────────────────────────────────
 
-export type UserRole = "CUSTOMER" | "STORE_OWNER" | "ADMIN";
+export type UserRole = "CUSTOMER" | "SELLER" | "ADMIN";
 export type StoreStatus = "ACTIVE" | "PENDING" | "SUSPENDED" | "REJECTED";
 export type OrderStatus =
   | "PENDING"
   | "CONFIRMED"
-  | "PREPARING"
+  | "PROCESSING"
+  | "SHIPPED"
   | "DELIVERED"
-  | "CANCELLED";
+  | "CANCELLED"
+  | "REFUNDED";
+export type ProductStatus = "AVAILABLE" | "UNAVAILABLE";
+export type StoreStatusReason =
+  | "VIOLATION_OF_TERMS"
+  | "EMAIL_VERIFICATION"
+  | "LEGAL_DOCUMENTS"
+  | "PAYMENT_ISSUES"
+  | "SCAM_SUSPICION"
+  | "STORE_ACTIVATION"
+  | "OTHER";
 
 // ─── Models ───────────────────────────────────────────────────────────────────
 
@@ -28,8 +39,8 @@ export interface Store {
   name: string;
   description: string;
   logoUrl?: string;
-  currentStatus: StoreStatus;
   userId: string;
+  statusLogs?: StoreStatusLog[];
   createdAt: string;
   updatedAt: string;
 }
@@ -52,10 +63,16 @@ export interface SubCategory {
 export interface Product {
   id: number;
   name: string;
-  description?: string;
+  description: string;
   price: number;
+  displayPrice: number;
+  stock: number;
+  status: ProductStatus;
   storeId: number;
-  subCategoryId: number;
+  store?: Store;
+  subcategoryId: number;
+  thumbnailId?: number;
+  tags?: ProductTag[];
   createdAt: string;
   updatedAt: string;
 }
@@ -63,13 +80,14 @@ export interface Product {
 export interface ProductImage {
   id: number;
   url: string;
+  alt?: string;
   productId: number;
+  createdAt: string;
 }
 
 export interface ProductTag {
   id: number;
   name: string;
-  productId: number;
 }
 
 export interface Order {
@@ -91,15 +109,18 @@ export interface Order {
 export interface OrderItem {
   id: number;
   quantity: number;
-  price: number;
+  unitPrice: number;
+  subtotal: number;
   orderId: number;
   productId: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface StoreStatusLog {
   id: number;
   status: StoreStatus;
-  reason?: string;
+  reason?: StoreStatusReason;
   title: string;
   description?: string;
   isResolved: boolean;

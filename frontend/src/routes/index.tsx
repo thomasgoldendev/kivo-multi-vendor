@@ -1,0 +1,26 @@
+import { Routes, Route } from "react-router-dom";
+import Home from "../pages/Home";
+import Login from "../pages/Login";
+import Register from "../pages/Register";
+import EmailVerified from "../pages/EmailVerified";
+import AdminDashboard from "../pages/dashboard/admin/AdminDashboard";
+import RoleRoute from "./RoleRoute";
+import { useAuthStoreSync } from "@/hooks/useAuthStoreSync";
+
+function App() {
+  useAuthStoreSync();
+
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/email-verified" element={<EmailVerified />} />
+      <Route element={<RoleRoute allowedRoles={["ADMIN"]} redirectTo="/" />}>
+        <Route path="/admin" element={<AdminDashboard />} />
+      </Route>
+    </Routes>
+  );
+}
+
+export default App;

@@ -6,10 +6,15 @@ export const orderItemApi = {
   getById: (id: number) =>
     api.get<OrderItem>(`/order-items/${id}`).then((r) => r.data),
   create: (
-    data: Pick<OrderItem, "quantity" | "price" | "orderId" | "productId">,
+    data: Pick<
+      OrderItem,
+      "quantity" | "unitPrice" | "subtotal" | "orderId" | "productId"
+    >,
   ) => api.post<OrderItem>("/order-items", data).then((r) => r.data),
-  update: (id: number, data: Partial<Pick<OrderItem, "quantity" | "price">>) =>
-    api.patch<OrderItem>(`/order-items/${id}`, data).then((r) => r.data),
+  update: (
+    id: number,
+    data: Partial<Pick<OrderItem, "quantity" | "unitPrice" | "subtotal">>,
+  ) => api.patch<OrderItem>(`/order-items/${id}`, data).then((r) => r.data),
   remove: (id: number) =>
     api.delete<OrderItem>(`/order-items/${id}`).then((r) => r.data),
 };

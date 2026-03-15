@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -10,13 +10,34 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useNavigate } from "react-router-dom";
-import { signIn } from "@/lib/auth-client";
+import { signIn, useSession } from "@/lib/auth-client";
+import type { UserRole } from "@/types";
+
+const getDashboardPath = (role?: UserRole) => {
+  switch (role) {
+    case "ADMIN":
+      return "/admin";
+    case "SELLER":
+      return "/seller";
+    default:
+      return "/";
+  }
+};
 
 export default function Login() {
   const navigate = useNavigate();
+  const { data: session, isPending } = useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+
+  // Redirect if already authenticated (or after sign-in succeeds)
+  useEffect(() => {
+    if (!isPending && session?.user) {
+      const role = (session.user as { role?: UserRole }).role;
+      navigate(getDashboardPath(role), { replace: true });
+    }
+  }, [session, isPending, navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,9 +45,8 @@ export default function Login() {
     const { error } = await signIn.email({ email, password });
     if (error) {
       setError(error.message ?? "Login failed");
-      return;
     }
-    navigate("/");
+    // Navigation is handled by the useEffect above once the session updates
   };
 
   return (

@@ -1,6 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsNotEmpty, IsOptional, IsString, IsUrl } from 'class-validator';
-import { StoreStatus } from 'src/generated/prisma/enums';
+import { IsNotEmpty, IsOptional, IsString, IsUrl } from 'class-validator';
 
 export class CreateStoreDto {
   @ApiProperty({ example: 'Paws & Claws' })
@@ -17,15 +16,6 @@ export class CreateStoreDto {
   @IsOptional()
   @IsUrl()
   logoUrl?: string;
-
-  @ApiPropertyOptional({
-    example: 'ACTIVE',
-    enum: ['ACTIVE', 'PENDING', 'SUSPENDED', 'REJECTED'],
-  })
-  @IsOptional()
-  @IsString()
-  @IsIn(['ACTIVE', 'PENDING', 'SUSPENDED', 'REJECTED'])
-  currentStatus?: StoreStatus;
 
   @ApiProperty({ example: 'abc123' })
   @IsString()

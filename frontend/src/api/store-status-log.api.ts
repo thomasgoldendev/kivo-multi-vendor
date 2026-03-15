@@ -1,5 +1,5 @@
 import { api } from "@/lib/axios";
-import type { StoreStatusLog, StoreStatus } from "@/types";
+import type { StoreStatusLog, StoreStatus, StoreStatusReason } from "@/types";
 
 export const storeStatusLogApi = {
   getAll: () =>
@@ -7,16 +7,22 @@ export const storeStatusLogApi = {
   getById: (id: number) =>
     api.get<StoreStatusLog>(`/store-status-log/${id}`).then((r) => r.data),
   create: (
-    data: Pick<
-      StoreStatusLog,
-      "title" | "storeId" | "description" | "reason"
-    > & {
+    data: Pick<StoreStatusLog, "title" | "storeId" | "description"> & {
       status: StoreStatus;
+      reason?: StoreStatusReason;
     },
   ) => api.post<StoreStatusLog>("/store-status-log", data).then((r) => r.data),
-  resolve: (id: number) =>
+  update: (
+    id: number,
+    data: Partial<
+      Pick<StoreStatusLog, "title" | "storeId" | "description" | "isResolved">
+    > & {
+      status?: StoreStatus;
+      reason?: StoreStatusReason;
+    },
+  ) =>
     api
-      .patch<StoreStatusLog>(`/store-status-log/${id}`, { isResolved: true })
+      .patch<StoreStatusLog>(`/store-status-log/${id}`, data)
       .then((r) => r.data),
   remove: (id: number) =>
     api.delete<StoreStatusLog>(`/store-status-log/${id}`).then((r) => r.data),

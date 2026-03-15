@@ -5,7 +5,7 @@ export const productTagApi = {
   getAll: () => api.get<ProductTag[]>("/product-tag").then((r) => r.data),
   getById: (id: number) =>
     api.get<ProductTag>(`/product-tag/${id}`).then((r) => r.data),
-  create: (data: Pick<ProductTag, "name" | "productId">) =>
+  create: (data: Pick<ProductTag, "name">) =>
     api.post<ProductTag>("/product-tag", data).then((r) => r.data),
   update: (id: number, data: Pick<ProductTag, "name">) =>
     api.patch<ProductTag>(`/product-tag/${id}`, data).then((r) => r.data),

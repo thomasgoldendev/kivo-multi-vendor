@@ -7,6 +7,7 @@ import { CreateStoreDto } from './dto/create-store.dto';
 import { UpdateStoreDto } from './dto/update-store.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { Store } from 'src/generated/prisma/client';
+import { StoreStatusReason } from 'src/generated/prisma/enums';
 
 @Injectable()
 export class StoreService {
@@ -21,10 +22,32 @@ export class StoreService {
       throw new ConflictException('You already have a store with this name');
     }
 
-    return this.prismaService.store.create({
-      data: createStoreDto,
-      include: { user: true, statusLogs: true },
+    const store = await this.prismaService.$transaction(async (tx) => {
+      const createdStore = await tx.store.create({
+        data: createStoreDto,
+      });
+
+      await tx.storeStatusLog.create({
+        data: {
+          storeId: createdStore.id,
+          status: 'PENDING',
+          reason: StoreStatusReason.STORE_ACTIVATION,
+          title: 'Store created',
+          description: 'Initial status log created during store registration.',
+        },
+      });
+
+      return tx.store.findUnique({
+        where: { id: createdStore.id },
+        include: { user: true, statusLogs: true, products: true },
+      });
     });
+
+    if (!store) {
+      throw new NotFoundException('Store was created but could not be retrieved');
+    }
+
+    return store;
   }
 
   findAll(): Promise<Store[]> {

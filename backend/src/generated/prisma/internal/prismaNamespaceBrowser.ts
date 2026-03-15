@@ -227,7 +227,6 @@ export const StoreScalarFieldEnum = {
   name: 'name',
   description: 'description',
   logoUrl: 'logoUrl',
-  currentStatus: 'currentStatus',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   userId: 'userId'

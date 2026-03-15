@@ -1,0 +1,22 @@
+import { create } from "zustand";
+
+type AdminTab =
+  | "categories"
+  | "subcategories"
+  | "products"
+  | "product-tags"
+  | "stores"
+  | "users"
+  | "store-status-logs";
+
+interface AdminState {
+  activeTab: AdminTab;
+  setActiveTab: (tab: AdminTab) => void;
+}
+
+export const useAdminStore = create<AdminState>((set) => ({
+  activeTab: "categories",
+  setActiveTab: (tab) => set({ activeTab: tab }),
+}));
+
+export type { AdminTab };

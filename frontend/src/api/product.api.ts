@@ -8,12 +8,23 @@ export const productApi = {
   create: (
     data: Pick<
       Product,
-      "name" | "price" | "storeId" | "subCategoryId" | "description"
-    >,
+      | "name"
+      | "price"
+      | "displayPrice"
+      | "stock"
+      | "storeId"
+      | "subcategoryId"
+      | "description"
+    > & { tagIds?: number[] },
   ) => api.post<Product>("/product", data).then((r) => r.data),
   update: (
     id: number,
-    data: Partial<Pick<Product, "name" | "price" | "description">>,
+    data: Partial<
+      Pick<
+        Product,
+        "name" | "price" | "displayPrice" | "stock" | "status" | "description"
+      >
+    > & { tagIds?: number[] },
   ) => api.patch<Product>(`/product/${id}`, data).then((r) => r.data),
   remove: (id: number) =>
     api.delete<Product>(`/product/${id}`).then((r) => r.data),
