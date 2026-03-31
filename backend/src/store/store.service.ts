@@ -44,7 +44,9 @@ export class StoreService {
     });
 
     if (!store) {
-      throw new NotFoundException('Store was created but could not be retrieved');
+      throw new NotFoundException(
+        'Store was created but could not be retrieved',
+      );
     }
 
     return store;

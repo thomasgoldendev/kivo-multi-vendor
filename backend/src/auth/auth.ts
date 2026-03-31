@@ -14,6 +14,10 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: 'mysql',
   }),
+  session: {
+    expiresIn: 60 * 60, // 1 hour in seconds
+    updateAge: 60 * 30, // refresh session if less than 30 min remaining
+  },
   user: {
     additionalFields: {
       role: {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -10,7 +10,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useNavigate } from "react-router-dom";
-import { signUp } from "@/lib/auth-client";
+import { signUp, sendVerificationEmail } from "@/lib/auth-client";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -23,6 +23,30 @@ export default function Register() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendError, setResendError] = useState("");
+  const [resendSuccess, setResendSuccess] = useState(false);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
+
+  const handleResend = async () => {
+    setResendError("");
+    setResendSuccess(false);
+    const { error } = await sendVerificationEmail({
+      email: formData.email,
+      callbackURL: `${window.location.origin}/email-verified`,
+    });
+    if (error) {
+      setResendError(error.message ?? "Failed to resend email");
+      return;
+    }
+    setResendSuccess(true);
+    setResendCooldown(60);
+  };
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,6 +93,24 @@ export default function Register() {
               Click the link in the email to activate your account. Check your
               spam folder if you don't see it.
             </p>
+            {resendSuccess && (
+              <p className="text-sm text-green-600">
+                Verification email resent!
+              </p>
+            )}
+            {resendError && (
+              <p className="text-sm text-destructive">{resendError}</p>
+            )}
+            <Button
+              variant="secondary"
+              className="w-full"
+              onClick={handleResend}
+              disabled={resendCooldown > 0}
+            >
+              {resendCooldown > 0
+                ? `Resend email (${resendCooldown}s)`
+                : "Resend verification email"}
+            </Button>
             <Button
               variant="outline"
               className="w-full"

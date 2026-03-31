@@ -22,9 +22,7 @@ export default function Home() {
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>Welcome to Cheebo</CardTitle>
-          <CardDescription>
-            Marketplace & Food Delivery Platform
-          </CardDescription>
+          <CardDescription>Marketplace</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {isPending ? (
