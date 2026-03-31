@@ -1,8 +1,10 @@
 import { api } from "@/lib/axios";
 import type { Category } from "@/types";
 
+export type CategorySummary = Pick<Category, "id" | "name" | "createdAt">;
+
 export const categoryApi = {
-  getAll: () => api.get<Category[]>("/category").then((r) => r.data),
+  getAll: () => api.get<CategorySummary[]>("/category").then((r) => r.data),
   getById: (id: number) =>
     api.get<Category>(`/category/${id}`).then((r) => r.data),
   create: (data: Pick<Category, "name">) =>

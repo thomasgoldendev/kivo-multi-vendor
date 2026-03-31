@@ -30,7 +30,8 @@ export class SubCategoryController {
   @Get()
   @ApiOperation({
     summary: 'Get all subcategories',
-    description: 'Returns all subcategories with their category and products',
+    description:
+      'Returns id, name, categoryId, category and createdAt for each subcategory',
   })
   findAll() {
     return this.subCategoryService.findAll();

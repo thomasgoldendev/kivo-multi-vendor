@@ -29,7 +29,7 @@ export class CategoryController {
   @Get()
   @ApiOperation({
     summary: 'Get all categories',
-    description: 'Returns all categories with their subcategories',
+    description: 'Returns id, name and createdAt for each category',
   })
   findAll() {
     return this.categoryService.findAll();

@@ -37,9 +37,16 @@ export class SubCategoryService {
     });
   }
 
-  findAll(): Promise<Subcategory[]> {
+  findAll() {
     return this.prismaService.subcategory.findMany({
-      include: { category: true, products: true },
+      select: {
+        id: true,
+        name: true,
+        categoryId: true,
+        createdAt: true,
+        category: { select: { id: true, name: true } },
+      },
+      orderBy: { createdAt: 'desc' },
     });
   }
 

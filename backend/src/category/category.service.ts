@@ -32,9 +32,10 @@ export class CategoryService {
     });
   }
 
-  findAll(): Promise<Category[]> {
+  findAll() {
     return this.prismaService.category.findMany({
-      include: { subcategories: true },
+      select: { id: true, name: true, createdAt: true },
+      orderBy: { createdAt: 'desc' },
     });
   }
 

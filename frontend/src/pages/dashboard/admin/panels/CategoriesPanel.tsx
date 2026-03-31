@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { categoryApi } from "@/api";
-import type { Category } from "@/types";
+import { categoryApi, type CategorySummary } from "@/api/category.api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -43,10 +42,10 @@ const categoryFormSchema = z.object({
 type CategoryFormValues = z.infer<typeof categoryFormSchema>;
 
 export default function CategoriesPanel() {
-  const [items, setItems] = useState<Category[]>([]);
+  const [items, setItems] = useState<CategorySummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editItem, setEditItem] = useState<Category | null>(null);
+  const [editItem, setEditItem] = useState<CategorySummary | null>(null);
 
   const defaultValues: CategoryFormValues = {
     name: "",
@@ -82,7 +81,7 @@ export default function CategoriesPanel() {
     setDialogOpen(true);
   };
 
-  const openEdit = (item: Category) => {
+  const openEdit = (item: CategorySummary) => {
     setEditItem(item);
     reset({ name: item.name });
     setDialogOpen(true);
