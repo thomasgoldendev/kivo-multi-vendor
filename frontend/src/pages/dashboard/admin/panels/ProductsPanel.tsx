@@ -2,8 +2,15 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { productApi, subCategoryApi, storeApi, productTagApi } from "@/api";
-import type { Product, SubCategory, Store, ProductTag } from "@/types";
+import { productApi, type ProductSummary } from "@/api/product.api";
+import {
+  subCategoryApi,
+  type SubCategorySummary,
+} from "@/api/sub-category.api";
+import { storeApi, type StoreSummary } from "@/api/store.api";
+import { productTagApi } from "@/api/product-tag.api";
+import { categoryApi, type CategorySummary } from "@/api/category.api";
+import type { ProductTag } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -59,13 +66,15 @@ const productFormSchema = z.object({
 type ProductFormValues = z.infer<typeof productFormSchema>;
 
 export default function ProductsPanel() {
-  const [items, setItems] = useState<Product[]>([]);
-  const [subcategories, setSubcategories] = useState<SubCategory[]>([]);
-  const [stores, setStores] = useState<Store[]>([]);
+  const [items, setItems] = useState<ProductSummary[]>([]);
+  const [subcategories, setSubcategories] = useState<SubCategorySummary[]>([]);
+  const [categories, setCategories] = useState<CategorySummary[]>([]);
+  const [stores, setStores] = useState<StoreSummary[]>([]);
   const [allTags, setAllTags] = useState<ProductTag[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editItem, setEditItem] = useState<Product | null>(null);
+  const [editItem, setEditItem] = useState<ProductSummary | null>(null);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
 
   const defaultValues: ProductFormValues = {
     name: "",
@@ -94,16 +103,18 @@ export default function ProductsPanel() {
   const load = async () => {
     setLoading(true);
     try {
-      const [prods, subs, sts, tags] = await Promise.all([
+      const [prods, subs, sts, tags, cats] = await Promise.all([
         productApi.getAll(),
         subCategoryApi.getAll(),
         storeApi.getAll(),
         productTagApi.getAll(),
+        categoryApi.getAll(),
       ]);
       setItems(prods);
       setSubcategories(subs);
       setStores(sts);
       setAllTags(tags);
+      setCategories(cats);
     } catch (e) {
       console.error(e);
     } finally {
@@ -117,11 +128,12 @@ export default function ProductsPanel() {
 
   const openCreate = () => {
     setEditItem(null);
+    setSelectedCategoryId("");
     reset(defaultValues);
     setDialogOpen(true);
   };
 
-  const openEdit = (item: Product) => {
+  const openEdit = (item: ProductSummary) => {
     setEditItem(item);
     reset({
       name: item.name,
@@ -132,7 +144,7 @@ export default function ProductsPanel() {
       status: item.status,
       subcategoryId: String(item.subcategoryId),
       storeId: String(item.storeId),
-      tagIds: item.tags?.map((t) => t.id) ?? [],
+      tagIds: item.tags.map((t) => t.id),
     });
     setDialogOpen(true);
   };
@@ -175,6 +187,10 @@ export default function ProductsPanel() {
     await productApi.remove(id);
     load();
   };
+
+  const filteredSubcategories = selectedCategoryId
+    ? subcategories.filter((s) => s.categoryId === Number(selectedCategoryId))
+    : subcategories;
 
   const selectedTagIds = watch("tagIds") ?? [];
 
@@ -273,6 +289,27 @@ export default function ProductsPanel() {
                       />
                     </div>
                     <div className="space-y-1">
+                      <Label>Category</Label>
+                      <Select
+                        value={selectedCategoryId}
+                        onValueChange={(val) => {
+                          setSelectedCategoryId(val);
+                          setValue("subcategoryId", "");
+                        }}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {categories.map((c) => (
+                            <SelectItem key={c.id} value={String(c.id)}>
+                              {c.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
                       <Label>Subcategory</Label>
                       <Controller
                         control={control}
@@ -281,12 +318,19 @@ export default function ProductsPanel() {
                           <Select
                             value={field.value}
                             onValueChange={field.onChange}
+                            disabled={!selectedCategoryId}
                           >
                             <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select subcategory" />
+                              <SelectValue
+                                placeholder={
+                                  selectedCategoryId
+                                    ? "Select subcategory"
+                                    : "Select a category first"
+                                }
+                              />
                             </SelectTrigger>
                             <SelectContent>
-                              {subcategories.map((s) => (
+                              {filteredSubcategories.map((s) => (
                                 <SelectItem key={s.id} value={String(s.id)}>
                                   {s.name}
                                 </SelectItem>

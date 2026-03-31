@@ -1,8 +1,22 @@
 import { api } from "@/lib/axios";
-import type { Product } from "@/types";
+import type { Product, ProductStatus } from "@/types";
+
+export type ProductSummary = {
+  id: number;
+  name: string;
+  description: string;
+  price: number;
+  displayPrice: number;
+  stock: number;
+  status: ProductStatus;
+  storeId: number;
+  subcategoryId: number;
+  store: { id: number; name: string } | null;
+  tags: { id: number; name: string }[];
+};
 
 export const productApi = {
-  getAll: () => api.get<Product[]>("/product").then((r) => r.data),
+  getAll: () => api.get<ProductSummary[]>("/product").then((r) => r.data),
   getById: (id: number) =>
     api.get<Product>(`/product/${id}`).then((r) => r.data),
   create: (

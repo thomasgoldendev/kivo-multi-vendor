@@ -30,9 +30,21 @@ export class ProductService {
     });
   }
 
-  findAll(): Promise<Product[]> {
+  findAll() {
     return this.prismaService.product.findMany({
-      include: this.includeRelations,
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        price: true,
+        displayPrice: true,
+        stock: true,
+        status: true,
+        storeId: true,
+        subcategoryId: true,
+        store: { select: { id: true, name: true } },
+        tags: { select: { id: true, name: true } },
+      },
     });
   }
 

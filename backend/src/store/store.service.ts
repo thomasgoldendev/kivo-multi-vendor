@@ -52,9 +52,29 @@ export class StoreService {
     return store;
   }
 
-  findAll(): Promise<Store[]> {
+  findAll() {
     return this.prismaService.store.findMany({
-      include: { user: true, statusLogs: true, products: true },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        logoUrl: true,
+        userId: true,
+        createdAt: true,
+        statusLogs: {
+          select: {
+            id: true,
+            status: true,
+            reason: true,
+            title: true,
+            description: true,
+            isResolved: true,
+            resolvedAt: true,
+            createdAt: true,
+            storeId: true,
+          },
+        },
+      },
     });
   }
 

@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { storeApi, userApi } from "@/api";
-import type { Store, StoreStatus, StoreStatusLog, User } from "@/types";
+import { storeApi, type StoreSummary } from "@/api/store.api";
+import { userApi } from "@/api";
+import type { StoreStatus, User } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -66,12 +67,12 @@ const storeFormSchema = z.object({
 type StoreFormValues = z.infer<typeof storeFormSchema>;
 
 export default function StoresPanel() {
-  const [items, setItems] = useState<Store[]>([]);
+  const [items, setItems] = useState<StoreSummary[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editItem, setEditItem] = useState<Store | null>(null);
-  const [historyStore, setHistoryStore] = useState<Store | null>(null);
+  const [editItem, setEditItem] = useState<StoreSummary | null>(null);
+  const [historyStore, setHistoryStore] = useState<StoreSummary | null>(null);
 
   const defaultValues: StoreFormValues = {
     name: "",
@@ -116,7 +117,7 @@ export default function StoresPanel() {
     setDialogOpen(true);
   };
 
-  const openEdit = (item: Store) => {
+  const openEdit = (item: StoreSummary) => {
     setEditItem(item);
     reset({
       name: item.name,
@@ -153,7 +154,7 @@ export default function StoresPanel() {
     load();
   };
 
-  const getSortedLogs = (store: Store): StoreStatusLog[] => {
+  const getSortedLogs = (store: StoreSummary) => {
     return [...(store.statusLogs ?? [])].sort(
       (left, right) =>
         new Date(right.createdAt).getTime() -
@@ -161,7 +162,7 @@ export default function StoresPanel() {
     );
   };
 
-  const getDisplayStatus = (store: Store): StoreStatus => {
+  const getDisplayStatus = (store: StoreSummary): StoreStatus => {
     const latestStatus = getSortedLogs(store)[0]?.status;
     return latestStatus ?? FALLBACK_STATUS;
   };
