@@ -37,6 +37,7 @@ export const auth = betterAuth({
     requireEmailVerification: true,
   },
   emailVerification: {
+    expiresIn: 60 * 15, // 15 minutes
     sendVerificationEmail: async ({ user, url }) => {
       console.log(`[auth] Sending verification email to ${user.email}`);
       await sendEmail({
