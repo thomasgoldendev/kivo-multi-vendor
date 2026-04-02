@@ -3,7 +3,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { storeStatusLogApi, storeApi } from "@/api";
-import type { StoreStatusLog, Store } from "@/types";
+import type { StoreStatusLog } from "@/types";
+import type { StoreName } from "@/api/store.api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -95,7 +96,7 @@ const defaultValues: StoreStatusLogFormInput = {
 // ─────────────────────────────────────────────────────────────
 export default function StoreStatusLogsPanel() {
   const [items, setItems] = useState<StoreStatusLog[]>([]);
-  const [stores, setStores] = useState<Store[]>([]);
+  const [stores, setStores] = useState<StoreName[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<StoreStatusLog | null>(null);
@@ -114,7 +115,7 @@ export default function StoreStatusLogsPanel() {
     try {
       const [logs, sts] = await Promise.all([
         storeStatusLogApi.getAll(),
-        storeApi.getAll(),
+        storeApi.getNames(),
       ]);
       setItems(logs);
       setStores(sts);

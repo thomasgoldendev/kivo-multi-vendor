@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { userApi } from "@/api";
+import { userApi, type UserDisplay } from "@/api/user.api";
 import type { User, UserRole } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,10 +61,10 @@ const roleVariant: Record<UserRole, "default" | "secondary" | "destructive"> = {
 };
 
 export default function UsersPanel() {
-  const [items, setItems] = useState<User[]>([]);
+  const [items, setItems] = useState<UserDisplay[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editItem, setEditItem] = useState<User | null>(null);
+  const [editItem, setEditItem] = useState<UserDisplay | null>(null);
 
   const defaultValues: UserFormValues = {
     name: "",
@@ -86,7 +86,7 @@ export default function UsersPanel() {
   const load = async () => {
     setLoading(true);
     try {
-      setItems(await userApi.getAll());
+      setItems(await userApi.getDisplay());
     } catch (e) {
       console.error(e);
     } finally {
@@ -98,7 +98,7 @@ export default function UsersPanel() {
     load();
   }, []);
 
-  const openEdit = (item: User) => {
+  const openEdit = (item: UserDisplay) => {
     setEditItem(item);
     reset({
       name: item.name,
@@ -206,7 +206,9 @@ export default function UsersPanel() {
                 <TableCell>{item.name}</TableCell>
                 <TableCell>{item.email}</TableCell>
                 <TableCell>
-                  <Badge variant={roleVariant[item.role]}>{item.role}</Badge>
+                  <Badge variant={roleVariant[item.role as UserRole]}>
+                    {item.role}
+                  </Badge>
                 </TableCell>
                 <TableCell>{item.emailVerified ? "Yes" : "No"}</TableCell>
                 <TableCell>

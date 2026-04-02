@@ -3,8 +3,8 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { storeApi, type StoreSummary } from "@/api/store.api";
-import { userApi } from "@/api";
-import type { StoreStatus, User } from "@/types";
+import { userApi, type UserEmail } from "@/api/user.api";
+import type { StoreStatus } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -68,7 +68,7 @@ type StoreFormValues = z.infer<typeof storeFormSchema>;
 
 export default function StoresPanel() {
   const [items, setItems] = useState<StoreSummary[]>([]);
-  const [users, setUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<UserEmail[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<StoreSummary | null>(null);
@@ -96,7 +96,7 @@ export default function StoresPanel() {
     try {
       const [stores, allUsers] = await Promise.all([
         storeApi.getAll(),
-        userApi.getAll(),
+        userApi.getWithEmails(),
       ]);
       setItems(stores);
       setUsers(allUsers);
@@ -139,7 +139,7 @@ export default function StoresPanel() {
     };
 
     if (editItem) {
-      await storeApi.update(editItem.id, data);
+      await storeApi.update(editItem.id, { ...data, userId: values.userId });
     } else {
       await storeApi.create({ ...data, userId: values.userId });
     }
@@ -204,32 +204,30 @@ export default function StoresPanel() {
                     Derived from latest status log.
                   </p>
                 </div>
-                {!editItem && (
-                  <div className="space-y-1">
-                    <Label>Owner</Label>
-                    <Controller
-                      control={control}
-                      name="userId"
-                      render={({ field }) => (
-                        <Select
-                          value={field.value}
-                          onValueChange={field.onChange}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select a user" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {users.map((u) => (
-                              <SelectItem key={u.id} value={u.id}>
-                                {u.name} ({u.email})
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      )}
-                    />
-                  </div>
-                )}
+                <div className="space-y-1">
+                  <Label>Owner</Label>
+                  <Controller
+                    control={control}
+                    name="userId"
+                    render={({ field }) => (
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a user" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {users.map((u) => (
+                            <SelectItem key={u.id} value={u.id}>
+                              {u.name} ({u.email})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                </div>
               </div>
               <DialogFooter className="mt-4">
                 <Button type="submit">{editItem ? "Save" : "Create"}</Button>

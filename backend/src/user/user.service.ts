@@ -13,6 +13,27 @@ export class UserService {
     });
   }
 
+  async findAllDisplay(): Promise<
+    {
+      id: string;
+      name: string;
+      email: string;
+      role: string;
+      createdAt: Date;
+      emailVerified: boolean;
+    }[]
+  > {
+    const users = await this.findAll();
+    return users.map((user) => ({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      createdAt: user.createdAt,
+      emailVerified: user.emailVerified,
+    }));
+  }
+
   async findOne(id: string): Promise<User> {
     const user = await this.prismaService.user.findUnique({
       where: { id },
@@ -24,6 +45,17 @@ export class UserService {
     }
 
     return user;
+  }
+
+  async findAllWithEmails(): Promise<
+    { id: string; name: string; email: string }[]
+  > {
+    const users = await this.findAll();
+    return users.map((user) => ({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+    }));
   }
 
   async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {

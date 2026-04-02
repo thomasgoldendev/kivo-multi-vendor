@@ -35,7 +35,9 @@ export const storeApi = {
   ) => api.post<Store>("/store", data).then((r) => r.data),
   update: (
     id: number,
-    data: Partial<Pick<Store, "name" | "description" | "logoUrl">>,
+    data: Partial<
+      Pick<Store, "name" | "description" | "logoUrl"> & { userId: string }
+    >,
   ) => api.patch<Store>(`/store/${id}`, data).then((r) => r.data),
   remove: (id: number) => api.delete<Store>(`/store/${id}`).then((r) => r.data),
 };

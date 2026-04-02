@@ -14,6 +14,22 @@ export class UserController {
     return this.userService.findAll();
   }
 
+  @Get('users-with-emails')
+  @ApiOperation({ summary: 'Get all users with their emails' })
+  findAllWithEmails() {
+    return this.userService.findAllWithEmails();
+  }
+
+  @Get('display')
+  @ApiOperation({
+    summary: 'Get all users for display',
+    description:
+      'Returns id, name, email, role and createdAt for each user without related stores and orders',
+  })
+  findAllDisplay() {
+    return this.userService.findAllDisplay();
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a user by ID' })
   @ApiParam({ name: 'id', type: String })
