@@ -29,10 +29,29 @@ export class CategoryController {
   @Get()
   @ApiOperation({
     summary: 'Get all categories',
-    description: 'Returns id, name and createdAt for each category',
+    description: 'Returns categories',
   })
   findAll() {
     return this.categoryService.findAll();
+  }
+
+  @Get('category-names')
+  @ApiOperation({
+    summary: 'Get all category names',
+    description: 'Returns a list of all category names',
+  })
+  findAllNames() {
+    return this.categoryService.findAllNames();
+  }
+
+  @Get('categoy-names-and-subcategories-names')
+  @ApiOperation({
+    summary: 'Get all category names and their subcategories names',
+    description:
+      'Returns a list of all category names and their subcategories names',
+  })
+  findAllNamesAndSubcategoriesNames() {
+    return this.categoryService.findAllNamesAndSubcategoriesNames();
   }
 
   @Get(':id')

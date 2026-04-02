@@ -21,8 +21,12 @@ export type StoreSummary = {
   }[];
 };
 
+export type StoreName = { id: number; name: string };
+
 export const storeApi = {
   getAll: () => api.get<StoreSummary[]>("/store").then((r) => r.data),
+  getNames: () =>
+    api.get<StoreName[]>("/store/store-names").then((r) => r.data),
   getById: (id: number) => api.get<Store>(`/store/${id}`).then((r) => r.data),
   create: (
     data: Pick<Store, "name" | "description" | "logoUrl"> & {

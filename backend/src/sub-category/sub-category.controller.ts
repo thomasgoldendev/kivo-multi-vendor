@@ -37,6 +37,15 @@ export class SubCategoryController {
     return this.subCategoryService.findAll();
   }
 
+  @Get('subcategory-names')
+  @ApiOperation({
+    summary: 'Get all subcategory names',
+    description: 'Returns a list of all subcategory names',
+  })
+  findAllNames() {
+    return this.subCategoryService.findAllNames();
+  }
+
   @Get(':id')
   @ApiOperation({
     summary: 'Get a subcategory by ID',

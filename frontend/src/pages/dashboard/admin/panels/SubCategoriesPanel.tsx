@@ -6,7 +6,7 @@ import {
   subCategoryApi,
   type SubCategorySummary,
 } from "@/api/sub-category.api";
-import { categoryApi, type CategorySummary } from "@/api/category.api";
+import { categoryApi, type CategoryName } from "@/api/category.api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -55,7 +55,7 @@ type SubCategoryFormValues = z.infer<typeof subCategoryFormSchema>;
 
 export default function SubCategoriesPanel() {
   const [items, setItems] = useState<SubCategorySummary[]>([]);
-  const [categories, setCategories] = useState<CategorySummary[]>([]);
+  const [categories, setCategories] = useState<CategoryName[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<SubCategorySummary | null>(null);
@@ -80,7 +80,7 @@ export default function SubCategoriesPanel() {
     try {
       const [subs, cats] = await Promise.all([
         subCategoryApi.getAll(),
-        categoryApi.getAll(),
+        categoryApi.getNames(),
       ]);
       setItems(subs);
       setCategories(cats);

@@ -50,6 +50,14 @@ export class SubCategoryService {
     });
   }
 
+  async findAllNames(): Promise<{ id: number; name: string }[]> {
+    const subcategories = await this.findAll();
+    return subcategories.map((subcategory) => ({
+      id: subcategory.id,
+      name: subcategory.name,
+    }));
+  }
+
   async findOne(id: number): Promise<Subcategory> {
     const subcategory = await this.prismaService.subcategory.findUnique({
       where: { id },

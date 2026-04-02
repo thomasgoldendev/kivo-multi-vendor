@@ -52,6 +52,12 @@ export class StoreService {
     return store;
   }
 
+  findAllNames(): Promise<{ id: number; name: string }[]> {
+    return this.prismaService.store.findMany({
+      select: { id: true, name: true },
+    });
+  }
+
   findAll() {
     return this.prismaService.store.findMany({
       select: {

@@ -29,6 +29,15 @@ export class StoreController {
     return this.storeService.findAll();
   }
 
+  @Get('store-names')
+  @ApiOperation({
+    summary: 'Get all store names',
+    description: 'Returns a list of all store names',
+  })
+  findAllNames() {
+    return this.storeService.findAllNames();
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a store by ID' })
   @ApiParam({ name: 'id', type: Number })

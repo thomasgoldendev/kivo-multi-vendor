@@ -3,13 +3,9 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { productApi, type ProductSummary } from "@/api/product.api";
-import {
-  subCategoryApi,
-  type SubCategorySummary,
-} from "@/api/sub-category.api";
-import { storeApi, type StoreSummary } from "@/api/store.api";
+import { storeApi, type StoreName } from "@/api/store.api";
 import { productTagApi } from "@/api/product-tag.api";
-import { categoryApi, type CategorySummary } from "@/api/category.api";
+import { categoryApi, type CategoryWithSubs } from "@/api/category.api";
 import type { ProductTag } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -67,9 +63,8 @@ type ProductFormValues = z.infer<typeof productFormSchema>;
 
 export default function ProductsPanel() {
   const [items, setItems] = useState<ProductSummary[]>([]);
-  const [subcategories, setSubcategories] = useState<SubCategorySummary[]>([]);
-  const [categories, setCategories] = useState<CategorySummary[]>([]);
-  const [stores, setStores] = useState<StoreSummary[]>([]);
+  const [categories, setCategories] = useState<CategoryWithSubs[]>([]);
+  const [stores, setStores] = useState<StoreName[]>([]);
   const [allTags, setAllTags] = useState<ProductTag[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -103,18 +98,16 @@ export default function ProductsPanel() {
   const load = async () => {
     setLoading(true);
     try {
-      const [prods, subs, sts, tags, cats] = await Promise.all([
+      const [prods, cats, sts, tags] = await Promise.all([
         productApi.getAll(),
-        subCategoryApi.getAll(),
-        storeApi.getAll(),
+        categoryApi.getNamesAndSubcategories(),
+        storeApi.getNames(),
         productTagApi.getAll(),
-        categoryApi.getAll(),
       ]);
       setItems(prods);
-      setSubcategories(subs);
+      setCategories(cats);
       setStores(sts);
       setAllTags(tags);
-      setCategories(cats);
     } catch (e) {
       console.error(e);
     } finally {
@@ -189,8 +182,9 @@ export default function ProductsPanel() {
   };
 
   const filteredSubcategories = selectedCategoryId
-    ? subcategories.filter((s) => s.categoryId === Number(selectedCategoryId))
-    : subcategories;
+    ? (categories.find((c) => c.id === Number(selectedCategoryId))
+        ?.subcategories ?? [])
+    : [];
 
   const selectedTagIds = watch("tagIds") ?? [];
 

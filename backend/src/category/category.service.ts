@@ -34,9 +34,34 @@ export class CategoryService {
 
   findAll() {
     return this.prismaService.category.findMany({
-      select: { id: true, name: true, createdAt: true },
-      orderBy: { createdAt: 'desc' },
+      include: { subcategories: true },
     });
+  }
+
+  async findAllNamesAndSubcategoriesNames(): Promise<
+    {
+      id: number;
+      name: string;
+      subcategories: { id: number; name: string }[];
+    }[]
+  > {
+    const categories = await this.findAll();
+    return categories.map((category) => ({
+      id: category.id,
+      name: category.name,
+      subcategories: category.subcategories.map((sub) => ({
+        id: sub.id,
+        name: sub.name,
+      })),
+    }));
+  }
+
+  async findAllNames(): Promise<{ id: number; name: string }[]> {
+    const categories = await this.findAll();
+    return categories.map((category) => ({
+      id: category.id,
+      name: category.name,
+    }));
   }
 
   async findOne(id: number): Promise<Category> {
