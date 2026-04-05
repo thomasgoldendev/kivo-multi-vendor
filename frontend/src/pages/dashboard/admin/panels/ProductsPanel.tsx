@@ -477,7 +477,7 @@ export default function ProductsPanel() {
           <TableHeader>
             <TableRow>
               <TableHead>ID</TableHead>
-              <TableHead>Image</TableHead>
+              <TableHead>Images</TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Store</TableHead>
               <TableHead>Price</TableHead>
