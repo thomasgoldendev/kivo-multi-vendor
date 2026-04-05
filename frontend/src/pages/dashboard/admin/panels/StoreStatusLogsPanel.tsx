@@ -30,7 +30,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   AlertDialog,
@@ -43,53 +42,24 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
+import { TablePagination } from "@/components/ui/table-pagination";
 
 // ─────────────────────────────────────────────────────────────
 // CONSTANTS
 // ─────────────────────────────────────────────────────────────
 const STATUSES = ["PENDING", "ACTIVE", "SUSPENDED", "REJECTED"] as const;
-const REASONS = [
-  "VIOLATION_OF_TERMS",
-  "EMAIL_VERIFICATION",
-  "LEGAL_DOCUMENTS",
-  "PAYMENT_ISSUES",
-  "SCAM_SUSPICION",
-  "STORE_ACTIVATION",
-  "OTHER",
-] as const;
 
 // ─────────────────────────────────────────────────────────────
 // ZOD SCHEMA
 // ─────────────────────────────────────────────────────────────
-const storeStatusLogSchema = z.object({
-  title: z.string().min(1, "Title is required"),
+const treatLogSchema = z.object({
   description: z.string().optional(),
-  storeId: z.string().min(1, "Please select a store"),
-  status: z.enum(["PENDING", "ACTIVE", "SUSPENDED", "REJECTED"]),
-  reason: z.string().optional(),
   isResolved: z.boolean().default(false),
 });
 
-type StoreStatusLogFormInput = z.input<typeof storeStatusLogSchema>;
-type StoreStatusLogFormOutput = z.output<typeof storeStatusLogSchema>;
-
-const defaultValues: StoreStatusLogFormInput = {
-  title: "",
-  description: "",
-  storeId: "",
-  status: "PENDING",
-  reason: "",
-  isResolved: false,
-};
+type TreatLogFormValues = z.infer<typeof treatLogSchema>;
 
 // ─────────────────────────────────────────────────────────────
 // COMPONENT
@@ -100,24 +70,23 @@ export default function StoreStatusLogsPanel() {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<StoreStatusLog | null>(null);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
-  const form = useForm<
-    StoreStatusLogFormInput,
-    unknown,
-    StoreStatusLogFormOutput
-  >({
-    resolver: zodResolver(storeStatusLogSchema),
-    defaultValues,
+  const form = useForm<TreatLogFormValues>({
+    resolver: zodResolver(treatLogSchema),
+    defaultValues: { description: "", isResolved: false },
   });
 
-  const load = async () => {
+  const load = async (pageNum = page) => {
     setLoading(true);
     try {
-      const [logs, sts] = await Promise.all([
-        storeStatusLogApi.getAll(),
-        storeApi.getNames(),
+      const [result, sts] = await Promise.all([
+        storeStatusLogApi.getAll(pageNum),
+        stores.length ? Promise.resolve(stores) : storeApi.getNames(),
       ]);
-      setItems(logs);
+      setItems(result.data);
+      setTotalPages(result.meta.totalPages);
       setStores(sts);
     } catch (e) {
       console.error(e);
@@ -127,60 +96,40 @@ export default function StoreStatusLogsPanel() {
   };
 
   useEffect(() => {
-    load();
-  }, []);
+    load(page);
+  }, [page]);
 
   const openCreate = () => {
-    setEditItem(null);
-    form.reset(defaultValues);
-    setDialogOpen(true);
+    // Logs are now created automatically via "Change Status" on StoresPanel
   };
 
   const openTreat = (item: StoreStatusLog) => {
     setEditItem(item);
     form.reset({
-      title: item.title,
       description: item.description ?? "",
-      storeId: String(item.storeId),
-      status: item.status,
-      reason: item.reason ?? "",
       isResolved: item.isResolved,
     });
     setDialogOpen(true);
   };
 
-  const onSubmit = async (values: StoreStatusLogFormOutput) => {
+  const onSubmit = async (values: TreatLogFormValues) => {
+    if (!editItem) return;
     try {
-      const data = {
-        title: values.title.trim(),
+      await storeStatusLogApi.update(editItem.id, {
         description: values.description?.trim() || undefined,
-        storeId: Number(values.storeId),
-        status: values.status,
-        reason: (values.reason || undefined) as
-          | (typeof REASONS)[number]
-          | undefined,
-      };
-
-      if (editItem) {
-        await storeStatusLogApi.update(editItem.id, {
-          ...data,
-          isResolved: values.isResolved,
-        });
-      } else {
-        await storeStatusLogApi.create(data);
-      }
-
+        isResolved: values.isResolved,
+      });
       setDialogOpen(false);
-      form.reset(defaultValues);
-      load();
+      form.reset();
+      load(page);
     } catch (e) {
-      console.error("Status log save failed:", e);
+      console.error("Status log update failed:", e);
     }
   };
 
   const handleDelete = async (id: number) => {
     await storeStatusLogApi.remove(id);
-    load();
+    load(page);
   };
 
   const getStoreName = (id: number) =>
@@ -192,19 +141,11 @@ export default function StoreStatusLogsPanel() {
         <h2 className="text-xl font-semibold">Store Status Logs</h2>
 
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={openCreate}>Add Log</Button>
-          </DialogTrigger>
-
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>
-                {editItem ? "Treat Status Log" : "New Status Log"}
-              </DialogTitle>
+              <DialogTitle>Treat Status Log</DialogTitle>
               <DialogDescription>
-                {editItem
-                  ? "Update the store status log and mark it as resolved if needed."
-                  : "Create a new store status log entry."}
+                Update the description or mark this log as resolved.
               </DialogDescription>
             </DialogHeader>
 
@@ -213,49 +154,28 @@ export default function StoreStatusLogsPanel() {
                 onSubmit={form.handleSubmit(onSubmit)}
                 className="space-y-3"
               >
-                {/* Store */}
-                <FormField
-                  control={form.control}
-                  name="storeId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Store</FormLabel>
-                      <Select
-                        value={field.value}
-                        onValueChange={field.onChange}
-                      >
-                        <FormControl>
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select store" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {stores.map((s) => (
-                            <SelectItem key={s.id} value={String(s.id)}>
-                              {s.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                {/* Title */}
-                <FormField
-                  control={form.control}
-                  name="title"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Title</FormLabel>
-                      <FormControl>
-                        <Input {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {editItem && (
+                  <div className="rounded-md border p-3 space-y-1 text-sm">
+                    <p>
+                      <span className="font-medium">Store:</span>{" "}
+                      {getStoreName(editItem.storeId)}
+                    </p>
+                    <p>
+                      <span className="font-medium">Title:</span>{" "}
+                      {editItem.title}
+                    </p>
+                    <p>
+                      <span className="font-medium">Status:</span>{" "}
+                      {editItem.status}
+                    </p>
+                    {editItem.reason && (
+                      <p>
+                        <span className="font-medium">Reason:</span>{" "}
+                        {editItem.reason.replace(/_/g, " ")}
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {/* Description */}
                 <FormField
@@ -272,96 +192,31 @@ export default function StoreStatusLogsPanel() {
                   )}
                 />
 
-                {/* Status + Reason */}
-                <div className="grid grid-cols-2 gap-3">
-                  <FormField
-                    control={form.control}
-                    name="status"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Status</FormLabel>
-                        <Select
-                          value={field.value}
-                          onValueChange={field.onChange}
-                        >
-                          <FormControl>
-                            <SelectTrigger className="w-full">
-                              <SelectValue />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {STATUSES.map((s) => (
-                              <SelectItem key={s} value={s}>
-                                {s}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="reason"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Reason (optional)</FormLabel>
-                        <Select
-                          value={field.value ?? ""}
-                          onValueChange={field.onChange}
-                        >
-                          <FormControl>
-                            <SelectTrigger className="w-full">
-                              <SelectValue placeholder="None" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {REASONS.map((r) => (
-                              <SelectItem key={r} value={r}>
-                                {r.replace(/_/g, " ")}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                {/* isResolved — edit only */}
-                {editItem && (
-                  <FormField
-                    control={form.control}
-                    name="isResolved"
-                    render={({ field }) => (
-                      <FormItem>
-                        <div className="flex items-center gap-2 rounded-md border p-3">
-                          <Checkbox
-                            checked={field.value}
-                            onCheckedChange={(checked) =>
-                              field.onChange(Boolean(checked))
-                            }
-                          />
-                          <FormLabel className="cursor-pointer">
-                            Resolved
-                          </FormLabel>
-                        </div>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                )}
+                {/* isResolved */}
+                <FormField
+                  control={form.control}
+                  name="isResolved"
+                  render={({ field }) => (
+                    <FormItem>
+                      <div className="flex items-center gap-2 rounded-md border p-3">
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={(checked) =>
+                            field.onChange(Boolean(checked))
+                          }
+                        />
+                        <FormLabel className="cursor-pointer">
+                          Resolved
+                        </FormLabel>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
                 <DialogFooter>
                   <Button type="submit" disabled={form.formState.isSubmitting}>
-                    {form.formState.isSubmitting
-                      ? "Saving..."
-                      : editItem
-                        ? "Save"
-                        : "Create"}
+                    {form.formState.isSubmitting ? "Saving..." : "Save"}
                   </Button>
                 </DialogFooter>
               </form>
@@ -455,6 +310,11 @@ export default function StoreStatusLogsPanel() {
           </TableBody>
         </Table>
       )}
+      <TablePagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

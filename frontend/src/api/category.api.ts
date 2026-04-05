@@ -1,5 +1,5 @@
 import { api } from "@/lib/axios";
-import type { Category } from "@/types";
+import type { Category, PaginatedResult } from "@/types";
 
 export type CategorySummary = Pick<Category, "id" | "name" | "createdAt">;
 export type CategoryName = Pick<Category, "id" | "name">;
@@ -10,7 +10,12 @@ export type CategoryWithSubs = {
 };
 
 export const categoryApi = {
-  getAll: () => api.get<CategorySummary[]>("/category").then((r) => r.data),
+  getAll: (page = 1, limit = 10) =>
+    api
+      .get<PaginatedResult<CategorySummary>>("/category", {
+        params: { page, limit },
+      })
+      .then((r) => r.data),
   getNames: () =>
     api.get<CategoryName[]>("/category/category-names").then((r) => r.data),
   getNamesAndSubcategories: () =>

@@ -20,6 +20,18 @@ export type StoreStatusReason =
   | "STORE_ACTIVATION"
   | "OTHER";
 
+// ─── Pagination ───────────────────────────────────────────────────────────────
+
+export type PaginatedResult<T> = {
+  data: T[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+};
+
 // ─── Models ───────────────────────────────────────────────────────────────────
 
 export interface User {

@@ -3,6 +3,8 @@ import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { Product } from 'src/generated/prisma/client';
+import { PaginationDto } from 'src/common/dto/pagination.dto';
+import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
 
 @Injectable()
 export class ProductService {
@@ -46,6 +48,39 @@ export class ProductService {
         tags: { select: { id: true, name: true } },
       },
     });
+  }
+
+  async findAllPaginated({
+    page = 1,
+    limit = 10,
+  }: PaginationDto): Promise<PaginatedResult<any>> {
+    const skip = (page - 1) * limit;
+    const select = {
+      id: true,
+      name: true,
+      description: true,
+      price: true,
+      displayPrice: true,
+      stock: true,
+      status: true,
+      storeId: true,
+      subcategoryId: true,
+      store: { select: { id: true, name: true } },
+      tags: { select: { id: true, name: true } },
+    };
+    const [data, total] = await Promise.all([
+      this.prismaService.product.findMany({
+        select,
+        skip,
+        take: limit,
+        orderBy: { id: 'desc' },
+      }),
+      this.prismaService.product.count(),
+    ]);
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
 
   async findOne(id: number): Promise<Product> {

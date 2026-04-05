@@ -6,11 +6,13 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { StoreStatusLogService } from './store-status-log.service';
 import { CreateStoreStatusLogDto } from './dto/create-store-status-log.dto';
 import { UpdateStoreStatusLogDto } from './dto/update-store-status-log.dto';
+import { PaginationDto } from 'src/common/dto/pagination.dto';
 
 @ApiTags('Store Status Logs')
 @Controller('store-status-log')
@@ -25,8 +27,8 @@ export class StoreStatusLogController {
 
   @Get()
   @ApiOperation({ summary: 'Get all store status logs' })
-  findAll() {
-    return this.storeStatusLogService.findAll();
+  findAll(@Query() pagination: PaginationDto) {
+    return this.storeStatusLogService.findAllPaginated(pagination);
   }
 
   @Get(':id')

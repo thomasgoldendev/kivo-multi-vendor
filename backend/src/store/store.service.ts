@@ -7,7 +7,9 @@ import { CreateStoreDto } from './dto/create-store.dto';
 import { UpdateStoreDto } from './dto/update-store.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { Store } from 'src/generated/prisma/client';
-import { StoreStatusReason } from 'src/generated/prisma/enums';
+import { StoreStatus, StoreStatusReason } from 'src/generated/prisma/enums';
+import { PaginationDto } from 'src/common/dto/pagination.dto';
+import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
 
 @Injectable()
 export class StoreService {
@@ -24,7 +26,10 @@ export class StoreService {
 
     const store = await this.prismaService.$transaction(async (tx) => {
       const createdStore = await tx.store.create({
-        data: createStoreDto,
+        data: {
+          ...createStoreDto,
+          currentStatus: 'PENDING',
+        },
       });
 
       await tx.storeStatusLog.create({
@@ -52,6 +57,40 @@ export class StoreService {
     return store;
   }
 
+  async changeStatus(
+    id: number,
+    data: {
+      status: StoreStatus;
+      reason?: StoreStatusReason;
+      title: string;
+      description?: string;
+    },
+  ) {
+    await this.findOne(id);
+
+    return this.prismaService.$transaction(async (tx) => {
+      await tx.store.update({
+        where: { id },
+        data: { currentStatus: data.status },
+      });
+
+      await tx.storeStatusLog.create({
+        data: {
+          storeId: id,
+          status: data.status,
+          reason: data.reason,
+          title: data.title,
+          description: data.description,
+        },
+      });
+
+      return tx.store.findUnique({
+        where: { id },
+        include: { statusLogs: true },
+      });
+    });
+  }
+
   findAllNames(): Promise<{ id: number; name: string }[]> {
     return this.prismaService.store.findMany({
       select: { id: true, name: true },
@@ -66,6 +105,7 @@ export class StoreService {
         description: true,
         logoUrl: true,
         userId: true,
+        currentStatus: true,
         createdAt: true,
         statusLogs: {
           select: {
@@ -82,6 +122,48 @@ export class StoreService {
         },
       },
     });
+  }
+
+  async findAllPaginated({
+    page = 1,
+    limit = 10,
+  }: PaginationDto): Promise<PaginatedResult<any>> {
+    const skip = (page - 1) * limit;
+    const select = {
+      id: true,
+      name: true,
+      description: true,
+      logoUrl: true,
+      userId: true,
+      currentStatus: true,
+      createdAt: true,
+      statusLogs: {
+        select: {
+          id: true,
+          status: true,
+          reason: true,
+          title: true,
+          description: true,
+          isResolved: true,
+          resolvedAt: true,
+          createdAt: true,
+          storeId: true,
+        },
+      },
+    };
+    const [data, total] = await Promise.all([
+      this.prismaService.store.findMany({
+        select,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prismaService.store.count(),
+    ]);
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
 
   async findOne(id: number): Promise<Store> {

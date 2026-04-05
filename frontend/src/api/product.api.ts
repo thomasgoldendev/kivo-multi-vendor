@@ -1,5 +1,5 @@
 import { api } from "@/lib/axios";
-import type { Product, ProductStatus } from "@/types";
+import type { Product, ProductStatus, PaginatedResult } from "@/types";
 
 export type ProductSummary = {
   id: number;
@@ -16,7 +16,12 @@ export type ProductSummary = {
 };
 
 export const productApi = {
-  getAll: () => api.get<ProductSummary[]>("/product").then((r) => r.data),
+  getAll: (page = 1, limit = 10) =>
+    api
+      .get<PaginatedResult<ProductSummary>>("/product", {
+        params: { page, limit },
+      })
+      .then((r) => r.data),
   getById: (id: number) =>
     api.get<Product>(`/product/${id}`).then((r) => r.data),
   create: (

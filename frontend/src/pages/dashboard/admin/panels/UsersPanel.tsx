@@ -42,6 +42,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { TablePagination } from "@/components/ui/table-pagination";
 
 const ROLES = ["CUSTOMER", "SELLER", "ADMIN"] as const;
 
@@ -65,6 +66,8 @@ export default function UsersPanel() {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<UserDisplay | null>(null);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const defaultValues: UserFormValues = {
     name: "",
@@ -83,10 +86,12 @@ export default function UsersPanel() {
     defaultValues,
   });
 
-  const load = async () => {
+  const load = async (pageNum = page) => {
     setLoading(true);
     try {
-      setItems(await userApi.getDisplay());
+      const result = await userApi.getDisplay(pageNum);
+      setItems(result.data);
+      setTotalPages(result.meta.totalPages);
     } catch (e) {
       console.error(e);
     } finally {
@@ -95,8 +100,8 @@ export default function UsersPanel() {
   };
 
   useEffect(() => {
-    load();
-  }, []);
+    load(page);
+  }, [page]);
 
   const openEdit = (item: UserDisplay) => {
     setEditItem(item);
@@ -121,12 +126,12 @@ export default function UsersPanel() {
 
     setDialogOpen(false);
     reset(defaultValues);
-    load();
+    load(page);
   };
 
   const handleDelete = async (id: string) => {
     await userApi.remove(id);
-    load();
+    load(page);
   };
 
   return (
@@ -262,6 +267,11 @@ export default function UsersPanel() {
           </TableBody>
         </Table>
       )}
+      <TablePagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

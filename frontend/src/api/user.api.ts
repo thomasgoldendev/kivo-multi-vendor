@@ -1,5 +1,5 @@
 import { api } from "@/lib/axios";
-import type { User } from "@/types";
+import type { User, PaginatedResult } from "@/types";
 
 export type UserEmail = { id: string; name: string; email: string };
 export type UserDisplay = {
@@ -13,7 +13,12 @@ export type UserDisplay = {
 
 export const userApi = {
   getAll: () => api.get<User[]>("/user").then((r) => r.data),
-  getDisplay: () => api.get<UserDisplay[]>("/user/display").then((r) => r.data),
+  getDisplay: (page = 1, limit = 10) =>
+    api
+      .get<PaginatedResult<UserDisplay>>("/user/display", {
+        params: { page, limit },
+      })
+      .then((r) => r.data),
   getWithEmails: () =>
     api.get<UserEmail[]>("/user/users-with-emails").then((r) => r.data),
   getById: (id: string) => api.get<User>(`/user/${id}`).then((r) => r.data),

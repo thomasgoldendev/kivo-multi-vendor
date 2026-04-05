@@ -1,5 +1,5 @@
 import { api } from "@/lib/axios";
-import type { SubCategory } from "@/types";
+import type { SubCategory, PaginatedResult } from "@/types";
 
 export type SubCategorySummary = {
   id: number;
@@ -10,8 +10,12 @@ export type SubCategorySummary = {
 };
 
 export const subCategoryApi = {
-  getAll: () =>
-    api.get<SubCategorySummary[]>("/sub-category").then((r) => r.data),
+  getAll: (page = 1, limit = 10) =>
+    api
+      .get<PaginatedResult<SubCategorySummary>>("/sub-category", {
+        params: { page, limit },
+      })
+      .then((r) => r.data),
   getById: (id: number) =>
     api.get<SubCategory>(`/sub-category/${id}`).then((r) => r.data),
   create: (data: Pick<SubCategory, "name" | "categoryId">) =>

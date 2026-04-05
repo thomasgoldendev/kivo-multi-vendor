@@ -6,11 +6,13 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { PaginationDto } from 'src/common/dto/pagination.dto';
 
 @ApiTags('Products')
 @Controller('product')
@@ -29,11 +31,10 @@ export class ProductController {
   @Get()
   @ApiOperation({
     summary: 'Get all products',
-    description:
-      'Returns all products with subcategory, images, tags, and thumbnail',
+    description: 'Returns paginated products',
   })
-  findAll() {
-    return this.productService.findAll();
+  findAll(@Query() pagination: PaginationDto) {
+    return this.productService.findAllPaginated(pagination);
   }
 
   @Get(':id')

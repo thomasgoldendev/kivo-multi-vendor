@@ -1,5 +1,10 @@
 import { api } from "@/lib/axios";
-import type { Store, StoreStatus, StoreStatusReason } from "@/types";
+import type {
+  Store,
+  StoreStatus,
+  StoreStatusReason,
+  PaginatedResult,
+} from "@/types";
 
 export type StoreSummary = {
   id: number;
@@ -7,6 +12,7 @@ export type StoreSummary = {
   description: string;
   logoUrl?: string | null;
   userId: string;
+  currentStatus: StoreStatus;
   createdAt: string;
   statusLogs: {
     id: number;
@@ -24,7 +30,10 @@ export type StoreSummary = {
 export type StoreName = { id: number; name: string };
 
 export const storeApi = {
-  getAll: () => api.get<StoreSummary[]>("/store").then((r) => r.data),
+  getAll: (page = 1, limit = 10) =>
+    api
+      .get<PaginatedResult<StoreSummary>>("/store", { params: { page, limit } })
+      .then((r) => r.data),
   getNames: () =>
     api.get<StoreName[]>("/store/store-names").then((r) => r.data),
   getById: (id: number) => api.get<Store>(`/store/${id}`).then((r) => r.data),
@@ -39,5 +48,14 @@ export const storeApi = {
       Pick<Store, "name" | "description" | "logoUrl"> & { userId: string }
     >,
   ) => api.patch<Store>(`/store/${id}`, data).then((r) => r.data),
+  changeStatus: (
+    id: number,
+    data: {
+      status: StoreStatus;
+      reason?: StoreStatusReason;
+      title: string;
+      description?: string;
+    },
+  ) => api.patch(`/store/${id}/status`, data).then((r) => r.data),
   remove: (id: number) => api.delete<Store>(`/store/${id}`).then((r) => r.data),
 };

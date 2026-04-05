@@ -6,11 +6,13 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { CategoryService } from './category.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
+import { PaginationDto } from 'src/common/dto/pagination.dto';
 
 @ApiTags('Categories')
 @Controller('category')
@@ -29,10 +31,10 @@ export class CategoryController {
   @Get()
   @ApiOperation({
     summary: 'Get all categories',
-    description: 'Returns categories',
+    description: 'Returns paginated categories',
   })
-  findAll() {
-    return this.categoryService.findAll();
+  findAll(@Query() pagination: PaginationDto) {
+    return this.categoryService.findAllPaginated(pagination);
   }
 
   @Get('category-names')

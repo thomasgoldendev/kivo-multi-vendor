@@ -1,7 +1,16 @@
-import { Controller, Get, Patch, Param, Delete, Body } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Patch,
+  Param,
+  Delete,
+  Body,
+  Query,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { UserService } from './user.service';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { PaginationDto } from 'src/common/dto/pagination.dto';
 
 @ApiTags('Users')
 @Controller('user')
@@ -24,10 +33,10 @@ export class UserController {
   @ApiOperation({
     summary: 'Get all users for display',
     description:
-      'Returns id, name, email, role and createdAt for each user without related stores and orders',
+      'Returns paginated id, name, email, role and createdAt for each user without related stores and orders',
   })
-  findAllDisplay() {
-    return this.userService.findAllDisplay();
+  findAllDisplay(@Query() pagination: PaginationDto) {
+    return this.userService.findAllDisplayPaginated(pagination);
   }
 
   @Get(':id')

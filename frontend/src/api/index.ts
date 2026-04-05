@@ -1,3 +1,5 @@
+export type { PaginatedResult } from "@/types";
+
 export * from "./user.api";
 export * from "./store.api";
 export * from "./category.api";

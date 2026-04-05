@@ -45,6 +45,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { TablePagination } from "@/components/ui/table-pagination";
 
 const subCategoryFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -59,6 +60,8 @@ export default function SubCategoriesPanel() {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<SubCategorySummary | null>(null);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const defaultValues: SubCategoryFormValues = {
     name: "",
@@ -75,14 +78,17 @@ export default function SubCategoriesPanel() {
     defaultValues,
   });
 
-  const load = async () => {
+  const load = async (pageNum = page) => {
     setLoading(true);
     try {
-      const [subs, cats] = await Promise.all([
-        subCategoryApi.getAll(),
-        categoryApi.getNames(),
+      const [result, cats] = await Promise.all([
+        subCategoryApi.getAll(pageNum),
+        categories.length
+          ? Promise.resolve(categories)
+          : categoryApi.getNames(),
       ]);
-      setItems(subs);
+      setItems(result.data);
+      setTotalPages(result.meta.totalPages);
       setCategories(cats);
     } catch (e) {
       console.error(e);
@@ -92,8 +98,8 @@ export default function SubCategoriesPanel() {
   };
 
   useEffect(() => {
-    load();
-  }, []);
+    load(page);
+  }, [page]);
 
   const openCreate = () => {
     setEditItem(null);
@@ -127,12 +133,12 @@ export default function SubCategoriesPanel() {
 
     setDialogOpen(false);
     reset(defaultValues);
-    load();
+    load(page);
   };
 
   const handleDelete = async (id: number) => {
     await subCategoryApi.remove(id);
-    load();
+    load(page);
   };
 
   const getCategoryName = (id: number) =>
@@ -268,6 +274,11 @@ export default function SubCategoriesPanel() {
           </TableBody>
         </Table>
       )}
+      <TablePagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

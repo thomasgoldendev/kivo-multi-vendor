@@ -6,11 +6,14 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { StoreService } from './store.service';
 import { CreateStoreDto } from './dto/create-store.dto';
 import { UpdateStoreDto } from './dto/update-store.dto';
+import { ChangeStoreStatusDto } from './dto/change-store-status.dto';
+import { PaginationDto } from 'src/common/dto/pagination.dto';
 
 @ApiTags('Stores')
 @Controller('store')
@@ -25,8 +28,8 @@ export class StoreController {
 
   @Get()
   @ApiOperation({ summary: 'Get all stores' })
-  findAll() {
-    return this.storeService.findAll();
+  findAll(@Query() pagination: PaginationDto) {
+    return this.storeService.findAllPaginated(pagination);
   }
 
   @Get('store-names')
@@ -50,6 +53,16 @@ export class StoreController {
   @ApiParam({ name: 'id', type: Number })
   update(@Param('id') id: string, @Body() updateStoreDto: UpdateStoreDto) {
     return this.storeService.update(+id, updateStoreDto);
+  }
+
+  @Patch(':id/status')
+  @ApiOperation({ summary: 'Change store status' })
+  @ApiParam({ name: 'id', type: Number })
+  changeStatus(
+    @Param('id') id: string,
+    @Body() changeStoreStatusDto: ChangeStoreStatusDto,
+  ) {
+    return this.storeService.changeStatus(+id, changeStoreStatusDto);
   }
 
   @Delete(':id')

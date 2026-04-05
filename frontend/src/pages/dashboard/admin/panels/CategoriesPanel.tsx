@@ -34,6 +34,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { TablePagination } from "@/components/ui/table-pagination";
 
 const categoryFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -46,6 +47,8 @@ export default function CategoriesPanel() {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<CategorySummary | null>(null);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const defaultValues: CategoryFormValues = {
     name: "",
@@ -60,10 +63,12 @@ export default function CategoriesPanel() {
     defaultValues,
   });
 
-  const load = async () => {
+  const load = async (pageNum = page) => {
     setLoading(true);
     try {
-      setItems(await categoryApi.getAll());
+      const result = await categoryApi.getAll(pageNum);
+      setItems(result.data);
+      setTotalPages(result.meta.totalPages);
     } catch (e) {
       console.error(e);
     } finally {
@@ -72,8 +77,8 @@ export default function CategoriesPanel() {
   };
 
   useEffect(() => {
-    load();
-  }, []);
+    load(page);
+  }, [page]);
 
   const openCreate = () => {
     setEditItem(null);
@@ -96,12 +101,12 @@ export default function CategoriesPanel() {
     }
     setDialogOpen(false);
     reset(defaultValues);
-    load();
+    load(page);
   };
 
   const handleDelete = async (id: number) => {
     await categoryApi.remove(id);
-    load();
+    load(page);
   };
 
   return (
@@ -207,6 +212,11 @@ export default function CategoriesPanel() {
           </TableBody>
         </Table>
       )}
+      <TablePagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

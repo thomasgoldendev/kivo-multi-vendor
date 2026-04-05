@@ -1,9 +1,18 @@
 import { api } from "@/lib/axios";
-import type { StoreStatusLog, StoreStatus, StoreStatusReason } from "@/types";
+import type {
+  StoreStatusLog,
+  StoreStatus,
+  StoreStatusReason,
+  PaginatedResult,
+} from "@/types";
 
 export const storeStatusLogApi = {
-  getAll: () =>
-    api.get<StoreStatusLog[]>("/store-status-log").then((r) => r.data),
+  getAll: (page = 1, limit = 10) =>
+    api
+      .get<PaginatedResult<StoreStatusLog>>("/store-status-log", {
+        params: { page, limit },
+      })
+      .then((r) => r.data),
   getById: (id: number) =>
     api.get<StoreStatusLog>(`/store-status-log/${id}`).then((r) => r.data),
   create: (

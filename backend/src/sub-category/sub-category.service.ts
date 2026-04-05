@@ -7,6 +7,8 @@ import { CreateSubCategoryDto } from './dto/create-sub-category.dto';
 import { UpdateSubCategoryDto } from './dto/update-sub-category.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { Subcategory } from 'src/generated/prisma/client';
+import { PaginationDto } from 'src/common/dto/pagination.dto';
+import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
 
 @Injectable()
 export class SubCategoryService {
@@ -48,6 +50,33 @@ export class SubCategoryService {
       },
       orderBy: { createdAt: 'desc' },
     });
+  }
+
+  async findAllPaginated({
+    page = 1,
+    limit = 10,
+  }: PaginationDto): Promise<PaginatedResult<any>> {
+    const skip = (page - 1) * limit;
+    const select = {
+      id: true,
+      name: true,
+      categoryId: true,
+      createdAt: true,
+      category: { select: { id: true, name: true } },
+    };
+    const [data, total] = await Promise.all([
+      this.prismaService.subcategory.findMany({
+        select,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prismaService.subcategory.count(),
+    ]);
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
 
   async findAllNames(): Promise<{ id: number; name: string }[]> {

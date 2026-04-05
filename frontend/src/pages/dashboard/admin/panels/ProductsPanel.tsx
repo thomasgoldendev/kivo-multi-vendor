@@ -27,6 +27,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { TablePagination } from "@/components/ui/table-pagination";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -70,6 +71,8 @@ export default function ProductsPanel() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<ProductSummary | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const defaultValues: ProductFormValues = {
     name: "",
@@ -95,19 +98,24 @@ export default function ProductsPanel() {
     defaultValues,
   });
 
-  const load = async () => {
+  const load = async (pageNum = page) => {
     setLoading(true);
     try {
-      const [prods, cats, sts, tags] = await Promise.all([
-        productApi.getAll(),
-        categoryApi.getNamesAndSubcategories(),
-        storeApi.getNames(),
-        productTagApi.getAll(),
+      const [result, cats, sts, tagsResult] = await Promise.all([
+        productApi.getAll(pageNum),
+        categories.length
+          ? Promise.resolve(categories)
+          : categoryApi.getNamesAndSubcategories(),
+        stores.length ? Promise.resolve(stores) : storeApi.getNames(),
+        allTags.length
+          ? Promise.resolve({ data: allTags })
+          : productTagApi.getAll(1, 100),
       ]);
-      setItems(prods);
+      setItems(result.data);
+      setTotalPages(result.meta.totalPages);
       setCategories(cats);
       setStores(sts);
-      setAllTags(tags);
+      setAllTags(tagsResult.data);
     } catch (e) {
       console.error(e);
     } finally {
@@ -116,8 +124,8 @@ export default function ProductsPanel() {
   };
 
   useEffect(() => {
-    load();
-  }, []);
+    load(page);
+  }, [page]);
 
   const openCreate = () => {
     setEditItem(null);
@@ -170,7 +178,7 @@ export default function ProductsPanel() {
       }
       setDialogOpen(false);
       reset(defaultValues);
-      load();
+      load(page);
     } catch (e) {
       console.error("Product save failed:", e);
     }
@@ -178,7 +186,7 @@ export default function ProductsPanel() {
 
   const handleDelete = async (id: number) => {
     await productApi.remove(id);
-    load();
+    load(page);
   };
 
   const filteredSubcategories = selectedCategoryId
@@ -464,6 +472,11 @@ export default function ProductsPanel() {
           </TableBody>
         </Table>
       )}
+      <TablePagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

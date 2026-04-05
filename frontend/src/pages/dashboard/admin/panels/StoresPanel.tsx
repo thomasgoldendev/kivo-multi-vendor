@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { storeApi, type StoreSummary } from "@/api/store.api";
 import { userApi, type UserEmail } from "@/api/user.api";
-import type { StoreStatus } from "@/types";
+import type { StoreStatus, StoreStatusReason } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,6 +44,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { TablePagination } from "@/components/ui/table-pagination";
+
+const STATUSES = ["PENDING", "ACTIVE", "SUSPENDED", "REJECTED"] as const;
+const REASONS = [
+  "VIOLATION_OF_TERMS",
+  "EMAIL_VERIFICATION",
+  "LEGAL_DOCUMENTS",
+  "PAYMENT_ISSUES",
+  "SCAM_SUSPICION",
+  "STORE_ACTIVATION",
+  "OTHER",
+] as const;
 
 const statusVariant: Record<
   StoreStatus,
@@ -55,8 +67,6 @@ const statusVariant: Record<
   REJECTED: "destructive",
 };
 
-const FALLBACK_STATUS: StoreStatus = "PENDING";
-
 const storeFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
   description: z.string().min(1, "Description is required"),
@@ -66,6 +76,15 @@ const storeFormSchema = z.object({
 
 type StoreFormValues = z.infer<typeof storeFormSchema>;
 
+const changeStatusSchema = z.object({
+  status: z.enum(STATUSES),
+  reason: z.string().optional(),
+  title: z.string().min(1, "Title is required"),
+  description: z.string().optional(),
+});
+
+type ChangeStatusValues = z.infer<typeof changeStatusSchema>;
+
 export default function StoresPanel() {
   const [items, setItems] = useState<StoreSummary[]>([]);
   const [users, setUsers] = useState<UserEmail[]>([]);
@@ -73,6 +92,9 @@ export default function StoresPanel() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<StoreSummary | null>(null);
   const [historyStore, setHistoryStore] = useState<StoreSummary | null>(null);
+  const [statusStore, setStatusStore] = useState<StoreSummary | null>(null);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const defaultValues: StoreFormValues = {
     name: "",
@@ -91,14 +113,25 @@ export default function StoresPanel() {
     defaultValues,
   });
 
-  const load = async () => {
+  const statusForm = useForm<ChangeStatusValues>({
+    resolver: zodResolver(changeStatusSchema),
+    defaultValues: {
+      status: "PENDING",
+      reason: "",
+      title: "",
+      description: "",
+    },
+  });
+
+  const load = async (pageNum = page) => {
     setLoading(true);
     try {
-      const [stores, allUsers] = await Promise.all([
-        storeApi.getAll(),
-        userApi.getWithEmails(),
+      const [result, allUsers] = await Promise.all([
+        storeApi.getAll(pageNum),
+        users.length ? Promise.resolve(users) : userApi.getWithEmails(),
       ]);
-      setItems(stores);
+      setItems(result.data);
+      setTotalPages(result.meta.totalPages);
       setUsers(allUsers);
     } catch (e) {
       console.error(e);
@@ -108,8 +141,8 @@ export default function StoresPanel() {
   };
 
   useEffect(() => {
-    load();
-  }, []);
+    load(page);
+  }, [page]);
 
   const openCreate = () => {
     setEditItem(null);
@@ -146,12 +179,35 @@ export default function StoresPanel() {
 
     setDialogOpen(false);
     reset(defaultValues);
-    load();
+    load(page);
   };
 
   const handleDelete = async (id: number) => {
     await storeApi.remove(id);
-    load();
+    load(page);
+  };
+
+  const openChangeStatus = (item: StoreSummary) => {
+    setStatusStore(item);
+    statusForm.reset({
+      status: item.currentStatus,
+      reason: "",
+      title: "",
+      description: "",
+    });
+  };
+
+  const submitChangeStatus = async (values: ChangeStatusValues) => {
+    if (!statusStore) return;
+    await storeApi.changeStatus(statusStore.id, {
+      status: values.status as StoreStatus,
+      reason: (values.reason || undefined) as StoreStatusReason | undefined,
+      title: values.title.trim(),
+      description: values.description?.trim() || undefined,
+    });
+    setStatusStore(null);
+    statusForm.reset();
+    load(page);
   };
 
   const getSortedLogs = (store: StoreSummary) => {
@@ -160,11 +216,6 @@ export default function StoresPanel() {
         new Date(right.createdAt).getTime() -
         new Date(left.createdAt).getTime(),
     );
-  };
-
-  const getDisplayStatus = (store: StoreSummary): StoreStatus => {
-    const latestStatus = getSortedLogs(store)[0]?.status;
-    return latestStatus ?? FALLBACK_STATUS;
   };
 
   return (
@@ -197,12 +248,6 @@ export default function StoresPanel() {
                 <div className="space-y-1">
                   <Label>Logo URL (optional)</Label>
                   <Input {...register("logoUrl")} placeholder="https://..." />
-                </div>
-                <div className="space-y-1">
-                  <Label>Status</Label>
-                  <p className="text-sm text-muted-foreground">
-                    Derived from latest status log.
-                  </p>
                 </div>
                 <div className="space-y-1">
                   <Label>Owner</Label>
@@ -256,7 +301,7 @@ export default function StoresPanel() {
               Full history of status log entries for the selected store.
             </DialogDescription>
           </DialogHeader>
-          <div className="max-h-[28rem] space-y-3 overflow-y-auto pr-1">
+          <div className="max-h-112 space-y-3 overflow-y-auto pr-1">
             {historyStore && getSortedLogs(historyStore).length > 0 ? (
               getSortedLogs(historyStore).map((log) => (
                 <div key={log.id} className="rounded-lg border p-4">
@@ -302,6 +347,85 @@ export default function StoresPanel() {
         </DialogContent>
       </Dialog>
 
+      {/* Change Status Dialog */}
+      <Dialog
+        open={Boolean(statusStore)}
+        onOpenChange={(open) => {
+          if (!open) setStatusStore(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Change Status — {statusStore?.name}</DialogTitle>
+            <DialogDescription>
+              Update the store status. This will update the store and create a
+              log entry.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={statusForm.handleSubmit(submitChangeStatus)}
+            className="space-y-3"
+          >
+            <div className="space-y-1">
+              <Label>New Status</Label>
+              <Controller
+                control={statusForm.control}
+                name="status"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {STATUSES.map((s) => (
+                        <SelectItem key={s} value={s}>
+                          {s}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label>Reason (optional)</Label>
+              <Controller
+                control={statusForm.control}
+                name="reason"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select reason" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {REASONS.map((r) => (
+                        <SelectItem key={r} value={r}>
+                          {r.replace(/_/g, " ")}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label>Title</Label>
+              <Input
+                {...statusForm.register("title")}
+                placeholder="e.g. Store approved"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label>Description (optional)</Label>
+              <Input {...statusForm.register("description")} />
+            </div>
+            <DialogFooter>
+              <Button type="submit">Change Status</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
       {loading ? (
         <p className="text-sm text-muted-foreground">Loading...</p>
       ) : (
@@ -319,68 +443,67 @@ export default function StoresPanel() {
           <TableBody>
             {items.map((item) => (
               <TableRow key={item.id}>
-                {(() => {
-                  const displayStatus = getDisplayStatus(item);
-
-                  return (
-                    <>
-                      <TableCell>{item.id}</TableCell>
-                      <TableCell>
-                        <button
-                          type="button"
-                          className="text-left font-medium underline-offset-4 hover:underline"
-                          onClick={() => setHistoryStore(item)}
+                <TableCell>{item.id}</TableCell>
+                <TableCell>
+                  <button
+                    type="button"
+                    className="text-left font-medium underline-offset-4 hover:underline"
+                    onClick={() => setHistoryStore(item)}
+                  >
+                    {item.name}
+                  </button>
+                </TableCell>
+                <TableCell>
+                  <Badge variant={statusVariant[item.currentStatus]}>
+                    {item.currentStatus}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-xs text-muted-foreground">
+                  {users.find((u) => u.id === item.userId)?.name ?? "Unknown"} (
+                  {users.find((u) => u.id === item.userId)?.email ?? "Unknown"})
+                </TableCell>
+                <TableCell>
+                  {new Date(item.createdAt).toLocaleDateString()}
+                </TableCell>
+                <TableCell className="text-right space-x-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => openChangeStatus(item)}
+                  >
+                    Status
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => openEdit(item)}
+                  >
+                    Edit
+                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="destructive" size="sm">
+                        Delete
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete store?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This will permanently delete "{item.name}".
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={() => handleDelete(item.id)}
                         >
-                          {item.name}
-                        </button>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={statusVariant[displayStatus]}>
-                          {displayStatus}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
-                        {users.find((u) => u.id === item.userId)?.name ??
-                          "Unknown"}
-                      </TableCell>
-                      <TableCell>
-                        {new Date(item.createdAt).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell className="text-right space-x-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => openEdit(item)}
-                        >
-                          Edit
-                        </Button>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button variant="destructive" size="sm">
-                              Delete
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Delete store?</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                This will permanently delete "{item.name}".
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction
-                                onClick={() => handleDelete(item.id)}
-                              >
-                                Delete
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      </TableCell>
-                    </>
-                  );
-                })()}
+                          Delete
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </TableCell>
               </TableRow>
             ))}
             {items.length === 0 && (
@@ -396,6 +519,11 @@ export default function StoresPanel() {
           </TableBody>
         </Table>
       )}
+      <TablePagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

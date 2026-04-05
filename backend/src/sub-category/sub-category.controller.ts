@@ -6,11 +6,13 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { SubCategoryService } from './sub-category.service';
 import { CreateSubCategoryDto } from './dto/create-sub-category.dto';
 import { UpdateSubCategoryDto } from './dto/update-sub-category.dto';
+import { PaginationDto } from 'src/common/dto/pagination.dto';
 
 @ApiTags('Subcategories')
 @Controller('sub-category')
@@ -30,11 +32,10 @@ export class SubCategoryController {
   @Get()
   @ApiOperation({
     summary: 'Get all subcategories',
-    description:
-      'Returns id, name, categoryId, category and createdAt for each subcategory',
+    description: 'Returns paginated subcategories',
   })
-  findAll() {
-    return this.subCategoryService.findAll();
+  findAll(@Query() pagination: PaginationDto) {
+    return this.subCategoryService.findAllPaginated(pagination);
   }
 
   @Get('subcategory-names')

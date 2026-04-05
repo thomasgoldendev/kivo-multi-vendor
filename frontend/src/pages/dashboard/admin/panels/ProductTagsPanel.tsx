@@ -35,6 +35,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { TablePagination } from "@/components/ui/table-pagination";
 
 const productTagFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -47,6 +48,8 @@ export default function ProductTagsPanel() {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<ProductTag | null>(null);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const defaultValues: ProductTagFormValues = {
     name: "",
@@ -61,10 +64,12 @@ export default function ProductTagsPanel() {
     defaultValues,
   });
 
-  const load = async () => {
+  const load = async (pageNum = page) => {
     setLoading(true);
     try {
-      setItems(await productTagApi.getAll());
+      const result = await productTagApi.getAll(pageNum);
+      setItems(result.data);
+      setTotalPages(result.meta.totalPages);
     } catch (e) {
       console.error(e);
     } finally {
@@ -73,8 +78,8 @@ export default function ProductTagsPanel() {
   };
 
   useEffect(() => {
-    load();
-  }, []);
+    load(page);
+  }, [page]);
 
   const openCreate = () => {
     setEditItem(null);
@@ -97,12 +102,12 @@ export default function ProductTagsPanel() {
     }
     setDialogOpen(false);
     reset(defaultValues);
-    load();
+    load(page);
   };
 
   const handleDelete = async (id: number) => {
     await productTagApi.remove(id);
-    load();
+    load(page);
   };
 
   return (
@@ -202,6 +207,11 @@ export default function ProductTagsPanel() {
           </TableBody>
         </Table>
       )}
+      <TablePagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
     </div>
   );
 }
