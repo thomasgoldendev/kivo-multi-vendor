@@ -58,4 +58,13 @@ export const storeApi = {
     },
   ) => api.patch(`/store/${id}/status`, data).then((r) => r.data),
   remove: (id: number) => api.delete<Store>(`/store/${id}`).then((r) => r.data),
+  uploadLogo: (id: number, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return api
+      .post(`/store/${id}/logo`, form, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+      .then((r) => r.data);
+  },
 };

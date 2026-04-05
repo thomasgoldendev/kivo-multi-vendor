@@ -13,6 +13,8 @@ export type ProductSummary = {
   subcategoryId: number;
   store: { id: number; name: string } | null;
   tags: { id: number; name: string }[];
+  thumbnail?: { url: string } | null;
+  images?: { id: number; url: string }[];
 };
 
 export const productApi = {
@@ -47,4 +49,13 @@ export const productApi = {
   ) => api.patch<Product>(`/product/${id}`, data).then((r) => r.data),
   remove: (id: number) =>
     api.delete<Product>(`/product/${id}`).then((r) => r.data),
+  uploadImage: (id: number, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return api
+      .post(`/product/${id}/image`, form, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+      .then((r) => r.data);
+  },
 };

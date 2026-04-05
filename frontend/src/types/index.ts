@@ -85,6 +85,7 @@ export interface Product {
   subcategoryId: number;
   thumbnailId?: number;
   tags?: ProductTag[];
+  images?: ProductImage[];
   createdAt: string;
   updatedAt: string;
 }

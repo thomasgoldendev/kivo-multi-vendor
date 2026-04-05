@@ -46,6 +46,7 @@ export class ProductService {
         subcategoryId: true,
         store: { select: { id: true, name: true } },
         tags: { select: { id: true, name: true } },
+        thumbnail: { select: { url: true } },
       },
     });
   }
@@ -67,6 +68,8 @@ export class ProductService {
       subcategoryId: true,
       store: { select: { id: true, name: true } },
       tags: { select: { id: true, name: true } },
+      thumbnail: { select: { url: true } },
+      images: { select: { id: true, url: true } },
     };
     const [data, total] = await Promise.all([
       this.prismaService.product.findMany({
@@ -122,10 +125,7 @@ export class ProductService {
     });
   }
 
-  async uploadImage(
-    id: number,
-    file: Express.Multer.File,
-  ): Promise<Product> {
+  async uploadImage(id: number, file: Express.Multer.File): Promise<Product> {
     await this.findOne(id);
 
     const url = `/uploads/products/${file.filename}`;

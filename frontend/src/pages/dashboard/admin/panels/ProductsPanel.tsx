@@ -6,6 +6,7 @@ import { productApi, type ProductSummary } from "@/api/product.api";
 import { storeApi, type StoreName } from "@/api/store.api";
 import { productTagApi } from "@/api/product-tag.api";
 import { categoryApi, type CategoryWithSubs } from "@/api/category.api";
+import { productImageApi } from "@/api/product-image.api";
 import type { ProductTag } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -73,6 +74,11 @@ export default function ProductsPanel() {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [imageIndexes, setImageIndexes] = useState<Record<number, number>>({});
+  const [pendingImages, setPendingImages] = useState<File[]>([]);
+  const [existingImages, setExistingImages] = useState<
+    { id: number; url: string }[]
+  >([]);
 
   const defaultValues: ProductFormValues = {
     name: "",
@@ -130,12 +136,15 @@ export default function ProductsPanel() {
   const openCreate = () => {
     setEditItem(null);
     setSelectedCategoryId("");
+    setPendingImages([]);
+    setExistingImages([]);
     reset(defaultValues);
     setDialogOpen(true);
   };
 
-  const openEdit = (item: ProductSummary) => {
+  const openEdit = async (item: ProductSummary) => {
     setEditItem(item);
+    setPendingImages([]);
     reset({
       name: item.name,
       description: item.description ?? "",
@@ -147,12 +156,19 @@ export default function ProductsPanel() {
       storeId: String(item.storeId),
       tagIds: item.tags.map((t) => t.id),
     });
+    try {
+      const full = await productApi.getById(item.id);
+      setExistingImages(full.images ?? []);
+    } catch {
+      setExistingImages([]);
+    }
     setDialogOpen(true);
   };
 
   const submitProduct = async (values: ProductFormValues) => {
     if (!values.name.trim() || !values.price) return;
     try {
+      let productId: number;
       if (editItem) {
         await productApi.update(editItem.id, {
           name: values.name.trim(),
@@ -163,9 +179,10 @@ export default function ProductsPanel() {
           status: values.status,
           tagIds: values.tagIds,
         });
+        productId = editItem.id;
       } else {
         if (!values.storeId || !values.subcategoryId) return;
-        await productApi.create({
+        const created = await productApi.create({
           name: values.name.trim(),
           description: values.description,
           price: Number(values.price),
@@ -175,7 +192,12 @@ export default function ProductsPanel() {
           subcategoryId: Number(values.subcategoryId),
           tagIds: values.tagIds,
         });
+        productId = created.id;
       }
+      for (const file of pendingImages) {
+        await productApi.uploadImage(productId, file);
+      }
+      setPendingImages([]);
       setDialogOpen(false);
       reset(defaultValues);
       load(page);
@@ -204,7 +226,7 @@ export default function ProductsPanel() {
           <DialogTrigger asChild>
             <Button onClick={openCreate}>Add Product</Button>
           </DialogTrigger>
-          <DialogContent className="max-w-lg">
+          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>
                 {editItem ? "Edit Product" : "New Product"}
@@ -374,6 +396,71 @@ export default function ProductsPanel() {
                     </div>
                   </div>
                 )}
+                <div className="space-y-1">
+                  <Label>Images</Label>
+                  {existingImages.length > 0 && (
+                    <div className="mb-2 flex flex-wrap gap-2">
+                      {existingImages.map((img) => (
+                        <div key={img.id} className="relative">
+                          <img
+                            src={img.url}
+                            className="h-16 w-16 rounded object-cover border"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              productImageApi
+                                .remove(img.id)
+                                .then(() =>
+                                  setExistingImages((prev) =>
+                                    prev.filter((i) => i.id !== img.id),
+                                  ),
+                                )
+                            }
+                            className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-destructive-foreground text-xs leading-none"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {pendingImages.length > 0 && (
+                    <div className="mb-2 flex flex-wrap gap-2">
+                      {pendingImages.map((file, idx) => (
+                        <div key={idx} className="relative">
+                          <img
+                            src={URL.createObjectURL(file)}
+                            className="h-16 w-16 rounded object-cover border"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPendingImages((prev) =>
+                                prev.filter((_, i) => i !== idx),
+                              )
+                            }
+                            className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-destructive-foreground text-xs leading-none"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files ?? []);
+                      if (files.length) {
+                        setPendingImages((prev) => [...prev, ...files]);
+                        e.target.value = "";
+                      }
+                    }}
+                  />
+                </div>
               </div>
               <DialogFooter className="mt-4">
                 <Button type="submit">{editItem ? "Save" : "Create"}</Button>
@@ -390,6 +477,7 @@ export default function ProductsPanel() {
           <TableHeader>
             <TableRow>
               <TableHead>ID</TableHead>
+              <TableHead>Image</TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Store</TableHead>
               <TableHead>Price</TableHead>
@@ -403,6 +491,55 @@ export default function ProductsPanel() {
             {items.map((item) => (
               <TableRow key={item.id}>
                 <TableCell>{item.id}</TableCell>
+                <TableCell>
+                  {(() => {
+                    const imgs = item.images?.length
+                      ? item.images
+                      : item.thumbnail?.url
+                        ? [{ id: -1, url: item.thumbnail.url }]
+                        : [{ id: -1, url: "/uploads/products/no_img.jpg" }];
+                    const idx = imageIndexes[item.id] ?? 0;
+                    const clampedIdx = Math.min(idx, imgs.length - 1);
+                    return (
+                      <div className="flex items-center gap-1">
+                        {imgs.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setImageIndexes((prev) => ({
+                                ...prev,
+                                [item.id]:
+                                  (clampedIdx - 1 + imgs.length) % imgs.length,
+                              }))
+                            }
+                            className="text-muted-foreground hover:text-foreground"
+                          >
+                            ‹
+                          </button>
+                        )}
+                        <img
+                          src={imgs[clampedIdx].url}
+                          alt={item.name}
+                          className="h-10 w-10 rounded object-cover"
+                        />
+                        {imgs.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setImageIndexes((prev) => ({
+                                ...prev,
+                                [item.id]: (clampedIdx + 1) % imgs.length,
+                              }))
+                            }
+                            className="text-muted-foreground hover:text-foreground"
+                          >
+                            ›
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()}
+                </TableCell>
                 <TableCell>{item.name}</TableCell>
                 <TableCell>{item.store?.name ?? `#${item.storeId}`}</TableCell>
                 <TableCell>${item.price.toFixed(2)}</TableCell>
@@ -462,7 +599,7 @@ export default function ProductsPanel() {
             {items.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={8}
+                  colSpan={9}
                   className="text-center text-muted-foreground"
                 >
                   No products yet

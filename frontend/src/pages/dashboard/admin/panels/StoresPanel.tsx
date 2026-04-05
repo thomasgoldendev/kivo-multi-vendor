@@ -70,7 +70,6 @@ const statusVariant: Record<
 const storeFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
   description: z.string().min(1, "Description is required"),
-  logoUrl: z.string(),
   userId: z.string(),
 });
 
@@ -95,11 +94,11 @@ export default function StoresPanel() {
   const [statusStore, setStatusStore] = useState<StoreSummary | null>(null);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
 
   const defaultValues: StoreFormValues = {
     name: "",
     description: "",
-    logoUrl: "",
     userId: "",
   };
 
@@ -146,16 +145,17 @@ export default function StoresPanel() {
 
   const openCreate = () => {
     setEditItem(null);
+    setLogoFile(null);
     reset(defaultValues);
     setDialogOpen(true);
   };
 
   const openEdit = (item: StoreSummary) => {
     setEditItem(item);
+    setLogoFile(null);
     reset({
       name: item.name,
       description: item.description,
-      logoUrl: item.logoUrl ?? "",
       userId: item.userId,
     });
     setDialogOpen(true);
@@ -168,13 +168,20 @@ export default function StoresPanel() {
     const data = {
       name: values.name.trim(),
       description: values.description.trim(),
-      logoUrl: values.logoUrl.trim() || undefined,
     };
 
+    let storeId: number;
     if (editItem) {
       await storeApi.update(editItem.id, { ...data, userId: values.userId });
+      storeId = editItem.id;
     } else {
-      await storeApi.create({ ...data, userId: values.userId });
+      const created = await storeApi.create({ ...data, userId: values.userId });
+      storeId = created.id;
+    }
+
+    if (logoFile) {
+      await storeApi.uploadLogo(storeId, logoFile);
+      setLogoFile(null);
     }
 
     setDialogOpen(false);
@@ -246,8 +253,39 @@ export default function StoresPanel() {
                   <Input {...register("description")} />
                 </div>
                 <div className="space-y-1">
-                  <Label>Logo URL (optional)</Label>
-                  <Input {...register("logoUrl")} placeholder="https://..." />
+                  <Label>Logo (optional)</Label>
+                  {editItem?.logoUrl && !logoFile && (
+                    <img
+                      src={editItem.logoUrl}
+                      alt="Current logo"
+                      className="mb-2 h-16 w-16 rounded object-cover border"
+                    />
+                  )}
+                  {logoFile && (
+                    <div className="mb-2 flex items-center gap-2">
+                      <img
+                        src={URL.createObjectURL(logoFile)}
+                        alt="New logo preview"
+                        className="h-16 w-16 rounded object-cover border"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setLogoFile(null)}
+                        className="text-sm text-destructive underline"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) setLogoFile(file);
+                      e.target.value = "";
+                    }}
+                  />
                 </div>
                 <div className="space-y-1">
                   <Label>Owner</Label>
@@ -433,6 +471,7 @@ export default function StoresPanel() {
           <TableHeader>
             <TableRow>
               <TableHead>ID</TableHead>
+              <TableHead>Logo</TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Owner</TableHead>
@@ -444,6 +483,15 @@ export default function StoresPanel() {
             {items.map((item) => (
               <TableRow key={item.id}>
                 <TableCell>{item.id}</TableCell>
+                <TableCell>
+                  <img
+                    src={
+                      item.logoUrl ? item.logoUrl : "/uploads/stores/no_img.jpg"
+                    }
+                    alt={item.name}
+                    className="h-10 w-10 rounded object-cover"
+                  />
+                </TableCell>
                 <TableCell>
                   <button
                     type="button"
@@ -509,7 +557,7 @@ export default function StoresPanel() {
             {items.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={6}
+                  colSpan={7}
                   className="text-center text-muted-foreground"
                 >
                   No stores yet

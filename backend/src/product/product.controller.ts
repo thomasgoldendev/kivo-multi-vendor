@@ -11,7 +11,13 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiTags, ApiOperation, ApiParam, ApiConsumes, ApiBody } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiParam,
+  ApiConsumes,
+  ApiBody,
+} from '@nestjs/swagger';
 import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
@@ -74,11 +80,17 @@ export class ProductController {
   @Post(':id/image')
   @ApiOperation({
     summary: 'Upload a product image',
-    description: 'Uploads an image, saves it locally, creates a ProductImage record and sets it as thumbnail',
+    description:
+      'Uploads an image, saves it locally, creates a ProductImage record and sets it as thumbnail',
   })
   @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
   @ApiConsumes('multipart/form-data')
-  @ApiBody({ schema: { type: 'object', properties: { file: { type: 'string', format: 'binary' } } } })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
   @UseInterceptors(FileInterceptor('file', multerStorage('./uploads/products')))
   uploadImage(
     @Param('id') id: string,
