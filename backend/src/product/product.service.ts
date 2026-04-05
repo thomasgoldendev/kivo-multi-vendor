@@ -121,4 +121,23 @@ export class ProductService {
       where: { id },
     });
   }
+
+  async uploadImage(
+    id: number,
+    file: Express.Multer.File,
+  ): Promise<Product> {
+    await this.findOne(id);
+
+    const url = `/uploads/products/${file.filename}`;
+
+    const image = await this.prismaService.productImage.create({
+      data: { url, productId: id },
+    });
+
+    return this.prismaService.product.update({
+      where: { id },
+      data: { thumbnailId: image.id },
+      include: this.includeRelations,
+    });
+  }
 }

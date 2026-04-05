@@ -1,0 +1,40 @@
+import { BadRequestException } from '@nestjs/common';
+import { diskStorage } from 'multer';
+import { extname } from 'path';
+import { Request } from 'express';
+
+const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+
+function imageFilter(
+  _req: Request,
+  file: Express.Multer.File,
+  cb: (error: Error | null, accept: boolean) => void,
+) {
+  if (!ALLOWED_MIME.includes(file.mimetype)) {
+    return cb(
+      new BadRequestException(
+        'Only jpeg, png, webp and gif images are allowed',
+      ),
+      false,
+    );
+  }
+  cb(null, true);
+}
+
+function filename(
+  _req: Request,
+  file: Express.Multer.File,
+  cb: (error: Error | null, filename: string) => void,
+) {
+  const unique = `${Date.now()}-${Math.round(Math.random() * 1e6)}`;
+  cb(null, `${unique}${extname(file.originalname).toLowerCase()}`);
+}
+
+export function multerStorage(destination: string) {
+  return {
+    storage: diskStorage({ destination, filename }),
+    fileFilter: imageFilter,
+    limits: { fileSize: MAX_FILE_SIZE },
+  };
+}

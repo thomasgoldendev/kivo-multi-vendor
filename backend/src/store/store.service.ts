@@ -196,4 +196,15 @@ export class StoreService {
       where: { id },
     });
   }
+
+  async uploadLogo(id: number, file: Express.Multer.File): Promise<Store> {
+    await this.findOne(id);
+
+    const logoUrl = `/uploads/stores/${file.filename}`;
+
+    return this.prismaService.store.update({
+      where: { id },
+      data: { logoUrl },
+    });
+  }
 }

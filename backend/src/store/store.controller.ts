@@ -7,13 +7,17 @@ import {
   Param,
   Delete,
   Query,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiTags, ApiOperation, ApiParam, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { StoreService } from './store.service';
 import { CreateStoreDto } from './dto/create-store.dto';
 import { UpdateStoreDto } from './dto/update-store.dto';
 import { ChangeStoreStatusDto } from './dto/change-store-status.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
+import { multerStorage } from 'src/common/multer/multer.config';
 
 @ApiTags('Stores')
 @Controller('store')
@@ -70,5 +74,18 @@ export class StoreController {
   @ApiParam({ name: 'id', type: Number })
   remove(@Param('id') id: string) {
     return this.storeService.remove(+id);
+  }
+
+  @Post(':id/logo')
+  @ApiOperation({ summary: 'Upload a store logo' })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ schema: { type: 'object', properties: { file: { type: 'string', format: 'binary' } } } })
+  @UseInterceptors(FileInterceptor('file', multerStorage('./uploads/stores')))
+  uploadLogo(
+    @Param('id') id: string,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    return this.storeService.uploadLogo(+id, file);
   }
 }
