@@ -1,21 +1,33 @@
 import {
   Controller,
   Get,
+  Post,
   Patch,
   Param,
   Delete,
   Body,
   Query,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { UserService } from './user.service';
+import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
+import { multerStorage } from 'src/common/multer/multer.config';
 
 @ApiTags('Users')
 @Controller('user')
 export class UserController {
   constructor(private readonly userService: UserService) {}
+
+  @Post()
+  @ApiOperation({ summary: 'Create a user' })
+  create(@Body() createUserDto: CreateUserDto) {
+    return this.userService.create(createUserDto);
+  }
 
   @Get()
   @ApiOperation({ summary: 'Get all users' })
@@ -58,5 +70,16 @@ export class UserController {
   @ApiParam({ name: 'id', type: String })
   remove(@Param('id') id: string) {
     return this.userService.remove(id);
+  }
+
+  @Post(':id/avatar')
+  @ApiOperation({ summary: 'Upload user avatar' })
+  @ApiParam({ name: 'id', type: String })
+  @UseInterceptors(FileInterceptor('file', multerStorage('./uploads/users')))
+  uploadAvatar(
+    @Param('id') id: string,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    return this.userService.uploadAvatar(id, file);
   }
 }

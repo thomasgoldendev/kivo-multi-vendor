@@ -1,4 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { hash } from 'bcryptjs';
+import { randomUUID } from 'crypto';
+import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { User } from 'src/generated/prisma/client';
@@ -8,6 +11,50 @@ import { PaginatedResult } from 'src/common/interfaces/paginated-result.interfac
 @Injectable()
 export class UserService {
   constructor(private readonly prismaService: PrismaService) {}
+
+  async create(createUserDto: CreateUserDto): Promise<User> {
+    const { password, role, phone, ...rest } = createUserDto;
+    const userId = randomUUID();
+    const hashedPassword = await hash(password, 10);
+    const now = new Date();
+
+    return this.prismaService.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          id: userId,
+          name: rest.name,
+          email: rest.email,
+          phone: phone ?? null,
+          emailVerified: true,
+          role: (role as any) ?? 'CUSTOMER',
+          createdAt: now,
+          updatedAt: now,
+        },
+      });
+
+      await tx.account.create({
+        data: {
+          id: randomUUID(),
+          accountId: userId,
+          providerId: 'credential',
+          userId,
+          password: hashedPassword,
+          createdAt: now,
+          updatedAt: now,
+        },
+      });
+
+      return user;
+    });
+  }
+
+  async uploadAvatar(id: string, file: Express.Multer.File): Promise<User> {
+    await this.findOne(id);
+    return this.prismaService.user.update({
+      where: { id },
+      data: { image: `/uploads/users/${file.filename}` },
+    });
+  }
 
   async findAll(): Promise<User[]> {
     return this.prismaService.user.findMany({
@@ -47,6 +94,8 @@ export class UserService {
           id: true,
           name: true,
           email: true,
+          phone: true,
+          image: true,
           role: true,
           createdAt: true,
           emailVerified: true,

@@ -7,6 +7,8 @@ export type UserDisplay = {
   name: string;
   email: string;
   role: string;
+  phone?: string | null;
+  image?: string | null;
   createdAt: string;
   emailVerified: boolean;
 };
@@ -27,4 +29,20 @@ export const userApi = {
     data: Partial<Pick<User, "name" | "phone" | "image" | "role">>,
   ) => api.patch<User>(`/user/${id}`, data).then((r) => r.data),
   remove: (id: string) => api.delete<User>(`/user/${id}`).then((r) => r.data),
+  create: (data: {
+    name: string;
+    email: string;
+    password: string;
+    phone?: string;
+    role?: string;
+  }) => api.post<User>("/user", data).then((r) => r.data),
+  uploadAvatar: (id: string, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return api
+      .post(`/user/${id}/avatar`, form, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+      .then((r) => r.data);
+  },
 };

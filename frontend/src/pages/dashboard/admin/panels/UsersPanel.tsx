@@ -48,8 +48,9 @@ const ROLES = ["CUSTOMER", "SELLER", "ADMIN"] as const;
 
 const userFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  phone: z.string(),
-  image: z.string(),
+  email: z.string().optional(),
+  password: z.string().optional(),
+  phone: z.string().optional(),
   role: z.enum(ROLES),
 });
 
@@ -68,11 +69,13 @@ export default function UsersPanel() {
   const [editItem, setEditItem] = useState<UserDisplay | null>(null);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
 
   const defaultValues: UserFormValues = {
     name: "",
+    email: "",
+    password: "",
     phone: "",
-    image: "",
     role: "CUSTOMER",
   };
 
@@ -103,30 +106,56 @@ export default function UsersPanel() {
     load(page);
   }, [page]);
 
+  const openCreate = () => {
+    setEditItem(null);
+    setAvatarFile(null);
+    reset(defaultValues);
+    setDialogOpen(true);
+  };
+
   const openEdit = (item: UserDisplay) => {
     setEditItem(item);
+    setAvatarFile(null);
     reset({
       name: item.name,
       phone: item.phone ?? "",
-      image: item.image ?? "",
-      role: item.role,
+      role: item.role as (typeof ROLES)[number],
     });
     setDialogOpen(true);
   };
 
   const submitUser = async (values: UserFormValues) => {
-    if (!editItem || !values.name.trim()) return;
-
-    await userApi.update(editItem.id, {
-      name: values.name.trim(),
-      phone: values.phone.trim() || undefined,
-      image: values.image.trim() || undefined,
-      role: values.role,
-    });
-
-    setDialogOpen(false);
-    reset(defaultValues);
-    load(page);
+    if (!values.name.trim()) return;
+    try {
+      let userId: string;
+      if (editItem) {
+        await userApi.update(editItem.id, {
+          name: values.name.trim(),
+          phone: values.phone?.trim() || undefined,
+          role: values.role,
+        });
+        userId = editItem.id;
+      } else {
+        if (!values.email?.trim() || !values.password?.trim()) return;
+        const created = await userApi.create({
+          name: values.name.trim(),
+          email: values.email.trim(),
+          password: values.password.trim(),
+          phone: values.phone?.trim() || undefined,
+          role: values.role,
+        });
+        userId = created.id;
+      }
+      if (avatarFile) {
+        await userApi.uploadAvatar(userId, avatarFile);
+        setAvatarFile(null);
+      }
+      setDialogOpen(false);
+      reset(defaultValues);
+      load(page);
+    } catch (e) {
+      console.error("User save failed:", e);
+    }
   };
 
   const handleDelete = async (id: string) => {
@@ -138,6 +167,7 @@ export default function UsersPanel() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">Users</h2>
+        <Button onClick={openCreate}>Add User</Button>
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -154,13 +184,56 @@ export default function UsersPanel() {
                 <Label>Name</Label>
                 <Input {...register("name")} />
               </div>
+              {!editItem && (
+                <>
+                  <div className="space-y-1">
+                    <Label>Email</Label>
+                    <Input type="email" {...register("email")} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Password</Label>
+                    <Input type="password" {...register("password")} />
+                  </div>
+                </>
+              )}
               <div className="space-y-1">
                 <Label>Phone</Label>
                 <Input {...register("phone")} placeholder="Optional" />
               </div>
               <div className="space-y-1">
-                <Label>Image URL</Label>
-                <Input {...register("image")} placeholder="Optional" />
+                <Label>Avatar (optional)</Label>
+                {editItem?.image && !avatarFile && (
+                  <img
+                    src={editItem.image}
+                    alt="Current avatar"
+                    className="mb-2 h-16 w-16 rounded-full object-cover border"
+                  />
+                )}
+                {avatarFile && (
+                  <div className="mb-2 flex items-center gap-2">
+                    <img
+                      src={URL.createObjectURL(avatarFile)}
+                      alt="Preview"
+                      className="h-16 w-16 rounded-full object-cover border"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setAvatarFile(null)}
+                      className="text-sm text-destructive underline"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+                <Input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) setAvatarFile(file);
+                    e.target.value = "";
+                  }}
+                />
               </div>
               <div className="space-y-1">
                 <Label>Role</Label>
@@ -185,7 +258,7 @@ export default function UsersPanel() {
               </div>
             </div>
             <DialogFooter className="mt-4">
-              <Button type="submit">Save</Button>
+              <Button type="submit">{editItem ? "Save" : "Create"}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -197,6 +270,7 @@ export default function UsersPanel() {
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead>Avatar</TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Role</TableHead>
@@ -208,6 +282,17 @@ export default function UsersPanel() {
           <TableBody>
             {items.map((item) => (
               <TableRow key={item.id}>
+                <TableCell>
+                  <img
+                    src={item.image ?? "/uploads/users/no_img.jpg"}
+                    alt={item.name}
+                    className="h-9 w-9 rounded-full object-cover border"
+                    onError={(e) =>
+                      ((e.target as HTMLImageElement).src =
+                        "/uploads/users/no_img.jpg")
+                    }
+                  />
+                </TableCell>
                 <TableCell>{item.name}</TableCell>
                 <TableCell>{item.email}</TableCell>
                 <TableCell>
@@ -257,7 +342,7 @@ export default function UsersPanel() {
             {items.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={6}
+                  colSpan={7}
                   className="text-center text-muted-foreground"
                 >
                   No users found
