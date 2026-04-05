@@ -1,50 +1,46 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { hash } from 'bcryptjs';
-import { randomUUID } from 'crypto';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { User } from 'src/generated/prisma/client';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
+import { auth } from 'src/auth/auth';
 
 @Injectable()
 export class UserService {
   constructor(private readonly prismaService: PrismaService) {}
 
   async create(createUserDto: CreateUserDto): Promise<User> {
-    const { password, role, phone, ...rest } = createUserDto;
-    const userId = randomUUID();
-    const hashedPassword = await hash(password, 10);
-    const now = new Date();
+    const { password, role, phone, name, email } = createUserDto;
 
-    return this.prismaService.$transaction(async (tx) => {
-      const user = await tx.user.create({
-        data: {
-          id: userId,
-          name: rest.name,
-          email: rest.email,
-          phone: phone ?? null,
-          emailVerified: true,
-          role: (role as any) ?? 'CUSTOMER',
-          createdAt: now,
-          updatedAt: now,
-        },
-      });
+    // Delegate to Better Auth so the password is hashed in the format it expects
+    try {
+      await auth.api.signUpEmail({ body: { name, email, password } });
+    } catch (err: any) {
+      const msg: string = err?.message ?? '';
+      if (err?.status === 422 || msg.toLowerCase().includes('already')) {
+        throw new ConflictException('Email is already in use');
+      }
+      throw err;
+    }
 
-      await tx.account.create({
-        data: {
-          id: randomUUID(),
-          accountId: userId,
-          providerId: 'credential',
-          userId,
-          password: hashedPassword,
-          createdAt: now,
-          updatedAt: now,
-        },
-      });
+    const user = await this.prismaService.user.findUniqueOrThrow({
+      where: { email },
+    });
 
-      return user;
+    // Admin-created users are pre-verified; apply role and phone overrides
+    return this.prismaService.user.update({
+      where: { id: user.id },
+      data: {
+        emailVerified: true,
+        role: (role as any) ?? 'CUSTOMER',
+        phone: phone ?? null,
+      },
     });
   }
 
