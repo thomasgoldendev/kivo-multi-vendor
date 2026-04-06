@@ -281,7 +281,8 @@ export default function StoreStatusLogsPanel() {
                       <AlertDialogHeader>
                         <AlertDialogTitle>Delete log?</AlertDialogTitle>
                         <AlertDialogDescription>
-                          This will permanently delete this status log.
+                          This will permanently delete this status log entry.
+                          This action cannot be undone.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>

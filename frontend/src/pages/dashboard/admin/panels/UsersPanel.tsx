@@ -323,7 +323,8 @@ export default function UsersPanel() {
                         <AlertDialogTitle>Delete user?</AlertDialogTitle>
                         <AlertDialogDescription>
                           This will permanently delete {item.name} ({item.email}
-                          ).
+                          ) along with their stores, orders, and sessions. This
+                          action cannot be undone.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>

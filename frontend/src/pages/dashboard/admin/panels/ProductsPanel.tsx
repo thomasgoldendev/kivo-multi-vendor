@@ -580,7 +580,9 @@ export default function ProductsPanel() {
                       <AlertDialogHeader>
                         <AlertDialogTitle>Delete product?</AlertDialogTitle>
                         <AlertDialogDescription>
-                          This will permanently delete "{item.name}".
+                          This will permanently delete &ldquo;{item.name}&rdquo;
+                          including all its images. This action cannot be
+                          undone.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>

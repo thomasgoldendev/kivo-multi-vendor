@@ -6,7 +6,11 @@ import {
   StoreIcon,
   UsersIcon,
   ClipboardListIcon,
+  ShoppingCartIcon,
   LogOutIcon,
+  PackageIcon,
+  StoreIcon as MarketplaceIcon,
+  Users2Icon,
 } from "lucide-react";
 import {
   SidebarProvider,
@@ -35,15 +39,45 @@ import ProductTagsPanel from "./panels/ProductTagsPanel";
 import StoresPanel from "./panels/StoresPanel";
 import UsersPanel from "./panels/UsersPanel";
 import StoreStatusLogsPanel from "./panels/StoreStatusLogsPanel";
+import OrdersPanel from "./panels/OrdersPanel";
 
-const NAV_ITEMS: { tab: AdminTab; label: string; icon: React.ElementType }[] = [
-  { tab: "categories", label: "Categories", icon: LayoutDashboardIcon },
-  { tab: "subcategories", label: "Subcategories", icon: TagIcon },
-  { tab: "products", label: "Products", icon: ShoppingBagIcon },
-  { tab: "product-tags", label: "Product Tags", icon: TagsIcon },
-  { tab: "stores", label: "Stores", icon: StoreIcon },
-  { tab: "users", label: "Users", icon: UsersIcon },
-  { tab: "store-status-logs", label: "Status Logs", icon: ClipboardListIcon },
+const NAV_GROUPS: {
+  label: string;
+  icon: React.ElementType;
+  items: { tab: AdminTab; label: string; icon: React.ElementType }[];
+}[] = [
+  {
+    label: "Catalog",
+    icon: PackageIcon,
+    items: [
+      { tab: "categories", label: "Categories", icon: LayoutDashboardIcon },
+      { tab: "subcategories", label: "Subcategories", icon: TagIcon },
+      { tab: "products", label: "Products", icon: ShoppingBagIcon },
+      { tab: "product-tags", label: "Product Tags", icon: TagsIcon },
+    ],
+  },
+  {
+    label: "Marketplace",
+    icon: MarketplaceIcon,
+    items: [
+      { tab: "stores", label: "Stores", icon: StoreIcon },
+      {
+        tab: "store-status-logs",
+        label: "Status Logs",
+        icon: ClipboardListIcon,
+      },
+    ],
+  },
+  {
+    label: "People",
+    icon: Users2Icon,
+    items: [{ tab: "users", label: "Users", icon: UsersIcon }],
+  },
+  {
+    label: "Commerce",
+    icon: ShoppingCartIcon,
+    items: [{ tab: "orders", label: "Orders", icon: ShoppingCartIcon }],
+  },
 ];
 
 const PANELS: Record<AdminTab, React.ElementType> = {
@@ -54,6 +88,7 @@ const PANELS: Record<AdminTab, React.ElementType> = {
   stores: StoresPanel,
   users: UsersPanel,
   "store-status-logs": StoreStatusLogsPanel,
+  orders: OrdersPanel,
 };
 
 export default function AdminDashboard() {
@@ -83,24 +118,26 @@ export default function AdminDashboard() {
           )}
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Management</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {NAV_ITEMS.map(({ tab, label, icon: Icon }) => (
-                  <SidebarMenuItem key={tab}>
-                    <SidebarMenuButton
-                      isActive={activeTab === tab}
-                      onClick={() => setActiveTab(tab)}
-                    >
-                      <Icon />
-                      <span>{label}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+          {NAV_GROUPS.map(({ label, items }) => (
+            <SidebarGroup key={label}>
+              <SidebarGroupLabel>{label}</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {items.map(({ tab, label: itemLabel, icon: Icon }) => (
+                    <SidebarMenuItem key={tab}>
+                      <SidebarMenuButton
+                        isActive={activeTab === tab}
+                        onClick={() => setActiveTab(tab)}
+                      >
+                        <Icon />
+                        <span>{itemLabel}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          ))}
           <SidebarGroup className="mt-auto">
             <SidebarGroupContent>
               <SidebarMenu>

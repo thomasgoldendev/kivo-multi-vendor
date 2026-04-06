@@ -178,7 +178,9 @@ export default function ProductTagsPanel() {
                       <AlertDialogHeader>
                         <AlertDialogTitle>Delete tag?</AlertDialogTitle>
                         <AlertDialogDescription>
-                          This will permanently delete "{item.name}".
+                          This will permanently delete the tag &ldquo;
+                          {item.name}&rdquo; and remove it from all products.
+                          This action cannot be undone.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>

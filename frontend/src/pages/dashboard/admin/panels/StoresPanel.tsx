@@ -538,7 +538,9 @@ export default function StoresPanel() {
                       <AlertDialogHeader>
                         <AlertDialogTitle>Delete store?</AlertDialogTitle>
                         <AlertDialogDescription>
-                          This will permanently delete "{item.name}".
+                          This will permanently delete &ldquo;{item.name}&rdquo;
+                          along with all its products, orders, and status logs.
+                          This action cannot be undone.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>

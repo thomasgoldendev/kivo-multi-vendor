@@ -183,7 +183,9 @@ export default function CategoriesPanel() {
                       <AlertDialogHeader>
                         <AlertDialogTitle>Delete category?</AlertDialogTitle>
                         <AlertDialogDescription>
-                          This will permanently delete "{item.name}".
+                          This will permanently delete &ldquo;{item.name}&rdquo;
+                          along with all its subcategories and associated
+                          products. This action cannot be undone.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>

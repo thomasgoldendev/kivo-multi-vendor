@@ -47,8 +47,9 @@ export class OrderService {
   async remove(id: number): Promise<Order> {
     await this.findOne(id);
 
-    return this.prismaService.order.delete({
-      where: { id },
+    return this.prismaService.$transaction(async (tx) => {
+      await tx.orderItems.deleteMany({ where: { orderId: id } });
+      return tx.order.delete({ where: { id } });
     });
   }
 }

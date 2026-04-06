@@ -117,6 +117,9 @@ export interface Order {
   totalAmount: number;
   createdAt: string;
   updatedAt: string;
+  user?: { id: string; name: string; email: string };
+  store?: { id: number; name: string };
+  orderItems?: OrderItem[];
 }
 
 export interface OrderItem {
@@ -128,6 +131,7 @@ export interface OrderItem {
   productId: number;
   createdAt: string;
   updatedAt: string;
+  product?: { id: number; name: string };
 }
 
 export interface StoreStatusLog {

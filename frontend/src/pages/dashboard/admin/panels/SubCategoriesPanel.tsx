@@ -245,7 +245,9 @@ export default function SubCategoriesPanel() {
                       <AlertDialogHeader>
                         <AlertDialogTitle>Delete subcategory?</AlertDialogTitle>
                         <AlertDialogDescription>
-                          This will permanently delete "{item.name}".
+                          This will permanently delete &ldquo;{item.name}&rdquo;
+                          and all products assigned to it. This action cannot be
+                          undone.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
