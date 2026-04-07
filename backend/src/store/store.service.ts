@@ -137,6 +137,7 @@ export class StoreService {
       userId: true,
       currentStatus: true,
       createdAt: true,
+      _count: { select: { products: true } },
       statusLogs: {
         select: {
           id: true,

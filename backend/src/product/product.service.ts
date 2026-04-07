@@ -99,6 +99,81 @@ export class ProductService {
     return product;
   }
 
+  async findByCategory(
+    categoryId: number,
+    { page = 1, limit = 10 }: PaginationDto,
+  ): Promise<PaginatedResult<any>> {
+    const skip = (page - 1) * limit;
+    const where = { subcategory: { categoryId } };
+    const select = {
+      id: true,
+      name: true,
+      description: true,
+      price: true,
+      displayPrice: true,
+      stock: true,
+      status: true,
+      storeId: true,
+      subcategoryId: true,
+      store: { select: { id: true, name: true } },
+      tags: { select: { id: true, name: true } },
+      thumbnail: { select: { url: true } },
+      images: { select: { id: true, url: true } },
+    };
+    const [data, total] = await Promise.all([
+      this.prismaService.product.findMany({
+        where,
+        select,
+        skip,
+        take: limit,
+        orderBy: { id: 'desc' },
+      }),
+      this.prismaService.product.count({ where }),
+    ]);
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
+  async findByCategoryAndSubcategory(
+    categoryId: number,
+    subcategoryId: number,
+    { page = 1, limit = 10 }: PaginationDto,
+  ): Promise<PaginatedResult<any>> {
+    const skip = (page - 1) * limit;
+    const where = { subcategoryId, subcategory: { categoryId } };
+    const select = {
+      id: true,
+      name: true,
+      description: true,
+      price: true,
+      displayPrice: true,
+      stock: true,
+      status: true,
+      storeId: true,
+      subcategoryId: true,
+      store: { select: { id: true, name: true } },
+      tags: { select: { id: true, name: true } },
+      thumbnail: { select: { url: true } },
+      images: { select: { id: true, url: true } },
+    };
+    const [data, total] = await Promise.all([
+      this.prismaService.product.findMany({
+        where,
+        select,
+        skip,
+        take: limit,
+        orderBy: { id: 'desc' },
+      }),
+      this.prismaService.product.count({ where }),
+    ]);
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
   async update(
     id: number,
     updateProductDto: UpdateProductDto,

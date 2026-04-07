@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,111 +12,18 @@ import {
   GlobeIcon,
   MailIcon,
 } from "lucide-react";
-
-// ─── Static data ────────────────────────────────────────────────────────────
-
-const NAV_CATEGORIES = [
-  "Dog Supplies",
-  "Cat Supplies",
-  "Bird Supplies",
-  "Fish & Aquatics",
-  "Small Animals",
-];
-
-const FEATURED_PRODUCTS = [
-  {
-    id: 1,
-    name: "Hi-Fi Audio V2",
-    store: "Sound Master Labs",
-    price: "$349.00",
-    image:
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80",
-    featured: false,
-  },
-  {
-    id: 2,
-    name: "Organic Chicken & Rice Dog Food",
-    store: "Pawsome Pet Foods",
-    price: "$49.99",
-    image:
-      "https://images.unsplash.com/photo-1568640347023-a616a30bc3bd?w=600&q=80",
-    featured: true,
-    badge: "FEATURED EDITORIAL",
-  },
-  {
-    id: 3,
-    name: "Apex Runner X",
-    store: "Aero Athletics",
-    price: "$180.00",
-    image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80",
-    featured: false,
-  },
-  {
-    id: 4,
-    name: "Feather Wand Cat Toy",
-    store: "Happy Tails Toys",
-    price: "$9.99",
-    image:
-      "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&q=80",
-    featured: false,
-  },
-  {
-    id: 5,
-    name: "20-Gallon Aquarium Kit",
-    store: "Aqua World",
-    price: "$119.99",
-    image:
-      "https://images.unsplash.com/photo-1571752726703-5e7d1f6a986d?w=400&q=80",
-    featured: false,
-  },
-];
-
-const STORES = [
-  {
-    id: 1,
-    name: "Pawsome Pet Foods",
-    description:
-      "Premium nutrition for your furry companions. Organic, vet-approved meals.",
-    itemCount: 5,
-    banner:
-      "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&q=80",
-    avatar: "PP",
-  },
-  {
-    id: 2,
-    name: "Whiskers & Wags",
-    description:
-      "Stylish accessories and cozy essentials for cats and dogs of all breeds.",
-    itemCount: 4,
-    banner:
-      "https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=600&q=80",
-    avatar: "WW",
-  },
-  {
-    id: 3,
-    name: "Feathered Friends",
-    description:
-      "Your one-stop shop for bird care. Seeds, cages, toys, and supplements.",
-    itemCount: 4,
-    banner:
-      "https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=600&q=80",
-    avatar: "FF",
-  },
-  {
-    id: 4,
-    name: "The Grooming Den",
-    description: "Professional-grade grooming tools and spa products for pets.",
-    itemCount: 5,
-    banner:
-      "https://images.unsplash.com/photo-1596517038257-a2e4ef14f75a?w=600&q=80",
-    avatar: "GD",
-  },
-];
+import { productApi, type ProductSummary } from "@/api/product.api";
+import { storeApi, type StoreSummary } from "@/api/store.api";
+import { categoryApi, type CategoryWithSubs } from "@/api/category.api";
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export default function Home() {
+  const [products, setProducts] = useState<ProductSummary[]>([]);
+  const [stores, setStores] = useState<StoreSummary[]>([]);
+  const [categories, setCategories] = useState<CategoryWithSubs[]>([]);
+  const [hoveredCat, setHoveredCat] = useState<number | null>(null);
+
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: true,
     startIndex: 1,
@@ -124,6 +32,32 @@ export default function Home() {
 
   const scrollPrev = () => emblaApi?.scrollPrev();
   const scrollNext = () => emblaApi?.scrollNext();
+
+  useEffect(() => {
+    productApi
+      .getAll(1, 10)
+      .then((r) => setProducts(r.data))
+      .catch(console.error);
+    storeApi
+      .getAll(1, 4)
+      .then((r) => setStores(r.data))
+      .catch(console.error);
+    categoryApi
+      .getNamesAndSubcategories()
+      .then(setCategories)
+      .catch(console.error);
+  }, []);
+
+  const productImage = (p: ProductSummary) =>
+    p.thumbnail?.url ?? p.images?.[0]?.url ?? "/uploads/products/no_img.jpg";
+
+  const storeInitials = (name: string) =>
+    name
+      .split(" ")
+      .slice(0, 2)
+      .map((w) => w[0])
+      .join("")
+      .toUpperCase();
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -135,18 +69,41 @@ export default function Home() {
 
           {/* Category nav */}
           <nav className="hidden md:flex items-center gap-5 text-sm">
-            {NAV_CATEGORIES.map((cat, i) => (
-              <a
-                key={cat}
-                href="#"
-                className={
-                  i === 0
-                    ? "font-semibold text-primary underline underline-offset-4"
-                    : "text-muted-foreground hover:text-foreground transition-colors"
-                }
+            {categories.map((cat, i) => (
+              <div
+                key={cat.id}
+                className="relative"
+                onMouseEnter={() => setHoveredCat(cat.id)}
+                onMouseLeave={() => setHoveredCat(null)}
               >
-                {cat}
-              </a>
+                <a
+                  href="#"
+                  className={
+                    i === 0
+                      ? "font-semibold text-primary underline underline-offset-4"
+                      : "text-muted-foreground hover:text-foreground transition-colors"
+                  }
+                >
+                  {cat.name}
+                </a>
+
+                {/* Subcategory dropdown */}
+                {hoveredCat === cat.id && cat.subcategories.length > 0 && (
+                  <div className="absolute left-0 top-full pt-2 z-50">
+                    <div className="min-w-40 rounded-lg border bg-background shadow-lg py-1">
+                      {cat.subcategories.map((sub) => (
+                        <a
+                          key={sub.id}
+                          href="#"
+                          className="block px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                        >
+                          {sub.name}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             ))}
           </nav>
 
@@ -208,67 +165,31 @@ export default function Home() {
 
             <div className="overflow-hidden" ref={emblaRef}>
               <div className="flex">
-                {FEATURED_PRODUCTS.map((product) => (
+                {products.map((product) => (
                   <div
                     key={product.id}
                     className="min-w-0 shrink-0 grow-0 basis-[70%] sm:basis-[40%] lg:basis-[30%] px-3 flex items-center justify-center"
                   >
-                    {product.featured ? (
-                      /* Featured (center) card */
-                      <div className="w-full rounded-2xl border bg-card shadow-lg overflow-hidden">
-                        <div className="aspect-4/3 overflow-hidden">
-                          <img
-                            src={product.image}
-                            alt={product.name}
-                            className="h-full w-full object-cover"
-                          />
-                        </div>
-                        <div className="p-5">
-                          <div className="flex items-start justify-between gap-3 mb-2">
-                            {product.badge && (
-                              <Badge
-                                variant="secondary"
-                                className="text-[10px] tracking-wider uppercase"
-                              >
-                                {product.badge}
-                              </Badge>
-                            )}
-                            <span className="ml-auto text-lg font-bold">
-                              {product.price}
-                            </span>
-                          </div>
-                          <h3 className="text-xl font-bold leading-tight">
-                            {product.name}
-                          </h3>
-                          <p className="mt-1 text-sm text-muted-foreground">
-                            By {product.store}
-                          </p>
-                          <Button className="mt-4 w-full">Add to Cart</Button>
-                        </div>
+                    <div className="w-full rounded-xl border bg-card/60 overflow-hidden opacity-70 hover:opacity-90 transition-opacity cursor-pointer">
+                      <div className="aspect-square overflow-hidden">
+                        <img
+                          src={productImage(product)}
+                          alt={product.name}
+                          className="h-full w-full object-cover"
+                        />
                       </div>
-                    ) : (
-                      /* Side card */
-                      <div className="w-full rounded-xl border bg-card/60 overflow-hidden opacity-70 hover:opacity-90 transition-opacity cursor-pointer">
-                        <div className="aspect-square overflow-hidden">
-                          <img
-                            src={product.image}
-                            alt={product.name}
-                            className="h-full w-full object-cover"
-                          />
-                        </div>
-                        <div className="p-3">
-                          <p className="text-sm font-medium truncate">
-                            {product.name}
-                          </p>
-                          <p className="text-xs text-muted-foreground truncate">
-                            {product.store}
-                          </p>
-                          <p className="mt-1 text-sm font-semibold">
-                            {product.price}
-                          </p>
-                        </div>
+                      <div className="p-3">
+                        <p className="text-sm font-medium truncate">
+                          {product.name}
+                        </p>
+                        <p className="text-xs text-muted-foreground truncate">
+                          {product.store?.name ?? "Unknown Store"}
+                        </p>
+                        <p className="mt-1 text-sm font-semibold">
+                          ${product.displayPrice.toFixed(2)}
+                        </p>
                       </div>
-                    )}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -303,22 +224,25 @@ export default function Home() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {STORES.map((store) => (
+              {stores.map((store) => (
                 <div
                   key={store.id}
                   className="rounded-xl border bg-card overflow-hidden hover:shadow-md transition-shadow"
                 >
                   {/* Banner + avatar */}
-                  <div className="relative h-32">
-                    <img
-                      src={store.banner}
-                      alt={store.name}
-                      className="h-full w-full object-cover"
-                    />
+                  <div className="relative h-32 bg-muted">
+                    {store.logoUrl && (
+                      <img
+                        src={store.logoUrl}
+                        alt={store.name}
+                        className="h-full w-full object-cover"
+                      />
+                    )}
                     <div className="absolute -bottom-5 left-4">
                       <Avatar className="h-11 w-11 border-2 border-background shadow">
+                        <AvatarImage src={store.logoUrl ?? undefined} />
                         <AvatarFallback className="text-xs font-semibold bg-primary text-primary-foreground">
-                          {store.avatar}
+                          {storeInitials(store.name)}
                         </AvatarFallback>
                       </Avatar>
                     </div>
@@ -330,9 +254,11 @@ export default function Home() {
                       <span className="font-semibold text-sm">
                         {store.name}
                       </span>
-                      <Badge variant="secondary" className="text-[10px]">
-                        {store.itemCount} ITEMS
-                      </Badge>
+                      {store._count !== undefined && (
+                        <Badge variant="secondary" className="text-[10px]">
+                          {store._count.products} ITEMS
+                        </Badge>
+                      )}
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
                       {store.description}

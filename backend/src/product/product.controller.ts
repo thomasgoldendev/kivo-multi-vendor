@@ -47,6 +47,44 @@ export class ProductController {
     return this.productService.findAllPaginated(pagination);
   }
 
+  @Get('by-category/:categoryId')
+  @ApiOperation({
+    summary: 'Get products by category',
+    description:
+      'Returns paginated products that belong to the given category (across all its subcategories)',
+  })
+  @ApiParam({ name: 'categoryId', type: Number, description: 'Category ID' })
+  findByCategory(
+    @Param('categoryId') categoryId: string,
+    @Query() pagination: PaginationDto,
+  ) {
+    return this.productService.findByCategory(+categoryId, pagination);
+  }
+
+  @Get('by-category/:categoryId/subcategory/:subcategoryId')
+  @ApiOperation({
+    summary: 'Get products by category and subcategory',
+    description:
+      'Returns paginated products that belong to the given category and subcategory',
+  })
+  @ApiParam({ name: 'categoryId', type: Number, description: 'Category ID' })
+  @ApiParam({
+    name: 'subcategoryId',
+    type: Number,
+    description: 'Subcategory ID',
+  })
+  findByCategoryAndSubcategory(
+    @Param('categoryId') categoryId: string,
+    @Param('subcategoryId') subcategoryId: string,
+    @Query() pagination: PaginationDto,
+  ) {
+    return this.productService.findByCategoryAndSubcategory(
+      +categoryId,
+      +subcategoryId,
+      pagination,
+    );
+  }
+
   @Get(':id')
   @ApiOperation({
     summary: 'Get a product by ID',

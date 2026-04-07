@@ -14,6 +14,7 @@ export type StoreSummary = {
   userId: string;
   currentStatus: StoreStatus;
   createdAt: string;
+  _count?: { products: number };
   statusLogs: {
     id: number;
     status: StoreStatus;
