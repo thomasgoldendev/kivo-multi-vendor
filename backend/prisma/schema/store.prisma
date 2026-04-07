@@ -3,6 +3,7 @@ model Store{
     name          String
     description   String
     logoUrl       String?
+    thumbnailUrl  String?
     currentStatus StoreStatus @default(PENDING)
     createdAt     DateTime    @default(now())
     updatedAt     DateTime    @updatedAt

@@ -22,7 +22,7 @@ import { StoreService } from './store.service';
 import { CreateStoreDto } from './dto/create-store.dto';
 import { UpdateStoreDto } from './dto/update-store.dto';
 import { ChangeStoreStatusDto } from './dto/change-store-status.dto';
-import { PaginationDto } from 'src/common/dto/pagination.dto';
+import { StoreQueryDto } from './dto/store-query.dto';
 import { multerStorage } from 'src/common/multer/multer.config';
 
 @ApiTags('Stores')
@@ -38,8 +38,14 @@ export class StoreController {
 
   @Get()
   @ApiOperation({ summary: 'Get all stores' })
-  findAll(@Query() pagination: PaginationDto) {
-    return this.storeService.findAllPaginated(pagination);
+  findAll(@Query() query: StoreQueryDto) {
+    return this.storeService.findAllPaginated(query);
+  }
+
+  @Get('search')
+  @ApiOperation({ summary: 'Search stores (no status logs)' })
+  search(@Query() query: StoreQueryDto) {
+    return this.storeService.search(query);
   }
 
   @Get('store-names')
@@ -98,5 +104,23 @@ export class StoreController {
     @UploadedFile() file: Express.Multer.File,
   ) {
     return this.storeService.uploadLogo(+id, file);
+  }
+
+  @Post(':id/thumbnail')
+  @ApiOperation({ summary: 'Upload a store thumbnail (banner image)' })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  @UseInterceptors(FileInterceptor('file', multerStorage('./uploads/stores')))
+  uploadThumbnail(
+    @Param('id') id: string,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    return this.storeService.uploadThumbnail(+id, file);
   }
 }

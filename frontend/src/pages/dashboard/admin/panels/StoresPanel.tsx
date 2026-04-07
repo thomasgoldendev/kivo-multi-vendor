@@ -95,6 +95,7 @@ export default function StoresPanel() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
 
   const defaultValues: StoreFormValues = {
     name: "",
@@ -146,6 +147,7 @@ export default function StoresPanel() {
   const openCreate = () => {
     setEditItem(null);
     setLogoFile(null);
+    setThumbnailFile(null);
     reset(defaultValues);
     setDialogOpen(true);
   };
@@ -153,6 +155,7 @@ export default function StoresPanel() {
   const openEdit = (item: StoreSummary) => {
     setEditItem(item);
     setLogoFile(null);
+    setThumbnailFile(null);
     reset({
       name: item.name,
       description: item.description,
@@ -182,6 +185,11 @@ export default function StoresPanel() {
     if (logoFile) {
       await storeApi.uploadLogo(storeId, logoFile);
       setLogoFile(null);
+    }
+
+    if (thumbnailFile) {
+      await storeApi.uploadThumbnail(storeId, thumbnailFile);
+      setThumbnailFile(null);
     }
 
     setDialogOpen(false);
@@ -283,6 +291,41 @@ export default function StoresPanel() {
                     onChange={(e) => {
                       const file = e.target.files?.[0];
                       if (file) setLogoFile(file);
+                      e.target.value = "";
+                    }}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label>Thumbnail / Banner (optional)</Label>
+                  {editItem?.thumbnailUrl && !thumbnailFile && (
+                    <img
+                      src={editItem.thumbnailUrl}
+                      alt="Current thumbnail"
+                      className="mb-2 h-16 w-32 rounded object-cover border"
+                    />
+                  )}
+                  {thumbnailFile && (
+                    <div className="mb-2 flex items-center gap-2">
+                      <img
+                        src={URL.createObjectURL(thumbnailFile)}
+                        alt="New thumbnail preview"
+                        className="h-16 w-32 rounded object-cover border"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setThumbnailFile(null)}
+                        className="text-sm text-destructive underline"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) setThumbnailFile(file);
                       e.target.value = "";
                     }}
                   />
@@ -472,6 +515,7 @@ export default function StoresPanel() {
             <TableRow>
               <TableHead>ID</TableHead>
               <TableHead>Logo</TableHead>
+              <TableHead>Thumbnail</TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Owner</TableHead>
@@ -490,6 +534,17 @@ export default function StoresPanel() {
                     }
                     alt={item.name}
                     className="h-10 w-10 rounded object-cover"
+                  />
+                </TableCell>
+                <TableCell>
+                  <img
+                    src={
+                      item.thumbnailUrl
+                        ? item.thumbnailUrl
+                        : "/uploads/stores/no_img.jpg"
+                    }
+                    alt={`${item.name} thumbnail`}
+                    className="h-10 w-20 rounded object-cover"
                   />
                 </TableCell>
                 <TableCell>
@@ -559,7 +614,7 @@ export default function StoresPanel() {
             {items.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={7}
+                  colSpan={8}
                   className="text-center text-muted-foreground"
                 >
                   No stores yet

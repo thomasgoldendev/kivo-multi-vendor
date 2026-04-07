@@ -11,6 +11,7 @@ export type StoreSummary = {
   name: string;
   description: string;
   logoUrl?: string | null;
+  thumbnailUrl?: string | null;
   userId: string;
   currentStatus: StoreStatus;
   createdAt: string;
@@ -31,9 +32,17 @@ export type StoreSummary = {
 export type StoreName = { id: number; name: string };
 
 export const storeApi = {
-  getAll: (page = 1, limit = 10) =>
+  getAll: (page = 1, limit = 10, search?: string) =>
     api
-      .get<PaginatedResult<StoreSummary>>("/store", { params: { page, limit } })
+      .get<
+        PaginatedResult<StoreSummary>
+      >("/store", { params: { page, limit, ...(search ? { search } : {}) } })
+      .then((r) => r.data),
+  search: (page = 1, limit = 10, search?: string) =>
+    api
+      .get<
+        PaginatedResult<StoreSummary>
+      >("/store/search", { params: { page, limit, ...(search ? { search } : {}) } })
       .then((r) => r.data),
   getNames: () =>
     api.get<StoreName[]>("/store/store-names").then((r) => r.data),
@@ -64,6 +73,15 @@ export const storeApi = {
     form.append("file", file);
     return api
       .post(`/store/${id}/logo`, form, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+      .then((r) => r.data);
+  },
+  uploadThumbnail: (id: number, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return api
+      .post(`/store/${id}/thumbnail`, form, {
         headers: { "Content-Type": "multipart/form-data" },
       })
       .then((r) => r.data);

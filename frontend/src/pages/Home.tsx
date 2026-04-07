@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -215,12 +216,12 @@ export default function Home() {
                   Meet the artisans and brands defining the modern marketplace.
                 </p>
               </div>
-              <a
-                href="#"
+              <Link
+                to="/stores"
                 className="text-sm font-medium text-primary hover:underline underline-offset-4 flex items-center gap-1"
               >
                 Discover All Vendors →
-              </a>
+              </Link>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

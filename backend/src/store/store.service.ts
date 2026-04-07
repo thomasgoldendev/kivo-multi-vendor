@@ -124,16 +124,51 @@ export class StoreService {
     });
   }
 
-  async findAllPaginated({
+  async search({
     page = 1,
     limit = 10,
-  }: PaginationDto): Promise<PaginatedResult<any>> {
+    search,
+  }: PaginationDto & { search?: string }): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
+    const where = search ? { name: { contains: search } } : undefined;
     const select = {
       id: true,
       name: true,
       description: true,
       logoUrl: true,
+      thumbnailUrl: true,
+      currentStatus: true,
+      _count: { select: { products: true } },
+    };
+    const [data, total] = await Promise.all([
+      this.prismaService.store.findMany({
+        select,
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prismaService.store.count({ where }),
+    ]);
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
+  async findAllPaginated({
+    page = 1,
+    limit = 10,
+    search,
+  }: PaginationDto & { search?: string }): Promise<PaginatedResult<any>> {
+    const skip = (page - 1) * limit;
+    const where = search ? { name: { contains: search } } : undefined;
+    const select = {
+      id: true,
+      name: true,
+      description: true,
+      logoUrl: true,
+      thumbnailUrl: true,
       userId: true,
       currentStatus: true,
       createdAt: true,
@@ -155,11 +190,12 @@ export class StoreService {
     const [data, total] = await Promise.all([
       this.prismaService.store.findMany({
         select,
+        where,
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
       }),
-      this.prismaService.store.count(),
+      this.prismaService.store.count({ where }),
     ]);
     return {
       data,
@@ -200,12 +236,19 @@ export class StoreService {
 
   async uploadLogo(id: number, file: Express.Multer.File): Promise<Store> {
     await this.findOne(id);
-
     const logoUrl = `/uploads/stores/${file.filename}`;
-
     return this.prismaService.store.update({
       where: { id },
       data: { logoUrl },
+    });
+  }
+
+  async uploadThumbnail(id: number, file: Express.Multer.File): Promise<Store> {
+    await this.findOne(id);
+    const thumbnailUrl = `/uploads/stores/${file.filename}`;
+    return this.prismaService.store.update({
+      where: { id },
+      data: { thumbnailUrl },
     });
   }
 }

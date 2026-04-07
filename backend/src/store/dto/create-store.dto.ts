@@ -17,6 +17,13 @@ export class CreateStoreDto {
   @IsUrl()
   logoUrl?: string;
 
+  @ApiPropertyOptional({
+    example: 'https://cdn.example.com/thumbnails/store.jpg',
+  })
+  @IsOptional()
+  @IsString()
+  thumbnailUrl?: string;
+
   @ApiProperty({ example: 'abc123' })
   @IsString()
   @IsNotEmpty()
