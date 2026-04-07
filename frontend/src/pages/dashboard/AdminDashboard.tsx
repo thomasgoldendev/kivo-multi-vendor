@@ -35,6 +35,7 @@ import ProductTagsPanel from "./admin/panels/ProductTagsPanel";
 import StoresPanel from "./admin/panels/StoresPanel";
 import UsersPanel from "./admin/panels/UsersPanel";
 import StoreStatusLogsPanel from "./admin/panels/StoreStatusLogsPanel";
+import OrdersPanel from "./admin/panels/OrdersPanel";
 
 const NAV_ITEMS: { tab: AdminTab; label: string; icon: React.ElementType }[] = [
   { tab: "categories", label: "Categories", icon: LayoutDashboardIcon },
@@ -44,6 +45,7 @@ const NAV_ITEMS: { tab: AdminTab; label: string; icon: React.ElementType }[] = [
   { tab: "stores", label: "Stores", icon: StoreIcon },
   { tab: "users", label: "Users", icon: UsersIcon },
   { tab: "store-status-logs", label: "Status Logs", icon: ClipboardListIcon },
+  { tab: "orders", label: "Orders", icon: ShoppingBagIcon },
 ];
 
 const PANELS: Record<AdminTab, React.ElementType> = {
@@ -54,6 +56,7 @@ const PANELS: Record<AdminTab, React.ElementType> = {
   stores: StoresPanel,
   users: UsersPanel,
   "store-status-logs": StoreStatusLogsPanel,
+  orders: OrdersPanel,
 };
 
 export default function AdminDashboard() {
