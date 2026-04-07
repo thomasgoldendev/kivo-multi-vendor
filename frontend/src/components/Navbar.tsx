@@ -1,13 +1,28 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { SearchIcon, ShoppingCartIcon } from "lucide-react";
+import {
+  LayoutDashboardIcon,
+  LogOutIcon,
+  SearchIcon,
+  ShoppingCartIcon,
+} from "lucide-react";
 import { categoryApi, type CategoryWithSubs } from "@/api/category.api";
+import { useAuthStore } from "@/stores/auth.store";
+import { signOut } from "@/lib/auth-client";
 
 export default function Navbar() {
   const [categories, setCategories] = useState<CategoryWithSubs[]>([]);
   const [hoveredCat, setHoveredCat] = useState<number | null>(null);
+  const { user, isAuthenticated, clearUser } = useAuthStore();
+  const navigate = useNavigate();
+
+  const handleSignOut = async () => {
+    await signOut();
+    clearUser();
+    navigate("/");
+  };
 
   useEffect(() => {
     categoryApi
@@ -73,10 +88,51 @@ export default function Navbar() {
             </span>
           </Button>
 
-          <Avatar className="h-8 w-8 cursor-pointer">
-            <AvatarImage src="" />
-            <AvatarFallback className="text-xs">U</AvatarFallback>
-          </Avatar>
+          {isAuthenticated && user ? (
+            <div className="flex items-center gap-2">
+              <Avatar className="h-8 w-8 shrink-0">
+                <AvatarImage src={user.image ?? "/uploads/users/no_img.jpg"} />
+                <AvatarFallback>
+                  <img
+                    src="/uploads/users/no_img.jpg"
+                    alt={user.name}
+                    className="h-full w-full object-cover"
+                  />
+                </AvatarFallback>
+              </Avatar>
+              <div className="hidden sm:flex flex-col leading-tight">
+                <span className="text-sm font-medium">{user.name}</span>
+                <span className="text-xs text-muted-foreground">
+                  ({user.email})
+                </span>
+              </div>
+              {user.role === "ADMIN" && (
+                <Button variant="outline" size="sm" asChild>
+                  <Link to="/admin">
+                    <LayoutDashboardIcon className="h-3.5 w-3.5 mr-1" />
+                    Dashboard
+                  </Link>
+                </Button>
+              )}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleSignOut}
+                title="Sign out"
+              >
+                <LogOutIcon className="h-4 w-4" />
+              </Button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" asChild>
+                <Link to="/login">Log In</Link>
+              </Button>
+              <Button size="sm" asChild>
+                <Link to="/register">Sign Up</Link>
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </header>

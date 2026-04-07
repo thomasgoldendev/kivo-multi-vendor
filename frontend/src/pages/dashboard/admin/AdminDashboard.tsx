@@ -11,6 +11,7 @@ import {
   PackageIcon,
   StoreIcon as MarketplaceIcon,
   Users2Icon,
+  HouseIcon,
 } from "lucide-react";
 import {
   SidebarProvider,
@@ -141,6 +142,12 @@ export default function AdminDashboard() {
           <SidebarGroup className="mt-auto">
             <SidebarGroupContent>
               <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton onClick={() => navigate("/")}>
+                    <HouseIcon className="size-4" />
+                    <span>Home</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
                 <SidebarMenuItem>
                   <SidebarMenuButton onClick={handleSignOut}>
                     <LogOutIcon />

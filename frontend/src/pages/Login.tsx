@@ -13,16 +13,7 @@ import { useNavigate } from "react-router-dom";
 import { signIn, useSession } from "@/lib/auth-client";
 import type { UserRole } from "@/types";
 
-const getDashboardPath = (role?: UserRole) => {
-  switch (role) {
-    case "ADMIN":
-      return "/admin";
-    case "SELLER":
-      return "/seller";
-    default:
-      return "/";
-  }
-};
+const getDashboardPath = (_role?: UserRole) => "/";
 
 export default function Login() {
   const navigate = useNavigate();
