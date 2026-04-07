@@ -2,12 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import {
-  ShoppingCartIcon,
-  SearchIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   GlobeIcon,
@@ -15,15 +12,13 @@ import {
 } from "lucide-react";
 import { productApi, type ProductSummary } from "@/api/product.api";
 import { storeApi, type StoreSummary } from "@/api/store.api";
-import { categoryApi, type CategoryWithSubs } from "@/api/category.api";
+import Navbar from "@/components/Navbar";
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export default function Home() {
   const [products, setProducts] = useState<ProductSummary[]>([]);
   const [stores, setStores] = useState<StoreSummary[]>([]);
-  const [categories, setCategories] = useState<CategoryWithSubs[]>([]);
-  const [hoveredCat, setHoveredCat] = useState<number | null>(null);
 
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: true,
@@ -43,10 +38,6 @@ export default function Home() {
       .getAll(1, 4)
       .then((r) => setStores(r.data))
       .catch(console.error);
-    categoryApi
-      .getNamesAndSubcategories()
-      .then(setCategories)
-      .catch(console.error);
   }, []);
 
   const productImage = (p: ProductSummary) =>
@@ -62,76 +53,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      {/* ── Navbar ── */}
-      <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-6">
-          {/* Logo */}
-          <span className="text-base font-bold shrink-0">Cheebo</span>
-
-          {/* Category nav */}
-          <nav className="hidden md:flex items-center gap-5 text-sm">
-            {categories.map((cat, i) => (
-              <div
-                key={cat.id}
-                className="relative"
-                onMouseEnter={() => setHoveredCat(cat.id)}
-                onMouseLeave={() => setHoveredCat(null)}
-              >
-                <a
-                  href="#"
-                  className={
-                    i === 0
-                      ? "font-semibold text-primary underline underline-offset-4"
-                      : "text-muted-foreground hover:text-foreground transition-colors"
-                  }
-                >
-                  {cat.name}
-                </a>
-
-                {/* Subcategory dropdown */}
-                {hoveredCat === cat.id && cat.subcategories.length > 0 && (
-                  <div className="absolute left-0 top-full pt-2 z-50">
-                    <div className="min-w-40 rounded-lg border bg-background shadow-lg py-1">
-                      {cat.subcategories.map((sub) => (
-                        <a
-                          key={sub.id}
-                          href="#"
-                          className="block px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                        >
-                          {sub.name}
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </nav>
-
-          {/* Right side */}
-          <div className="ml-auto flex items-center gap-3">
-            {/* Search */}
-            <div className="hidden sm:flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm text-muted-foreground bg-muted/40 w-44">
-              <SearchIcon className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">Search curated goods…</span>
-            </div>
-
-            {/* Cart */}
-            <Button variant="ghost" size="icon" className="relative">
-              <ShoppingCartIcon className="h-5 w-5" />
-              <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
-                3
-              </span>
-            </Button>
-
-            {/* Avatar */}
-            <Avatar className="h-8 w-8 cursor-pointer">
-              <AvatarImage src="" />
-              <AvatarFallback className="text-xs">U</AvatarFallback>
-            </Avatar>
-          </div>
-        </div>
-      </header>
+      <Navbar />
 
       <main className="flex-1">
         {/* ── Featured Products ── */}
