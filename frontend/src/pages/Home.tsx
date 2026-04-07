@@ -43,14 +43,6 @@ export default function Home() {
   const productImage = (p: ProductSummary) =>
     p.thumbnail?.url ?? p.images?.[0]?.url ?? "/uploads/products/no_img.jpg";
 
-  const storeInitials = (name: string) =>
-    name
-      .split(" ")
-      .slice(0, 2)
-      .map((w) => w[0])
-      .join("")
-      .toUpperCase();
-
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <Navbar />
@@ -147,54 +139,70 @@ export default function Home() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {stores.map((store) => (
-                <div
-                  key={store.id}
-                  className="rounded-xl border bg-card overflow-hidden hover:shadow-md transition-shadow"
-                >
-                  {/* Banner + avatar */}
-                  <div className="relative h-32 bg-muted">
-                    {store.logoUrl && (
+              {stores.map((store) => {
+                const thumbnail = store.thumbnailUrl
+                  ? store.thumbnailUrl.startsWith("http")
+                    ? store.thumbnailUrl
+                    : `/uploads/stores/${store.thumbnailUrl.replace(/^.*[\\/]/, "")}`
+                  : null;
+                const logo = store.logoUrl
+                  ? store.logoUrl.startsWith("http")
+                    ? store.logoUrl
+                    : `/uploads/stores/${store.logoUrl.replace(/^.*[\\/]/, "")}`
+                  : null;
+                return (
+                  <div
+                    key={store.id}
+                    className="rounded-xl border bg-card overflow-hidden hover:shadow-md transition-shadow"
+                  >
+                    {/* Banner + avatar */}
+                    <div className="relative h-32 bg-muted">
                       <img
-                        src={store.logoUrl}
+                        src={thumbnail ?? logo ?? "/uploads/stores/no_img.jpg"}
                         alt={store.name}
                         className="h-full w-full object-cover"
                       />
-                    )}
-                    <div className="absolute -bottom-5 left-4">
-                      <Avatar className="h-11 w-11 border-2 border-background shadow">
-                        <AvatarImage src={store.logoUrl ?? undefined} />
-                        <AvatarFallback className="text-xs font-semibold bg-primary text-primary-foreground">
-                          {storeInitials(store.name)}
-                        </AvatarFallback>
-                      </Avatar>
+                      <div className="absolute -bottom-5 left-4 z-10">
+                        <Avatar className="h-11 w-11 border-2 border-background shadow">
+                          <AvatarImage
+                            src={logo ?? "/uploads/stores/no_img.jpg"}
+                          />
+                          <AvatarFallback>
+                            <img
+                              src="/uploads/stores/no_img.jpg"
+                              alt={store.name}
+                              className="h-full w-full object-cover"
+                            />
+                          </AvatarFallback>
+                        </Avatar>
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Info */}
-                  <div className="px-4 pt-8 pb-4">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-sm">
-                        {store.name}
-                      </span>
-                      {store._count !== undefined && (
-                        <Badge variant="secondary" className="text-[10px]">
-                          {store._count.products} ITEMS
-                        </Badge>
-                      )}
+                    {/* Info */}
+                    <div className="px-4 pt-8 pb-4">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-semibold text-sm">
+                          {store.name}
+                        </span>
+                        {store._count !== undefined && (
+                          <Badge variant="secondary" className="text-[10px]">
+                            {store._count.products} ITEMS
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
+                        {store.description}
+                      </p>
+                      <a
+                        href="#"
+                        className="mt-3 block text-xs font-medium text-primary hover:underline underline-offset-4"
+                      >
+                        Visit Boutique
+                      </a>
                     </div>
-                    <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
-                      {store.description}
-                    </p>
-                    <a
-                      href="#"
-                      className="mt-3 block text-xs font-medium text-primary hover:underline underline-offset-4"
-                    >
-                      Visit Boutique
-                    </a>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
