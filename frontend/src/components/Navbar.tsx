@@ -33,46 +33,50 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-6">
-        {/* Logo */}
-        <Link to="/" className="text-base font-bold shrink-0">
-          Cheebo
-        </Link>
+      <div className="flex h-14 w-full items-center justify-between px-6">
+        {/* Left: Logo + Categories */}
+        <div className="flex items-center gap-6">
+          {/* Logo */}
+          <Link to="/" className="text-base font-bold shrink-0">
+            Cheebo
+          </Link>
 
-        {/* Category nav */}
-        <nav className="hidden md:flex items-center gap-5 text-sm">
-          {categories.map((cat) => (
-            <div
-              key={cat.id}
-              className="relative"
-              onMouseEnter={() => setHoveredCat(cat.id)}
-              onMouseLeave={() => setHoveredCat(null)}
-            >
-              <a
-                href="#"
-                className="text-muted-foreground hover:text-foreground transition-colors"
+          {/* Category nav */}
+          <nav className="hidden md:flex items-center gap-5 text-sm">
+            {categories.map((cat) => (
+              <div
+                key={cat.id}
+                className="relative"
+                onMouseEnter={() => setHoveredCat(cat.id)}
+                onMouseLeave={() => setHoveredCat(null)}
               >
-                {cat.name}
-              </a>
+                <a
+                  href="#"
+                  className="text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {cat.name}
+                </a>
 
-              {hoveredCat === cat.id && cat.subcategories.length > 0 && (
-                <div className="absolute left-0 top-full pt-2 z-50">
-                  <div className="min-w-40 rounded-lg border bg-background shadow-lg py-1">
-                    {cat.subcategories.map((sub) => (
-                      <a
-                        key={sub.id}
-                        href="#"
-                        className="block px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                      >
-                        {sub.name}
-                      </a>
-                    ))}
+                {hoveredCat === cat.id && cat.subcategories.length > 0 && (
+                  <div className="absolute left-0 top-full pt-2 z-50">
+                    <div className="min-w-40 rounded-lg border bg-background shadow-lg py-1">
+                      {cat.subcategories.map((sub) => (
+                        <a
+                          key={sub.id}
+                          href="#"
+                          className="block px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                        >
+                          {sub.name}
+                        </a>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          ))}
-        </nav>
+                )}
+              </div>
+            ))}
+          </nav>
+        </div>
+        {/* end left group */}
 
         {/* Right side */}
         <div className="ml-auto flex items-center gap-3">
