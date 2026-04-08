@@ -85,7 +85,10 @@ export default function Home() {
                     key={product.id}
                     className="min-w-0 shrink-0 grow-0 basis-[70%] sm:basis-[40%] lg:basis-[30%] px-3 flex items-center justify-center"
                   >
-                    <div className="w-full rounded-xl border bg-card/60 overflow-hidden opacity-70 hover:opacity-90 transition-opacity cursor-pointer">
+                    <Link
+                      to={`/product/${product.id}`}
+                      className="w-full rounded-xl border bg-card/60 overflow-hidden opacity-70 hover:opacity-90 transition-opacity block"
+                    >
                       <div className="aspect-square overflow-hidden">
                         <img
                           src={productImage(product)}
@@ -104,7 +107,7 @@ export default function Home() {
                           ${product.displayPrice.toFixed(2)}
                         </p>
                       </div>
-                    </div>
+                    </Link>
                   </div>
                 ))}
               </div>
