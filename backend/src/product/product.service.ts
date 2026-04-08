@@ -174,6 +174,95 @@ export class ProductService {
     };
   }
 
+  async findByStore(
+    storeId: number,
+    { page = 1, limit = 20 }: PaginationDto,
+    subcategoryId?: number,
+  ): Promise<PaginatedResult<any>> {
+    const skip = (page - 1) * limit;
+    const where = subcategoryId ? { storeId, subcategoryId } : { storeId };
+    const select = {
+      id: true,
+      name: true,
+      description: true,
+      price: true,
+      displayPrice: true,
+      stock: true,
+      status: true,
+      storeId: true,
+      subcategoryId: true,
+      subcategory: {
+        select: {
+          id: true,
+          name: true,
+          category: { select: { id: true, name: true } },
+        },
+      },
+      tags: { select: { id: true, name: true } },
+      thumbnail: { select: { url: true } },
+      images: { select: { id: true, url: true } },
+    };
+    const [data, total] = await Promise.all([
+      this.prismaService.product.findMany({
+        where,
+        select,
+        skip,
+        take: limit,
+        orderBy: { id: 'desc' },
+      }),
+      this.prismaService.product.count({ where }),
+    ]);
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
+  async findStoreCategories(
+    storeId: number,
+  ): Promise<
+    {
+      id: number;
+      name: string;
+      subcategories: { id: number; name: string }[];
+    }[]
+  > {
+    const subcategories = await this.prismaService.subcategory.findMany({
+      where: {
+        products: { some: { storeId } },
+      },
+      select: {
+        id: true,
+        name: true,
+        category: { select: { id: true, name: true } },
+      },
+    });
+
+    const categoryMap = new Map<
+      number,
+      {
+        id: number;
+        name: string;
+        subcategories: { id: number; name: string }[];
+      }
+    >();
+    for (const sub of subcategories) {
+      const cat = sub.category;
+      if (!categoryMap.has(cat.id)) {
+        categoryMap.set(cat.id, {
+          id: cat.id,
+          name: cat.name,
+          subcategories: [],
+        });
+      }
+      categoryMap
+        .get(cat.id)!
+        .subcategories.push({ id: sub.id, name: sub.name });
+    }
+
+    return Array.from(categoryMap.values());
+  }
+
   async update(
     id: number,
     updateProductDto: UpdateProductDto,

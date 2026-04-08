@@ -4,6 +4,7 @@ import Login from "../pages/Login";
 import Register from "../pages/Register";
 import EmailVerified from "../pages/EmailVerified";
 import Stores from "../pages/Stores";
+import StorePage from "../pages/StorePage";
 import AdminDashboard from "../pages/dashboard/admin/AdminDashboard";
 import RoleRoute from "./RoleRoute";
 import { useAuthStoreSync } from "@/hooks/useAuthStoreSync";
@@ -15,6 +16,7 @@ function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/stores" element={<Stores />} />
+      <Route path="/stores/:storeId" element={<StorePage />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/email-verified" element={<EmailVerified />} />

@@ -17,11 +17,13 @@ import {
   ApiParam,
   ApiConsumes,
   ApiBody,
+  ApiQuery,
 } from '@nestjs/swagger';
 import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
+import { StoreProductQueryDto } from './dto/store-product-query.dto';
 import { multerStorage } from 'src/common/multer/multer.config';
 
 @ApiTags('Products')
@@ -83,6 +85,31 @@ export class ProductController {
       +subcategoryId,
       pagination,
     );
+  }
+
+  @Get('by-store/:storeId')
+  @ApiOperation({
+    summary: 'Get products by store',
+    description: 'Returns paginated products belonging to the given store',
+  })
+  @ApiParam({ name: 'storeId', type: Number, description: 'Store ID' })
+  findByStore(
+    @Param('storeId') storeId: string,
+    @Query() query: StoreProductQueryDto,
+  ) {
+    const { subcategoryId, ...pagination } = query;
+    return this.productService.findByStore(+storeId, pagination, subcategoryId);
+  }
+
+  @Get('store-categories/:storeId')
+  @ApiOperation({
+    summary: 'Get categories used by a store',
+    description:
+      'Returns all categories and their subcategories that have products in the given store',
+  })
+  @ApiParam({ name: 'storeId', type: Number, description: 'Store ID' })
+  findStoreCategories(@Param('storeId') storeId: string) {
+    return this.productService.findStoreCategories(+storeId);
   }
 
   @Get(':id')

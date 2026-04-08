@@ -151,9 +151,10 @@ export default function Home() {
                     : `/uploads/stores/${store.logoUrl.replace(/^.*[\\/]/, "")}`
                   : null;
                 return (
-                  <div
+                  <Link
                     key={store.id}
-                    className="rounded-xl border bg-card overflow-hidden hover:shadow-md transition-shadow"
+                    to={`/stores/${store.id}`}
+                    className="rounded-xl border bg-card overflow-hidden hover:shadow-md transition-shadow block"
                   >
                     {/* Banner + avatar */}
                     <div className="relative h-32 bg-muted">
@@ -194,13 +195,13 @@ export default function Home() {
                         {store.description}
                       </p>
                       <a
-                        href="#"
+                        href={`/stores/${store.id}`}
                         className="mt-3 block text-xs font-medium text-primary hover:underline underline-offset-4"
                       >
                         Visit Boutique
                       </a>
                     </div>
-                  </div>
+                  </Link>
                 );
               })}
             </div>

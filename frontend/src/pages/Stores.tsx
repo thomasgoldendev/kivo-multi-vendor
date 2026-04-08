@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { Link } from "react-router-dom";
 import { useDebouncedCallback } from "use-debounce";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -158,8 +159,9 @@ export default function Stores() {
                   const logo = storeLogoUrl(store);
                   const thumbnail = storeThumbnailUrl(store);
                   return (
-                    <div
+                    <Link
                       key={store.id}
+                      to={`/stores/${store.id}`}
                       className="rounded-2xl border bg-card overflow-hidden hover:shadow-lg transition-shadow flex flex-col"
                     >
                       {/* Banner — shows thumbnail if set, falls back to logo, then gradient */}
@@ -212,11 +214,14 @@ export default function Stores() {
                           {store.description || "No description available."}
                         </p>
 
-                        <button className="mt-4 w-full rounded-lg border py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors">
+                        <Link
+                          to={`/stores/${store.id}`}
+                          className="mt-4 w-full rounded-lg border py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors text-center block"
+                        >
                           Visit Store
-                        </button>
+                        </Link>
                       </div>
-                    </div>
+                    </Link>
                   );
                 })}
               </div>

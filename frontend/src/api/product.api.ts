@@ -17,7 +17,23 @@ export type ProductSummary = {
   images?: { id: number; url: string }[];
 };
 
+export type StoreCategory = {
+  id: number;
+  name: string;
+  subcategories: { id: number; name: string }[];
+};
+
 export const productApi = {
+  getByStore: (storeId: number, page = 1, limit = 20, subcategoryId?: number) =>
+    api
+      .get<PaginatedResult<ProductSummary>>(`/product/by-store/${storeId}`, {
+        params: { page, limit, ...(subcategoryId ? { subcategoryId } : {}) },
+      })
+      .then((r) => r.data),
+  getStoreCategories: (storeId: number) =>
+    api
+      .get<StoreCategory[]>(`/product/store-categories/${storeId}`)
+      .then((r) => r.data),
   getAll: (page = 1, limit = 10) =>
     api
       .get<PaginatedResult<ProductSummary>>("/product", {
