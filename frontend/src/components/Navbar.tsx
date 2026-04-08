@@ -50,24 +50,24 @@ export default function Navbar() {
                 onMouseEnter={() => setHoveredCat(cat.id)}
                 onMouseLeave={() => setHoveredCat(null)}
               >
-                <a
-                  href="#"
+                <Link
+                  to={`/products?categoryId=${cat.id}`}
                   className="text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {cat.name}
-                </a>
+                </Link>
 
                 {hoveredCat === cat.id && cat.subcategories.length > 0 && (
                   <div className="absolute left-0 top-full pt-2 z-50">
                     <div className="min-w-40 rounded-lg border bg-background shadow-lg py-1">
                       {cat.subcategories.map((sub) => (
-                        <a
+                        <Link
                           key={sub.id}
-                          href="#"
+                          to={`/products?categoryId=${cat.id}&subcategoryId=${sub.id}`}
                           className="block px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                         >
                           {sub.name}
-                        </a>
+                        </Link>
                       ))}
                     </div>
                   </div>

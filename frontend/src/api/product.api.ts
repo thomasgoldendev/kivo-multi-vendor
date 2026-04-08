@@ -34,11 +34,31 @@ export const productApi = {
     api
       .get<StoreCategory[]>(`/product/store-categories/${storeId}`)
       .then((r) => r.data),
-  getAll: (page = 1, limit = 10) =>
+  getAll: (page = 1, limit = 20) =>
     api
       .get<PaginatedResult<ProductSummary>>("/product", {
         params: { page, limit },
       })
+      .then((r) => r.data),
+  getByCategory: (categoryId: number, page = 1, limit = 20) =>
+    api
+      .get<PaginatedResult<ProductSummary>>(
+        `/product/by-category/${categoryId}`,
+        {
+          params: { page, limit },
+        },
+      )
+      .then((r) => r.data),
+  getByCategoryAndSubcategory: (
+    categoryId: number,
+    subcategoryId: number,
+    page = 1,
+    limit = 20,
+  ) =>
+    api
+      .get<
+        PaginatedResult<ProductSummary>
+      >(`/product/by-category/${categoryId}/subcategory/${subcategoryId}`, { params: { page, limit } })
       .then((r) => r.data),
   getById: (id: number) =>
     api.get<Product>(`/product/${id}`).then((r) => r.data),

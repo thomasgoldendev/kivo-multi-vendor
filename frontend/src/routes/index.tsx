@@ -5,6 +5,7 @@ import Register from "../pages/Register";
 import EmailVerified from "../pages/EmailVerified";
 import Stores from "../pages/Stores";
 import StorePage from "../pages/StorePage";
+import ProductsPage from "../pages/ProductsPage";
 import ProductPage from "../pages/ProductPage";
 import AdminDashboard from "../pages/dashboard/admin/AdminDashboard";
 import RoleRoute from "./RoleRoute";
@@ -18,6 +19,7 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/stores" element={<Stores />} />
       <Route path="/stores/:storeId" element={<StorePage />} />
+      <Route path="/products" element={<ProductsPage />} />
       <Route path="/product/:productId" element={<ProductPage />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />

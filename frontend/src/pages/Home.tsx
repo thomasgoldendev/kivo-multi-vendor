@@ -59,12 +59,12 @@ export default function Home() {
                   global artisan network.
                 </p>
               </div>
-              <a
-                href="#"
+              <Link
+                to="/products"
                 className="text-sm font-medium text-primary hover:underline underline-offset-4 flex items-center gap-1"
               >
                 View All →
-              </a>
+              </Link>
             </div>
           </div>
 

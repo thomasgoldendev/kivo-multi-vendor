@@ -28,8 +28,10 @@ const SORT_OPTIONS = [
 
 function sortProducts(products: ProductSummary[], sort: string) {
   const copy = [...products];
-  if (sort === "price-asc") return copy.sort((a, b) => a.price - b.price);
-  if (sort === "price-desc") return copy.sort((a, b) => b.price - a.price);
+  if (sort === "price-asc")
+    return copy.sort((a, b) => a.displayPrice - b.displayPrice);
+  if (sort === "price-desc")
+    return copy.sort((a, b) => b.displayPrice - a.displayPrice);
   return copy; // newest = default (already ordered by id desc from API)
 }
 
@@ -293,11 +295,6 @@ export default function StorePage() {
 function ProductCard({ product }: { product: ProductSummary }) {
   const imgSrc = product.thumbnail?.url ?? "/uploads/products/no_img.jpg";
 
-  const displayPrice =
-    product.displayPrice != null && product.displayPrice !== product.price
-      ? product.displayPrice
-      : null;
-
   return (
     <Link
       to={`/product/${product.id}`}
@@ -327,16 +324,9 @@ function ProductCard({ product }: { product: ProductSummary }) {
             {product.store.name}
           </p>
         )}
-        <div className="mt-auto flex items-baseline gap-2 pt-2">
-          <span className="text-sm font-semibold text-primary">
-            ${(product.price / 100).toFixed(2)}
-          </span>
-          {displayPrice && (
-            <span className="text-xs text-muted-foreground line-through">
-              ${(displayPrice / 100).toFixed(2)}
-            </span>
-          )}
-        </div>
+        <p className="mt-auto pt-2 text-sm font-semibold text-primary">
+          ${product.displayPrice.toFixed(2)}
+        </p>
       </div>
     </Link>
   );

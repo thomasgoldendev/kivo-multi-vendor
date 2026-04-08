@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useSearchParams, Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import { productApi } from "@/api/product.api";
 import type { Product } from "@/types";
@@ -10,7 +10,16 @@ import { ShoppingCartIcon, HeartIcon, StoreIcon } from "lucide-react";
 
 export default function ProductPage() {
   const { productId } = useParams<{ productId: string }>();
+  const [searchParams] = useSearchParams();
   const id = Number(productId);
+
+  const categoryId = searchParams.get("categoryId");
+  const subcategoryId = searchParams.get("subcategoryId");
+  const backSearch = new URLSearchParams();
+  if (categoryId) backSearch.set("categoryId", categoryId);
+  if (subcategoryId) backSearch.set("subcategoryId", subcategoryId);
+  const backUrl = `/products${backSearch.toString() ? `?${backSearch}` : ""}`;
+  const cameFromProducts = Boolean(categoryId);
 
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -42,15 +51,6 @@ export default function ProductPage() {
 
   const mainImg = selectedImg ?? allImages[0];
 
-  const hasDiscount =
-    product.displayPrice != null && product.displayPrice > product.price;
-
-  const discountPct = hasDiscount
-    ? Math.round(
-        ((product.displayPrice - product.price) / product.displayPrice) * 100,
-      )
-    : 0;
-
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -62,16 +62,28 @@ export default function ProductPage() {
             Home
           </Link>
           <span>/</span>
-          {product.store && (
+          {cameFromProducts ? (
             <>
               <Link
-                to={`/stores/${product.store.id}`}
+                to={backUrl}
                 className="hover:text-foreground transition-colors"
               >
-                {product.store.name}
+                Products
               </Link>
               <span>/</span>
             </>
+          ) : (
+            product.store && (
+              <>
+                <Link
+                  to={`/stores/${product.store.id}`}
+                  className="hover:text-foreground transition-colors"
+                >
+                  {product.store.name}
+                </Link>
+                <span>/</span>
+              </>
+            )
           )}
           <span className="text-foreground">{product.name}</span>
         </nav>
@@ -145,23 +157,17 @@ export default function ProductPage() {
             {/* Price */}
             <div className="flex items-baseline gap-3">
               <span className="text-2xl font-semibold text-primary">
-                ${(product.price / 100).toFixed(2)}
+                ${product.displayPrice.toFixed(2)}
               </span>
-              {hasDiscount && (
-                <>
-                  <span className="text-base text-muted-foreground line-through">
-                    ${(product.displayPrice / 100).toFixed(2)}
-                  </span>
-                  <Badge variant="destructive" className="text-xs">
-                    -{discountPct}%
-                  </Badge>
-                </>
-              )}
             </div>
 
             {/* Stock */}
-            <p className="text-sm text-muted-foreground">
-              {product.stock > 0 ? (
+            <p className="text-sm">
+              {product.status === "UNAVAILABLE" ? (
+                <span className="font-semibold uppercase tracking-wide text-muted-foreground">
+                  Unavailable
+                </span>
+              ) : product.stock > 0 ? (
                 <span className="text-green-600 font-medium">
                   In Stock ({product.stock} available)
                 </span>
@@ -186,7 +192,9 @@ export default function ProductPage() {
               <Button
                 size="lg"
                 className="flex-1"
-                disabled={product.stock === 0}
+                disabled={
+                  product.status === "UNAVAILABLE" || product.stock === 0
+                }
               >
                 <ShoppingCartIcon className="mr-2 h-4 w-4" />
                 Add to Cart
