@@ -1,7 +1,11 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
-import { productApi, type ProductSummary } from "@/api/product.api";
+import {
+  productApi,
+  type SortOption,
+  type ProductSummary,
+} from "@/api/product.api";
 import { useCategoryStore } from "@/stores/category.store";
 import type { PaginatedResult } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -22,13 +26,6 @@ const SORT_OPTIONS = [
   { value: "price-desc", label: "Price: High to Low" },
 ];
 
-function sortProducts(products: ProductSummary[], sort: string) {
-  const copy = [...products];
-  if (sort === "price-asc") return copy.sort((a, b) => a.price - b.price);
-  if (sort === "price-desc") return copy.sort((a, b) => b.price - a.price);
-  return copy;
-}
-
 type Filter = { categoryId: number | null; subcategoryId: number | null };
 
 export default function ProductsPage() {
@@ -47,7 +44,7 @@ export default function ProductsPage() {
       : null,
   }));
   const [page, setPage] = useState(1);
-  const [sort, setSort] = useState("newest");
+  const [sort, setSort] = useState<SortOption>("newest");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -76,14 +73,15 @@ export default function ProductsPage() {
         subcategoryId,
         page,
         21,
+        sort,
       );
     } else if (categoryId) {
-      req = productApi.getByCategory(categoryId, page, 21);
+      req = productApi.getByCategory(categoryId, page, 21, sort);
     } else {
-      req = productApi.getAll(page, 21);
+      req = productApi.getAll(page, 21, sort);
     }
     req.then(setResult).finally(() => setLoading(false));
-  }, [filter, page]);
+  }, [filter, page, sort]);
 
   useEffect(() => {
     fetchProducts();
@@ -116,7 +114,7 @@ export default function ProductsPage() {
     setPage(1);
   };
 
-  const sorted = result ? sortProducts(result.data, sort) : [];
+  const products = result?.data ?? [];
   const hasFilter = filter.categoryId !== null;
 
   return (
@@ -211,7 +209,13 @@ export default function ProductsPage() {
             </p>
             <div className="flex items-center gap-3">
               <span className="text-sm text-muted-foreground">Sort by:</span>
-              <Select value={sort} onValueChange={setSort}>
+              <Select
+                value={sort}
+                onValueChange={(v) => {
+                  setSort(v as SortOption);
+                  setPage(1);
+                }}
+              >
                 <SelectTrigger className="w-44">
                   <SelectValue />
                 </SelectTrigger>
@@ -237,13 +241,13 @@ export default function ProductsPage() {
                 </div>
               ))}
             </div>
-          ) : sorted.length === 0 ? (
+          ) : products.length === 0 ? (
             <div className="py-24 text-center text-muted-foreground">
               No products found{hasFilter ? " for the selected filter" : ""}.
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
-              {sorted.map((product) => (
+              {products.map((product) => (
                 <ProductCard
                   key={product.id}
                   product={product}

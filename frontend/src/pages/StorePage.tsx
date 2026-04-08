@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import { storeApi, type StorePageData } from "@/api/store.api";
 import {
   productApi,
+  type SortOption,
   type StoreCard,
   type StoreCategory,
 } from "@/api/product.api";
@@ -26,15 +27,6 @@ const SORT_OPTIONS = [
   { value: "price-desc", label: "Price: High to Low" },
 ];
 
-function sortProducts(products: StoreCard[], sort: string) {
-  const copy = [...products];
-  if (sort === "price-asc")
-    return copy.sort((a, b) => a.displayPrice - b.displayPrice);
-  if (sort === "price-desc")
-    return copy.sort((a, b) => b.displayPrice - a.displayPrice);
-  return copy; // newest = default (already ordered by id desc from API)
-}
-
 export default function StorePage() {
   const { storeId } = useParams<{ storeId: string }>();
   const id = Number(storeId);
@@ -43,7 +35,7 @@ export default function StorePage() {
   const [categories, setCategories] = useState<StoreCategory[]>([]);
   const [result, setResult] = useState<PaginatedResult<StoreCard> | null>(null);
   const [page, setPage] = useState(1);
-  const [sort, setSort] = useState("newest");
+  const [sort, setSort] = useState<SortOption>("newest");
   const [selectedSubcategory, setSelectedSubcategory] = useState<number | null>(
     null,
   );
@@ -57,10 +49,10 @@ export default function StorePage() {
   useEffect(() => {
     setLoading(true);
     productApi
-      .getByStoreCards(id, page, 21, selectedSubcategory ?? undefined)
+      .getByStoreCards(id, page, 21, selectedSubcategory ?? undefined, sort)
       .then(setResult)
       .finally(() => setLoading(false));
-  }, [id, page, selectedSubcategory]);
+  }, [id, page, selectedSubcategory, sort]);
 
   const handleSubcategoryClick = (subId: number) => {
     setSelectedSubcategory((prev) => (prev === subId ? null : subId));
@@ -72,7 +64,7 @@ export default function StorePage() {
     setPage(1);
   };
 
-  const sorted = result ? sortProducts(result.data, sort) : [];
+  const products = result?.data ?? [];
 
   const bannerUrl =
     store?.thumbnailUrl ?? store?.logoUrl ?? "/uploads/stores/no_img.jpg";
@@ -194,7 +186,13 @@ export default function StorePage() {
             </p>
             <div className="flex items-center gap-3">
               <span className="text-sm text-muted-foreground">Sort by:</span>
-              <Select value={sort} onValueChange={setSort}>
+              <Select
+                value={sort}
+                onValueChange={(v) => {
+                  setSort(v as SortOption);
+                  setPage(1);
+                }}
+              >
                 <SelectTrigger className="w-44">
                   <SelectValue />
                 </SelectTrigger>
@@ -220,13 +218,13 @@ export default function StorePage() {
                 </div>
               ))}
             </div>
-          ) : sorted.length === 0 ? (
+          ) : products.length === 0 ? (
             <div className="py-24 text-center text-muted-foreground">
               No products found{selectedSubcategory ? " for this filter" : ""}.
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
-              {sorted.map((product) => (
+              {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>

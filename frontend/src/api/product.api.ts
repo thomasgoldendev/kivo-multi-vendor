@@ -31,11 +31,24 @@ export type StoreCategory = {
   subcategories: { id: number; name: string }[];
 };
 
+export type SortOption = "newest" | "price-asc" | "price-desc";
+
 export const productApi = {
-  getByStore: (storeId: number, page = 1, limit = 20, subcategoryId?: number) =>
+  getByStore: (
+    storeId: number,
+    page = 1,
+    limit = 20,
+    subcategoryId?: number,
+    sort: SortOption = "newest",
+  ) =>
     api
       .get<PaginatedResult<ProductSummary>>(`/product/by-store/${storeId}`, {
-        params: { page, limit, ...(subcategoryId ? { subcategoryId } : {}) },
+        params: {
+          page,
+          limit,
+          sort,
+          ...(subcategoryId ? { subcategoryId } : {}),
+        },
       })
       .then((r) => r.data),
   getByStoreCards: (
@@ -43,28 +56,39 @@ export const productApi = {
     page = 1,
     limit = 20,
     subcategoryId?: number,
+    sort: SortOption = "newest",
   ) =>
     api
       .get<PaginatedResult<StoreCard>>(`/product/by-store/${storeId}/cards`, {
-        params: { page, limit, ...(subcategoryId ? { subcategoryId } : {}) },
+        params: {
+          page,
+          limit,
+          sort,
+          ...(subcategoryId ? { subcategoryId } : {}),
+        },
       })
       .then((r) => r.data),
   getStoreCategories: (storeId: number) =>
     api
       .get<StoreCategory[]>(`/product/store-categories/${storeId}`)
       .then((r) => r.data),
-  getAll: (page = 1, limit = 20) =>
+  getAll: (page = 1, limit = 20, sort: SortOption = "newest") =>
     api
       .get<PaginatedResult<ProductSummary>>("/product", {
-        params: { page, limit },
+        params: { page, limit, sort },
       })
       .then((r) => r.data),
-  getByCategory: (categoryId: number, page = 1, limit = 20) =>
+  getByCategory: (
+    categoryId: number,
+    page = 1,
+    limit = 20,
+    sort: SortOption = "newest",
+  ) =>
     api
       .get<PaginatedResult<ProductSummary>>(
         `/product/by-category/${categoryId}`,
         {
-          params: { page, limit },
+          params: { page, limit, sort },
         },
       )
       .then((r) => r.data),
@@ -73,11 +97,12 @@ export const productApi = {
     subcategoryId: number,
     page = 1,
     limit = 20,
+    sort: SortOption = "newest",
   ) =>
     api
       .get<
         PaginatedResult<ProductSummary>
-      >(`/product/by-category/${categoryId}/subcategory/${subcategoryId}`, { params: { page, limit } })
+      >(`/product/by-category/${categoryId}/subcategory/${subcategoryId}`, { params: { page, limit, sort } })
       .then((r) => r.data),
   getById: (id: number) =>
     api.get<Product>(`/product/${id}`).then((r) => r.data),

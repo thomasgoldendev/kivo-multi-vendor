@@ -18,6 +18,14 @@ export class ProductService {
     thumbnail: true,
   } as const;
 
+  private buildOrderBy(
+    sort: PaginationDto['sort'],
+  ): { id: 'desc' } | { displayPrice: 'asc' } | { displayPrice: 'desc' } {
+    if (sort === 'price-asc') return { displayPrice: 'asc' };
+    if (sort === 'price-desc') return { displayPrice: 'desc' };
+    return { id: 'desc' };
+  }
+
   async create(createProductDto: CreateProductDto): Promise<Product> {
     const { tagIds, ...data } = createProductDto;
 
@@ -54,8 +62,10 @@ export class ProductService {
   async findAllPaginated({
     page = 1,
     limit = 10,
+    sort,
   }: PaginationDto): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
+    const orderBy = this.buildOrderBy(sort);
     const select = {
       id: true,
       name: true,
@@ -76,7 +86,7 @@ export class ProductService {
         select,
         skip,
         take: limit,
-        orderBy: { id: 'desc' },
+        orderBy,
       }),
       this.prismaService.product.count(),
     ]);
@@ -101,9 +111,10 @@ export class ProductService {
 
   async findByCategory(
     categoryId: number,
-    { page = 1, limit = 10 }: PaginationDto,
+    { page = 1, limit = 10, sort }: PaginationDto,
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
+    const orderBy = this.buildOrderBy(sort);
     const where = { subcategory: { categoryId } };
     const select = {
       id: true,
@@ -126,7 +137,7 @@ export class ProductService {
         select,
         skip,
         take: limit,
-        orderBy: { id: 'desc' },
+        orderBy,
       }),
       this.prismaService.product.count({ where }),
     ]);
@@ -139,9 +150,10 @@ export class ProductService {
   async findByCategoryAndSubcategory(
     categoryId: number,
     subcategoryId: number,
-    { page = 1, limit = 10 }: PaginationDto,
+    { page = 1, limit = 10, sort }: PaginationDto,
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
+    const orderBy = this.buildOrderBy(sort);
     const where = { subcategoryId, subcategory: { categoryId } };
     const select = {
       id: true,
@@ -164,7 +176,7 @@ export class ProductService {
         select,
         skip,
         take: limit,
-        orderBy: { id: 'desc' },
+        orderBy,
       }),
       this.prismaService.product.count({ where }),
     ]);
@@ -176,10 +188,11 @@ export class ProductService {
 
   async findByStore(
     storeId: number,
-    { page = 1, limit = 20 }: PaginationDto,
+    { page = 1, limit = 20, sort }: PaginationDto,
     subcategoryId?: number,
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
+    const orderBy = this.buildOrderBy(sort);
     const where = subcategoryId ? { storeId, subcategoryId } : { storeId };
     const select = {
       id: true,
@@ -208,7 +221,7 @@ export class ProductService {
         select,
         skip,
         take: limit,
-        orderBy: { id: 'desc' },
+        orderBy,
       }),
       this.prismaService.product.count({ where }),
     ]);
@@ -263,10 +276,11 @@ export class ProductService {
 
   async findByStoreCards(
     storeId: number,
-    { page = 1, limit = 20 }: PaginationDto,
+    { page = 1, limit = 20, sort }: PaginationDto,
     subcategoryId?: number,
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
+    const orderBy = this.buildOrderBy(sort);
     const where = subcategoryId ? { storeId, subcategoryId } : { storeId };
     const select = {
       id: true,
@@ -281,7 +295,7 @@ export class ProductService {
         select,
         skip,
         take: limit,
-        orderBy: { id: 'desc' },
+        orderBy,
       }),
       this.prismaService.product.count({ where }),
     ]);
