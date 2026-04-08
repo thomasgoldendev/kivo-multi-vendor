@@ -216,6 +216,31 @@ export class StoreService {
     return store;
   }
 
+  async findPageData(id: number): Promise<{
+    id: number;
+    name: string;
+    description: string;
+    logoUrl: string | null;
+    thumbnailUrl: string | null;
+  }> {
+    const store = await this.prismaService.store.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        logoUrl: true,
+        thumbnailUrl: true,
+      },
+    });
+
+    if (!store) {
+      throw new NotFoundException(`Store with ID ${id} not found`);
+    }
+
+    return store;
+  }
+
   async update(id: number, updateStoreDto: UpdateStoreDto): Promise<Store> {
     await this.findOne(id);
 

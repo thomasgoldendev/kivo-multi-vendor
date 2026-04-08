@@ -8,12 +8,13 @@ import {
   SearchIcon,
   ShoppingCartIcon,
 } from "lucide-react";
-import { categoryApi, type CategoryWithSubs } from "@/api/category.api";
+import { useCategoryStore } from "@/stores/category.store";
 import { useAuthStore } from "@/stores/auth.store";
 import { signOut } from "@/lib/auth-client";
 
 export default function Navbar() {
-  const [categories, setCategories] = useState<CategoryWithSubs[]>([]);
+  const categories = useCategoryStore((s) => s.categories);
+  const loadCategories = useCategoryStore((s) => s.load);
   const [hoveredCat, setHoveredCat] = useState<number | null>(null);
   const { user, isAuthenticated, clearUser } = useAuthStore();
   const navigate = useNavigate();
@@ -25,10 +26,7 @@ export default function Navbar() {
   };
 
   useEffect(() => {
-    categoryApi
-      .getNamesAndSubcategories()
-      .then(setCategories)
-      .catch(console.error);
+    loadCategories();
   }, []);
 
   return (

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { productApi, type ProductSummary } from "@/api/product.api";
 import { storeApi, type StoreName } from "@/api/store.api";
 import { productTagApi } from "@/api/product-tag.api";
-import { categoryApi, type CategoryWithSubs } from "@/api/category.api";
+import { useCategoryStore } from "@/stores/category.store";
 import { productImageApi } from "@/api/product-image.api";
 import type { ProductTag } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -65,7 +65,8 @@ type ProductFormValues = z.infer<typeof productFormSchema>;
 
 export default function ProductsPanel() {
   const [items, setItems] = useState<ProductSummary[]>([]);
-  const [categories, setCategories] = useState<CategoryWithSubs[]>([]);
+  const categories = useCategoryStore((s) => s.categories);
+  const loadCategories = useCategoryStore((s) => s.load);
   const [stores, setStores] = useState<StoreName[]>([]);
   const [allTags, setAllTags] = useState<ProductTag[]>([]);
   const [loading, setLoading] = useState(true);
@@ -107,11 +108,9 @@ export default function ProductsPanel() {
   const load = async (pageNum = page) => {
     setLoading(true);
     try {
-      const [result, cats, sts, tagsResult] = await Promise.all([
+      loadCategories();
+      const [result, sts, tagsResult] = await Promise.all([
         productApi.getAll(pageNum),
-        categories.length
-          ? Promise.resolve(categories)
-          : categoryApi.getNamesAndSubcategories(),
         stores.length ? Promise.resolve(stores) : storeApi.getNames(),
         allTags.length
           ? Promise.resolve({ data: allTags })
@@ -119,7 +118,6 @@ export default function ProductsPanel() {
       ]);
       setItems(result.data);
       setTotalPages(result.meta.totalPages);
-      setCategories(cats);
       setStores(sts);
       setAllTags(tagsResult.data);
     } catch (e) {

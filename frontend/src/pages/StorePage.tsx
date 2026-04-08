@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
-import { storeApi, type StoreSummary } from "@/api/store.api";
+import { storeApi, type StorePageData } from "@/api/store.api";
 import {
   productApi,
-  type ProductSummary,
+  type StoreCard,
   type StoreCategory,
 } from "@/api/product.api";
 import type { PaginatedResult } from "@/types";
@@ -26,7 +26,7 @@ const SORT_OPTIONS = [
   { value: "price-desc", label: "Price: High to Low" },
 ];
 
-function sortProducts(products: ProductSummary[], sort: string) {
+function sortProducts(products: StoreCard[], sort: string) {
   const copy = [...products];
   if (sort === "price-asc")
     return copy.sort((a, b) => a.displayPrice - b.displayPrice);
@@ -39,11 +39,9 @@ export default function StorePage() {
   const { storeId } = useParams<{ storeId: string }>();
   const id = Number(storeId);
 
-  const [store, setStore] = useState<StoreSummary | null>(null);
+  const [store, setStore] = useState<StorePageData | null>(null);
   const [categories, setCategories] = useState<StoreCategory[]>([]);
-  const [result, setResult] = useState<PaginatedResult<ProductSummary> | null>(
-    null,
-  );
+  const [result, setResult] = useState<PaginatedResult<StoreCard> | null>(null);
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState("newest");
   const [selectedSubcategory, setSelectedSubcategory] = useState<number | null>(
@@ -52,14 +50,14 @@ export default function StorePage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    storeApi.getById(id).then((s) => setStore(s as unknown as StoreSummary));
+    storeApi.getPageData(id).then(setStore);
     productApi.getStoreCategories(id).then(setCategories);
   }, [id]);
 
   useEffect(() => {
     setLoading(true);
     productApi
-      .getByStore(id, page, 20, selectedSubcategory ?? undefined)
+      .getByStoreCards(id, page, 21, selectedSubcategory ?? undefined)
       .then(setResult)
       .finally(() => setLoading(false));
   }, [id, page, selectedSubcategory]);
@@ -292,7 +290,7 @@ export default function StorePage() {
   );
 }
 
-function ProductCard({ product }: { product: ProductSummary }) {
+function ProductCard({ product }: { product: StoreCard }) {
   const imgSrc = product.thumbnail?.url ?? "/uploads/products/no_img.jpg";
 
   return (
@@ -319,11 +317,6 @@ function ProductCard({ product }: { product: ProductSummary }) {
         <p className="text-sm font-medium leading-tight line-clamp-2">
           {product.name}
         </p>
-        {product.store && (
-          <p className="text-xs text-muted-foreground uppercase tracking-wide">
-            {product.store.name}
-          </p>
-        )}
         <p className="mt-auto pt-2 text-sm font-semibold text-primary">
           ${product.displayPrice.toFixed(2)}
         </p>

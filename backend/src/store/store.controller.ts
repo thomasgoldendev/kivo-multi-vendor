@@ -57,6 +57,13 @@ export class StoreController {
     return this.storeService.findAllNames();
   }
 
+  @Get(':id/page')
+  @ApiOperation({ summary: 'Get lean store data for the store page' })
+  @ApiParam({ name: 'id', type: Number })
+  findPageData(@Param('id') id: string) {
+    return this.storeService.findPageData(+id);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a store by ID' })
   @ApiParam({ name: 'id', type: Number })

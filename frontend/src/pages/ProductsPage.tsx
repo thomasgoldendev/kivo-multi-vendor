@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import { productApi, type ProductSummary } from "@/api/product.api";
-import { categoryApi, type CategoryWithSubs } from "@/api/category.api";
+import { useCategoryStore } from "@/stores/category.store";
 import type { PaginatedResult } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +33,8 @@ type Filter = { categoryId: number | null; subcategoryId: number | null };
 
 export default function ProductsPage() {
   const [searchParams] = useSearchParams();
-  const [categories, setCategories] = useState<CategoryWithSubs[]>([]);
+  const categories = useCategoryStore((s) => s.categories);
+  const loadCategories = useCategoryStore((s) => s.load);
   const [result, setResult] = useState<PaginatedResult<ProductSummary> | null>(
     null,
   );
@@ -50,7 +51,7 @@ export default function ProductsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    categoryApi.getNamesAndSubcategories().then(setCategories);
+    loadCategories();
   }, []);
 
   useEffect(() => {
@@ -74,12 +75,12 @@ export default function ProductsPage() {
         categoryId,
         subcategoryId,
         page,
-        20,
+        21,
       );
     } else if (categoryId) {
-      req = productApi.getByCategory(categoryId, page, 20);
+      req = productApi.getByCategory(categoryId, page, 21);
     } else {
-      req = productApi.getAll(page, 20);
+      req = productApi.getAll(page, 21);
     }
     req.then(setResult).finally(() => setLoading(false));
   }, [filter, page]);

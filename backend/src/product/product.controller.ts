@@ -87,6 +87,25 @@ export class ProductController {
     );
   }
 
+  @Get('by-store/:storeId/cards')
+  @ApiOperation({
+    summary: 'Get lean product cards by store',
+    description:
+      'Returns minimal product data (id, name, displayPrice, stock, thumbnail) for store page cards',
+  })
+  @ApiParam({ name: 'storeId', type: Number, description: 'Store ID' })
+  findByStoreCards(
+    @Param('storeId') storeId: string,
+    @Query() query: StoreProductQueryDto,
+  ) {
+    const { subcategoryId, ...pagination } = query;
+    return this.productService.findByStoreCards(
+      +storeId,
+      pagination,
+      subcategoryId,
+    );
+  }
+
   @Get('by-store/:storeId')
   @ApiOperation({
     summary: 'Get products by store',

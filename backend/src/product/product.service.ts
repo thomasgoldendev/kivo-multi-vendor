@@ -218,9 +218,7 @@ export class ProductService {
     };
   }
 
-  async findStoreCategories(
-    storeId: number,
-  ): Promise<
+  async findStoreCategories(storeId: number): Promise<
     {
       id: number;
       name: string;
@@ -261,6 +259,36 @@ export class ProductService {
     }
 
     return Array.from(categoryMap.values());
+  }
+
+  async findByStoreCards(
+    storeId: number,
+    { page = 1, limit = 20 }: PaginationDto,
+    subcategoryId?: number,
+  ): Promise<PaginatedResult<any>> {
+    const skip = (page - 1) * limit;
+    const where = subcategoryId ? { storeId, subcategoryId } : { storeId };
+    const select = {
+      id: true,
+      name: true,
+      displayPrice: true,
+      stock: true,
+      thumbnail: { select: { url: true } },
+    };
+    const [data, total] = await Promise.all([
+      this.prismaService.product.findMany({
+        where,
+        select,
+        skip,
+        take: limit,
+        orderBy: { id: 'desc' },
+      }),
+      this.prismaService.product.count({ where }),
+    ]);
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
 
   async update(

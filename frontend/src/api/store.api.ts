@@ -31,6 +31,14 @@ export type StoreSummary = {
 
 export type StoreName = { id: number; name: string };
 
+export type StorePageData = {
+  id: number;
+  name: string;
+  description: string;
+  logoUrl?: string | null;
+  thumbnailUrl?: string | null;
+};
+
 export const storeApi = {
   getAll: (page = 1, limit = 10, search?: string) =>
     api
@@ -47,6 +55,8 @@ export const storeApi = {
   getNames: () =>
     api.get<StoreName[]>("/store/store-names").then((r) => r.data),
   getById: (id: number) => api.get<Store>(`/store/${id}`).then((r) => r.data),
+  getPageData: (id: number) =>
+    api.get<StorePageData>(`/store/${id}/page`).then((r) => r.data),
   create: (
     data: Pick<Store, "name" | "description" | "logoUrl"> & {
       userId: string;
