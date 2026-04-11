@@ -96,6 +96,33 @@ export class ProductService {
     };
   }
 
+  async search(
+    q: string,
+    limit = 5,
+  ): Promise<
+    {
+      id: number;
+      name: string;
+      displayPrice: number;
+      thumbnail: { url: string } | null;
+      store: { id: number; name: string } | null;
+    }[]
+  > {
+    if (!q.trim()) return [];
+    return this.prismaService.product.findMany({
+      where: { name: { contains: q } },
+      take: limit,
+      orderBy: { id: 'desc' },
+      select: {
+        id: true,
+        name: true,
+        displayPrice: true,
+        thumbnail: { select: { url: true } },
+        store: { select: { id: true, name: true } },
+      },
+    });
+  }
+
   async findOne(id: number): Promise<Product> {
     const product = await this.prismaService.product.findUnique({
       where: { id },

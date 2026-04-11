@@ -106,6 +106,18 @@ export const productApi = {
       .then((r) => r.data),
   getById: (id: number) =>
     api.get<Product>(`/product/${id}`).then((r) => r.data),
+  search: (q: string, limit = 5) =>
+    api
+      .get<
+        {
+          id: number;
+          name: string;
+          displayPrice: number;
+          thumbnail: { url: string } | null;
+          store: { id: number; name: string } | null;
+        }[]
+      >("/product/search", { params: { q, limit } })
+      .then((r) => r.data),
   create: (
     data: Pick<
       Product,

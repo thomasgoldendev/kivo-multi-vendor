@@ -1,0 +1,226 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useDebouncedCallback } from "use-debounce";
+import { SearchIcon, PackageIcon, StoreIcon } from "lucide-react";
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+} from "@/components/ui/command";
+import { productApi } from "@/api/product.api";
+import { storeApi } from "@/api/store.api";
+
+type ProductHit = {
+  id: number;
+  name: string;
+  displayPrice: number;
+  thumbnail: { url: string } | null;
+  store: { id: number; name: string } | null;
+};
+
+type StoreHit = {
+  id: number;
+  name: string;
+  logoUrl?: string | null;
+};
+
+export default function SearchBar() {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [products, setProducts] = useState<ProductHit[]>([]);
+  const [stores, setStores] = useState<StoreHit[]>([]);
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  const runSearch = useDebouncedCallback(async (q: string) => {
+    const trimmed = q.trim();
+    if (!trimmed) {
+      setProducts([]);
+      setStores([]);
+      setLoading(false);
+      return;
+    }
+    try {
+      const [productResults, storeResults] = await Promise.all([
+        productApi.search(trimmed, 5),
+        storeApi.search(1, 5, trimmed).then((r) => r.data),
+      ]);
+      setProducts(productResults);
+      setStores(storeResults);
+    } catch {
+      // silently ignore network errors in autocomplete
+    } finally {
+      setLoading(false);
+    }
+  }, 300);
+
+  // Ctrl+K / Cmd+K to open
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setOpen((v) => !v);
+      }
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, []);
+
+  const handleQueryChange = (value: string) => {
+    setQuery(value);
+    if (!value.trim()) {
+      runSearch.cancel();
+      setProducts([]);
+      setStores([]);
+      setLoading(false);
+    } else {
+      setLoading(true);
+      runSearch(value);
+    }
+  };
+
+  const go = (path: string) => {
+    setOpen(false);
+    setQuery("");
+    navigate(path);
+  };
+
+  const hasResults = products.length > 0 || stores.length > 0;
+
+  return (
+    <>
+      {/* Trigger — looks like the original search pill */}
+      <button
+        onClick={() => setOpen(true)}
+        className="hidden sm:flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm text-muted-foreground bg-muted/40 w-44 hover:bg-muted/70 transition-colors"
+      >
+        <SearchIcon className="h-3.5 w-3.5 shrink-0" />
+        <span className="truncate">Search curated goods…</span>
+        <kbd className="ml-auto hidden sm:inline-flex h-5 items-center gap-0.5 rounded border bg-muted px-1.5 font-mono text-[10px] opacity-70">
+          ⌘K
+        </kbd>
+      </button>
+
+      <CommandDialog
+        open={open}
+        onOpenChange={(v) => {
+          setOpen(v);
+          if (!v) {
+            setQuery("");
+            runSearch.cancel();
+          }
+        }}
+        title="Search"
+        description="Search for products and stores"
+      >
+        <CommandInput
+          placeholder="Search products and stores…"
+          value={query}
+          onValueChange={handleQueryChange}
+        />
+        <CommandList>
+          {loading && (
+            <div className="py-4 text-center text-sm text-muted-foreground animate-pulse">
+              Searching…
+            </div>
+          )}
+
+          {!loading && query.trim() && !hasResults && (
+            <CommandEmpty>No results for &ldquo;{query}&rdquo;</CommandEmpty>
+          )}
+
+          {!loading && !query.trim() && (
+            <CommandEmpty>Start typing to search…</CommandEmpty>
+          )}
+
+          {!loading && products.length > 0 && (
+            <CommandGroup heading="Products">
+              {products.map((product) => (
+                <CommandItem
+                  key={`product-${product.id}`}
+                  value={`product-${product.id}-${product.name}`}
+                  onSelect={() => go(`/product/${product.id}`)}
+                  className="flex items-center gap-3 cursor-pointer"
+                >
+                  {product.thumbnail?.url ? (
+                    <img
+                      src={product.thumbnail.url}
+                      alt={product.name}
+                      className="h-8 w-8 rounded object-cover shrink-0 bg-muted"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src =
+                          "/uploads/products/no_img.jpg";
+                      }}
+                    />
+                  ) : (
+                    <div className="flex h-8 w-8 items-center justify-center rounded bg-muted shrink-0">
+                      <PackageIcon className="h-4 w-4 text-muted-foreground" />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {product.name}
+                    </p>
+                    {product.store && (
+                      <p className="truncate text-xs text-muted-foreground">
+                        {product.store.name}
+                      </p>
+                    )}
+                  </div>
+                  <span className="ml-auto shrink-0 text-sm font-semibold text-primary">
+                    ${product.displayPrice.toFixed(2)}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          )}
+
+          {!loading && products.length > 0 && stores.length > 0 && (
+            <CommandSeparator />
+          )}
+
+          {!loading && stores.length > 0 && (
+            <CommandGroup heading="Stores">
+              {stores.map((store) => {
+                const logoSrc = store.logoUrl
+                  ? store.logoUrl.startsWith("http")
+                    ? store.logoUrl
+                    : `/uploads/stores/${store.logoUrl.replace(/^.*[\\/]/, "")}`
+                  : null;
+                return (
+                  <CommandItem
+                    key={`store-${store.id}`}
+                    value={`store-${store.id}-${store.name}`}
+                    onSelect={() => go(`/stores/${store.id}`)}
+                    className="flex items-center gap-3 cursor-pointer"
+                  >
+                    {logoSrc ? (
+                      <img
+                        src={logoSrc}
+                        alt={store.name}
+                        className="h-8 w-8 rounded-full object-cover shrink-0 bg-muted"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src =
+                            "/uploads/stores/no_img.jpg";
+                        }}
+                      />
+                    ) : (
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted shrink-0">
+                        <StoreIcon className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                    )}
+                    <p className="truncate text-sm font-medium">{store.name}</p>
+                  </CommandItem>
+                );
+              })}
+            </CommandGroup>
+          )}
+        </CommandList>
+      </CommandDialog>
+    </>
+  );
+}

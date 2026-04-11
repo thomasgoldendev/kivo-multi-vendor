@@ -5,13 +5,13 @@ import { Button } from "@/components/ui/button";
 import {
   LayoutDashboardIcon,
   LogOutIcon,
-  SearchIcon,
   ShoppingCartIcon,
 } from "lucide-react";
 import { useCategoryStore } from "@/stores/category.store";
 import { useAuthStore } from "@/stores/auth.store";
 import { useCartStore } from "@/stores/cart.store";
 import { signOut } from "@/lib/auth-client";
+import SearchBar from "@/components/SearchBar";
 
 export default function Navbar() {
   const categories = useCategoryStore((s) => s.categories);
@@ -82,10 +82,7 @@ export default function Navbar() {
 
         {/* Right side */}
         <div className="ml-auto flex items-center gap-3">
-          <div className="hidden sm:flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm text-muted-foreground bg-muted/40 w-44">
-            <SearchIcon className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">Search curated goods…</span>
-          </div>
+          <SearchBar />
 
           <Link
             to="/cart"

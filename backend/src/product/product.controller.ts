@@ -131,6 +131,22 @@ export class ProductController {
     return this.productService.findStoreCategories(+storeId);
   }
 
+  @Get('search')
+  @ApiOperation({
+    summary: 'Search products by name',
+    description:
+      'Returns up to `limit` lean product results whose name contains the query string',
+  })
+  @ApiQuery({ name: 'q', required: true, description: 'Search query' })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    description: 'Max results (default 5)',
+  })
+  searchProducts(@Query('q') q: string, @Query('limit') limit?: string) {
+    return this.productService.search(q ?? '', limit ? +limit : 5);
+  }
+
   @Get(':id')
   @ApiOperation({
     summary: 'Get a product by ID',
