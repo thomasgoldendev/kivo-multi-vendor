@@ -19,7 +19,7 @@ export default function Navbar() {
   const [hoveredCat, setHoveredCat] = useState<number | null>(null);
   const { user, isAuthenticated, clearUser } = useAuthStore();
   const cartCount = useCartStore((s) =>
-    s.items.reduce((n, i) => n + i.quantity, 0)
+    s.items.reduce((n, i) => n + i.quantity, 0),
   );
   const navigate = useNavigate();
 

@@ -53,9 +53,7 @@ export const useCartStore = create<CartState>()(
         }
         set((s) => ({
           items: s.items.map((i) =>
-            i.id === id
-              ? { ...i, quantity: Math.min(quantity, i.stock) }
-              : i,
+            i.id === id ? { ...i, quantity: Math.min(quantity, i.stock) } : i,
           ),
         }));
       },

@@ -1,18 +1,11 @@
 import { useEffect, useState, useCallback } from "react";
-import { Link } from "react-router-dom";
 import { useDebouncedCallback } from "use-debounce";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import {
-  SearchIcon,
-  GlobeIcon,
-  MailIcon,
-  MapPinIcon,
-  ChevronDownIcon,
-} from "lucide-react";
+import { SearchIcon, GlobeIcon, MailIcon, ChevronDownIcon } from "lucide-react";
 import { storeApi, type StoreSummary } from "@/api/store.api";
 import Navbar from "@/components/Navbar";
+import StoreCard from "@/components/StoreCard";
 
 const PAGE_SIZE = 6;
 
@@ -65,22 +58,6 @@ export default function Stores() {
       .catch(console.error)
       .finally(() => setLoading(false));
   }, [page, debouncedSearch]);
-
-  const storeLogoUrl = (store: StoreSummary) =>
-    store.logoUrl
-      ? store.logoUrl.startsWith("http")
-        ? store.logoUrl
-        : `/uploads/stores/${store.logoUrl.replace(/^.*[\\/]/, "")}`
-      : null;
-
-  const storeThumbnailUrl = (store: StoreSummary) =>
-    store.thumbnailUrl
-      ? store.thumbnailUrl.startsWith("http")
-        ? store.thumbnailUrl
-        : `/uploads/stores/${store.thumbnailUrl.replace(/^.*[\\/]/, "")}`
-      : null;
-
-  const displayedStores = stores;
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -148,82 +125,16 @@ export default function Stores() {
                   </div>
                 ))}
               </div>
-            ) : displayedStores.length === 0 ? (
+            ) : stores.length === 0 ? (
               <div className="py-24 text-center text-muted-foreground">
                 <p className="text-lg font-medium">No stores found</p>
                 <p className="mt-1 text-sm">Try adjusting your search query.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {displayedStores.map((store) => {
-                  const logo = storeLogoUrl(store);
-                  const thumbnail = storeThumbnailUrl(store);
-                  return (
-                    <Link
-                      key={store.id}
-                      to={`/stores/${store.id}`}
-                      className="rounded-2xl border bg-card overflow-hidden hover:shadow-lg transition-shadow flex flex-col"
-                    >
-                      {/* Banner — shows thumbnail if set, falls back to logo, then gradient */}
-                      <div className="relative h-48 bg-linear-to-br from-muted to-muted/50">
-                        {thumbnail || logo ? (
-                          <img
-                            src={(thumbnail ?? logo)!}
-                            alt={store.name}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <img
-                            src="/uploads/stores/no_img.jpg"
-                            alt={store.name}
-                            className="h-full w-full object-cover"
-                          />
-                        )}
-                        {/* Avatar overlapping banner */}
-                        <div className="absolute -bottom-5 left-5 z-10">
-                          <Avatar className="h-14 w-14 border-4 border-card shadow-md">
-                            <AvatarImage
-                              src={logo ?? "/uploads/stores/no_img.jpg"}
-                            />
-                            <AvatarFallback>
-                              <img
-                                src="/uploads/stores/no_img.jpg"
-                                alt={store.name}
-                                className="h-full w-full object-cover"
-                              />
-                            </AvatarFallback>
-                          </Avatar>
-                        </div>
-                      </div>
-
-                      {/* Body */}
-                      <div className="flex-1 flex flex-col px-5 pt-8 pb-5">
-                        <div className="flex items-start justify-between gap-2">
-                          <h3 className="font-semibold text-base leading-tight">
-                            {store.name}
-                          </h3>
-                        </div>
-
-                        {/* Location placeholder - shown only if we ever add it */}
-                        <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                          <MapPinIcon className="h-3 w-3 shrink-0" />
-                          Independent Boutique
-                        </p>
-
-                        <p className="mt-2 text-sm text-muted-foreground line-clamp-2 flex-1">
-                          {store.description || "No description available."}
-                        </p>
-
-                        <Link
-                          to={`/stores/${store.id}`}
-                          className="mt-4 w-full rounded-lg border py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors text-center block"
-                        >
-                          Visit Store
-                        </Link>
-                      </div>
-                    </Link>
-                  );
-                })}
+                {stores.map((store) => (
+                  <StoreCard key={store.id} store={store} />
+                ))}
               </div>
             )}
 

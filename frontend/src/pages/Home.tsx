@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import {
   ChevronLeftIcon,
@@ -13,6 +11,8 @@ import {
 import { productApi, type ProductSummary } from "@/api/product.api";
 import { storeApi, type StoreSummary } from "@/api/store.api";
 import Navbar from "@/components/Navbar";
+import ProductCard from "@/components/ProductCard";
+import StoreCard from "@/components/StoreCard";
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
@@ -39,9 +39,6 @@ export default function Home() {
       .then((r) => setStores(r.data))
       .catch(console.error);
   }, []);
-
-  const productImage = (p: ProductSummary) =>
-    p.thumbnail?.url ?? p.images?.[0]?.url ?? "/uploads/products/no_img.jpg";
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -85,29 +82,11 @@ export default function Home() {
                     key={product.id}
                     className="min-w-0 shrink-0 grow-0 basis-[70%] sm:basis-[40%] lg:basis-[30%] px-3 flex items-center justify-center"
                   >
-                    <Link
-                      to={`/product/${product.id}`}
-                      className="w-full rounded-xl border bg-card/60 overflow-hidden opacity-70 hover:opacity-90 transition-opacity block"
-                    >
-                      <div className="aspect-square overflow-hidden">
-                        <img
-                          src={productImage(product)}
-                          alt={product.name}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                      <div className="p-3">
-                        <p className="text-sm font-medium truncate">
-                          {product.name}
-                        </p>
-                        <p className="text-xs text-muted-foreground truncate">
-                          {product.store?.name ?? "Unknown Store"}
-                        </p>
-                        <p className="mt-1 text-sm font-semibold">
-                          ${product.displayPrice.toFixed(2)}
-                        </p>
-                      </div>
-                    </Link>
+                    <ProductCard
+                      product={product}
+                      storeName={product.store?.name ?? "Unknown Store"}
+                      className="w-full group flex flex-col rounded-xl border bg-card/60 overflow-hidden opacity-70 hover:opacity-90 transition-opacity"
+                    />
                   </div>
                 ))}
               </div>
@@ -142,71 +121,9 @@ export default function Home() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {stores.map((store) => {
-                const thumbnail = store.thumbnailUrl
-                  ? store.thumbnailUrl.startsWith("http")
-                    ? store.thumbnailUrl
-                    : `/uploads/stores/${store.thumbnailUrl.replace(/^.*[\\/]/, "")}`
-                  : null;
-                const logo = store.logoUrl
-                  ? store.logoUrl.startsWith("http")
-                    ? store.logoUrl
-                    : `/uploads/stores/${store.logoUrl.replace(/^.*[\\/]/, "")}`
-                  : null;
-                return (
-                  <Link
-                    key={store.id}
-                    to={`/stores/${store.id}`}
-                    className="rounded-xl border bg-card overflow-hidden hover:shadow-md transition-shadow block"
-                  >
-                    {/* Banner + avatar */}
-                    <div className="relative h-32 bg-muted">
-                      <img
-                        src={thumbnail ?? logo ?? "/uploads/stores/no_img.jpg"}
-                        alt={store.name}
-                        className="h-full w-full object-cover"
-                      />
-                      <div className="absolute -bottom-5 left-4 z-10">
-                        <Avatar className="h-11 w-11 border-2 border-background shadow">
-                          <AvatarImage
-                            src={logo ?? "/uploads/stores/no_img.jpg"}
-                          />
-                          <AvatarFallback>
-                            <img
-                              src="/uploads/stores/no_img.jpg"
-                              alt={store.name}
-                              className="h-full w-full object-cover"
-                            />
-                          </AvatarFallback>
-                        </Avatar>
-                      </div>
-                    </div>
-
-                    {/* Info */}
-                    <div className="px-4 pt-8 pb-4">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-semibold text-sm">
-                          {store.name}
-                        </span>
-                        {store._count !== undefined && (
-                          <Badge variant="secondary" className="text-[10px]">
-                            {store._count.products} ITEMS
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
-                        {store.description}
-                      </p>
-                      <a
-                        href={`/stores/${store.id}`}
-                        className="mt-3 block text-xs font-medium text-primary hover:underline underline-offset-4"
-                      >
-                        Visit Boutique
-                      </a>
-                    </div>
-                  </Link>
-                );
-              })}
+              {stores.map((store) => (
+                <StoreCard key={store.id} store={store} variant="compact" />
+              ))}
             </div>
           </div>
         </section>
