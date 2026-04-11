@@ -102,11 +102,11 @@ export default function Stores() {
 
           <div className="relative mx-auto max-w-3xl px-6 text-center">
             <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
-              Discover Our Boutiques
+              Discover Our Premium Pet Stores
             </h1>
             <p className="mt-4 text-lg text-white/80 max-w-xl mx-auto">
-              Explore a curated selection of independent vendors, artisans, and
-              premium brands across the globe.
+              Explore a curated selection of independent pet artisans, high-end
+              food vendors, and premium pet fashion brands.
             </p>
 
             {/* Search bar */}

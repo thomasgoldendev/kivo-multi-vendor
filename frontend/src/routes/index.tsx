@@ -8,6 +8,7 @@ import StorePage from "../pages/StorePage";
 import ProductsPage from "../pages/ProductsPage";
 import ProductPage from "../pages/ProductPage";
 import AdminDashboard from "../pages/dashboard/admin/AdminDashboard";
+import CartPage from "../pages/CartPage";
 import RoleRoute from "./RoleRoute";
 import { useAuthStoreSync } from "@/hooks/useAuthStoreSync";
 
@@ -21,6 +22,7 @@ function App() {
       <Route path="/stores/:storeId" element={<StorePage />} />
       <Route path="/products" element={<ProductsPage />} />
       <Route path="/product/:productId" element={<ProductPage />} />
+      <Route path="/cart" element={<CartPage />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/email-verified" element={<EmailVerified />} />

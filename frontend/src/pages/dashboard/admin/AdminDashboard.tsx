@@ -6,7 +6,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { useAdminStore } from "@/stores/admin.store";
 
-import AdminSidebar from "./AdminSidebar";
+import AdminSidebar from "../../../components/AdminSidebar";
 import CategoriesPanel from "./panels/CategoriesPanel";
 import SubCategoriesPanel from "./panels/SubCategoriesPanel";
 import ProductsPanel from "./panels/ProductsPanel";

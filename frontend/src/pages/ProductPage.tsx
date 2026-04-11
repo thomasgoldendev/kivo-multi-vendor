@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import { productApi } from "@/api/product.api";
+import { useCartStore } from "@/stores/cart.store";
 import type { Product } from "@/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ export default function ProductPage() {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedImg, setSelectedImg] = useState<string | null>(null);
+  const addItem = useCartStore((s) => s.addItem);
 
   useEffect(() => {
     setLoading(true);
@@ -194,6 +196,18 @@ export default function ProductPage() {
                 className="flex-1"
                 disabled={
                   product.status === "UNAVAILABLE" || product.stock === 0
+                }
+                onClick={() =>
+                  addItem({
+                    id: product.id,
+                    name: product.name,
+                    displayPrice: product.displayPrice,
+                    stock: product.stock,
+                    thumbnailUrl: (product as any).thumbnail?.url ?? null,
+                    storeName: product.store?.name ?? null,
+                    subcategoryName:
+                      (product as any).subcategory?.name ?? null,
+                  })
                 }
               >
                 <ShoppingCartIcon className="mr-2 h-4 w-4" />

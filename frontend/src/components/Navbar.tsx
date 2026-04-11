@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useCategoryStore } from "@/stores/category.store";
 import { useAuthStore } from "@/stores/auth.store";
+import { useCartStore } from "@/stores/cart.store";
 import { signOut } from "@/lib/auth-client";
 
 export default function Navbar() {
@@ -17,6 +18,9 @@ export default function Navbar() {
   const loadCategories = useCategoryStore((s) => s.load);
   const [hoveredCat, setHoveredCat] = useState<number | null>(null);
   const { user, isAuthenticated, clearUser } = useAuthStore();
+  const cartCount = useCartStore((s) =>
+    s.items.reduce((n, i) => n + i.quantity, 0)
+  );
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
@@ -83,12 +87,17 @@ export default function Navbar() {
             <span className="truncate">Search curated goods…</span>
           </div>
 
-          <Button variant="ghost" size="icon" className="relative">
+          <Link
+            to="/cart"
+            className="relative flex h-9 w-9 items-center justify-center rounded-md hover:bg-accent transition-colors"
+          >
             <ShoppingCartIcon className="h-5 w-5" />
-            <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
-              3
-            </span>
-          </Button>
+            {cartCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                {cartCount}
+              </span>
+            )}
+          </Link>
 
           {isAuthenticated && user ? (
             <div className="flex items-center gap-2">
