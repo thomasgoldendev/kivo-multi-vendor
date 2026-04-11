@@ -388,6 +388,8 @@ export const ModelName = {
   Account: 'Account',
   Verification: 'Verification',
   Category: 'Category',
+  FeaturedProduct: 'FeaturedProduct',
+  FeaturedStore: 'FeaturedStore',
   OrderItems: 'OrderItems',
   Order: 'Order',
   ProductImage: 'ProductImage',
@@ -412,7 +414,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "session" | "account" | "verification" | "category" | "orderItems" | "order" | "productImage" | "productTag" | "product" | "storeStatusLog" | "store" | "subcategory" | "user"
+    modelProps: "session" | "account" | "verification" | "category" | "featuredProduct" | "featuredStore" | "orderItems" | "order" | "productImage" | "productTag" | "product" | "storeStatusLog" | "store" | "subcategory" | "user"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -677,6 +679,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.CategoryCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.CategoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    FeaturedProduct: {
+      payload: Prisma.$FeaturedProductPayload<ExtArgs>
+      fields: Prisma.FeaturedProductFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FeaturedProductFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedProductPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FeaturedProductFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedProductPayload>
+        }
+        findFirst: {
+          args: Prisma.FeaturedProductFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedProductPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FeaturedProductFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedProductPayload>
+        }
+        findMany: {
+          args: Prisma.FeaturedProductFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedProductPayload>[]
+        }
+        create: {
+          args: Prisma.FeaturedProductCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedProductPayload>
+        }
+        createMany: {
+          args: Prisma.FeaturedProductCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.FeaturedProductDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedProductPayload>
+        }
+        update: {
+          args: Prisma.FeaturedProductUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedProductPayload>
+        }
+        deleteMany: {
+          args: Prisma.FeaturedProductDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FeaturedProductUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.FeaturedProductUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedProductPayload>
+        }
+        aggregate: {
+          args: Prisma.FeaturedProductAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFeaturedProduct>
+        }
+        groupBy: {
+          args: Prisma.FeaturedProductGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FeaturedProductGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FeaturedProductCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FeaturedProductCountAggregateOutputType> | number
+        }
+      }
+    }
+    FeaturedStore: {
+      payload: Prisma.$FeaturedStorePayload<ExtArgs>
+      fields: Prisma.FeaturedStoreFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FeaturedStoreFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedStorePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FeaturedStoreFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedStorePayload>
+        }
+        findFirst: {
+          args: Prisma.FeaturedStoreFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedStorePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FeaturedStoreFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedStorePayload>
+        }
+        findMany: {
+          args: Prisma.FeaturedStoreFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedStorePayload>[]
+        }
+        create: {
+          args: Prisma.FeaturedStoreCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedStorePayload>
+        }
+        createMany: {
+          args: Prisma.FeaturedStoreCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.FeaturedStoreDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedStorePayload>
+        }
+        update: {
+          args: Prisma.FeaturedStoreUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedStorePayload>
+        }
+        deleteMany: {
+          args: Prisma.FeaturedStoreDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FeaturedStoreUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.FeaturedStoreUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeaturedStorePayload>
+        }
+        aggregate: {
+          args: Prisma.FeaturedStoreAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFeaturedStore>
+        }
+        groupBy: {
+          args: Prisma.FeaturedStoreGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FeaturedStoreGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FeaturedStoreCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FeaturedStoreCountAggregateOutputType> | number
         }
       }
     }
@@ -1368,6 +1502,24 @@ export const CategoryScalarFieldEnum = {
 export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
 
 
+export const FeaturedProductScalarFieldEnum = {
+  id: 'id',
+  productId: 'productId',
+  position: 'position'
+} as const
+
+export type FeaturedProductScalarFieldEnum = (typeof FeaturedProductScalarFieldEnum)[keyof typeof FeaturedProductScalarFieldEnum]
+
+
+export const FeaturedStoreScalarFieldEnum = {
+  id: 'id',
+  storeId: 'storeId',
+  position: 'position'
+} as const
+
+export type FeaturedStoreScalarFieldEnum = (typeof FeaturedStoreScalarFieldEnum)[keyof typeof FeaturedStoreScalarFieldEnum]
+
+
 export const OrderItemsScalarFieldEnum = {
   id: 'id',
   orderId: 'orderId',
@@ -1799,6 +1951,8 @@ export type GlobalOmitConfig = {
   account?: Prisma.AccountOmit
   verification?: Prisma.VerificationOmit
   category?: Prisma.CategoryOmit
+  featuredProduct?: Prisma.FeaturedProductOmit
+  featuredStore?: Prisma.FeaturedStoreOmit
   orderItems?: Prisma.OrderItemsOmit
   order?: Prisma.OrderOmit
   productImage?: Prisma.ProductImageOmit

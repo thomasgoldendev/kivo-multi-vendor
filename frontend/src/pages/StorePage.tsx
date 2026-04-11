@@ -1,15 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
-import { storeApi, type StorePageData } from "@/api/store.api";
+import { type SortOption } from "@/api/product.api";
 import {
-  productApi,
-  type SortOption,
-  type StoreCard,
-  type StoreCategory,
-} from "@/api/product.api";
+  useStorePageData,
+  useStoreCategories,
+  useStoreProducts,
+} from "@/hooks/useStorePage";
 import ProductCard from "@/components/ProductCard";
-import type { PaginatedResult } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
@@ -31,28 +29,20 @@ export default function StorePage() {
   const { storeId } = useParams<{ storeId: string }>();
   const id = Number(storeId);
 
-  const [store, setStore] = useState<StorePageData | null>(null);
-  const [categories, setCategories] = useState<StoreCategory[]>([]);
-  const [result, setResult] = useState<PaginatedResult<StoreCard> | null>(null);
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<SortOption>("newest");
   const [selectedSubcategory, setSelectedSubcategory] = useState<number | null>(
     null,
   );
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    storeApi.getPageData(id).then(setStore);
-    productApi.getStoreCategories(id).then(setCategories);
-  }, [id]);
-
-  useEffect(() => {
-    setLoading(true);
-    productApi
-      .getByStoreCards(id, page, 21, selectedSubcategory ?? undefined, sort)
-      .then(setResult)
-      .finally(() => setLoading(false));
-  }, [id, page, selectedSubcategory, sort]);
+  const { data: store } = useStorePageData(id);
+  const { data: categories = [] } = useStoreCategories(id);
+  const { data: result, isLoading: loading } = useStoreProducts({
+    storeId: id,
+    page,
+    subcategoryId: selectedSubcategory ?? undefined,
+    sort,
+  });
 
   const handleSubcategoryClick = (subId: number) => {
     setSelectedSubcategory((prev) => (prev === subId ? null : subId));

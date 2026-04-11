@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
-import { productApi } from "@/api/product.api";
+import { useProduct } from "@/hooks/useProduct";
 import { useCartStore } from "@/stores/cart.store";
 import type { Product } from "@/types";
 import { Badge } from "@/components/ui/badge";
@@ -22,25 +22,11 @@ export default function ProductPage() {
   const backUrl = `/products${backSearch.toString() ? `?${backSearch}` : ""}`;
   const cameFromProducts = Boolean(categoryId);
 
-  const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data: product, isLoading } = useProduct(id);
   const [selectedImg, setSelectedImg] = useState<string | null>(null);
   const addItem = useCartStore((s) => s.addItem);
 
-  useEffect(() => {
-    setLoading(true);
-    productApi
-      .getById(id)
-      .then((p) => {
-        setProduct(p);
-        // prefer thumbnail, then first image
-        const thumb = (p as any).thumbnail?.url ?? p.images?.[0]?.url ?? null;
-        setSelectedImg(thumb);
-      })
-      .finally(() => setLoading(false));
-  }, [id]);
-
-  if (loading) return <LoadingSkeleton />;
+  if (isLoading) return <LoadingSkeleton />;
   if (!product) return <NotFound />;
 
   const allImages: string[] = [];
@@ -205,8 +191,7 @@ export default function ProductPage() {
                     stock: product.stock,
                     thumbnailUrl: (product as any).thumbnail?.url ?? null,
                     storeName: product.store?.name ?? null,
-                    subcategoryName:
-                      (product as any).subcategory?.name ?? null,
+                    subcategoryName: (product as any).subcategory?.name ?? null,
                   })
                 }
               >

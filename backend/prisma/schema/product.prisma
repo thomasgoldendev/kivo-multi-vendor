@@ -20,4 +20,5 @@ model Product {
   store Store @relation(fields: [storeId], references: [id])
 
   orderItems OrderItems[]
+  featuredProduct FeaturedProduct?
 }

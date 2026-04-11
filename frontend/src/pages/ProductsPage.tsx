@@ -1,13 +1,9 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
-import {
-  productApi,
-  type SortOption,
-  type ProductSummary,
-} from "@/api/product.api";
+import { type SortOption } from "@/api/product.api";
 import { useCategoryStore } from "@/stores/category.store";
-import type { PaginatedResult } from "@/types";
+import { useProducts } from "@/hooks/useProducts";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import ProductCard from "@/components/ProductCard";
@@ -32,9 +28,6 @@ export default function ProductsPage() {
   const [searchParams] = useSearchParams();
   const categories = useCategoryStore((s) => s.categories);
   const loadCategories = useCategoryStore((s) => s.load);
-  const [result, setResult] = useState<PaginatedResult<ProductSummary> | null>(
-    null,
-  );
   const [filter, setFilter] = useState<Filter>(() => ({
     categoryId: searchParams.get("categoryId")
       ? Number(searchParams.get("categoryId"))
@@ -45,7 +38,6 @@ export default function ProductsPage() {
   }));
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<SortOption>("newest");
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     loadCategories();
@@ -63,29 +55,12 @@ export default function ProductsPage() {
     setPage(1);
   }, [searchParams]);
 
-  const fetchProducts = useCallback(() => {
-    setLoading(true);
-    const { categoryId, subcategoryId } = filter;
-    let req: Promise<PaginatedResult<ProductSummary>>;
-    if (categoryId && subcategoryId) {
-      req = productApi.getByCategoryAndSubcategory(
-        categoryId,
-        subcategoryId,
-        page,
-        21,
-        sort,
-      );
-    } else if (categoryId) {
-      req = productApi.getByCategory(categoryId, page, 21, sort);
-    } else {
-      req = productApi.getAll(page, 21, sort);
-    }
-    req.then(setResult).finally(() => setLoading(false));
-  }, [filter, page, sort]);
-
-  useEffect(() => {
-    fetchProducts();
-  }, [fetchProducts]);
+  const { data: result, isLoading: loading } = useProducts({
+    categoryId: filter.categoryId,
+    subcategoryId: filter.subcategoryId,
+    page,
+    sort,
+  });
 
   const handleSubcategoryClick = (categoryId: number, subId: number) => {
     setFilter((prev) => {

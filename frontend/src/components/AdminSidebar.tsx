@@ -12,6 +12,7 @@ import {
   StoreIcon as MarketplaceIcon,
   Users2Icon,
   HouseIcon,
+  LayoutIcon,
 } from "lucide-react";
 import {
   Sidebar,
@@ -65,6 +66,11 @@ const NAV_GROUPS: {
     label: "Commerce",
     icon: ShoppingCartIcon,
     items: [{ tab: "orders", label: "Orders", icon: ShoppingCartIcon }],
+  },
+  {
+    label: "Content",
+    icon: LayoutIcon,
+    items: [{ tab: "home-page", label: "Home Page", icon: LayoutIcon }],
   },
 ];
 

@@ -13,6 +13,7 @@ import { StoreStatusLogModule } from './store-status-log/store-status-log.module
 import { UserModule } from './user/user.module';
 import { StoreModule } from './store/store.module';
 import { AuthModule } from './auth/auth.module';
+import { HomeModule } from './home/home.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { AuthModule } from './auth/auth.module';
     UserModule,
     StoreModule,
     AuthModule,
+    HomeModule,
   ],
   controllers: [AppController],
   providers: [AppService],

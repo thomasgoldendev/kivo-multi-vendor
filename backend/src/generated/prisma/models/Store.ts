@@ -251,6 +251,7 @@ export type StoreWhereInput = {
   products?: Prisma.ProductListRelationFilter
   orders?: Prisma.OrderListRelationFilter
   statusLogs?: Prisma.StoreStatusLogListRelationFilter
+  featuredStore?: Prisma.XOR<Prisma.FeaturedStoreNullableScalarRelationFilter, Prisma.FeaturedStoreWhereInput> | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
@@ -267,6 +268,7 @@ export type StoreOrderByWithRelationInput = {
   products?: Prisma.ProductOrderByRelationAggregateInput
   orders?: Prisma.OrderOrderByRelationAggregateInput
   statusLogs?: Prisma.StoreStatusLogOrderByRelationAggregateInput
+  featuredStore?: Prisma.FeaturedStoreOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
   _relevance?: Prisma.StoreOrderByRelevanceInput
 }
@@ -287,6 +289,7 @@ export type StoreWhereUniqueInput = Prisma.AtLeast<{
   products?: Prisma.ProductListRelationFilter
   orders?: Prisma.OrderListRelationFilter
   statusLogs?: Prisma.StoreStatusLogListRelationFilter
+  featuredStore?: Prisma.XOR<Prisma.FeaturedStoreNullableScalarRelationFilter, Prisma.FeaturedStoreWhereInput> | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id">
 
@@ -333,6 +336,7 @@ export type StoreCreateInput = {
   products?: Prisma.ProductCreateNestedManyWithoutStoreInput
   orders?: Prisma.OrderCreateNestedManyWithoutStoreInput
   statusLogs?: Prisma.StoreStatusLogCreateNestedManyWithoutStoreInput
+  featuredStore?: Prisma.FeaturedStoreCreateNestedOneWithoutStoreInput
   user: Prisma.UserCreateNestedOneWithoutStoresInput
 }
 
@@ -349,6 +353,7 @@ export type StoreUncheckedCreateInput = {
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutStoreInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutStoreInput
   statusLogs?: Prisma.StoreStatusLogUncheckedCreateNestedManyWithoutStoreInput
+  featuredStore?: Prisma.FeaturedStoreUncheckedCreateNestedOneWithoutStoreInput
 }
 
 export type StoreUpdateInput = {
@@ -362,6 +367,7 @@ export type StoreUpdateInput = {
   products?: Prisma.ProductUpdateManyWithoutStoreNestedInput
   orders?: Prisma.OrderUpdateManyWithoutStoreNestedInput
   statusLogs?: Prisma.StoreStatusLogUpdateManyWithoutStoreNestedInput
+  featuredStore?: Prisma.FeaturedStoreUpdateOneWithoutStoreNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutStoresNestedInput
 }
 
@@ -378,6 +384,7 @@ export type StoreUncheckedUpdateInput = {
   products?: Prisma.ProductUncheckedUpdateManyWithoutStoreNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutStoreNestedInput
   statusLogs?: Prisma.StoreStatusLogUncheckedUpdateManyWithoutStoreNestedInput
+  featuredStore?: Prisma.FeaturedStoreUncheckedUpdateOneWithoutStoreNestedInput
 }
 
 export type StoreCreateManyInput = {
@@ -479,6 +486,20 @@ export type StoreOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type StoreCreateNestedOneWithoutFeaturedStoreInput = {
+  create?: Prisma.XOR<Prisma.StoreCreateWithoutFeaturedStoreInput, Prisma.StoreUncheckedCreateWithoutFeaturedStoreInput>
+  connectOrCreate?: Prisma.StoreCreateOrConnectWithoutFeaturedStoreInput
+  connect?: Prisma.StoreWhereUniqueInput
+}
+
+export type StoreUpdateOneRequiredWithoutFeaturedStoreNestedInput = {
+  create?: Prisma.XOR<Prisma.StoreCreateWithoutFeaturedStoreInput, Prisma.StoreUncheckedCreateWithoutFeaturedStoreInput>
+  connectOrCreate?: Prisma.StoreCreateOrConnectWithoutFeaturedStoreInput
+  upsert?: Prisma.StoreUpsertWithoutFeaturedStoreInput
+  connect?: Prisma.StoreWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StoreUpdateToOneWithWhereWithoutFeaturedStoreInput, Prisma.StoreUpdateWithoutFeaturedStoreInput>, Prisma.StoreUncheckedUpdateWithoutFeaturedStoreInput>
+}
+
 export type StoreCreateNestedOneWithoutOrdersInput = {
   create?: Prisma.XOR<Prisma.StoreCreateWithoutOrdersInput, Prisma.StoreUncheckedCreateWithoutOrdersInput>
   connectOrCreate?: Prisma.StoreCreateOrConnectWithoutOrdersInput
@@ -563,6 +584,80 @@ export type StoreUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.StoreScalarWhereInput | Prisma.StoreScalarWhereInput[]
 }
 
+export type StoreCreateWithoutFeaturedStoreInput = {
+  name: string
+  description: string
+  logoUrl?: string | null
+  thumbnailUrl?: string | null
+  currentStatus?: $Enums.StoreStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  products?: Prisma.ProductCreateNestedManyWithoutStoreInput
+  orders?: Prisma.OrderCreateNestedManyWithoutStoreInput
+  statusLogs?: Prisma.StoreStatusLogCreateNestedManyWithoutStoreInput
+  user: Prisma.UserCreateNestedOneWithoutStoresInput
+}
+
+export type StoreUncheckedCreateWithoutFeaturedStoreInput = {
+  id?: number
+  name: string
+  description: string
+  logoUrl?: string | null
+  thumbnailUrl?: string | null
+  currentStatus?: $Enums.StoreStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userId: string
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutStoreInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutStoreInput
+  statusLogs?: Prisma.StoreStatusLogUncheckedCreateNestedManyWithoutStoreInput
+}
+
+export type StoreCreateOrConnectWithoutFeaturedStoreInput = {
+  where: Prisma.StoreWhereUniqueInput
+  create: Prisma.XOR<Prisma.StoreCreateWithoutFeaturedStoreInput, Prisma.StoreUncheckedCreateWithoutFeaturedStoreInput>
+}
+
+export type StoreUpsertWithoutFeaturedStoreInput = {
+  update: Prisma.XOR<Prisma.StoreUpdateWithoutFeaturedStoreInput, Prisma.StoreUncheckedUpdateWithoutFeaturedStoreInput>
+  create: Prisma.XOR<Prisma.StoreCreateWithoutFeaturedStoreInput, Prisma.StoreUncheckedCreateWithoutFeaturedStoreInput>
+  where?: Prisma.StoreWhereInput
+}
+
+export type StoreUpdateToOneWithWhereWithoutFeaturedStoreInput = {
+  where?: Prisma.StoreWhereInput
+  data: Prisma.XOR<Prisma.StoreUpdateWithoutFeaturedStoreInput, Prisma.StoreUncheckedUpdateWithoutFeaturedStoreInput>
+}
+
+export type StoreUpdateWithoutFeaturedStoreInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  products?: Prisma.ProductUpdateManyWithoutStoreNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutStoreNestedInput
+  statusLogs?: Prisma.StoreStatusLogUpdateManyWithoutStoreNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutStoresNestedInput
+}
+
+export type StoreUncheckedUpdateWithoutFeaturedStoreInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  products?: Prisma.ProductUncheckedUpdateManyWithoutStoreNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutStoreNestedInput
+  statusLogs?: Prisma.StoreStatusLogUncheckedUpdateManyWithoutStoreNestedInput
+}
+
 export type StoreCreateWithoutOrdersInput = {
   name: string
   description: string
@@ -573,6 +668,7 @@ export type StoreCreateWithoutOrdersInput = {
   updatedAt?: Date | string
   products?: Prisma.ProductCreateNestedManyWithoutStoreInput
   statusLogs?: Prisma.StoreStatusLogCreateNestedManyWithoutStoreInput
+  featuredStore?: Prisma.FeaturedStoreCreateNestedOneWithoutStoreInput
   user: Prisma.UserCreateNestedOneWithoutStoresInput
 }
 
@@ -588,6 +684,7 @@ export type StoreUncheckedCreateWithoutOrdersInput = {
   userId: string
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutStoreInput
   statusLogs?: Prisma.StoreStatusLogUncheckedCreateNestedManyWithoutStoreInput
+  featuredStore?: Prisma.FeaturedStoreUncheckedCreateNestedOneWithoutStoreInput
 }
 
 export type StoreCreateOrConnectWithoutOrdersInput = {
@@ -616,6 +713,7 @@ export type StoreUpdateWithoutOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.ProductUpdateManyWithoutStoreNestedInput
   statusLogs?: Prisma.StoreStatusLogUpdateManyWithoutStoreNestedInput
+  featuredStore?: Prisma.FeaturedStoreUpdateOneWithoutStoreNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutStoresNestedInput
 }
 
@@ -631,6 +729,7 @@ export type StoreUncheckedUpdateWithoutOrdersInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   products?: Prisma.ProductUncheckedUpdateManyWithoutStoreNestedInput
   statusLogs?: Prisma.StoreStatusLogUncheckedUpdateManyWithoutStoreNestedInput
+  featuredStore?: Prisma.FeaturedStoreUncheckedUpdateOneWithoutStoreNestedInput
 }
 
 export type StoreCreateWithoutProductsInput = {
@@ -643,6 +742,7 @@ export type StoreCreateWithoutProductsInput = {
   updatedAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutStoreInput
   statusLogs?: Prisma.StoreStatusLogCreateNestedManyWithoutStoreInput
+  featuredStore?: Prisma.FeaturedStoreCreateNestedOneWithoutStoreInput
   user: Prisma.UserCreateNestedOneWithoutStoresInput
 }
 
@@ -658,6 +758,7 @@ export type StoreUncheckedCreateWithoutProductsInput = {
   userId: string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutStoreInput
   statusLogs?: Prisma.StoreStatusLogUncheckedCreateNestedManyWithoutStoreInput
+  featuredStore?: Prisma.FeaturedStoreUncheckedCreateNestedOneWithoutStoreInput
 }
 
 export type StoreCreateOrConnectWithoutProductsInput = {
@@ -686,6 +787,7 @@ export type StoreUpdateWithoutProductsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutStoreNestedInput
   statusLogs?: Prisma.StoreStatusLogUpdateManyWithoutStoreNestedInput
+  featuredStore?: Prisma.FeaturedStoreUpdateOneWithoutStoreNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutStoresNestedInput
 }
 
@@ -701,6 +803,7 @@ export type StoreUncheckedUpdateWithoutProductsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutStoreNestedInput
   statusLogs?: Prisma.StoreStatusLogUncheckedUpdateManyWithoutStoreNestedInput
+  featuredStore?: Prisma.FeaturedStoreUncheckedUpdateOneWithoutStoreNestedInput
 }
 
 export type StoreCreateWithoutStatusLogsInput = {
@@ -713,6 +816,7 @@ export type StoreCreateWithoutStatusLogsInput = {
   updatedAt?: Date | string
   products?: Prisma.ProductCreateNestedManyWithoutStoreInput
   orders?: Prisma.OrderCreateNestedManyWithoutStoreInput
+  featuredStore?: Prisma.FeaturedStoreCreateNestedOneWithoutStoreInput
   user: Prisma.UserCreateNestedOneWithoutStoresInput
 }
 
@@ -728,6 +832,7 @@ export type StoreUncheckedCreateWithoutStatusLogsInput = {
   userId: string
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutStoreInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutStoreInput
+  featuredStore?: Prisma.FeaturedStoreUncheckedCreateNestedOneWithoutStoreInput
 }
 
 export type StoreCreateOrConnectWithoutStatusLogsInput = {
@@ -756,6 +861,7 @@ export type StoreUpdateWithoutStatusLogsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.ProductUpdateManyWithoutStoreNestedInput
   orders?: Prisma.OrderUpdateManyWithoutStoreNestedInput
+  featuredStore?: Prisma.FeaturedStoreUpdateOneWithoutStoreNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutStoresNestedInput
 }
 
@@ -771,6 +877,7 @@ export type StoreUncheckedUpdateWithoutStatusLogsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   products?: Prisma.ProductUncheckedUpdateManyWithoutStoreNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutStoreNestedInput
+  featuredStore?: Prisma.FeaturedStoreUncheckedUpdateOneWithoutStoreNestedInput
 }
 
 export type StoreCreateWithoutUserInput = {
@@ -784,6 +891,7 @@ export type StoreCreateWithoutUserInput = {
   products?: Prisma.ProductCreateNestedManyWithoutStoreInput
   orders?: Prisma.OrderCreateNestedManyWithoutStoreInput
   statusLogs?: Prisma.StoreStatusLogCreateNestedManyWithoutStoreInput
+  featuredStore?: Prisma.FeaturedStoreCreateNestedOneWithoutStoreInput
 }
 
 export type StoreUncheckedCreateWithoutUserInput = {
@@ -798,6 +906,7 @@ export type StoreUncheckedCreateWithoutUserInput = {
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutStoreInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutStoreInput
   statusLogs?: Prisma.StoreStatusLogUncheckedCreateNestedManyWithoutStoreInput
+  featuredStore?: Prisma.FeaturedStoreUncheckedCreateNestedOneWithoutStoreInput
 }
 
 export type StoreCreateOrConnectWithoutUserInput = {
@@ -863,6 +972,7 @@ export type StoreUpdateWithoutUserInput = {
   products?: Prisma.ProductUpdateManyWithoutStoreNestedInput
   orders?: Prisma.OrderUpdateManyWithoutStoreNestedInput
   statusLogs?: Prisma.StoreStatusLogUpdateManyWithoutStoreNestedInput
+  featuredStore?: Prisma.FeaturedStoreUpdateOneWithoutStoreNestedInput
 }
 
 export type StoreUncheckedUpdateWithoutUserInput = {
@@ -877,6 +987,7 @@ export type StoreUncheckedUpdateWithoutUserInput = {
   products?: Prisma.ProductUncheckedUpdateManyWithoutStoreNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutStoreNestedInput
   statusLogs?: Prisma.StoreStatusLogUncheckedUpdateManyWithoutStoreNestedInput
+  featuredStore?: Prisma.FeaturedStoreUncheckedUpdateOneWithoutStoreNestedInput
 }
 
 export type StoreUncheckedUpdateManyWithoutUserInput = {
@@ -952,6 +1063,7 @@ export type StoreSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   products?: boolean | Prisma.Store$productsArgs<ExtArgs>
   orders?: boolean | Prisma.Store$ordersArgs<ExtArgs>
   statusLogs?: boolean | Prisma.Store$statusLogsArgs<ExtArgs>
+  featuredStore?: boolean | Prisma.Store$featuredStoreArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.StoreCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["store"]>
@@ -975,6 +1087,7 @@ export type StoreInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   products?: boolean | Prisma.Store$productsArgs<ExtArgs>
   orders?: boolean | Prisma.Store$ordersArgs<ExtArgs>
   statusLogs?: boolean | Prisma.Store$statusLogsArgs<ExtArgs>
+  featuredStore?: boolean | Prisma.Store$featuredStoreArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.StoreCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -985,6 +1098,7 @@ export type $StorePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     products: Prisma.$ProductPayload<ExtArgs>[]
     orders: Prisma.$OrderPayload<ExtArgs>[]
     statusLogs: Prisma.$StoreStatusLogPayload<ExtArgs>[]
+    featuredStore: Prisma.$FeaturedStorePayload<ExtArgs> | null
     user: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1340,6 +1454,7 @@ export interface Prisma__StoreClient<T, Null = never, ExtArgs extends runtime.Ty
   products<T extends Prisma.Store$productsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Store$productsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orders<T extends Prisma.Store$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Store$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   statusLogs<T extends Prisma.Store$statusLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Store$statusLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StoreStatusLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  featuredStore<T extends Prisma.Store$featuredStoreArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Store$featuredStoreArgs<ExtArgs>>): Prisma.Prisma__FeaturedStoreClient<runtime.Types.Result.GetResult<Prisma.$FeaturedStorePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1791,6 +1906,25 @@ export type Store$statusLogsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.StoreStatusLogScalarFieldEnum | Prisma.StoreStatusLogScalarFieldEnum[]
+}
+
+/**
+ * Store.featuredStore
+ */
+export type Store$featuredStoreArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FeaturedStore
+   */
+  select?: Prisma.FeaturedStoreSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FeaturedStore
+   */
+  omit?: Prisma.FeaturedStoreOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FeaturedStoreInclude<ExtArgs> | null
+  where?: Prisma.FeaturedStoreWhereInput
 }
 
 /**

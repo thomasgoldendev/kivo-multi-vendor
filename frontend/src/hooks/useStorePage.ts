@@ -1,0 +1,40 @@
+import { useQuery } from "@tanstack/react-query";
+import { storeApi } from "@/api/store.api";
+import { productApi, type SortOption } from "@/api/product.api";
+
+export function useStorePageData(storeId: number) {
+  return useQuery({
+    queryKey: ["store", storeId, "page"],
+    queryFn: () => storeApi.getPageData(storeId),
+    enabled: Number.isFinite(storeId) && storeId > 0,
+  });
+}
+
+export function useStoreCategories(storeId: number) {
+  return useQuery({
+    queryKey: ["store", storeId, "categories"],
+    queryFn: () => productApi.getStoreCategories(storeId),
+    enabled: Number.isFinite(storeId) && storeId > 0,
+  });
+}
+
+type StoreProductsParams = {
+  storeId: number;
+  page: number;
+  subcategoryId?: number;
+  sort: SortOption;
+};
+
+export function useStoreProducts({
+  storeId,
+  page,
+  subcategoryId,
+  sort,
+}: StoreProductsParams) {
+  return useQuery({
+    queryKey: ["store", storeId, "products", { page, subcategoryId, sort }],
+    queryFn: () =>
+      productApi.getByStoreCards(storeId, page, 21, subcategoryId, sort),
+    enabled: Number.isFinite(storeId) && storeId > 0,
+  });
+}

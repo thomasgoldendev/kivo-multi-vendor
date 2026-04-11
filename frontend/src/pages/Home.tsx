@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
 import { Separator } from "@/components/ui/separator";
@@ -8,8 +7,7 @@ import {
   GlobeIcon,
   MailIcon,
 } from "lucide-react";
-import { productApi, type ProductSummary } from "@/api/product.api";
-import { storeApi, type StoreSummary } from "@/api/store.api";
+import { useFeatured } from "@/hooks/useFeatured";
 import Navbar from "@/components/Navbar";
 import ProductCard from "@/components/ProductCard";
 import StoreCard from "@/components/StoreCard";
@@ -17,8 +15,9 @@ import StoreCard from "@/components/StoreCard";
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export default function Home() {
-  const [products, setProducts] = useState<ProductSummary[]>([]);
-  const [stores, setStores] = useState<StoreSummary[]>([]);
+  const { data } = useFeatured();
+  const products = data?.products ?? [];
+  const stores = data?.stores ?? [];
 
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: true,
@@ -28,17 +27,6 @@ export default function Home() {
 
   const scrollPrev = () => emblaApi?.scrollPrev();
   const scrollNext = () => emblaApi?.scrollNext();
-
-  useEffect(() => {
-    productApi
-      .getAll(1, 10)
-      .then((r) => setProducts(r.data))
-      .catch(console.error);
-    storeApi
-      .getAll(1, 4)
-      .then((r) => setStores(r.data))
-      .catch(console.error);
-  }, []);
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">

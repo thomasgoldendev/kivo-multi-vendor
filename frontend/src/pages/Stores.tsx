@@ -1,26 +1,25 @@
-import { useEffect, useState, useCallback } from "react";
+import { useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { SearchIcon, GlobeIcon, MailIcon, ChevronDownIcon } from "lucide-react";
-import { storeApi, type StoreSummary } from "@/api/store.api";
 import Navbar from "@/components/Navbar";
 import StoreCard from "@/components/StoreCard";
-
-const PAGE_SIZE = 6;
+import { useStores } from "@/hooks/useStores";
 
 export default function Stores() {
-  const [stores, setStores] = useState<StoreSummary[]>([]);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(false);
+
+  const { data, isLoading, isFetchingNextPage, fetchNextPage, hasNextPage } =
+    useStores(debouncedSearch);
+
+  const stores = data?.pages.flatMap((p) => p.data) ?? [];
+  const total = data?.pages[0]?.meta.total ?? 0;
 
   // Debounce search input → updates debouncedSearch after 400 ms
   const debounce = useDebouncedCallback((value: string) => {
     setDebouncedSearch(value);
-    setPage(1);
   }, 400);
 
   const handleSearchChange = (value: string) => {
@@ -28,36 +27,7 @@ export default function Stores() {
     debounce(value);
   };
 
-  // Fetch stores whenever debouncedSearch changes (resets list)
-  useEffect(() => {
-    setLoading(true);
-    const fetcher = debouncedSearch
-      ? storeApi.search(1, PAGE_SIZE, debouncedSearch)
-      : storeApi.getAll(1, PAGE_SIZE);
-    fetcher
-      .then((res) => {
-        setStores(res.data);
-        setTotal(res.meta.total);
-        setPage(1);
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [debouncedSearch]);
-
-  const loadMore = useCallback(() => {
-    const nextPage = page + 1;
-    setLoading(true);
-    const fetcher = debouncedSearch
-      ? storeApi.search(nextPage, PAGE_SIZE, debouncedSearch)
-      : storeApi.getAll(nextPage, PAGE_SIZE);
-    fetcher
-      .then((res) => {
-        setStores((prev) => [...prev, ...res.data]);
-        setPage(nextPage);
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [page, debouncedSearch]);
+  const loadMore = () => fetchNextPage();
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -108,7 +78,7 @@ export default function Stores() {
         {/* ── Store Grid ── */}
         <section className="py-12">
           <div className="mx-auto max-w-7xl px-6">
-            {loading && stores.length === 0 ? (
+            {isLoading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div
@@ -139,16 +109,16 @@ export default function Stores() {
             )}
 
             {/* Load More */}
-            {stores.length < total && !search && (
+            {hasNextPage && !debouncedSearch && (
               <div className="mt-12 flex flex-col items-center gap-3">
                 <Button
                   variant="default"
                   size="lg"
                   onClick={loadMore}
-                  disabled={loading}
+                  disabled={isFetchingNextPage}
                   className="rounded-full px-8"
                 >
-                  {loading ? "Loading…" : "Load More Stores"}
+                  {isFetchingNextPage ? "Loading…" : "Load More Stores"}
                   <ChevronDownIcon className="ml-2 h-4 w-4" />
                 </Button>
                 <p className="text-sm text-muted-foreground">

@@ -8,7 +8,8 @@ type AdminTab =
   | "stores"
   | "users"
   | "store-status-logs"
-  | "orders";
+  | "orders"
+  | "home-page";
 
 interface AdminState {
   activeTab: AdminTab;

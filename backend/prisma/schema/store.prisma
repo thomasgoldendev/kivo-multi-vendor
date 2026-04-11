@@ -12,6 +12,7 @@ model Store{
     products   Product[]
     orders     Order[]
     statusLogs StoreStatusLog[]
+    featuredStore FeaturedStore?
 
     user User @relation(fields: [userId], references: [id])
 

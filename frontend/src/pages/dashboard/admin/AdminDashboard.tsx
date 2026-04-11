@@ -15,6 +15,7 @@ import StoresPanel from "./panels/StoresPanel";
 import UsersPanel from "./panels/UsersPanel";
 import StoreStatusLogsPanel from "./panels/StoreStatusLogsPanel";
 import OrdersPanel from "./panels/OrdersPanel";
+import HomePagePanel from "./panels/HomePagePanel";
 
 import { type AdminTab } from "@/stores/admin.store";
 
@@ -27,6 +28,7 @@ const PANELS: Record<AdminTab, React.ElementType> = {
   users: UsersPanel,
   "store-status-logs": StoreStatusLogsPanel,
   orders: OrdersPanel,
+  "home-page": HomePagePanel,
 };
 
 export default function AdminDashboard() {

@@ -38,6 +38,16 @@ export type Verification = Prisma.VerificationModel
  */
 export type Category = Prisma.CategoryModel
 /**
+ * Model FeaturedProduct
+ * 
+ */
+export type FeaturedProduct = Prisma.FeaturedProductModel
+/**
+ * Model FeaturedStore
+ * 
+ */
+export type FeaturedStore = Prisma.FeaturedStoreModel
+/**
  * Model OrderItems
  * 
  */

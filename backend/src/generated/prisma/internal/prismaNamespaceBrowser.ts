@@ -55,6 +55,8 @@ export const ModelName = {
   Account: 'Account',
   Verification: 'Verification',
   Category: 'Category',
+  FeaturedProduct: 'FeaturedProduct',
+  FeaturedStore: 'FeaturedStore',
   OrderItems: 'OrderItems',
   Order: 'Order',
   ProductImage: 'ProductImage',
@@ -135,6 +137,24 @@ export const CategoryScalarFieldEnum = {
 } as const
 
 export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
+
+
+export const FeaturedProductScalarFieldEnum = {
+  id: 'id',
+  productId: 'productId',
+  position: 'position'
+} as const
+
+export type FeaturedProductScalarFieldEnum = (typeof FeaturedProductScalarFieldEnum)[keyof typeof FeaturedProductScalarFieldEnum]
+
+
+export const FeaturedStoreScalarFieldEnum = {
+  id: 'id',
+  storeId: 'storeId',
+  position: 'position'
+} as const
+
+export type FeaturedStoreScalarFieldEnum = (typeof FeaturedStoreScalarFieldEnum)[keyof typeof FeaturedStoreScalarFieldEnum]
 
 
 export const OrderItemsScalarFieldEnum = {
