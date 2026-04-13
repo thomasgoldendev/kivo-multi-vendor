@@ -55,8 +55,10 @@ export class SubCategoryService {
   async findAllPaginated({
     page = 1,
     limit = 10,
+    search,
   }: PaginationDto): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
+    const where = search ? { name: { contains: search } } : undefined;
     const select = {
       id: true,
       name: true,
@@ -66,12 +68,13 @@ export class SubCategoryService {
     };
     const [data, total] = await Promise.all([
       this.prismaService.subcategory.findMany({
+        where,
         select,
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
       }),
-      this.prismaService.subcategory.count(),
+      this.prismaService.subcategory.count({ where }),
     ]);
     return {
       data,

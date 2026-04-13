@@ -9,6 +9,7 @@ import {
   Query,
   UploadedFile,
   UseInterceptors,
+  UseGuards,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
@@ -24,6 +25,8 @@ import { UpdateStoreDto } from './dto/update-store.dto';
 import { ChangeStoreStatusDto } from './dto/change-store-status.dto';
 import { StoreQueryDto } from './dto/store-query.dto';
 import { multerStorage } from 'src/common/multer/multer.config';
+import { AuthGuard } from 'src/auth/auth.guard';
+import { CurrentUser } from 'src/auth/current-user.decorator';
 
 @ApiTags('Stores')
 @Controller('store')
@@ -42,6 +45,17 @@ export class StoreController {
     return this.storeService.findAllPaginated(query);
   }
 
+  @Get('dashboard')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Get stores for dashboard (scoped to seller)' })
+  findAllDashboard(
+    @Query() query: StoreQueryDto,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    const userId = user.role === 'SELLER' ? user.id : undefined;
+    return this.storeService.findAllPaginated(query, userId);
+  }
+
   @Get('search')
   @ApiOperation({ summary: 'Search stores (no status logs)' })
   search(@Query() query: StoreQueryDto) {
@@ -49,12 +63,14 @@ export class StoreController {
   }
 
   @Get('store-names')
+  @UseGuards(AuthGuard)
   @ApiOperation({
     summary: 'Get all store names',
     description: 'Returns a list of all store names',
   })
-  findAllNames() {
-    return this.storeService.findAllNames();
+  findAllNames(@CurrentUser() user: { id: string; role: string }) {
+    const userId = user.role === 'SELLER' ? user.id : undefined;
+    return this.storeService.findAllNames(userId);
   }
 
   @Get(':id/page')

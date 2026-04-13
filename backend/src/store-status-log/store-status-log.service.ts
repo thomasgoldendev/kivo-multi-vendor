@@ -30,19 +30,28 @@ export class StoreStatusLogService {
     });
   }
 
-  async findAllPaginated({
-    page = 1,
-    limit = 10,
-  }: PaginationDto): Promise<PaginatedResult<any>> {
+  async findAllPaginated(
+    { page = 1, limit = 10, search }: PaginationDto,
+    userId?: string,
+  ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
+    const where: any = {};
+    if (search) {
+      where.OR = [
+        { title: { contains: search } },
+        { store: { name: { contains: search } } },
+      ];
+    }
+    if (userId) where.store = { ...where.store, userId };
     const [data, total] = await Promise.all([
       this.prismaService.storeStatusLog.findMany({
+        where,
         include: { store: true },
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
       }),
-      this.prismaService.storeStatusLog.count(),
+      this.prismaService.storeStatusLog.count({ where }),
     ]);
     return {
       data,

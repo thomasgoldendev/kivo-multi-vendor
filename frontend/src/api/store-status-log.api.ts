@@ -13,6 +13,12 @@ export const storeStatusLogApi = {
         params: { page, limit, ...(search ? { search } : {}) },
       })
       .then((r) => r.data),
+  getDashboard: (page = 1, limit = 10, search?: string) =>
+    api
+      .get<PaginatedResult<StoreStatusLog>>("/store-status-log/dashboard", {
+        params: { page, limit, ...(search ? { search } : {}) },
+      })
+      .then((r) => r.data),
   getById: (id: number) =>
     api.get<StoreStatusLog>(`/store-status-log/${id}`).then((r) => r.data),
   create: (

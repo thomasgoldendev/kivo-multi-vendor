@@ -9,6 +9,7 @@ import {
   Query,
   UploadedFile,
   UseInterceptors,
+  UseGuards,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
@@ -25,6 +26,8 @@ import { UpdateProductDto } from './dto/update-product.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { StoreProductQueryDto } from './dto/store-product-query.dto';
 import { multerStorage } from 'src/common/multer/multer.config';
+import { AuthGuard } from 'src/auth/auth.guard';
+import { CurrentUser } from 'src/auth/current-user.decorator';
 
 @ApiTags('Products')
 @Controller('product')
@@ -47,6 +50,20 @@ export class ProductController {
   })
   findAll(@Query() pagination: PaginationDto) {
     return this.productService.findAllPaginated(pagination);
+  }
+
+  @Get('dashboard')
+  @UseGuards(AuthGuard)
+  @ApiOperation({
+    summary: 'Get products for dashboard',
+    description: 'Returns paginated products scoped to seller',
+  })
+  findAllDashboard(
+    @Query() pagination: PaginationDto,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    const userId = user.role === 'SELLER' ? user.id : undefined;
+    return this.productService.findAllPaginated(pagination, userId);
   }
 
   @Get('by-category/:categoryId')

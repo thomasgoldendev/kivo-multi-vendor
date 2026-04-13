@@ -91,9 +91,10 @@ export class StoreService {
     });
   }
 
-  findAllNames(): Promise<{ id: number; name: string }[]> {
+  findAllNames(userId?: string): Promise<{ id: number; name: string }[]> {
     return this.prismaService.store.findMany({
       select: { id: true, name: true },
+      ...(userId ? { where: { userId } } : {}),
     });
   }
 
@@ -128,7 +129,7 @@ export class StoreService {
     page = 1,
     limit = 10,
     search,
-  }: PaginationDto & { search?: string }): Promise<PaginatedResult<any>> {
+  }: PaginationDto): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const where = search ? { name: { contains: search } } : undefined;
     const select = {
@@ -156,13 +157,14 @@ export class StoreService {
     };
   }
 
-  async findAllPaginated({
-    page = 1,
-    limit = 10,
-    search,
-  }: PaginationDto & { search?: string }): Promise<PaginatedResult<any>> {
+  async findAllPaginated(
+    { page = 1, limit = 10, search }: PaginationDto,
+    userId?: string,
+  ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
-    const where = search ? { name: { contains: search } } : undefined;
+    const where: any = {};
+    if (search) where.name = { contains: search };
+    if (userId) where.userId = userId;
     const select = {
       id: true,
       name: true,

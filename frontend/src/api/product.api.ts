@@ -88,6 +88,22 @@ export const productApi = {
         },
       })
       .then((r) => r.data),
+  getDashboard: (
+    page = 1,
+    limit = 20,
+    sort: SortOption = "newest",
+    search?: string,
+  ) =>
+    api
+      .get<PaginatedResult<ProductSummary>>("/product/dashboard", {
+        params: {
+          page,
+          limit,
+          sort,
+          ...(search ? { search } : {}),
+        },
+      })
+      .then((r) => r.data),
   getByCategory: (
     categoryId: number,
     page = 1,

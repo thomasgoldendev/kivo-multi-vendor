@@ -59,13 +59,15 @@ export class ProductService {
     });
   }
 
-  async findAllPaginated({
-    page = 1,
-    limit = 10,
-    sort,
-  }: PaginationDto): Promise<PaginatedResult<any>> {
+  async findAllPaginated(
+    { page = 1, limit = 10, sort, search }: PaginationDto,
+    userId?: string,
+  ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const orderBy = this.buildOrderBy(sort);
+    const where: any = {};
+    if (search) where.name = { contains: search };
+    if (userId) where.store = { userId };
     const select = {
       id: true,
       name: true,
@@ -83,12 +85,13 @@ export class ProductService {
     };
     const [data, total] = await Promise.all([
       this.prismaService.product.findMany({
+        where,
         select,
         skip,
         take: limit,
         orderBy,
       }),
-      this.prismaService.product.count(),
+      this.prismaService.product.count({ where }),
     ]);
     return {
       data,

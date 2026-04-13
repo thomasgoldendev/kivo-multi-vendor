@@ -117,7 +117,7 @@ export default function ProductsPanel() {
     try {
       loadCategories();
       const [result, sts, tagsResult] = await Promise.all([
-        productApi.getAll(pageNum, 20, "newest", search || undefined),
+        productApi.getDashboard(pageNum, 20, "newest", search || undefined),
         stores.length ? Promise.resolve(stores) : storeApi.getNames(),
         allTags.length
           ? Promise.resolve({ data: allTags })

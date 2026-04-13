@@ -82,10 +82,17 @@ export class UserService {
   async findAllDisplayPaginated({
     page = 1,
     limit = 10,
+    search,
   }: PaginationDto): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
+    const where = search
+      ? {
+          OR: [{ name: { contains: search } }, { email: { contains: search } }],
+        }
+      : undefined;
     const [data, total] = await Promise.all([
       this.prismaService.user.findMany({
+        where,
         select: {
           id: true,
           name: true,
@@ -100,7 +107,7 @@ export class UserService {
         take: limit,
         orderBy: { createdAt: 'desc' },
       }),
-      this.prismaService.user.count(),
+      this.prismaService.user.count({ where }),
     ]);
     return {
       data,

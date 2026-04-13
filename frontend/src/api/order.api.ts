@@ -8,6 +8,12 @@ export const orderApi = {
         params: { page, limit, ...(search ? { search } : {}) },
       })
       .then((r) => r.data),
+  getDashboard: (page = 1, limit = 10, search?: string) =>
+    api
+      .get<PaginatedResult<Order>>("/order/dashboard", {
+        params: { page, limit, ...(search ? { search } : {}) },
+      })
+      .then((r) => r.data),
   getById: (id: number) => api.get<Order>(`/order/${id}`).then((r) => r.data),
   create: (
     data: Pick<

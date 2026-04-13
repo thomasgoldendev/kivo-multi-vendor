@@ -43,16 +43,19 @@ export class CategoryService {
   async findAllPaginated({
     page = 1,
     limit = 10,
+    search,
   }: PaginationDto): Promise<PaginatedResult<Category>> {
     const skip = (page - 1) * limit;
+    const where = search ? { name: { contains: search } } : undefined;
     const [data, total] = await Promise.all([
       this.prismaService.category.findMany({
+        where,
         include: { subcategories: true },
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
       }),
-      this.prismaService.category.count(),
+      this.prismaService.category.count({ where }),
     ]);
     return {
       data,

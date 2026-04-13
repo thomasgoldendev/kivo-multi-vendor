@@ -6,11 +6,16 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { OrderService } from './order.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
+import { PaginationDto } from 'src/common/dto/pagination.dto';
+import { AuthGuard } from 'src/auth/auth.guard';
+import { CurrentUser } from 'src/auth/current-user.decorator';
 
 @ApiTags('Orders')
 @Controller('order')
@@ -24,9 +29,20 @@ export class OrderController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all orders' })
-  findAll() {
-    return this.orderService.findAll();
+  @ApiOperation({ summary: 'Get all orders (paginated)' })
+  findAll(@Query() pagination: PaginationDto) {
+    return this.orderService.findAllPaginated(pagination);
+  }
+
+  @Get('dashboard')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Get orders for dashboard (scoped to seller)' })
+  findAllDashboard(
+    @Query() pagination: PaginationDto,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    const userId = user.role === 'SELLER' ? user.id : undefined;
+    return this.orderService.findAllPaginated(pagination, userId);
   }
 
   @Get(':id')

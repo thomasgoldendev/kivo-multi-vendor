@@ -33,15 +33,18 @@ export class ProductTagService {
   async findAllPaginated({
     page = 1,
     limit = 10,
+    search,
   }: PaginationDto): Promise<PaginatedResult<ProductTag>> {
     const skip = (page - 1) * limit;
+    const where = search ? { name: { contains: search } } : undefined;
     const [data, total] = await Promise.all([
       this.prismaService.productTag.findMany({
+        where,
         skip,
         take: limit,
         orderBy: { id: 'desc' },
       }),
-      this.prismaService.productTag.count(),
+      this.prismaService.productTag.count({ where }),
     ]);
     return {
       data,

@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
 import { storeStatusLogApi, storeApi } from "@/api";
+import { useAuthStore } from "@/stores/auth.store";
 import type { StoreStatusLog } from "@/types";
 import type { StoreName } from "@/api/store.api";
 import { Button } from "@/components/ui/button";
@@ -66,6 +67,9 @@ type TreatLogFormValues = z.infer<typeof treatLogSchema>;
 // COMPONENT
 // ─────────────────────────────────────────────────────────────
 export default function StoreStatusLogsPanel() {
+  const user = useAuthStore((s) => s.user);
+  const isAdmin = user?.role === "ADMIN";
+
   const [items, setItems] = useState<StoreStatusLog[]>([]);
   const [stores, setStores] = useState<StoreName[]>([]);
   const [loading, setLoading] = useState(true);
@@ -89,7 +93,7 @@ export default function StoreStatusLogsPanel() {
     setLoading(true);
     try {
       const [result, sts] = await Promise.all([
-        storeStatusLogApi.getAll(pageNum, 10, search || undefined),
+        storeStatusLogApi.getDashboard(pageNum, 10, search || undefined),
         stores.length ? Promise.resolve(stores) : storeApi.getNames(),
       ]);
       setItems(result.data);
@@ -250,7 +254,7 @@ export default function StoreStatusLogsPanel() {
               <TableHead>Reason</TableHead>
               <TableHead>Resolved</TableHead>
               <TableHead>Created</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className="text-right">{isAdmin && "Actions"}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -276,37 +280,41 @@ export default function StoreStatusLogsPanel() {
                   {new Date(item.createdAt).toLocaleDateString()}
                 </TableCell>
                 <TableCell className="text-right space-x-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => openTreat(item)}
-                  >
-                    Treat
-                  </Button>
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button variant="destructive" size="sm">
-                        Delete
+                  {isAdmin && (
+                    <>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openTreat(item)}
+                      >
+                        Treat
                       </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Delete log?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          This will permanently delete this status log entry.
-                          This action cannot be undone.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction
-                          onClick={() => handleDelete(item.id)}
-                        >
-                          Delete
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="destructive" size="sm">
+                            Delete
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Delete log?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This will permanently delete this status log entry.
+                              This action cannot be undone.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => handleDelete(item.id)}
+                            >
+                              Delete
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

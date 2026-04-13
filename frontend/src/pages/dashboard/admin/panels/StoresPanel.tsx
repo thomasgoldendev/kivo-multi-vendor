@@ -5,6 +5,7 @@ import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
 import { storeApi, type StoreSummary } from "@/api/store.api";
 import { userApi, type UserEmail } from "@/api/user.api";
+import { useAuthStore } from "@/stores/auth.store";
 import type { StoreStatus, StoreStatusReason } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +25,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   AlertDialog,
@@ -89,6 +89,8 @@ export default function StoresPanel() {
   const [items, setItems] = useState<StoreSummary[]>([]);
   const [users, setUsers] = useState<UserEmail[]>([]);
   const [loading, setLoading] = useState(true);
+  const user = useAuthStore((s) => s.user);
+  const isAdmin = user?.role === "ADMIN";
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<StoreSummary | null>(null);
   const [historyStore, setHistoryStore] = useState<StoreSummary | null>(null);
@@ -134,7 +136,7 @@ export default function StoresPanel() {
     setLoading(true);
     try {
       const [result, allUsers] = await Promise.all([
-        storeApi.getAll(pageNum, 10, search || undefined),
+        storeApi.getDashboard(pageNum, 10, search || undefined),
         users.length ? Promise.resolve(users) : userApi.getWithEmails(),
       ]);
       setItems(result.data);
@@ -250,10 +252,10 @@ export default function StoresPanel() {
             className="w-60"
             onChange={(e) => debouncedSearch(e.target.value)}
           />
+          {isAdmin && (
+            <Button onClick={openCreate}>Add Store</Button>
+          )}
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <DialogTrigger asChild>
-              <Button onClick={openCreate}>Add Store</Button>
-            </DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>
@@ -345,6 +347,7 @@ export default function StoresPanel() {
                       }}
                     />
                   </div>
+                  {isAdmin && (
                   <div className="space-y-1">
                     <Label>Owner</Label>
                     <Controller
@@ -369,6 +372,7 @@ export default function StoresPanel() {
                       )}
                     />
                   </div>
+                  )}
                 </div>
                 <DialogFooter className="mt-4">
                   <Button type="submit">{editItem ? "Save" : "Create"}</Button>
@@ -585,13 +589,15 @@ export default function StoresPanel() {
                   {new Date(item.createdAt).toLocaleDateString()}
                 </TableCell>
                 <TableCell className="text-right space-x-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => openChangeStatus(item)}
-                  >
-                    Status
-                  </Button>
+                  {isAdmin && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => openChangeStatus(item)}
+                    >
+                      Status
+                    </Button>
+                  )}
                   <Button
                     variant="outline"
                     size="sm"
@@ -599,7 +605,8 @@ export default function StoresPanel() {
                   >
                     Edit
                   </Button>
-                  <AlertDialog>
+                  {isAdmin && (
+                    <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button variant="destructive" size="sm">
                         Delete
@@ -624,6 +631,7 @@ export default function StoresPanel() {
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

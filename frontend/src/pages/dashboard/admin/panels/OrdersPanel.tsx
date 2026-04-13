@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
 import { orderApi } from "@/api/order.api";
+import { useAuthStore } from "@/stores/auth.store";
 import type { Order, OrderStatus } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -97,6 +98,9 @@ type UpdateStatusValues = z.infer<typeof updateStatusSchema>;
 // ─────────────────────────────────────────────────────────────
 
 export default function OrdersPanel() {
+  const user = useAuthStore((s) => s.user);
+  const isAdmin = user?.role === "ADMIN";
+
   const [items, setItems] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -121,7 +125,7 @@ export default function OrdersPanel() {
   const load = async (pageNum = page) => {
     setLoading(true);
     try {
-      const result = await orderApi.getAll(
+      const result = await orderApi.getDashboard(
         pageNum,
         PAGE_SIZE,
         search || undefined,
@@ -399,6 +403,7 @@ export default function OrdersPanel() {
                   >
                     Status
                   </Button>
+                  {isAdmin && (
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button variant="destructive" size="sm">
@@ -423,6 +428,7 @@ export default function OrdersPanel() {
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

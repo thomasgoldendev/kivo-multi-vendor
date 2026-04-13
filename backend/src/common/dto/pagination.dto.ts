@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 
 export class PaginationDto {
   @ApiPropertyOptional({ default: 1, minimum: 1 })
@@ -26,4 +26,9 @@ export class PaginationDto {
   @IsOptional()
   @IsIn(['newest', 'price-asc', 'price-desc'])
   sort?: 'newest' | 'price-asc' | 'price-desc' = 'newest';
+
+  @ApiPropertyOptional({ description: 'Search query string' })
+  @IsOptional()
+  @IsString()
+  search?: string;
 }
