@@ -3,7 +3,6 @@ import { useParams, useSearchParams, Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import { useProduct } from "@/hooks/useProduct";
 import { useCartStore } from "@/stores/cart.store";
-import type { Product } from "@/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";

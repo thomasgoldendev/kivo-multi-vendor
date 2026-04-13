@@ -1,6 +1,23 @@
 import { useEffect, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 import { GripVerticalIcon, PlusIcon, Trash2Icon, SaveIcon } from "lucide-react";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -41,6 +58,61 @@ function resolveStoreImg(raw: string | null | undefined): string | null {
   return `/uploads/stores/${raw.replace(/^.*[\\/]/, "")}`;
 }
 
+// ─── Sortable row ──────────────────────────────────────────────────────────
+
+function SortableRow<T extends { id: number }>({
+  item,
+  onRemove,
+  children,
+}: {
+  item: T;
+  onRemove: (id: number) => void;
+  children: React.ReactNode;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: item.id });
+
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    zIndex: isDragging ? 10 : undefined,
+  };
+
+  return (
+    <li
+      ref={setNodeRef}
+      style={style}
+      className="flex items-center gap-2 rounded-lg border bg-muted/30 px-3 py-2"
+    >
+      <button
+        {...attributes}
+        {...listeners}
+        className="cursor-grab active:cursor-grabbing touch-none text-muted-foreground hover:text-foreground transition-colors shrink-0"
+        aria-label="Drag to reorder"
+      >
+        <GripVerticalIcon className="h-4 w-4" />
+      </button>
+      <div className="flex-1 min-w-0">{children}</div>
+      <Button
+        size="icon"
+        variant="ghost"
+        className="h-7 w-7 text-destructive hover:text-destructive shrink-0"
+        onClick={() => onRemove(item.id)}
+        title="Remove"
+      >
+        <Trash2Icon className="h-3.5 w-3.5" />
+      </Button>
+    </li>
+  );
+}
+
 // ─── Section component ───────────────────────────────────────────────────────
 
 function Section<T extends { id: number }>({
@@ -49,7 +121,7 @@ function Section<T extends { id: number }>({
   items,
   onAdd,
   onRemove,
-  onMove,
+  onReorder,
   dirty,
   saving,
   onSave,
@@ -64,7 +136,7 @@ function Section<T extends { id: number }>({
   items: T[];
   onAdd: (hit: T) => void;
   onRemove: (id: number) => void;
-  onMove: (id: number, dir: -1 | 1) => void;
+  onReorder: (items: T[]) => void;
   dirty: boolean;
   saving: boolean;
   onSave: () => void;
@@ -76,9 +148,24 @@ function Section<T extends { id: number }>({
 }) {
   const [search, setSearch] = useState("");
 
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
+
   const handleSearch = (v: string) => {
     setSearch(v);
     onSearch(v);
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIdx = items.findIndex((i) => i.id === active.id);
+    const newIdx = items.findIndex((i) => i.id === over.id);
+    onReorder(arrayMove(items, oldIdx, newIdx));
   };
 
   return (
@@ -100,48 +187,24 @@ function Section<T extends { id: number }>({
           Nothing selected — showing defaults (latest).
         </p>
       ) : (
-        <ul className="flex flex-col gap-2">
-          {items.map((item, idx) => (
-            <li
-              key={item.id}
-              className="flex items-center gap-2 rounded-lg border bg-muted/30 px-3 py-2"
-            >
-              <GripVerticalIcon className="h-4 w-4 text-muted-foreground shrink-0" />
-              <div className="flex-1 min-w-0">{renderItem(item, idx)}</div>
-              <div className="flex items-center gap-1 shrink-0">
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-7 w-7"
-                  disabled={idx === 0}
-                  onClick={() => onMove(item.id, -1)}
-                  title="Move up"
-                >
-                  ↑
-                </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-7 w-7"
-                  disabled={idx === items.length - 1}
-                  onClick={() => onMove(item.id, 1)}
-                  title="Move down"
-                >
-                  ↓
-                </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-7 w-7 text-destructive hover:text-destructive"
-                  onClick={() => onRemove(item.id)}
-                  title="Remove"
-                >
-                  <Trash2Icon className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext
+            items={items.map((i) => i.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            <ul className="flex flex-col gap-2">
+              {items.map((item, idx) => (
+                <SortableRow key={item.id} item={item} onRemove={onRemove}>
+                  {renderItem(item, idx)}
+                </SortableRow>
+              ))}
+            </ul>
+          </SortableContext>
+        </DndContext>
       )}
 
       <Separator />
@@ -290,16 +353,8 @@ export default function HomePagePanel() {
     setProductsDirty(true);
   };
 
-  const moveProduct = (id: number, dir: -1 | 1) => {
-    setProducts((prev) => {
-      const idx = prev.findIndex((p) => p.id === id);
-      if (idx < 0) return prev;
-      const next = [...prev];
-      const swap = idx + dir;
-      if (swap < 0 || swap >= next.length) return prev;
-      [next[idx], next[swap]] = [next[swap], next[idx]];
-      return next;
-    });
+  const reorderProducts = (next: PickedProduct[]) => {
+    setProducts(next);
     setProductsDirty(true);
   };
 
@@ -329,16 +384,8 @@ export default function HomePagePanel() {
     setStoresDirty(true);
   };
 
-  const moveStore = (id: number, dir: -1 | 1) => {
-    setStores((prev) => {
-      const idx = prev.findIndex((s) => s.id === id);
-      if (idx < 0) return prev;
-      const next = [...prev];
-      const swap = idx + dir;
-      if (swap < 0 || swap >= next.length) return prev;
-      [next[idx], next[swap]] = [next[swap], next[idx]];
-      return next;
-    });
+  const reorderStores = (next: PickedStore[]) => {
+    setStores(next);
     setStoresDirty(true);
   };
 
@@ -371,7 +418,7 @@ export default function HomePagePanel() {
         items={products}
         onAdd={addProduct}
         onRemove={removeProduct}
-        onMove={moveProduct}
+        onReorder={reorderProducts}
         dirty={productsDirty}
         saving={savingProducts}
         onSave={saveProducts}
@@ -428,7 +475,7 @@ export default function HomePagePanel() {
         items={stores}
         onAdd={addStore}
         onRemove={removeStore}
-        onMove={moveStore}
+        onReorder={reorderStores}
         dirty={storesDirty}
         saving={savingStores}
         onSave={saveStores}
