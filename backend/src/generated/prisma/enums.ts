@@ -60,3 +60,13 @@ export const UserRole = {
 } as const
 
 export type UserRole = (typeof UserRole)[keyof typeof UserRole]
+
+
+export const StoreTemplate = {
+  DEFAULT: 'DEFAULT',
+  MINIMAL: 'MINIMAL',
+  MODERN: 'MODERN',
+  CLASSIC: 'CLASSIC'
+} as const
+
+export type StoreTemplate = (typeof StoreTemplate)[keyof typeof StoreTemplate]

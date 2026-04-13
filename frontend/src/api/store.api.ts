@@ -3,6 +3,7 @@ import type {
   Store,
   StoreStatus,
   StoreStatusReason,
+  StoreTemplate,
   PaginatedResult,
 } from "@/types";
 
@@ -14,6 +15,7 @@ export type StoreSummary = {
   thumbnailUrl?: string | null;
   userId: string;
   currentStatus: StoreStatus;
+  template?: StoreTemplate;
   createdAt: string;
   _count?: { products: number };
   statusLogs: {
@@ -37,6 +39,7 @@ export type StorePageData = {
   description: string;
   logoUrl?: string | null;
   thumbnailUrl?: string | null;
+  template?: StoreTemplate;
 };
 
 export const storeApi = {

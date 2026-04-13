@@ -1612,6 +1612,7 @@ export const StoreScalarFieldEnum = {
   logoUrl: 'logoUrl',
   thumbnailUrl: 'thumbnailUrl',
   currentStatus: 'currentStatus',
+  template: 'template',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   userId: 'userId'
@@ -1843,6 +1844,13 @@ export type EnumStoreStatusReasonFieldRefInput<$PrismaModel> = FieldRefInputType
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'StoreTemplate'
+ */
+export type EnumStoreTemplateFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StoreTemplate'>
     
 
 

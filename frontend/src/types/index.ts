@@ -2,6 +2,7 @@
 
 export type UserRole = "CUSTOMER" | "SELLER" | "ADMIN";
 export type StoreStatus = "ACTIVE" | "PENDING" | "SUSPENDED" | "REJECTED";
+export type StoreTemplate = "DEFAULT" | "MINIMAL" | "MODERN" | "CLASSIC";
 export type OrderStatus =
   | "PENDING"
   | "CONFIRMED"
@@ -52,6 +53,7 @@ export interface Store {
   description: string;
   logoUrl?: string;
   userId: string;
+  template?: StoreTemplate;
   statusLogs?: StoreStatusLog[];
   createdAt: string;
   updatedAt: string;

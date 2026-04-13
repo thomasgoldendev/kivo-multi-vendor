@@ -1,12 +1,13 @@
 model Store{
-    id            Int         @id @default(autoincrement())
+    id            Int           @id @default(autoincrement())
     name          String
     description   String
     logoUrl       String?
     thumbnailUrl  String?
-    currentStatus StoreStatus @default(PENDING)
-    createdAt     DateTime    @default(now())
-    updatedAt     DateTime    @updatedAt
+    currentStatus StoreStatus   @default(PENDING)
+    template      StoreTemplate @default(DEFAULT)
+    createdAt     DateTime      @default(now())
+    updatedAt     DateTime      @updatedAt
     userId        String
 
     products   Product[]

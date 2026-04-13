@@ -1,0 +1,6 @@
+enum StoreTemplate {
+  DEFAULT
+  MINIMAL
+  MODERN
+  CLASSIC
+}

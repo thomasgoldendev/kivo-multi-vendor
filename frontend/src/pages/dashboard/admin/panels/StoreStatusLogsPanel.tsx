@@ -49,11 +49,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { TablePagination } from "@/components/ui/table-pagination";
 
 // ─────────────────────────────────────────────────────────────
-// CONSTANTS
-// ─────────────────────────────────────────────────────────────
-const STATUSES = ["PENDING", "ACTIVE", "SUSPENDED", "REJECTED"] as const;
-
-// ─────────────────────────────────────────────────────────────
 // ZOD SCHEMA
 // ─────────────────────────────────────────────────────────────
 const treatLogSchema = z.object({
@@ -109,10 +104,6 @@ export default function StoreStatusLogsPanel() {
   useEffect(() => {
     load(page);
   }, [page, search]);
-
-  const openCreate = () => {
-    // Logs are now created automatically via "Change Status" on StoresPanel
-  };
 
   const openTreat = (item: StoreStatusLog) => {
     setEditItem(item);
@@ -254,7 +245,9 @@ export default function StoreStatusLogsPanel() {
               <TableHead>Reason</TableHead>
               <TableHead>Resolved</TableHead>
               <TableHead>Created</TableHead>
-              <TableHead className="text-right">{isAdmin && "Actions"}</TableHead>
+              <TableHead className="text-right">
+                {isAdmin && "Actions"}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -299,8 +292,8 @@ export default function StoreStatusLogsPanel() {
                           <AlertDialogHeader>
                             <AlertDialogTitle>Delete log?</AlertDialogTitle>
                             <AlertDialogDescription>
-                              This will permanently delete this status log entry.
-                              This action cannot be undone.
+                              This will permanently delete this status log
+                              entry. This action cannot be undone.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
@@ -321,7 +314,7 @@ export default function StoreStatusLogsPanel() {
             {items.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={7}
+                  colSpan={8}
                   className="text-center text-muted-foreground"
                 >
                   No status logs yet

@@ -68,10 +68,13 @@ export class HomeService {
 
     const stores =
       featuredStores.length > 0
-        ? featuredStores.map((fs) => fs.store)
+        ? featuredStores
+            .map((fs) => fs.store)
+            .filter((s) => s.currentStatus === 'ACTIVE')
         : await this.prisma.store.findMany({
             take: MAX_STORES,
             orderBy: { createdAt: 'desc' },
+            where: { currentStatus: 'ACTIVE' },
             select: storeSelect,
           });
 

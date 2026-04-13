@@ -40,9 +40,9 @@ export class StoreController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all stores' })
+  @ApiOperation({ summary: 'Get all stores (public - active only)' })
   findAll(@Query() query: StoreQueryDto) {
-    return this.storeService.findAllPaginated(query);
+    return this.storeService.findAllPaginated(query, undefined, true);
   }
 
   @Get('dashboard')

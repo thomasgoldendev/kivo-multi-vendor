@@ -131,7 +131,8 @@ export class StoreService {
     search,
   }: PaginationDto): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
-    const where = search ? { name: { contains: search } } : undefined;
+    const where: any = { currentStatus: 'ACTIVE' };
+    if (search) where.name = { contains: search };
     const select = {
       id: true,
       name: true,
@@ -139,6 +140,7 @@ export class StoreService {
       logoUrl: true,
       thumbnailUrl: true,
       currentStatus: true,
+      template: true,
       _count: { select: { products: true } },
     };
     const [data, total] = await Promise.all([
@@ -160,11 +162,13 @@ export class StoreService {
   async findAllPaginated(
     { page = 1, limit = 10, search }: PaginationDto,
     userId?: string,
+    onlyActive = false,
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const where: any = {};
     if (search) where.name = { contains: search };
     if (userId) where.userId = userId;
+    if (onlyActive) where.currentStatus = 'ACTIVE';
     const select = {
       id: true,
       name: true,
@@ -173,6 +177,7 @@ export class StoreService {
       thumbnailUrl: true,
       userId: true,
       currentStatus: true,
+      template: true,
       createdAt: true,
       _count: { select: { products: true } },
       statusLogs: {
@@ -224,6 +229,7 @@ export class StoreService {
     description: string;
     logoUrl: string | null;
     thumbnailUrl: string | null;
+    template: string | null;
   }> {
     const store = await this.prismaService.store.findUnique({
       where: { id },
@@ -233,6 +239,7 @@ export class StoreService {
         description: true,
         logoUrl: true,
         thumbnailUrl: true,
+        template: true,
       },
     });
 

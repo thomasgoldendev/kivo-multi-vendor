@@ -297,6 +297,23 @@ export type BoolWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
+export type EnumStoreTemplateFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoreTemplate | Prisma.EnumStoreTemplateFieldRefInput<$PrismaModel>
+  in?: $Enums.StoreTemplate[]
+  notIn?: $Enums.StoreTemplate[]
+  not?: Prisma.NestedEnumStoreTemplateFilter<$PrismaModel> | $Enums.StoreTemplate
+}
+
+export type EnumStoreTemplateWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoreTemplate | Prisma.EnumStoreTemplateFieldRefInput<$PrismaModel>
+  in?: $Enums.StoreTemplate[]
+  notIn?: $Enums.StoreTemplate[]
+  not?: Prisma.NestedEnumStoreTemplateWithAggregatesFilter<$PrismaModel> | $Enums.StoreTemplate
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStoreTemplateFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStoreTemplateFilter<$PrismaModel>
+}
+
 export type EnumUserRoleFilter<$PrismaModel = never> = {
   equals?: $Enums.UserRole | Prisma.EnumUserRoleFieldRefInput<$PrismaModel>
   in?: $Enums.UserRole[]
@@ -601,6 +618,23 @@ export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedBoolFilter<$PrismaModel>
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
+}
+
+export type NestedEnumStoreTemplateFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoreTemplate | Prisma.EnumStoreTemplateFieldRefInput<$PrismaModel>
+  in?: $Enums.StoreTemplate[]
+  notIn?: $Enums.StoreTemplate[]
+  not?: Prisma.NestedEnumStoreTemplateFilter<$PrismaModel> | $Enums.StoreTemplate
+}
+
+export type NestedEnumStoreTemplateWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoreTemplate | Prisma.EnumStoreTemplateFieldRefInput<$PrismaModel>
+  in?: $Enums.StoreTemplate[]
+  notIn?: $Enums.StoreTemplate[]
+  not?: Prisma.NestedEnumStoreTemplateWithAggregatesFilter<$PrismaModel> | $Enums.StoreTemplate
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStoreTemplateFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStoreTemplateFilter<$PrismaModel>
 }
 
 export type NestedEnumUserRoleFilter<$PrismaModel = never> = {

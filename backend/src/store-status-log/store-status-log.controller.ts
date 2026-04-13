@@ -36,7 +36,9 @@ export class StoreStatusLogController {
 
   @Get('dashboard')
   @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Get store status logs for dashboard (scoped to seller)' })
+  @ApiOperation({
+    summary: 'Get store status logs for dashboard (scoped to seller)',
+  })
   findAllDashboard(
     @Query() pagination: PaginationDto,
     @CurrentUser() user: { id: string; role: string },
