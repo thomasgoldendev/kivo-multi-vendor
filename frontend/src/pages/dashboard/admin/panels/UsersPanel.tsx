@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useDebouncedCallback } from "use-debounce";
 import { userApi, type UserDisplay } from "@/api/user.api";
 import type { User, UserRole } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -69,6 +70,7 @@ export default function UsersPanel() {
   const [editItem, setEditItem] = useState<UserDisplay | null>(null);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [search, setSearch] = useState("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
 
   const defaultValues: UserFormValues = {
@@ -89,10 +91,15 @@ export default function UsersPanel() {
     defaultValues,
   });
 
+  const debouncedSearch = useDebouncedCallback((value: string) => {
+    setSearch(value);
+    setPage(1);
+  }, 400);
+
   const load = async (pageNum = page) => {
     setLoading(true);
     try {
-      const result = await userApi.getDisplay(pageNum);
+      const result = await userApi.getDisplay(pageNum, 10, search || undefined);
       setItems(result.data);
       setTotalPages(result.meta.totalPages);
     } catch (e) {
@@ -104,7 +111,7 @@ export default function UsersPanel() {
 
   useEffect(() => {
     load(page);
-  }, [page]);
+  }, [page, search]);
 
   const openCreate = () => {
     setEditItem(null);
@@ -167,7 +174,14 @@ export default function UsersPanel() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">Users</h2>
-        <Button onClick={openCreate}>Add User</Button>
+        <div className="flex items-center gap-2">
+          <Input
+            placeholder="Search users..."
+            className="w-60"
+            onChange={(e) => debouncedSearch(e.target.value)}
+          />
+          <Button onClick={openCreate}>Add User</Button>
+        </div>
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>

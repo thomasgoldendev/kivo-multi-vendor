@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useDebouncedCallback } from "use-debounce";
 import { productTagApi } from "@/api";
 import type { ProductTag } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -50,6 +51,7 @@ export default function ProductTagsPanel() {
   const [editItem, setEditItem] = useState<ProductTag | null>(null);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [search, setSearch] = useState("");
 
   const defaultValues: ProductTagFormValues = {
     name: "",
@@ -64,10 +66,19 @@ export default function ProductTagsPanel() {
     defaultValues,
   });
 
+  const debouncedSearch = useDebouncedCallback((value: string) => {
+    setSearch(value);
+    setPage(1);
+  }, 400);
+
   const load = async (pageNum = page) => {
     setLoading(true);
     try {
-      const result = await productTagApi.getAll(pageNum);
+      const result = await productTagApi.getAll(
+        pageNum,
+        10,
+        search || undefined,
+      );
       setItems(result.data);
       setTotalPages(result.meta.totalPages);
     } catch (e) {
@@ -79,7 +90,7 @@ export default function ProductTagsPanel() {
 
   useEffect(() => {
     load(page);
-  }, [page]);
+  }, [page, search]);
 
   const openCreate = () => {
     setEditItem(null);
@@ -114,34 +125,41 @@ export default function ProductTagsPanel() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">Product Tags</h2>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={openCreate}>Add Tag</Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{editItem ? "Edit Tag" : "New Tag"}</DialogTitle>
-              <DialogDescription>
-                {editItem
-                  ? "Update the tag name."
-                  : "Enter a name for the new tag."}
-              </DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleFormSubmit(submitTag)}>
-              <div className="space-y-2">
-                <Label htmlFor="tag-name">Name</Label>
-                <Input
-                  id="tag-name"
-                  {...register("name")}
-                  placeholder="Tag name"
-                />
-              </div>
-              <DialogFooter className="mt-4">
-                <Button type="submit">{editItem ? "Save" : "Create"}</Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <div className="flex items-center gap-2">
+          <Input
+            placeholder="Search tags..."
+            className="w-60"
+            onChange={(e) => debouncedSearch(e.target.value)}
+          />
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button onClick={openCreate}>Add Tag</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{editItem ? "Edit Tag" : "New Tag"}</DialogTitle>
+                <DialogDescription>
+                  {editItem
+                    ? "Update the tag name."
+                    : "Enter a name for the new tag."}
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleFormSubmit(submitTag)}>
+                <div className="space-y-2">
+                  <Label htmlFor="tag-name">Name</Label>
+                  <Input
+                    id="tag-name"
+                    {...register("name")}
+                    placeholder="Tag name"
+                  />
+                </div>
+                <DialogFooter className="mt-4">
+                  <Button type="submit">{editItem ? "Save" : "Create"}</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       {loading ? (

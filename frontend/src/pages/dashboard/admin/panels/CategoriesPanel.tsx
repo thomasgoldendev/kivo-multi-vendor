@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useDebouncedCallback } from "use-debounce";
 import { categoryApi, type CategorySummary } from "@/api/category.api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,6 +50,7 @@ export default function CategoriesPanel() {
   const [editItem, setEditItem] = useState<CategorySummary | null>(null);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [search, setSearch] = useState("");
 
   const defaultValues: CategoryFormValues = {
     name: "",
@@ -63,10 +65,15 @@ export default function CategoriesPanel() {
     defaultValues,
   });
 
+  const debouncedSearch = useDebouncedCallback((value: string) => {
+    setSearch(value);
+    setPage(1);
+  }, 400);
+
   const load = async (pageNum = page) => {
     setLoading(true);
     try {
-      const result = await categoryApi.getAll(pageNum);
+      const result = await categoryApi.getAll(pageNum, 10, search || undefined);
       setItems(result.data);
       setTotalPages(result.meta.totalPages);
     } catch (e) {
@@ -78,7 +85,7 @@ export default function CategoriesPanel() {
 
   useEffect(() => {
     load(page);
-  }, [page]);
+  }, [page, search]);
 
   const openCreate = () => {
     setEditItem(null);
@@ -113,36 +120,43 @@ export default function CategoriesPanel() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">Categories</h2>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={openCreate}>Add Category</Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>
-                {editItem ? "Edit Category" : "New Category"}
-              </DialogTitle>
-              <DialogDescription>
-                {editItem
-                  ? "Update the category name."
-                  : "Enter a name for the new category."}
-              </DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleFormSubmit(submitCategory)}>
-              <div className="space-y-2">
-                <Label htmlFor="cat-name">Name</Label>
-                <Input
-                  id="cat-name"
-                  {...register("name")}
-                  placeholder="Category name"
-                />
-              </div>
-              <DialogFooter className="mt-4">
-                <Button type="submit">{editItem ? "Save" : "Create"}</Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <div className="flex items-center gap-2">
+          <Input
+            placeholder="Search categories..."
+            className="w-60"
+            onChange={(e) => debouncedSearch(e.target.value)}
+          />
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button onClick={openCreate}>Add Category</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>
+                  {editItem ? "Edit Category" : "New Category"}
+                </DialogTitle>
+                <DialogDescription>
+                  {editItem
+                    ? "Update the category name."
+                    : "Enter a name for the new category."}
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleFormSubmit(submitCategory)}>
+                <div className="space-y-2">
+                  <Label htmlFor="cat-name">Name</Label>
+                  <Input
+                    id="cat-name"
+                    {...register("name")}
+                    placeholder="Category name"
+                  />
+                </div>
+                <DialogFooter className="mt-4">
+                  <Button type="submit">{editItem ? "Save" : "Create"}</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       {loading ? (

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useDebouncedCallback } from "use-debounce";
 import { storeApi, type StoreSummary } from "@/api/store.api";
 import { userApi, type UserEmail } from "@/api/user.api";
 import type { StoreStatus, StoreStatusReason } from "@/types";
@@ -94,6 +95,7 @@ export default function StoresPanel() {
   const [statusStore, setStatusStore] = useState<StoreSummary | null>(null);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [search, setSearch] = useState("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
 
@@ -123,11 +125,16 @@ export default function StoresPanel() {
     },
   });
 
+  const debouncedSearch = useDebouncedCallback((value: string) => {
+    setSearch(value);
+    setPage(1);
+  }, 400);
+
   const load = async (pageNum = page) => {
     setLoading(true);
     try {
       const [result, allUsers] = await Promise.all([
-        storeApi.getAll(pageNum),
+        storeApi.getAll(pageNum, 10, search || undefined),
         users.length ? Promise.resolve(users) : userApi.getWithEmails(),
       ]);
       setItems(result.data);
@@ -142,7 +149,7 @@ export default function StoresPanel() {
 
   useEffect(() => {
     load(page);
-  }, [page]);
+  }, [page, search]);
 
   const openCreate = () => {
     setEditItem(null);
@@ -237,130 +244,139 @@ export default function StoresPanel() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">Stores</h2>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={openCreate}>Add Store</Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{editItem ? "Edit Store" : "New Store"}</DialogTitle>
-              <DialogDescription>
-                {editItem
-                  ? "Update the store details."
-                  : "Fill in the store details."}
-              </DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleFormSubmit(submitStore)}>
-              <div className="space-y-3">
-                <div className="space-y-1">
-                  <Label>Name</Label>
-                  <Input {...register("name")} />
-                </div>
-                <div className="space-y-1">
-                  <Label>Description</Label>
-                  <Input {...register("description")} />
-                </div>
-                <div className="space-y-1">
-                  <Label>Logo (optional)</Label>
-                  {editItem?.logoUrl && !logoFile && (
-                    <img
-                      src={editItem.logoUrl}
-                      alt="Current logo"
-                      className="mb-2 h-16 w-16 rounded object-cover border"
-                    />
-                  )}
-                  {logoFile && (
-                    <div className="mb-2 flex items-center gap-2">
+        <div className="flex items-center gap-2">
+          <Input
+            placeholder="Search stores..."
+            className="w-60"
+            onChange={(e) => debouncedSearch(e.target.value)}
+          />
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button onClick={openCreate}>Add Store</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>
+                  {editItem ? "Edit Store" : "New Store"}
+                </DialogTitle>
+                <DialogDescription>
+                  {editItem
+                    ? "Update the store details."
+                    : "Fill in the store details."}
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleFormSubmit(submitStore)}>
+                <div className="space-y-3">
+                  <div className="space-y-1">
+                    <Label>Name</Label>
+                    <Input {...register("name")} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Description</Label>
+                    <Input {...register("description")} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Logo (optional)</Label>
+                    {editItem?.logoUrl && !logoFile && (
                       <img
-                        src={URL.createObjectURL(logoFile)}
-                        alt="New logo preview"
-                        className="h-16 w-16 rounded object-cover border"
+                        src={editItem.logoUrl}
+                        alt="Current logo"
+                        className="mb-2 h-16 w-16 rounded object-cover border"
                       />
-                      <button
-                        type="button"
-                        onClick={() => setLogoFile(null)}
-                        className="text-sm text-destructive underline"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  )}
-                  <Input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) setLogoFile(file);
-                      e.target.value = "";
-                    }}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label>Thumbnail / Banner (optional)</Label>
-                  {editItem?.thumbnailUrl && !thumbnailFile && (
-                    <img
-                      src={editItem.thumbnailUrl}
-                      alt="Current thumbnail"
-                      className="mb-2 h-16 w-32 rounded object-cover border"
-                    />
-                  )}
-                  {thumbnailFile && (
-                    <div className="mb-2 flex items-center gap-2">
-                      <img
-                        src={URL.createObjectURL(thumbnailFile)}
-                        alt="New thumbnail preview"
-                        className="h-16 w-32 rounded object-cover border"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setThumbnailFile(null)}
-                        className="text-sm text-destructive underline"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  )}
-                  <Input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) setThumbnailFile(file);
-                      e.target.value = "";
-                    }}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label>Owner</Label>
-                  <Controller
-                    control={control}
-                    name="userId"
-                    render={({ field }) => (
-                      <Select
-                        value={field.value}
-                        onValueChange={field.onChange}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a user" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {users.map((u) => (
-                            <SelectItem key={u.id} value={u.id}>
-                              {u.name} ({u.email})
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
                     )}
-                  />
+                    {logoFile && (
+                      <div className="mb-2 flex items-center gap-2">
+                        <img
+                          src={URL.createObjectURL(logoFile)}
+                          alt="New logo preview"
+                          className="h-16 w-16 rounded object-cover border"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setLogoFile(null)}
+                          className="text-sm text-destructive underline"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    )}
+                    <Input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) setLogoFile(file);
+                        e.target.value = "";
+                      }}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Thumbnail / Banner (optional)</Label>
+                    {editItem?.thumbnailUrl && !thumbnailFile && (
+                      <img
+                        src={editItem.thumbnailUrl}
+                        alt="Current thumbnail"
+                        className="mb-2 h-16 w-32 rounded object-cover border"
+                      />
+                    )}
+                    {thumbnailFile && (
+                      <div className="mb-2 flex items-center gap-2">
+                        <img
+                          src={URL.createObjectURL(thumbnailFile)}
+                          alt="New thumbnail preview"
+                          className="h-16 w-32 rounded object-cover border"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setThumbnailFile(null)}
+                          className="text-sm text-destructive underline"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    )}
+                    <Input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) setThumbnailFile(file);
+                        e.target.value = "";
+                      }}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Owner</Label>
+                    <Controller
+                      control={control}
+                      name="userId"
+                      render={({ field }) => (
+                        <Select
+                          value={field.value}
+                          onValueChange={field.onChange}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a user" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {users.map((u) => (
+                              <SelectItem key={u.id} value={u.id}>
+                                {u.name} ({u.email})
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    />
+                  </div>
                 </div>
-              </div>
-              <DialogFooter className="mt-4">
-                <Button type="submit">{editItem ? "Save" : "Create"}</Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+                <DialogFooter className="mt-4">
+                  <Button type="submit">{editItem ? "Save" : "Create"}</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       <Dialog

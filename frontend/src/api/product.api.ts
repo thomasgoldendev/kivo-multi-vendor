@@ -72,10 +72,20 @@ export const productApi = {
     api
       .get<StoreCategory[]>(`/product/store-categories/${storeId}`)
       .then((r) => r.data),
-  getAll: (page = 1, limit = 20, sort: SortOption = "newest") =>
+  getAll: (
+    page = 1,
+    limit = 20,
+    sort: SortOption = "newest",
+    search?: string,
+  ) =>
     api
       .get<PaginatedResult<ProductSummary>>("/product", {
-        params: { page, limit, sort },
+        params: {
+          page,
+          limit,
+          sort,
+          ...(search ? { search } : {}),
+        },
       })
       .then((r) => r.data),
   getByCategory: (

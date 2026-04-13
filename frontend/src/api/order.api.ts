@@ -1,8 +1,13 @@
 import { api } from "@/lib/axios";
-import type { Order, OrderStatus } from "@/types";
+import type { Order, OrderStatus, PaginatedResult } from "@/types";
 
 export const orderApi = {
-  getAll: () => api.get<Order[]>("/order").then((r) => r.data),
+  getAll: (page = 1, limit = 10, search?: string) =>
+    api
+      .get<PaginatedResult<Order>>("/order", {
+        params: { page, limit, ...(search ? { search } : {}) },
+      })
+      .then((r) => r.data),
   getById: (id: number) => api.get<Order>(`/order/${id}`).then((r) => r.data),
   create: (
     data: Pick<

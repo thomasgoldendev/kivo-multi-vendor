@@ -7,10 +7,10 @@ import type {
 } from "@/types";
 
 export const storeStatusLogApi = {
-  getAll: (page = 1, limit = 10) =>
+  getAll: (page = 1, limit = 10, search?: string) =>
     api
       .get<PaginatedResult<StoreStatusLog>>("/store-status-log", {
-        params: { page, limit },
+        params: { page, limit, ...(search ? { search } : {}) },
       })
       .then((r) => r.data),
   getById: (id: number) =>

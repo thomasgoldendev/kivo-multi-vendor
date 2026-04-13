@@ -15,10 +15,10 @@ export type UserDisplay = {
 
 export const userApi = {
   getAll: () => api.get<User[]>("/user").then((r) => r.data),
-  getDisplay: (page = 1, limit = 10) =>
+  getDisplay: (page = 1, limit = 10, search?: string) =>
     api
       .get<PaginatedResult<UserDisplay>>("/user/display", {
-        params: { page, limit },
+        params: { page, limit, ...(search ? { search } : {}) },
       })
       .then((r) => r.data),
   getWithEmails: () =>

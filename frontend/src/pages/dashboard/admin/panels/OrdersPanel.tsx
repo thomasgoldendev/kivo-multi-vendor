@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useDebouncedCallback } from "use-debounce";
 import { orderApi } from "@/api/order.api";
 import type { Order, OrderStatus } from "@/types";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -95,9 +97,11 @@ type UpdateStatusValues = z.infer<typeof updateStatusSchema>;
 // ─────────────────────────────────────────────────────────────
 
 export default function OrdersPanel() {
-  const [allOrders, setAllOrders] = useState<Order[]>([]);
+  const [items, setItems] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [search, setSearch] = useState("");
 
   // Dialog state
   const [detailOrder, setDetailOrder] = useState<Order | null>(null);
@@ -108,18 +112,22 @@ export default function OrdersPanel() {
     defaultValues: { status: "PENDING" },
   });
 
+  const debouncedSearch = useDebouncedCallback((value: string) => {
+    setSearch(value);
+    setPage(1);
+  }, 400);
+
   // ── Data loading ────────────────────────────────────────────
-  const load = async () => {
+  const load = async (pageNum = page) => {
     setLoading(true);
     try {
-      const data = await orderApi.getAll();
-      // Sort newest first
-      setAllOrders(
-        [...data].sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-        ),
+      const result = await orderApi.getAll(
+        pageNum,
+        PAGE_SIZE,
+        search || undefined,
       );
+      setItems(result.data);
+      setTotalPages(result.meta.totalPages);
     } catch (e) {
       console.error(e);
     } finally {
@@ -128,12 +136,8 @@ export default function OrdersPanel() {
   };
 
   useEffect(() => {
-    load();
-  }, []);
-
-  // ── Client-side pagination ──────────────────────────────────
-  const totalPages = Math.max(1, Math.ceil(allOrders.length / PAGE_SIZE));
-  const pageItems = allOrders.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+    load(page);
+  }, [page, search]);
 
   // ── Handlers ────────────────────────────────────────────────
   const openDetail = (order: Order) => setDetailOrder(order);
@@ -149,7 +153,7 @@ export default function OrdersPanel() {
       await orderApi.updateStatus(statusOrder.id, values.status);
       setStatusOrder(null);
       statusForm.reset();
-      load();
+      load(page);
     } catch (e) {
       console.error("Status update failed:", e);
     }
@@ -157,7 +161,7 @@ export default function OrdersPanel() {
 
   const handleDelete = async (id: number) => {
     await orderApi.remove(id);
-    load();
+    load(page);
   };
 
   // ── Render ──────────────────────────────────────────────────
@@ -165,6 +169,11 @@ export default function OrdersPanel() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">Orders</h2>
+        <Input
+          placeholder="Search orders..."
+          className="w-60"
+          onChange={(e) => debouncedSearch(e.target.value)}
+        />
       </div>
 
       {/* ── Order Detail / Items Dialog ── */}
@@ -338,7 +347,7 @@ export default function OrdersPanel() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {pageItems.map((order) => (
+            {items.map((order) => (
               <TableRow key={order.id}>
                 <TableCell className="font-medium">#{order.id}</TableCell>
                 <TableCell>
@@ -417,7 +426,7 @@ export default function OrdersPanel() {
                 </TableCell>
               </TableRow>
             ))}
-            {pageItems.length === 0 && (
+            {items.length === 0 && (
               <TableRow>
                 <TableCell
                   colSpan={8}

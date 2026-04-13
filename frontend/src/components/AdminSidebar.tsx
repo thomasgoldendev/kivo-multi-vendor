@@ -27,22 +27,43 @@ import {
 } from "@/components/ui/sidebar";
 import { useAdminStore, type AdminTab } from "@/stores/admin.store";
 import { useAuthStore } from "@/stores/auth.store";
+import type { UserRole } from "@/types";
 import { signOut } from "@/lib/auth-client";
 import { useNavigate } from "react-router-dom";
 
 const NAV_GROUPS: {
   label: string;
   icon: React.ElementType;
-  items: { tab: AdminTab; label: string; icon: React.ElementType }[];
+  items: {
+    tab: AdminTab;
+    label: string;
+    icon: React.ElementType;
+    roles?: UserRole[];
+  }[];
 }[] = [
   {
     label: "Catalog",
     icon: PackageIcon,
     items: [
-      { tab: "categories", label: "Categories", icon: LayoutDashboardIcon },
-      { tab: "subcategories", label: "Subcategories", icon: TagIcon },
+      {
+        tab: "categories",
+        label: "Categories",
+        icon: LayoutDashboardIcon,
+        roles: ["ADMIN"],
+      },
+      {
+        tab: "subcategories",
+        label: "Subcategories",
+        icon: TagIcon,
+        roles: ["ADMIN"],
+      },
       { tab: "products", label: "Products", icon: ShoppingBagIcon },
-      { tab: "product-tags", label: "Product Tags", icon: TagsIcon },
+      {
+        tab: "product-tags",
+        label: "Product Tags",
+        icon: TagsIcon,
+        roles: ["ADMIN"],
+      },
     ],
   },
   {
@@ -60,7 +81,9 @@ const NAV_GROUPS: {
   {
     label: "People",
     icon: Users2Icon,
-    items: [{ tab: "users", label: "Users", icon: UsersIcon }],
+    items: [
+      { tab: "users", label: "Users", icon: UsersIcon, roles: ["ADMIN"] },
+    ],
   },
   {
     label: "Commerce",
@@ -70,7 +93,14 @@ const NAV_GROUPS: {
   {
     label: "Content",
     icon: LayoutIcon,
-    items: [{ tab: "home-page", label: "Home Page", icon: LayoutIcon }],
+    items: [
+      {
+        tab: "home-page",
+        label: "Home Page",
+        icon: LayoutIcon,
+        roles: ["ADMIN"],
+      },
+    ],
   },
 ];
 
@@ -80,6 +110,14 @@ export default function AdminSidebar() {
   const user = useAuthStore((s) => s.user);
   const clearUser = useAuthStore((s) => s.clearUser);
   const navigate = useNavigate();
+  const role = user?.role ?? "CUSTOMER";
+
+  const filteredGroups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter(
+      (item) => !item.roles || item.roles.includes(role),
+    ),
+  })).filter((group) => group.items.length > 0);
 
   const handleSignOut = async () => {
     await signOut();
@@ -90,13 +128,15 @@ export default function AdminSidebar() {
   return (
     <Sidebar>
       <SidebarHeader className="p-4">
-        <h1 className="text-lg font-bold">Cheebo Admin</h1>
+        <h1 className="text-lg font-bold">
+          {role === "ADMIN" ? "Cheebo Admin" : "Cheebo Dashboard"}
+        </h1>
         {user && (
           <p className="text-xs text-muted-foreground truncate">{user.email}</p>
         )}
       </SidebarHeader>
       <SidebarContent>
-        {NAV_GROUPS.map(({ label, items }) => (
+        {filteredGroups.map(({ label, items }) => (
           <SidebarGroup key={label}>
             <SidebarGroupLabel>{label}</SidebarGroupLabel>
             <SidebarGroupContent>

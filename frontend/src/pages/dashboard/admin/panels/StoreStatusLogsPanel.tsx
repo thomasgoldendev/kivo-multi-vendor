@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useDebouncedCallback } from "use-debounce";
 import { storeStatusLogApi, storeApi } from "@/api";
 import type { StoreStatusLog } from "@/types";
 import type { StoreName } from "@/api/store.api";
@@ -72,17 +73,23 @@ export default function StoreStatusLogsPanel() {
   const [editItem, setEditItem] = useState<StoreStatusLog | null>(null);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [search, setSearch] = useState("");
 
   const form = useForm<TreatLogFormValues>({
     resolver: zodResolver(treatLogSchema),
     defaultValues: { description: "", isResolved: false },
   });
 
+  const debouncedSearch = useDebouncedCallback((value: string) => {
+    setSearch(value);
+    setPage(1);
+  }, 400);
+
   const load = async (pageNum = page) => {
     setLoading(true);
     try {
       const [result, sts] = await Promise.all([
-        storeStatusLogApi.getAll(pageNum),
+        storeStatusLogApi.getAll(pageNum, 10, search || undefined),
         stores.length ? Promise.resolve(stores) : storeApi.getNames(),
       ]);
       setItems(result.data);
@@ -97,7 +104,7 @@ export default function StoreStatusLogsPanel() {
 
   useEffect(() => {
     load(page);
-  }, [page]);
+  }, [page, search]);
 
   const openCreate = () => {
     // Logs are now created automatically via "Change Status" on StoresPanel
@@ -139,6 +146,11 @@ export default function StoreStatusLogsPanel() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">Store Status Logs</h2>
+        <Input
+          placeholder="Search logs..."
+          className="w-60"
+          onChange={(e) => debouncedSearch(e.target.value)}
+        />
 
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogContent>

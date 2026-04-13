@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useDebouncedCallback } from "use-debounce";
 import {
   subCategoryApi,
   type SubCategorySummary,
@@ -62,6 +63,7 @@ export default function SubCategoriesPanel() {
   const [editItem, setEditItem] = useState<SubCategorySummary | null>(null);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [search, setSearch] = useState("");
 
   const defaultValues: SubCategoryFormValues = {
     name: "",
@@ -78,11 +80,16 @@ export default function SubCategoriesPanel() {
     defaultValues,
   });
 
+  const debouncedSearch = useDebouncedCallback((value: string) => {
+    setSearch(value);
+    setPage(1);
+  }, 400);
+
   const load = async (pageNum = page) => {
     setLoading(true);
     try {
       const [result, cats] = await Promise.all([
-        subCategoryApi.getAll(pageNum),
+        subCategoryApi.getAll(pageNum, 10, search || undefined),
         categories.length
           ? Promise.resolve(categories)
           : categoryApi.getNames(),
@@ -99,7 +106,7 @@ export default function SubCategoriesPanel() {
 
   useEffect(() => {
     load(page);
-  }, [page]);
+  }, [page, search]);
 
   const openCreate = () => {
     setEditItem(null);
@@ -147,62 +154,69 @@ export default function SubCategoriesPanel() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">Subcategories</h2>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={openCreate}>Add Subcategory</Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>
-                {editItem ? "Edit Subcategory" : "New Subcategory"}
-              </DialogTitle>
-              <DialogDescription>
-                {editItem
-                  ? "Update the subcategory."
-                  : "Select a category and enter a name."}
-              </DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleFormSubmit(submitSubCategory)}>
-              <div className="space-y-3">
-                <div className="space-y-2">
-                  <Label>Category</Label>
-                  <Controller
-                    control={control}
-                    name="categoryId"
-                    render={({ field }) => (
-                      <Select
-                        value={field.value}
-                        onValueChange={field.onChange}
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select a category" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {categories.map((c) => (
-                            <SelectItem key={c.id} value={String(c.id)}>
-                              {c.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
+        <div className="flex items-center gap-2">
+          <Input
+            placeholder="Search subcategories..."
+            className="w-60"
+            onChange={(e) => debouncedSearch(e.target.value)}
+          />
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button onClick={openCreate}>Add Subcategory</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>
+                  {editItem ? "Edit Subcategory" : "New Subcategory"}
+                </DialogTitle>
+                <DialogDescription>
+                  {editItem
+                    ? "Update the subcategory."
+                    : "Select a category and enter a name."}
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleFormSubmit(submitSubCategory)}>
+                <div className="space-y-3">
+                  <div className="space-y-2">
+                    <Label>Category</Label>
+                    <Controller
+                      control={control}
+                      name="categoryId"
+                      render={({ field }) => (
+                        <Select
+                          value={field.value}
+                          onValueChange={field.onChange}
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Select a category" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {categories.map((c) => (
+                              <SelectItem key={c.id} value={String(c.id)}>
+                                {c.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="sub-name">Name</Label>
+                    <Input
+                      id="sub-name"
+                      {...register("name")}
+                      placeholder="Subcategory name"
+                    />
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="sub-name">Name</Label>
-                  <Input
-                    id="sub-name"
-                    {...register("name")}
-                    placeholder="Subcategory name"
-                  />
-                </div>
-              </div>
-              <DialogFooter className="mt-4">
-                <Button type="submit">{editItem ? "Save" : "Create"}</Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+                <DialogFooter className="mt-4">
+                  <Button type="submit">{editItem ? "Save" : "Create"}</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       {loading ? (

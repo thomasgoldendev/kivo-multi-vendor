@@ -114,7 +114,7 @@ export default function Navbar() {
                   ({user.email})
                 </span>
               </div>
-              {user.role === "ADMIN" && (
+              {(user.role === "ADMIN" || user.role === "SELLER") && (
                 <Button variant="outline" size="sm" asChild>
                   <Link to="/admin">
                     <LayoutDashboardIcon className="h-3.5 w-3.5 mr-1" />

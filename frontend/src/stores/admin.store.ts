@@ -17,7 +17,7 @@ interface AdminState {
 }
 
 export const useAdminStore = create<AdminState>((set) => ({
-  activeTab: "categories",
+  activeTab: "products",
   setActiveTab: (tab) => set({ activeTab: tab }),
 }));
 

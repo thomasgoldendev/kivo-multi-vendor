@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useDebouncedCallback } from "use-debounce";
 import { productApi, type ProductSummary } from "@/api/product.api";
 import { storeApi, type StoreName } from "@/api/store.api";
 import { productTagApi } from "@/api/product-tag.api";
@@ -75,6 +76,7 @@ export default function ProductsPanel() {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [search, setSearch] = useState("");
   const [imageIndexes, setImageIndexes] = useState<Record<number, number>>({});
   const [pendingImages, setPendingImages] = useState<File[]>([]);
   const [existingImages, setExistingImages] = useState<
@@ -105,12 +107,17 @@ export default function ProductsPanel() {
     defaultValues,
   });
 
+  const debouncedSearch = useDebouncedCallback((value: string) => {
+    setSearch(value);
+    setPage(1);
+  }, 400);
+
   const load = async (pageNum = page) => {
     setLoading(true);
     try {
       loadCategories();
       const [result, sts, tagsResult] = await Promise.all([
-        productApi.getAll(pageNum),
+        productApi.getAll(pageNum, 20, "newest", search || undefined),
         stores.length ? Promise.resolve(stores) : storeApi.getNames(),
         allTags.length
           ? Promise.resolve({ data: allTags })
@@ -129,7 +136,7 @@ export default function ProductsPanel() {
 
   useEffect(() => {
     load(page);
-  }, [page]);
+  }, [page, search]);
 
   const openCreate = () => {
     setEditItem(null);
@@ -220,252 +227,261 @@ export default function ProductsPanel() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">Products</h2>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={openCreate}>Add Product</Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>
-                {editItem ? "Edit Product" : "New Product"}
-              </DialogTitle>
-              <DialogDescription>
-                {editItem
-                  ? "Update the product details."
-                  : "Fill in the product details."}
-              </DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleFormSubmit(submitProduct)}>
-              <div className="grid gap-3">
-                <div className="space-y-1">
-                  <Label>Name</Label>
-                  <Input {...register("name")} />
-                </div>
-                <div className="space-y-1">
-                  <Label>Description</Label>
-                  <Input {...register("description")} />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
+        <div className="flex items-center gap-2">
+          <Input
+            placeholder="Search products..."
+            className="w-60"
+            onChange={(e) => debouncedSearch(e.target.value)}
+          />
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button onClick={openCreate}>Add Product</Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>
+                  {editItem ? "Edit Product" : "New Product"}
+                </DialogTitle>
+                <DialogDescription>
+                  {editItem
+                    ? "Update the product details."
+                    : "Fill in the product details."}
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleFormSubmit(submitProduct)}>
+                <div className="grid gap-3">
                   <div className="space-y-1">
-                    <Label>Price</Label>
-                    <Input type="number" {...register("price")} />
+                    <Label>Name</Label>
+                    <Input {...register("name")} />
                   </div>
                   <div className="space-y-1">
-                    <Label>Display Price</Label>
-                    <Input type="number" {...register("displayPrice")} />
+                    <Label>Description</Label>
+                    <Input {...register("description")} />
                   </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <Label>Stock</Label>
-                    <Input type="number" {...register("stock")} />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label>Price</Label>
+                      <Input type="number" {...register("price")} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label>Display Price</Label>
+                      <Input type="number" {...register("displayPrice")} />
+                    </div>
                   </div>
-                  <div className="space-y-1">
-                    <Label>Status</Label>
-                    <Controller
-                      control={control}
-                      name="status"
-                      render={({ field }) => (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label>Stock</Label>
+                      <Input type="number" {...register("stock")} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label>Status</Label>
+                      <Controller
+                        control={control}
+                        name="status"
+                        render={({ field }) => (
+                          <Select
+                            value={field.value}
+                            onValueChange={field.onChange}
+                          >
+                            <SelectTrigger className="w-full">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="AVAILABLE">
+                                Available
+                              </SelectItem>
+                              <SelectItem value="UNAVAILABLE">
+                                Unavailable
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
+                    </div>
+                  </div>
+                  {!editItem && (
+                    <>
+                      <div className="space-y-1">
+                        <Label>Store</Label>
+                        <Controller
+                          control={control}
+                          name="storeId"
+                          render={({ field }) => (
+                            <Select
+                              value={field.value}
+                              onValueChange={field.onChange}
+                            >
+                              <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Select store" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {stores.map((s) => (
+                                  <SelectItem key={s.id} value={String(s.id)}>
+                                    {s.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          )}
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label>Category</Label>
                         <Select
-                          value={field.value}
-                          onValueChange={field.onChange}
+                          value={selectedCategoryId}
+                          onValueChange={(val) => {
+                            setSelectedCategoryId(val);
+                            setValue("subcategoryId", "");
+                          }}
                         >
                           <SelectTrigger className="w-full">
-                            <SelectValue />
+                            <SelectValue placeholder="Select category" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="AVAILABLE">Available</SelectItem>
-                            <SelectItem value="UNAVAILABLE">
-                              Unavailable
-                            </SelectItem>
+                            {categories.map((c) => (
+                              <SelectItem key={c.id} value={String(c.id)}>
+                                {c.name}
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
-                      )}
+                      </div>
+                      <div className="space-y-1">
+                        <Label>Subcategory</Label>
+                        <Controller
+                          control={control}
+                          name="subcategoryId"
+                          render={({ field }) => (
+                            <Select
+                              value={field.value}
+                              onValueChange={field.onChange}
+                              disabled={!selectedCategoryId}
+                            >
+                              <SelectTrigger className="w-full">
+                                <SelectValue
+                                  placeholder={
+                                    selectedCategoryId
+                                      ? "Select subcategory"
+                                      : "Select a category first"
+                                  }
+                                />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {filteredSubcategories.map((s) => (
+                                  <SelectItem key={s.id} value={String(s.id)}>
+                                    {s.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          )}
+                        />
+                      </div>
+                    </>
+                  )}
+                  {allTags.length > 0 && (
+                    <div className="space-y-1">
+                      <Label>Tags</Label>
+                      <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto rounded-md border p-2">
+                        {allTags.map((tag) => {
+                          const toggled = selectedTagIds.includes(tag.id);
+                          const toggle = () => {
+                            const current = watch("tagIds") ?? [];
+                            const next = toggled
+                              ? current.filter((id) => id !== tag.id)
+                              : [...current, tag.id];
+                            setValue("tagIds", next, { shouldDirty: true });
+                          };
+
+                          return (
+                            <Button
+                              type="button"
+                              key={tag.id}
+                              variant={toggled ? "default" : "outline"}
+                              size="sm"
+                              className="h-7 rounded-full px-3"
+                              onClick={toggle}
+                            >
+                              {tag.name}
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  <div className="space-y-1">
+                    <Label>Images</Label>
+                    {existingImages.length > 0 && (
+                      <div className="mb-2 flex flex-wrap gap-2">
+                        {existingImages.map((img) => (
+                          <div key={img.id} className="relative">
+                            <img
+                              src={img.url}
+                              className="h-16 w-16 rounded object-cover border"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                productImageApi
+                                  .remove(img.id)
+                                  .then(() =>
+                                    setExistingImages((prev) =>
+                                      prev.filter((i) => i.id !== img.id),
+                                    ),
+                                  )
+                              }
+                              className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-destructive-foreground text-xs leading-none"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {pendingImages.length > 0 && (
+                      <div className="mb-2 flex flex-wrap gap-2">
+                        {pendingImages.map((file, idx) => (
+                          <div key={idx} className="relative">
+                            <img
+                              src={URL.createObjectURL(file)}
+                              className="h-16 w-16 rounded object-cover border"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPendingImages((prev) =>
+                                  prev.filter((_, i) => i !== idx),
+                                )
+                              }
+                              className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-destructive-foreground text-xs leading-none"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <Input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files ?? []);
+                        if (files.length) {
+                          setPendingImages((prev) => [...prev, ...files]);
+                          e.target.value = "";
+                        }
+                      }}
                     />
                   </div>
                 </div>
-                {!editItem && (
-                  <>
-                    <div className="space-y-1">
-                      <Label>Store</Label>
-                      <Controller
-                        control={control}
-                        name="storeId"
-                        render={({ field }) => (
-                          <Select
-                            value={field.value}
-                            onValueChange={field.onChange}
-                          >
-                            <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select store" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {stores.map((s) => (
-                                <SelectItem key={s.id} value={String(s.id)}>
-                                  {s.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        )}
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <Label>Category</Label>
-                      <Select
-                        value={selectedCategoryId}
-                        onValueChange={(val) => {
-                          setSelectedCategoryId(val);
-                          setValue("subcategoryId", "");
-                        }}
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select category" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {categories.map((c) => (
-                            <SelectItem key={c.id} value={String(c.id)}>
-                              {c.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-1">
-                      <Label>Subcategory</Label>
-                      <Controller
-                        control={control}
-                        name="subcategoryId"
-                        render={({ field }) => (
-                          <Select
-                            value={field.value}
-                            onValueChange={field.onChange}
-                            disabled={!selectedCategoryId}
-                          >
-                            <SelectTrigger className="w-full">
-                              <SelectValue
-                                placeholder={
-                                  selectedCategoryId
-                                    ? "Select subcategory"
-                                    : "Select a category first"
-                                }
-                              />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {filteredSubcategories.map((s) => (
-                                <SelectItem key={s.id} value={String(s.id)}>
-                                  {s.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        )}
-                      />
-                    </div>
-                  </>
-                )}
-                {allTags.length > 0 && (
-                  <div className="space-y-1">
-                    <Label>Tags</Label>
-                    <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto rounded-md border p-2">
-                      {allTags.map((tag) => {
-                        const toggled = selectedTagIds.includes(tag.id);
-                        const toggle = () => {
-                          const current = watch("tagIds") ?? [];
-                          const next = toggled
-                            ? current.filter((id) => id !== tag.id)
-                            : [...current, tag.id];
-                          setValue("tagIds", next, { shouldDirty: true });
-                        };
-
-                        return (
-                          <Button
-                            type="button"
-                            key={tag.id}
-                            variant={toggled ? "default" : "outline"}
-                            size="sm"
-                            className="h-7 rounded-full px-3"
-                            onClick={toggle}
-                          >
-                            {tag.name}
-                          </Button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-                <div className="space-y-1">
-                  <Label>Images</Label>
-                  {existingImages.length > 0 && (
-                    <div className="mb-2 flex flex-wrap gap-2">
-                      {existingImages.map((img) => (
-                        <div key={img.id} className="relative">
-                          <img
-                            src={img.url}
-                            className="h-16 w-16 rounded object-cover border"
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              productImageApi
-                                .remove(img.id)
-                                .then(() =>
-                                  setExistingImages((prev) =>
-                                    prev.filter((i) => i.id !== img.id),
-                                  ),
-                                )
-                            }
-                            className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-destructive-foreground text-xs leading-none"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {pendingImages.length > 0 && (
-                    <div className="mb-2 flex flex-wrap gap-2">
-                      {pendingImages.map((file, idx) => (
-                        <div key={idx} className="relative">
-                          <img
-                            src={URL.createObjectURL(file)}
-                            className="h-16 w-16 rounded object-cover border"
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setPendingImages((prev) =>
-                                prev.filter((_, i) => i !== idx),
-                              )
-                            }
-                            className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-destructive-foreground text-xs leading-none"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  <Input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={(e) => {
-                      const files = Array.from(e.target.files ?? []);
-                      if (files.length) {
-                        setPendingImages((prev) => [...prev, ...files]);
-                        e.target.value = "";
-                      }
-                    }}
-                  />
-                </div>
-              </div>
-              <DialogFooter className="mt-4">
-                <Button type="submit">{editItem ? "Save" : "Create"}</Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+                <DialogFooter className="mt-4">
+                  <Button type="submit">{editItem ? "Save" : "Create"}</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       {loading ? (

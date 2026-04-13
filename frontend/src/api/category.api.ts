@@ -10,10 +10,10 @@ export type CategoryWithSubs = {
 };
 
 export const categoryApi = {
-  getAll: (page = 1, limit = 10) =>
+  getAll: (page = 1, limit = 10, search?: string) =>
     api
       .get<PaginatedResult<CategorySummary>>("/category", {
-        params: { page, limit },
+        params: { page, limit, ...(search ? { search } : {}) },
       })
       .then((r) => r.data),
   getNames: () =>
