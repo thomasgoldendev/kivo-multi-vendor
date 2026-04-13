@@ -1,5 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString, IsUrl, IsEnum } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUrl,
+  IsEnum,
+} from 'class-validator';
 import { StoreTemplate } from 'src/generated/prisma/enums';
 
 export class CreateStoreDto {
@@ -25,10 +31,10 @@ export class CreateStoreDto {
   @IsString()
   thumbnailUrl?: string;
 
-  @ApiPropertyOptional({ 
+  @ApiPropertyOptional({
     enum: StoreTemplate,
     example: StoreTemplate.DEFAULT,
-    description: 'Store page template style'
+    description: 'Store page template style',
   })
   @IsOptional()
   @IsEnum(StoreTemplate)

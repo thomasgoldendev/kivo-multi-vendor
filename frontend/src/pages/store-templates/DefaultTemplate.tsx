@@ -169,7 +169,10 @@ export default function DefaultTemplate({
             </p>
             <div className="flex items-center gap-3">
               <span className="text-sm text-muted-foreground">Sort by:</span>
-              <Select value={sort} onValueChange={(v) => onSortChange(v as SortOption)}>
+              <Select
+                value={sort}
+                onValueChange={(v) => onSortChange(v as SortOption)}
+              >
                 <SelectTrigger className="w-44">
                   <SelectValue />
                 </SelectTrigger>

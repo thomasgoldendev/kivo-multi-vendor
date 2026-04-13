@@ -120,7 +120,9 @@ export default function ClassicTemplate({
                               checked={selectedSubcategory === sub.id}
                               onCheckedChange={() =>
                                 onSubcategoryChange(
-                                  selectedSubcategory === sub.id ? null : sub.id,
+                                  selectedSubcategory === sub.id
+                                    ? null
+                                    : sub.id,
                                 )
                               }
                             />
@@ -162,7 +164,10 @@ export default function ClassicTemplate({
             </p>
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">Sort:</span>
-              <Select value={sort} onValueChange={(v) => onSortChange(v as SortOption)}>
+              <Select
+                value={sort}
+                onValueChange={(v) => onSortChange(v as SortOption)}
+              >
                 <SelectTrigger className="w-44">
                   <SelectValue />
                 </SelectTrigger>
@@ -191,7 +196,8 @@ export default function ClassicTemplate({
           ) : products.length === 0 ? (
             <div className="py-24 text-center border rounded-lg bg-muted/30">
               <p className="text-muted-foreground">
-                No products found{selectedSubcategory ? " for this filter" : ""}.
+                No products found{selectedSubcategory ? " for this filter" : ""}
+                .
               </p>
             </div>
           ) : (

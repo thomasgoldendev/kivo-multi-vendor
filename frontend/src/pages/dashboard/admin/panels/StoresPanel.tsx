@@ -306,7 +306,9 @@ export default function StoresPanel() {
                               {TEMPLATES.map((template) => (
                                 <SelectItem key={template} value={template}>
                                   <div className="flex items-center gap-2">
-                                    <div className="text-sm">{TEMPLATE_LABELS[template]}</div>
+                                    <div className="text-sm">
+                                      {TEMPLATE_LABELS[template]}
+                                    </div>
                                   </div>
                                 </SelectItem>
                               ))}
@@ -314,16 +316,22 @@ export default function StoresPanel() {
                           </Select>
                           {/* Template Preview */}
                           <div className="mt-3 p-4 border rounded-lg bg-card">
-                            <p className="text-xs font-semibold mb-3">Preview:</p>
+                            <p className="text-xs font-semibold mb-3">
+                              Preview:
+                            </p>
                             {field.value === "DEFAULT" && (
                               <div className="space-y-2 text-xs text-muted-foreground">
                                 {/* Full-width Banner */}
                                 <div className="h-16 w-full bg-primary/20 rounded border border-primary/40 relative">
-                                  <span className="absolute inset-0 flex items-center justify-center text-[10px] font-medium">Banner</span>
+                                  <span className="absolute inset-0 flex items-center justify-center text-[10px] font-medium">
+                                    Banner
+                                  </span>
                                 </div>
                                 {/* Store identity with logo offset */}
                                 <div className="flex items-start gap-2 -mt-3 relative z-10">
-                                  <div className="h-10 w-10 bg-background rounded-full border-2 border-primary/50 flex items-center justify-center text-[8px]">Logo</div>
+                                  <div className="h-10 w-10 bg-background rounded-full border-2 border-primary/50 flex items-center justify-center text-[8px]">
+                                    Logo
+                                  </div>
                                   <div className="pt-3 flex-1 space-y-1">
                                     <div className="h-3 bg-foreground/80 rounded w-1/3"></div>
                                     <div className="h-2 bg-foreground/40 rounded w-2/3"></div>
@@ -331,14 +339,19 @@ export default function StoresPanel() {
                                 </div>
                                 {/* Sidebar + Products */}
                                 <div className="flex gap-2 pt-1">
-                                  <div className="w-1/5 h-14 bg-secondary rounded border text-[9px] p-1 font-medium">Sidebar</div>
+                                  <div className="w-1/5 h-14 bg-secondary rounded border text-[9px] p-1 font-medium">
+                                    Sidebar
+                                  </div>
                                   <div className="flex-1 grid grid-cols-3 gap-1">
                                     <div className="h-14 bg-primary/30 rounded border"></div>
                                     <div className="h-14 bg-primary/30 rounded border"></div>
                                     <div className="h-14 bg-primary/30 rounded border"></div>
                                   </div>
                                 </div>
-                                <p className="text-[10px] mt-2 font-medium">Full-width Banner + Offset Logo + Sidebar + Product Grid</p>
+                                <p className="text-[10px] mt-2 font-medium">
+                                  Full-width Banner + Offset Logo + Sidebar +
+                                  Product Grid
+                                </p>
                               </div>
                             )}
                             {field.value === "MINIMAL" && (
@@ -349,14 +362,18 @@ export default function StoresPanel() {
                                   <div className="h-2 w-32 mx-auto bg-foreground/40 rounded"></div>
                                 </div>
                                 <div className="flex gap-2">
-                                  <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1.5 font-medium">Sidebar</div>
+                                  <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1.5 font-medium">
+                                    Sidebar
+                                  </div>
                                   <div className="flex-1 grid grid-cols-3 gap-1.5">
                                     <div className="h-16 bg-primary/30 rounded border"></div>
                                     <div className="h-16 bg-primary/30 rounded border"></div>
                                     <div className="h-16 bg-primary/30 rounded border"></div>
                                   </div>
                                 </div>
-                                <p className="text-[10px] mt-2 font-medium">Clean Header + Sidebar + Simple Grid</p>
+                                <p className="text-[10px] mt-2 font-medium">
+                                  Clean Header + Sidebar + Simple Grid
+                                </p>
                               </div>
                             )}
                             {field.value === "MODERN" && (
@@ -366,7 +383,9 @@ export default function StoresPanel() {
                                   <div className="flex-1 h-3 bg-background/90 rounded"></div>
                                 </div>
                                 <div className="flex gap-2">
-                                  <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1.5 font-medium">Sidebar</div>
+                                  <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1.5 font-medium">
+                                    Sidebar
+                                  </div>
                                   <div className="flex-1 grid grid-cols-4 gap-1">
                                     <div className="h-16 bg-primary/30 rounded border"></div>
                                     <div className="h-16 bg-primary/30 rounded border"></div>
@@ -374,7 +393,9 @@ export default function StoresPanel() {
                                     <div className="h-16 bg-primary/30 rounded border"></div>
                                   </div>
                                 </div>
-                                <p className="text-[10px] mt-2 font-medium">Large Hero Banner + Sidebar + Dense Grid</p>
+                                <p className="text-[10px] mt-2 font-medium">
+                                  Large Hero Banner + Sidebar + Dense Grid
+                                </p>
                               </div>
                             )}
                             {field.value === "CLASSIC" && (
@@ -385,14 +406,19 @@ export default function StoresPanel() {
                                 </div>
                                 <div className="h-2 bg-foreground/30 rounded w-1/2"></div>
                                 <div className="flex gap-2">
-                                  <div className="w-1/4 h-20 bg-secondary rounded border-2 p-1.5 text-[9px] font-medium">Sidebar</div>
+                                  <div className="w-1/4 h-20 bg-secondary rounded border-2 p-1.5 text-[9px] font-medium">
+                                    Sidebar
+                                  </div>
                                   <div className="flex-1 grid grid-cols-3 gap-1.5">
                                     <div className="h-20 bg-primary/30 rounded border-2 border-primary/50"></div>
                                     <div className="h-20 bg-primary/30 rounded border-2 border-primary/50"></div>
                                     <div className="h-20 bg-primary/30 rounded border-2 border-primary/50"></div>
                                   </div>
                                 </div>
-                                <p className="text-[10px] mt-2 font-medium">Traditional Header + Breadcrumb + Sidebar + Bordered Grid</p>
+                                <p className="text-[10px] mt-2 font-medium">
+                                  Traditional Header + Breadcrumb + Sidebar +
+                                  Bordered Grid
+                                </p>
                               </div>
                             )}
                           </div>
