@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
+import { useQueryClient } from "@tanstack/react-query";
 import { productTagApi } from "@/api";
 import type { ProductTag } from "@/types";
+import { useAdminProductTags, adminKeys } from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,13 +47,15 @@ const productTagFormSchema = z.object({
 type ProductTagFormValues = z.infer<typeof productTagFormSchema>;
 
 export default function ProductTagsPanel() {
-  const [items, setItems] = useState<ProductTag[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<ProductTag | null>(null);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState("");
+
+  const { data, isLoading: loading } = useAdminProductTags(page, search);
+  const items = data?.data ?? [];
+  const totalPages = data?.meta.totalPages ?? 1;
 
   const defaultValues: ProductTagFormValues = {
     name: "",
@@ -71,26 +75,8 @@ export default function ProductTagsPanel() {
     setPage(1);
   }, 400);
 
-  const load = async (pageNum = page) => {
-    setLoading(true);
-    try {
-      const result = await productTagApi.getAll(
-        pageNum,
-        10,
-        search || undefined,
-      );
-      setItems(result.data);
-      setTotalPages(result.meta.totalPages);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    load(page);
-  }, [page, search]);
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: adminKeys.productTags(page, search) });
 
   const openCreate = () => {
     setEditItem(null);
@@ -113,12 +99,12 @@ export default function ProductTagsPanel() {
     }
     setDialogOpen(false);
     reset(defaultValues);
-    load(page);
+    invalidate();
   };
 
   const handleDelete = async (id: number) => {
     await productTagApi.remove(id);
-    load(page);
+    invalidate();
   };
 
   return (

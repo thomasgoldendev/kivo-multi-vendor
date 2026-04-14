@@ -1,12 +1,18 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
+import { useQueryClient } from "@tanstack/react-query";
 import { storeApi, type StoreSummary } from "@/api/store.api";
-import { userApi, type UserEmail } from "@/api/user.api";
+import { userApi } from "@/api/user.api";
 import { useAuthStore } from "@/stores/auth.store";
-import type { StoreStatus, StoreStatusReason } from "@/types";
+import type { StoreStatus, StoreStatusReason, StoreTemplate } from "@/types";
+import {
+  useAdminStores,
+  useAdminUserEmails,
+  adminKeys,
+} from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -96,9 +102,7 @@ const changeStatusSchema = z.object({
 type ChangeStatusValues = z.infer<typeof changeStatusSchema>;
 
 export default function StoresPanel() {
-  const [items, setItems] = useState<StoreSummary[]>([]);
-  const [users, setUsers] = useState<UserEmail[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const isAdmin = user?.role === "ADMIN";
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -106,10 +110,16 @@ export default function StoresPanel() {
   const [historyStore, setHistoryStore] = useState<StoreSummary | null>(null);
   const [statusStore, setStatusStore] = useState<StoreSummary | null>(null);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
+
+  const { data, isLoading: loading } = useAdminStores(page, search);
+  const items = data?.data ?? [];
+  const totalPages = data?.meta.totalPages ?? 1;
+
+  const { data: usersData } = useAdminUserEmails();
+  const users = usersData ?? [];
 
   const defaultValues: StoreFormValues = {
     name: "",
@@ -143,26 +153,8 @@ export default function StoresPanel() {
     setPage(1);
   }, 400);
 
-  const load = async (pageNum = page) => {
-    setLoading(true);
-    try {
-      const [result, allUsers] = await Promise.all([
-        storeApi.getDashboard(pageNum, 10, search || undefined),
-        users.length ? Promise.resolve(users) : userApi.getWithEmails(),
-      ]);
-      setItems(result.data);
-      setTotalPages(result.meta.totalPages);
-      setUsers(allUsers);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    load(page);
-  }, [page, search]);
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: adminKeys.stores(page, search) });
 
   const openCreate = () => {
     setEditItem(null);
@@ -216,12 +208,12 @@ export default function StoresPanel() {
 
     setDialogOpen(false);
     reset(defaultValues);
-    load(page);
+    invalidate();
   };
 
   const handleDelete = async (id: number) => {
     await storeApi.remove(id);
-    load(page);
+    invalidate();
   };
 
   const openChangeStatus = (item: StoreSummary) => {
@@ -244,7 +236,7 @@ export default function StoresPanel() {
     });
     setStatusStore(null);
     statusForm.reset();
-    load(page);
+    invalidate();
   };
 
   const getSortedLogs = (store: StoreSummary) => {
@@ -378,7 +370,7 @@ export default function StoresPanel() {
                             )}
                             {field.value === "MODERN" && (
                               <div className="space-y-2 text-xs text-muted-foreground">
-                                <div className="h-24 bg-gradient-to-br from-primary/40 to-primary/20 rounded border border-primary/30 flex items-end p-2 gap-2">
+                                <div className="h-24 bg-linear-to-br from-primary/40 to-primary/20 rounded border border-primary/30 flex items-end p-2 gap-2">
                                   <div className="h-7 w-7 bg-background rounded border-2 border-background"></div>
                                   <div className="flex-1 h-3 bg-background/90 rounded"></div>
                                 </div>

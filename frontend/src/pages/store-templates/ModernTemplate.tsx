@@ -63,7 +63,7 @@ export default function ModernTemplate({
             (e.target as HTMLImageElement).src = "/uploads/stores/no_img.jpg";
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/30 to-transparent" />
 
         {/* Floating logo and info */}
         <div className="absolute bottom-8 left-8">

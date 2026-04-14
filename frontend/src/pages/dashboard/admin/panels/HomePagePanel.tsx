@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 import { GripVerticalIcon, PlusIcon, Trash2Icon, SaveIcon } from "lucide-react";
 import {
@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { useQuery } from "@tanstack/react-query";
 import { homeApi } from "@/api/home.api";
 import { productApi } from "@/api/product.api";
 import { storeApi, type StoreSummary } from "@/api/store.api";
@@ -272,38 +273,46 @@ export default function HomePagePanel() {
   const [savingProducts, setSavingProducts] = useState(false);
   const [savingStores, setSavingStores] = useState(false);
 
-  // Load current configuration on mount
+  const hasSeeded = useRef(false);
+
+  const { data: featuredIds } = useQuery({
+    queryKey: ["admin", "featured-ids"],
+    queryFn: () => homeApi.getFeaturedIds(),
+  });
+
+  // Seed local drag state once when IDs first load
   useEffect(() => {
-    homeApi.getFeaturedIds().then(({ productIds, storeIds }) => {
-      if (productIds.length > 0) {
-        // fetch full data for each configured product
-        Promise.all(productIds.map((id) => productApi.getById(id))).then(
-          (results) =>
-            setProducts(
-              results.map((p) => ({
-                id: p.id,
-                name: p.name,
-                displayPrice: p.displayPrice,
-                thumbnailUrl: (p as any).thumbnail?.url ?? null,
-                storeName: (p as any).store?.name ?? null,
-              })),
-            ),
-        );
-      }
-      if (storeIds.length > 0) {
-        Promise.all(storeIds.map((id) => storeApi.getById(id))).then(
-          (results) =>
-            setStores(
-              results.map((s) => ({
-                id: s.id,
-                name: s.name,
-                logoUrl: s.logoUrl ?? null,
-              })),
-            ),
-        );
-      }
-    });
-  }, []);
+    if (!featuredIds || hasSeeded.current) return;
+    hasSeeded.current = true;
+
+    const { productIds, storeIds } = featuredIds;
+    if (productIds.length > 0) {
+      Promise.all(productIds.map((id) => productApi.getById(id))).then(
+        (results) =>
+          setProducts(
+            results.map((p) => ({
+              id: p.id,
+              name: p.name,
+              displayPrice: p.displayPrice,
+              thumbnailUrl: (p as any).thumbnail?.url ?? null,
+              storeName: (p as any).store?.name ?? null,
+            })),
+          ),
+      );
+    }
+    if (storeIds.length > 0) {
+      Promise.all(storeIds.map((id) => storeApi.getById(id))).then(
+        (results) =>
+          setStores(
+            results.map((s) => ({
+              id: s.id,
+              name: s.name,
+              logoUrl: s.logoUrl ?? null,
+            })),
+          ),
+      );
+    }
+  }, [featuredIds]);
 
   // Debounced product search
   const searchProducts = useDebouncedCallback(async (q: string) => {

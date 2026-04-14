@@ -1,13 +1,19 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   subCategoryApi,
   type SubCategorySummary,
 } from "@/api/sub-category.api";
-import { categoryApi, type CategoryName } from "@/api/category.api";
+import { categoryApi } from "@/api/category.api";
+import {
+  useAdminSubCategories,
+  useAdminCategoryNames,
+  adminKeys,
+} from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -56,14 +62,18 @@ const subCategoryFormSchema = z.object({
 type SubCategoryFormValues = z.infer<typeof subCategoryFormSchema>;
 
 export default function SubCategoriesPanel() {
-  const [items, setItems] = useState<SubCategorySummary[]>([]);
-  const [categories, setCategories] = useState<CategoryName[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<SubCategorySummary | null>(null);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState("");
+
+  const { data, isLoading: loading } = useAdminSubCategories(page, search);
+  const items = data?.data ?? [];
+  const totalPages = data?.meta.totalPages ?? 1;
+
+  const { data: categoryNamesData } = useAdminCategoryNames();
+  const categories = categoryNamesData ?? [];
 
   const defaultValues: SubCategoryFormValues = {
     name: "",
@@ -85,28 +95,8 @@ export default function SubCategoriesPanel() {
     setPage(1);
   }, 400);
 
-  const load = async (pageNum = page) => {
-    setLoading(true);
-    try {
-      const [result, cats] = await Promise.all([
-        subCategoryApi.getAll(pageNum, 10, search || undefined),
-        categories.length
-          ? Promise.resolve(categories)
-          : categoryApi.getNames(),
-      ]);
-      setItems(result.data);
-      setTotalPages(result.meta.totalPages);
-      setCategories(cats);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    load(page);
-  }, [page, search]);
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: adminKeys.subCategories(page, search) });
 
   const openCreate = () => {
     setEditItem(null);
@@ -140,12 +130,12 @@ export default function SubCategoriesPanel() {
 
     setDialogOpen(false);
     reset(defaultValues);
-    load(page);
+    invalidate();
   };
 
   const handleDelete = async (id: number) => {
     await subCategoryApi.remove(id);
-    load(page);
+    invalidate();
   };
 
   const getCategoryName = (id: number) =>

@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { categoryApi, type CategorySummary } from "@/api/category.api";
+import { useAdminCategories, adminKeys } from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,13 +46,15 @@ const categoryFormSchema = z.object({
 type CategoryFormValues = z.infer<typeof categoryFormSchema>;
 
 export default function CategoriesPanel() {
-  const [items, setItems] = useState<CategorySummary[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<CategorySummary | null>(null);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState("");
+
+  const { data, isLoading: loading } = useAdminCategories(page, search);
+  const items = data?.data ?? [];
+  const totalPages = data?.meta.totalPages ?? 1;
 
   const defaultValues: CategoryFormValues = {
     name: "",
@@ -70,22 +74,8 @@ export default function CategoriesPanel() {
     setPage(1);
   }, 400);
 
-  const load = async (pageNum = page) => {
-    setLoading(true);
-    try {
-      const result = await categoryApi.getAll(pageNum, 10, search || undefined);
-      setItems(result.data);
-      setTotalPages(result.meta.totalPages);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    load(page);
-  }, [page, search]);
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: adminKeys.categories(page, search) });
 
   const openCreate = () => {
     setEditItem(null);
@@ -108,12 +98,12 @@ export default function CategoriesPanel() {
     }
     setDialogOpen(false);
     reset(defaultValues);
-    load(page);
+    invalidate();
   };
 
   const handleDelete = async (id: number) => {
     await categoryApi.remove(id);
-    load(page);
+    invalidate();
   };
 
   return (

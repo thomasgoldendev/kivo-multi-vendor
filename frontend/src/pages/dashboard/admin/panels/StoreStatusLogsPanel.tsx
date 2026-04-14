@@ -1,12 +1,18 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
+import { useQueryClient } from "@tanstack/react-query";
 import { storeStatusLogApi, storeApi } from "@/api";
 import { useAuthStore } from "@/stores/auth.store";
 import type { StoreStatusLog } from "@/types";
 import type { StoreName } from "@/api/store.api";
+import {
+  useAdminStoreStatusLogs,
+  useAdminStoreNames,
+  adminKeys,
+} from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -62,17 +68,21 @@ type TreatLogFormValues = z.infer<typeof treatLogSchema>;
 // COMPONENT
 // ─────────────────────────────────────────────────────────────
 export default function StoreStatusLogsPanel() {
+  const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const isAdmin = user?.role === "ADMIN";
 
-  const [items, setItems] = useState<StoreStatusLog[]>([]);
-  const [stores, setStores] = useState<StoreName[]>([]);
-  const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<StoreStatusLog | null>(null);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState("");
+
+  const { data, isLoading: loading } = useAdminStoreStatusLogs(page, search);
+  const items = data?.data ?? [];
+  const totalPages = data?.meta.totalPages ?? 1;
+
+  const { data: storeNamesData } = useAdminStoreNames();
+  const stores = storeNamesData ?? [];
 
   const form = useForm<TreatLogFormValues>({
     resolver: zodResolver(treatLogSchema),
@@ -84,26 +94,8 @@ export default function StoreStatusLogsPanel() {
     setPage(1);
   }, 400);
 
-  const load = async (pageNum = page) => {
-    setLoading(true);
-    try {
-      const [result, sts] = await Promise.all([
-        storeStatusLogApi.getDashboard(pageNum, 10, search || undefined),
-        stores.length ? Promise.resolve(stores) : storeApi.getNames(),
-      ]);
-      setItems(result.data);
-      setTotalPages(result.meta.totalPages);
-      setStores(sts);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    load(page);
-  }, [page, search]);
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: adminKeys.storeStatusLogs(page, search) });
 
   const openTreat = (item: StoreStatusLog) => {
     setEditItem(item);
@@ -123,7 +115,7 @@ export default function StoreStatusLogsPanel() {
       });
       setDialogOpen(false);
       form.reset();
-      load(page);
+      invalidate();
     } catch (e) {
       console.error("Status log update failed:", e);
     }
@@ -131,7 +123,7 @@ export default function StoreStatusLogsPanel() {
 
   const handleDelete = async (id: number) => {
     await storeStatusLogApi.remove(id);
-    load(page);
+    invalidate();
   };
 
   const getStoreName = (id: number) =>

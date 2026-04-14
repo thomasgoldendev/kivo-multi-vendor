@@ -3,12 +3,19 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
+import { useQueryClient } from "@tanstack/react-query";
 import { productApi, type ProductSummary } from "@/api/product.api";
-import { storeApi, type StoreName } from "@/api/store.api";
+import { storeApi } from "@/api/store.api";
 import { productTagApi } from "@/api/product-tag.api";
 import { useCategoryStore } from "@/stores/category.store";
 import { productImageApi } from "@/api/product-image.api";
 import type { ProductTag } from "@/types";
+import {
+  useAdminProducts,
+  useAdminStoreNames,
+  useAdminAllProductTags,
+  adminKeys,
+} from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -65,23 +72,33 @@ const productFormSchema = z.object({
 type ProductFormValues = z.infer<typeof productFormSchema>;
 
 export default function ProductsPanel() {
-  const [items, setItems] = useState<ProductSummary[]>([]);
+  const queryClient = useQueryClient();
   const categories = useCategoryStore((s) => s.categories);
   const loadCategories = useCategoryStore((s) => s.load);
-  const [stores, setStores] = useState<StoreName[]>([]);
-  const [allTags, setAllTags] = useState<ProductTag[]>([]);
-  const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<ProductSummary | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState("");
   const [imageIndexes, setImageIndexes] = useState<Record<number, number>>({});
   const [pendingImages, setPendingImages] = useState<File[]>([]);
   const [existingImages, setExistingImages] = useState<
     { id: number; url: string }[]
   >([]);
+
+  const { data, isLoading: loading } = useAdminProducts(page, search);
+  const items = data?.data ?? [];
+  const totalPages = data?.meta.totalPages ?? 1;
+
+  const { data: storeNamesData } = useAdminStoreNames();
+  const stores = storeNamesData ?? [];
+
+  const { data: allTagsData } = useAdminAllProductTags();
+  const allTags = allTagsData?.data ?? [];
+
+  useEffect(() => {
+    loadCategories();
+  }, [loadCategories]);
 
   const defaultValues: ProductFormValues = {
     name: "",
@@ -112,31 +129,8 @@ export default function ProductsPanel() {
     setPage(1);
   }, 400);
 
-  const load = async (pageNum = page) => {
-    setLoading(true);
-    try {
-      loadCategories();
-      const [result, sts, tagsResult] = await Promise.all([
-        productApi.getDashboard(pageNum, 20, "newest", search || undefined),
-        stores.length ? Promise.resolve(stores) : storeApi.getNames(),
-        allTags.length
-          ? Promise.resolve({ data: allTags })
-          : productTagApi.getAll(1, 100),
-      ]);
-      setItems(result.data);
-      setTotalPages(result.meta.totalPages);
-      setStores(sts);
-      setAllTags(tagsResult.data);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    load(page);
-  }, [page, search]);
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: adminKeys.products(page, search) });
 
   const openCreate = () => {
     setEditItem(null);
@@ -205,7 +199,7 @@ export default function ProductsPanel() {
       setPendingImages([]);
       setDialogOpen(false);
       reset(defaultValues);
-      load(page);
+      invalidate();
     } catch (e) {
       console.error("Product save failed:", e);
     }
@@ -213,7 +207,7 @@ export default function ProductsPanel() {
 
   const handleDelete = async (id: number) => {
     await productApi.remove(id);
-    load(page);
+    invalidate();
   };
 
   const filteredSubcategories = selectedCategoryId

@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
+import { useQueryClient } from "@tanstack/react-query";
 import { userApi, type UserDisplay } from "@/api/user.api";
 import type { User, UserRole } from "@/types";
+import { useAdminUsers, adminKeys } from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -64,14 +66,16 @@ const roleVariant: Record<UserRole, "default" | "secondary" | "destructive"> = {
 };
 
 export default function UsersPanel() {
-  const [items, setItems] = useState<UserDisplay[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<UserDisplay | null>(null);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
+
+  const { data, isLoading: loading } = useAdminUsers(page, search);
+  const items = data?.data ?? [];
+  const totalPages = data?.meta.totalPages ?? 1;
 
   const defaultValues: UserFormValues = {
     name: "",
@@ -96,22 +100,8 @@ export default function UsersPanel() {
     setPage(1);
   }, 400);
 
-  const load = async (pageNum = page) => {
-    setLoading(true);
-    try {
-      const result = await userApi.getDisplay(pageNum, 10, search || undefined);
-      setItems(result.data);
-      setTotalPages(result.meta.totalPages);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    load(page);
-  }, [page, search]);
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: adminKeys.users(page, search) });
 
   const openCreate = () => {
     setEditItem(null);
@@ -159,7 +149,7 @@ export default function UsersPanel() {
       }
       setDialogOpen(false);
       reset(defaultValues);
-      load(page);
+      invalidate();
     } catch (e) {
       console.error("User save failed:", e);
     }
@@ -167,7 +157,7 @@ export default function UsersPanel() {
 
   const handleDelete = async (id: string) => {
     await userApi.remove(id);
-    load(page);
+    invalidate();
   };
 
   return (

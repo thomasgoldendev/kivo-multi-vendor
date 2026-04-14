@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { type SortOption } from "@/api/product.api";
 import type { StorePageData } from "@/api/store.api";
 import ProductCard from "@/components/ProductCard";

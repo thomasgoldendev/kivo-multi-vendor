@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
+import { useQueryClient } from "@tanstack/react-query";
 import { orderApi } from "@/api/order.api";
 import { useAuthStore } from "@/stores/auth.store";
 import type { Order, OrderStatus } from "@/types";
+import { useAdminOrders, adminKeys } from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -98,14 +100,16 @@ type UpdateStatusValues = z.infer<typeof updateStatusSchema>;
 // ─────────────────────────────────────────────────────────────
 
 export default function OrdersPanel() {
+  const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const isAdmin = user?.role === "ADMIN";
 
-  const [items, setItems] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState("");
+
+  const { data, isLoading: loading } = useAdminOrders(page, search);
+  const items = data?.data ?? [];
+  const totalPages = data?.meta.totalPages ?? 1;
 
   // Dialog state
   const [detailOrder, setDetailOrder] = useState<Order | null>(null);
@@ -121,27 +125,13 @@ export default function OrdersPanel() {
     setPage(1);
   }, 400);
 
-  // ── Data loading ────────────────────────────────────────────
-  const load = async (pageNum = page) => {
-    setLoading(true);
-    try {
-      const result = await orderApi.getDashboard(
-        pageNum,
-        PAGE_SIZE,
-        search || undefined,
-      );
-      setItems(result.data);
-      setTotalPages(result.meta.totalPages);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const debouncedSearch = useDebouncedCallback((value: string) => {
+    setSearch(value);
+    setPage(1);
+  }, 400);
 
-  useEffect(() => {
-    load(page);
-  }, [page, search]);
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: adminKeys.orders(page, search) });
 
   // ── Handlers ────────────────────────────────────────────────
   const openDetail = (order: Order) => setDetailOrder(order);
@@ -157,17 +147,15 @@ export default function OrdersPanel() {
       await orderApi.updateStatus(statusOrder.id, values.status);
       setStatusOrder(null);
       statusForm.reset();
-      load(page);
-    } catch (e) {
+    invalidate();
+  } catch (e) {
       console.error("Status update failed:", e);
     }
   };
 
   const handleDelete = async (id: number) => {
     await orderApi.remove(id);
-    load(page);
-  };
-
+    invalidate();
   // ── Render ──────────────────────────────────────────────────
   return (
     <div className="space-y-4">
