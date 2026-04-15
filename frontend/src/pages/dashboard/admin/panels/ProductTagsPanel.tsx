@@ -136,7 +136,10 @@ export default function ProductTagsPanel() {
                 </DialogDescription>
               </DialogHeader>
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(submitTag)} className="space-y-4">
+                <form
+                  onSubmit={form.handleSubmit(submitTag)}
+                  className="space-y-4"
+                >
                   <FormField
                     control={form.control}
                     name="name"
@@ -151,7 +154,9 @@ export default function ProductTagsPanel() {
                     )}
                   />
                   <DialogFooter>
-                    <Button type="submit">{editItem ? "Save" : "Create"}</Button>
+                    <Button type="submit">
+                      {editItem ? "Save" : "Create"}
+                    </Button>
                   </DialogFooter>
                 </form>
               </Form>

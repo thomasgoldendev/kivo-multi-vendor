@@ -185,7 +185,10 @@ export default function UsersPanel() {
             </DialogDescription>
           </DialogHeader>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(submitUser)} className="space-y-3">
+            <form
+              onSubmit={form.handleSubmit(submitUser)}
+              className="space-y-3"
+            >
               <FormField
                 control={form.control}
                 name="name"

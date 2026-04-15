@@ -170,7 +170,10 @@ export default function SubCategoriesPanel() {
                 </DialogDescription>
               </DialogHeader>
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(submitSubCategory)} className="space-y-4">
+                <form
+                  onSubmit={form.handleSubmit(submitSubCategory)}
+                  className="space-y-4"
+                >
                   <FormField
                     control={form.control}
                     name="categoryId"
@@ -212,7 +215,9 @@ export default function SubCategoriesPanel() {
                     )}
                   />
                   <DialogFooter>
-                    <Button type="submit">{editItem ? "Save" : "Create"}</Button>
+                    <Button type="submit">
+                      {editItem ? "Save" : "Create"}
+                    </Button>
                   </DialogFooter>
                 </form>
               </Form>

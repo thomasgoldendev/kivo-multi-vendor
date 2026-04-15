@@ -137,7 +137,10 @@ export default function CategoriesPanel() {
                 </DialogDescription>
               </DialogHeader>
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(submitCategory)} className="space-y-4">
+                <form
+                  onSubmit={form.handleSubmit(submitCategory)}
+                  className="space-y-4"
+                >
                   <FormField
                     control={form.control}
                     name="name"
@@ -152,7 +155,9 @@ export default function CategoriesPanel() {
                     )}
                   />
                   <DialogFooter>
-                    <Button type="submit">{editItem ? "Save" : "Create"}</Button>
+                    <Button type="submit">
+                      {editItem ? "Save" : "Create"}
+                    </Button>
                   </DialogFooter>
                 </form>
               </Form>

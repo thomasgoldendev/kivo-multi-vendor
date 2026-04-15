@@ -272,7 +272,10 @@ export default function StoresPanel() {
                 </DialogDescription>
               </DialogHeader>
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(submitStore)} className="space-y-3">
+                <form
+                  onSubmit={form.handleSubmit(submitStore)}
+                  className="space-y-3"
+                >
                   <FormField
                     control={form.control}
                     name="name"
@@ -328,9 +331,7 @@ export default function StoresPanel() {
                         </Select>
                         {/* Template Preview */}
                         <div className="mt-3 p-4 border rounded-lg bg-card">
-                          <p className="text-xs font-semibold mb-3">
-                            Preview:
-                          </p>
+                          <p className="text-xs font-semibold mb-3">Preview:</p>
                           {field.value === "DEFAULT" && (
                             <div className="space-y-2 text-xs text-muted-foreground">
                               <div className="h-16 w-full bg-primary/20 rounded border border-primary/40 relative">
@@ -538,7 +539,9 @@ export default function StoresPanel() {
                     />
                   )}
                   <DialogFooter>
-                    <Button type="submit">{editItem ? "Save" : "Create"}</Button>
+                    <Button type="submit">
+                      {editItem ? "Save" : "Create"}
+                    </Button>
                   </DialogFooter>
                 </form>
               </Form>
