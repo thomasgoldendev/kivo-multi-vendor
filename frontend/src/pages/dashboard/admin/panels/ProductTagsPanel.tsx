@@ -76,7 +76,9 @@ export default function ProductTagsPanel() {
   }, 400);
 
   const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: adminKeys.productTags(page, search) });
+    queryClient.invalidateQueries({
+      queryKey: adminKeys.productTags(page, search),
+    });
 
   const openCreate = () => {
     setEditItem(null);

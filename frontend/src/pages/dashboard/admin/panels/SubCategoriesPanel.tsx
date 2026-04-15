@@ -96,7 +96,9 @@ export default function SubCategoriesPanel() {
   }, 400);
 
   const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: adminKeys.subCategories(page, search) });
+    queryClient.invalidateQueries({
+      queryKey: adminKeys.subCategories(page, search),
+    });
 
   const openCreate = () => {
     setEditItem(null);

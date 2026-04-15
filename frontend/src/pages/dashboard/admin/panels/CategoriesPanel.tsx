@@ -75,7 +75,9 @@ export default function CategoriesPanel() {
   }, 400);
 
   const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: adminKeys.categories(page, search) });
+    queryClient.invalidateQueries({
+      queryKey: adminKeys.categories(page, search),
+    });
 
   const openCreate = () => {
     setEditItem(null);

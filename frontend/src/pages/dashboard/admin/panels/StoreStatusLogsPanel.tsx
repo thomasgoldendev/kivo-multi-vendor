@@ -95,7 +95,9 @@ export default function StoreStatusLogsPanel() {
   }, 400);
 
   const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: adminKeys.storeStatusLogs(page, search) });
+    queryClient.invalidateQueries({
+      queryKey: adminKeys.storeStatusLogs(page, search),
+    });
 
   const openTreat = (item: StoreStatusLog) => {
     setEditItem(item);

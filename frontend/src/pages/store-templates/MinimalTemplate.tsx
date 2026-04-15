@@ -2,8 +2,7 @@ import { type SortOption } from "@/api/product.api";
 import type { StorePageData } from "@/api/store.api";
 import ProductCard from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Separator } from "@/components/ui/separator";
+import StoreFilterSidebar from "@/components/StoreFilterSidebar";
 import {
   Select,
   SelectContent,
@@ -87,58 +86,13 @@ export default function MinimalTemplate({
 
       {/* Content with sidebar */}
       <div className="flex gap-8">
-        {/* Sidebar - hidden on mobile */}
-        <aside className="hidden lg:block w-56 shrink-0">
-          <div className="sticky top-20 space-y-6">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-sm">Filter</h3>
-              {selectedSubcategory && (
-                <button
-                  onClick={onClearFilters}
-                  className="text-xs text-primary hover:underline"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-
-            {categories.length === 0 ? (
-              <p className="text-xs text-muted-foreground">
-                No categories yet.
-              </p>
-            ) : (
-              categories.map((cat) => (
-                <div key={cat.id}>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    {cat.name}
-                  </p>
-                  <ul className="space-y-1.5">
-                    {cat.subcategories.map((sub: any) => (
-                      <li key={sub.id} className="flex items-center gap-2">
-                        <Checkbox
-                          id={`sub-${sub.id}`}
-                          checked={selectedSubcategory === sub.id}
-                          onCheckedChange={() =>
-                            onSubcategoryChange(
-                              selectedSubcategory === sub.id ? null : sub.id,
-                            )
-                          }
-                        />
-                        <label
-                          htmlFor={`sub-${sub.id}`}
-                          className="text-sm cursor-pointer select-none leading-none"
-                        >
-                          {sub.name}
-                        </label>
-                      </li>
-                    ))}
-                  </ul>
-                  <Separator className="mt-4" />
-                </div>
-              ))
-            )}
-          </div>
-        </aside>
+        <StoreFilterSidebar
+          categories={categories}
+          selectedSubcategory={selectedSubcategory}
+          onSubcategoryChange={onSubcategoryChange}
+          onClearFilters={onClearFilters}
+          className="w-56"
+        />
 
         {/* Products */}
         <div className="flex-1 min-w-0">

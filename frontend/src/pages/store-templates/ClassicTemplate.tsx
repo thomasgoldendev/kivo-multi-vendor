@@ -2,8 +2,7 @@ import { type SortOption } from "@/api/product.api";
 import type { StorePageData } from "@/api/store.api";
 import ProductCard from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Separator } from "@/components/ui/separator";
+import StoreFilterSidebar from "@/components/StoreFilterSidebar";
 import {
   Select,
   SelectContent,
@@ -96,62 +95,14 @@ export default function ClassicTemplate({
 
       {/* Main content */}
       <div className="mx-auto max-w-6xl px-6 py-8 flex gap-8">
-        {/* Sidebar - hidden on mobile */}
-        <aside className="hidden lg:block w-64 shrink-0">
-          <div className="sticky top-20 space-y-6 border rounded-lg p-4 bg-card">
-            <div>
-              <h3 className="font-semibold mb-3 text-sm uppercase tracking-wider">
-                Categories
-              </h3>
-              {categories.length === 0 ? (
-                <p className="text-xs text-muted-foreground">
-                  No categories available.
-                </p>
-              ) : (
-                <div className="space-y-4">
-                  {categories.map((cat) => (
-                    <div key={cat.id}>
-                      <p className="font-medium text-sm mb-2">{cat.name}</p>
-                      <ul className="space-y-2 ml-2">
-                        {cat.subcategories.map((sub: any) => (
-                          <li key={sub.id} className="flex items-center gap-2">
-                            <Checkbox
-                              id={`sub-${sub.id}`}
-                              checked={selectedSubcategory === sub.id}
-                              onCheckedChange={() =>
-                                onSubcategoryChange(
-                                  selectedSubcategory === sub.id
-                                    ? null
-                                    : sub.id,
-                                )
-                              }
-                            />
-                            <label
-                              htmlFor={`sub-${sub.id}`}
-                              className="text-sm cursor-pointer select-none"
-                            >
-                              {sub.name}
-                            </label>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {selectedSubcategory && (
-                <Button
-                  variant="link"
-                  size="sm"
-                  onClick={onClearFilters}
-                  className="mt-4 p-0 h-auto text-xs"
-                >
-                  Clear all filters
-                </Button>
-              )}
-            </div>
-          </div>
-        </aside>
+        <StoreFilterSidebar
+          categories={categories}
+          selectedSubcategory={selectedSubcategory}
+          onSubcategoryChange={onSubcategoryChange}
+          onClearFilters={onClearFilters}
+          variant="card"
+          className="w-64"
+        />
 
         {/* Products */}
         <div className="flex-1 min-w-0">

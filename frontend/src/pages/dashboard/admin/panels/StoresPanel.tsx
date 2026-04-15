@@ -5,7 +5,6 @@ import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
 import { useQueryClient } from "@tanstack/react-query";
 import { storeApi, type StoreSummary } from "@/api/store.api";
-import { userApi } from "@/api/user.api";
 import { useAuthStore } from "@/stores/auth.store";
 import type { StoreStatus, StoreStatusReason, StoreTemplate } from "@/types";
 import {

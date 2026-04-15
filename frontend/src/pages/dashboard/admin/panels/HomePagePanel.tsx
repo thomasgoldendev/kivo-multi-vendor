@@ -301,15 +301,14 @@ export default function HomePagePanel() {
       );
     }
     if (storeIds.length > 0) {
-      Promise.all(storeIds.map((id) => storeApi.getById(id))).then(
-        (results) =>
-          setStores(
-            results.map((s) => ({
-              id: s.id,
-              name: s.name,
-              logoUrl: s.logoUrl ?? null,
-            })),
-          ),
+      Promise.all(storeIds.map((id) => storeApi.getById(id))).then((results) =>
+        setStores(
+          results.map((s) => ({
+            id: s.id,
+            name: s.name,
+            logoUrl: s.logoUrl ?? null,
+          })),
+        ),
       );
     }
   }, [featuredIds]);
