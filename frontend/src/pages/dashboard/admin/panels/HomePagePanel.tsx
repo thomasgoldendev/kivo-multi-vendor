@@ -266,8 +266,8 @@ function Section<T extends { id: number }>({
 export default function HomePagePanel() {
   const [products, setProducts] = useState<PickedProduct[]>([]);
   const [stores, setStores] = useState<PickedStore[]>([]);
-  const [productHits, setProductHits] = useState<PickedProduct[]>([]);
-  const [storeHits, setStoreHits] = useState<PickedStore[]>([]);
+  const [debouncedProductQuery, setDebouncedProductQuery] = useState("");
+  const [debouncedStoreQuery, setDebouncedStoreQuery] = useState("");
   const [productsDirty, setProductsDirty] = useState(false);
   const [storesDirty, setStoresDirty] = useState(false);
   const [savingProducts, setSavingProducts] = useState(false);
@@ -314,38 +314,45 @@ export default function HomePagePanel() {
   }, [featuredIds]);
 
   // Debounced product search
-  const searchProducts = useDebouncedCallback(async (q: string) => {
-    if (!q.trim()) {
-      setProductHits([]);
-      return;
-    }
-    const results = await productApi.search(q.trim(), 6);
-    setProductHits(
-      results.map((p: ProductHit) => ({
+  const debounceProductSearch = useDebouncedCallback((q: string) => {
+    setDebouncedProductQuery(q.trim());
+  }, 300);
+
+  const { data: rawProductHits = [] } = useQuery({
+    queryKey: ["admin", "search-products", debouncedProductQuery],
+    queryFn: () => productApi.search(debouncedProductQuery, 6),
+    enabled: !!debouncedProductQuery,
+  });
+
+  const productHits: PickedProduct[] = debouncedProductQuery
+    ? rawProductHits.map((p: ProductHit) => ({
         id: p.id,
         name: p.name,
         displayPrice: p.displayPrice,
         thumbnailUrl: p.thumbnail?.url ?? null,
         storeName: p.store?.name ?? null,
-      })),
-    );
-  }, 300);
+      }))
+    : [];
 
   // Debounced store search
-  const searchStores = useDebouncedCallback(async (q: string) => {
-    if (!q.trim()) {
-      setStoreHits([]);
-      return;
-    }
-    const res = await storeApi.search(1, 6, q.trim());
-    setStoreHits(
-      res.data.map((s: StoreHit) => ({
-        id: s.id,
-        name: s.name,
-        logoUrl: resolveStoreImg(s.logoUrl),
-      })),
-    );
+  const debounceStoreSearch = useDebouncedCallback((q: string) => {
+    setDebouncedStoreQuery(q.trim());
   }, 300);
+
+  const { data: rawStoreHits } = useQuery({
+    queryKey: ["admin", "search-stores", debouncedStoreQuery],
+    queryFn: () => storeApi.search(1, 6, debouncedStoreQuery),
+    enabled: !!debouncedStoreQuery,
+  });
+
+  const storeHits: PickedStore[] =
+    debouncedStoreQuery && rawStoreHits
+      ? rawStoreHits.data.map((s: StoreHit) => ({
+          id: s.id,
+          name: s.name,
+          logoUrl: resolveStoreImg(s.logoUrl),
+        }))
+      : [];
 
   // ── Product handlers ──
   const addProduct = (hit: PickedProduct) => {
@@ -353,7 +360,8 @@ export default function HomePagePanel() {
     if (products.some((p) => p.id === hit.id)) return;
     setProducts((prev) => [...prev, hit]);
     setProductsDirty(true);
-    setProductHits([]);
+    debounceProductSearch.cancel();
+    setDebouncedProductQuery("");
   };
 
   const removeProduct = (id: number) => {
@@ -384,7 +392,8 @@ export default function HomePagePanel() {
     if (stores.some((s) => s.id === hit.id)) return;
     setStores((prev) => [...prev, hit]);
     setStoresDirty(true);
-    setStoreHits([]);
+    debounceStoreSearch.cancel();
+    setDebouncedStoreQuery("");
   };
 
   const removeStore = (id: number) => {
@@ -431,7 +440,7 @@ export default function HomePagePanel() {
         saving={savingProducts}
         onSave={saveProducts}
         searchPlaceholder="Search products to add…"
-        onSearch={searchProducts}
+        onSearch={debounceProductSearch}
         hits={productHits}
         renderItem={(p) => (
           <div className="flex items-center gap-2">
@@ -488,7 +497,7 @@ export default function HomePagePanel() {
         saving={savingStores}
         onSave={saveStores}
         searchPlaceholder="Search stores to add…"
-        onSearch={searchStores}
+        onSearch={debounceStoreSearch}
         hits={storeHits}
         renderItem={(s) => (
           <div className="flex items-center gap-2">

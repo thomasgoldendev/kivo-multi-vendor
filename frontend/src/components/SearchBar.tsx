@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDebouncedCallback } from "use-debounce";
+import { useQuery } from "@tanstack/react-query";
 import { SearchIcon, PackageIcon, StoreIcon } from "lucide-react";
 import {
   CommandDialog,
@@ -31,32 +32,28 @@ type StoreHit = {
 export default function SearchBar() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [products, setProducts] = useState<ProductHit[]>([]);
-  const [stores, setStores] = useState<StoreHit[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const navigate = useNavigate();
 
-  const runSearch = useDebouncedCallback(async (q: string) => {
-    const trimmed = q.trim();
-    if (!trimmed) {
-      setProducts([]);
-      setStores([]);
-      setLoading(false);
-      return;
-    }
-    try {
-      const [productResults, storeResults] = await Promise.all([
-        productApi.search(trimmed, 5),
-        storeApi.search(1, 5, trimmed).then((r) => r.data),
-      ]);
-      setProducts(productResults);
-      setStores(storeResults);
-    } catch {
-      // silently ignore network errors in autocomplete
-    } finally {
-      setLoading(false);
-    }
+  const debounceSearch = useDebouncedCallback((q: string) => {
+    setDebouncedQuery(q.trim());
   }, 300);
+
+  const { data: productData = [], isFetching: productsFetching } = useQuery({
+    queryKey: ["search", "products", debouncedQuery],
+    queryFn: () => productApi.search(debouncedQuery, 5),
+    enabled: !!debouncedQuery,
+  });
+
+  const { data: storeData = [], isFetching: storesFetching } = useQuery({
+    queryKey: ["search", "stores", debouncedQuery],
+    queryFn: () => storeApi.search(1, 5, debouncedQuery).then((r) => r.data),
+    enabled: !!debouncedQuery,
+  });
+
+  const products = debouncedQuery ? productData : [];
+  const stores = debouncedQuery ? storeData : [];
+  const loading = productsFetching || storesFetching;
 
   // Ctrl+K / Cmd+K to open
   useEffect(() => {
@@ -73,13 +70,10 @@ export default function SearchBar() {
   const handleQueryChange = (value: string) => {
     setQuery(value);
     if (!value.trim()) {
-      runSearch.cancel();
-      setProducts([]);
-      setStores([]);
-      setLoading(false);
+      debounceSearch.cancel();
+      setDebouncedQuery("");
     } else {
-      setLoading(true);
-      runSearch(value);
+      debounceSearch(value);
     }
   };
 
@@ -111,7 +105,8 @@ export default function SearchBar() {
           setOpen(v);
           if (!v) {
             setQuery("");
-            runSearch.cancel();
+            debounceSearch.cancel();
+            setDebouncedQuery("");
           }
         }}
         title="Search"

@@ -1,15 +1,12 @@
 import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
 import { useQueryClient } from "@tanstack/react-query";
 import { productApi, type ProductSummary } from "@/api/product.api";
-import { storeApi } from "@/api/store.api";
-import { productTagApi } from "@/api/product-tag.api";
 import { useCategoryStore } from "@/stores/category.store";
 import { productImageApi } from "@/api/product-image.api";
-import type { ProductTag } from "@/types";
 import {
   useAdminProducts,
   useAdminStoreNames,
@@ -19,6 +16,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import {
   Table,
   TableBody,
@@ -112,14 +117,7 @@ export default function ProductsPanel() {
     tagIds: [],
   };
 
-  const {
-    register,
-    reset,
-    control,
-    watch,
-    setValue,
-    handleSubmit: handleFormSubmit,
-  } = useForm<ProductFormValues>({
+  const form = useForm<ProductFormValues>({
     resolver: zodResolver(productFormSchema),
     defaultValues,
   });
@@ -139,14 +137,14 @@ export default function ProductsPanel() {
     setSelectedCategoryId("");
     setPendingImages([]);
     setExistingImages([]);
-    reset(defaultValues);
+    form.reset(defaultValues);
     setDialogOpen(true);
   };
 
   const openEdit = async (item: ProductSummary) => {
     setEditItem(item);
     setPendingImages([]);
-    reset({
+    form.reset({
       name: item.name,
       description: item.description ?? "",
       price: String(item.price),
@@ -200,7 +198,7 @@ export default function ProductsPanel() {
       }
       setPendingImages([]);
       setDialogOpen(false);
-      reset(defaultValues);
+      form.reset(defaultValues);
       invalidate();
     } catch (e) {
       console.error("Product save failed:", e);
@@ -217,7 +215,7 @@ export default function ProductsPanel() {
         ?.subcategories ?? [])
     : [];
 
-  const selectedTagIds = watch("tagIds") ?? [];
+  const selectedTagIds = form.watch("tagIds") ?? [];
 
   return (
     <div className="space-y-4">
@@ -244,44 +242,92 @@ export default function ProductsPanel() {
                     : "Fill in the product details."}
                 </DialogDescription>
               </DialogHeader>
-              <form onSubmit={handleFormSubmit(submitProduct)}>
+              <Form {...form}>
+              <form onSubmit={form.handleSubmit(submitProduct)}>
                 <div className="grid gap-3">
-                  <div className="space-y-1">
-                    <Label>Name</Label>
-                    <Input {...register("name")} />
-                  </div>
-                  <div className="space-y-1">
-                    <Label>Description</Label>
-                    <Input {...register("description")} />
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Name</FormLabel>
+                        <FormControl>
+                          <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Description</FormLabel>
+                        <FormControl>
+                          <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="grid grid-cols-2 gap-3">
+                    <FormField
+                      control={form.control}
+                      name="price"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Price</FormLabel>
+                          <FormControl>
+                            <Input type="number" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="displayPrice"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Display Price</FormLabel>
+                          <FormControl>
+                            <Input type="number" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <Label>Price</Label>
-                      <Input type="number" {...register("price")} />
-                    </div>
-                    <div className="space-y-1">
-                      <Label>Display Price</Label>
-                      <Input type="number" {...register("displayPrice")} />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <Label>Stock</Label>
-                      <Input type="number" {...register("stock")} />
-                    </div>
-                    <div className="space-y-1">
-                      <Label>Status</Label>
-                      <Controller
-                        control={control}
-                        name="status"
-                        render={({ field }) => (
+                    <FormField
+                      control={form.control}
+                      name="stock"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Stock</FormLabel>
+                          <FormControl>
+                            <Input type="number" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="status"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Status</FormLabel>
                           <Select
                             value={field.value}
                             onValueChange={field.onChange}
                           >
-                            <SelectTrigger className="w-full">
-                              <SelectValue />
-                            </SelectTrigger>
+                            <FormControl>
+                              <SelectTrigger className="w-full">
+                                <SelectValue />
+                              </SelectTrigger>
+                            </FormControl>
                             <SelectContent>
                               <SelectItem value="AVAILABLE">
                                 Available
@@ -291,25 +337,28 @@ export default function ProductsPanel() {
                               </SelectItem>
                             </SelectContent>
                           </Select>
-                        )}
-                      />
-                    </div>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                   </div>
                   {!editItem && (
                     <>
-                      <div className="space-y-1">
-                        <Label>Store</Label>
-                        <Controller
-                          control={control}
-                          name="storeId"
-                          render={({ field }) => (
+                      <FormField
+                        control={form.control}
+                        name="storeId"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Store</FormLabel>
                             <Select
                               value={field.value}
                               onValueChange={field.onChange}
                             >
-                              <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select store" />
-                              </SelectTrigger>
+                              <FormControl>
+                                <SelectTrigger className="w-full">
+                                  <SelectValue placeholder="Select store" />
+                                </SelectTrigger>
+                              </FormControl>
                               <SelectContent>
                                 {stores.map((s) => (
                                   <SelectItem key={s.id} value={String(s.id)}>
@@ -318,16 +367,17 @@ export default function ProductsPanel() {
                                 ))}
                               </SelectContent>
                             </Select>
-                          )}
-                        />
-                      </div>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                       <div className="space-y-1">
                         <Label>Category</Label>
                         <Select
                           value={selectedCategoryId}
                           onValueChange={(val) => {
                             setSelectedCategoryId(val);
-                            setValue("subcategoryId", "");
+                            form.setValue("subcategoryId", "");
                           }}
                         >
                           <SelectTrigger className="w-full">
@@ -342,26 +392,28 @@ export default function ProductsPanel() {
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="space-y-1">
-                        <Label>Subcategory</Label>
-                        <Controller
-                          control={control}
-                          name="subcategoryId"
-                          render={({ field }) => (
+                      <FormField
+                        control={form.control}
+                        name="subcategoryId"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Subcategory</FormLabel>
                             <Select
                               value={field.value}
                               onValueChange={field.onChange}
                               disabled={!selectedCategoryId}
                             >
-                              <SelectTrigger className="w-full">
-                                <SelectValue
-                                  placeholder={
-                                    selectedCategoryId
-                                      ? "Select subcategory"
-                                      : "Select a category first"
-                                  }
-                                />
-                              </SelectTrigger>
+                              <FormControl>
+                                <SelectTrigger className="w-full">
+                                  <SelectValue
+                                    placeholder={
+                                      selectedCategoryId
+                                        ? "Select subcategory"
+                                        : "Select a category first"
+                                    }
+                                  />
+                                </SelectTrigger>
+                              </FormControl>
                               <SelectContent>
                                 {filteredSubcategories.map((s) => (
                                   <SelectItem key={s.id} value={String(s.id)}>
@@ -370,9 +422,10 @@ export default function ProductsPanel() {
                                 ))}
                               </SelectContent>
                             </Select>
-                          )}
-                        />
-                      </div>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                     </>
                   )}
                   {allTags.length > 0 && (
@@ -382,11 +435,11 @@ export default function ProductsPanel() {
                         {allTags.map((tag) => {
                           const toggled = selectedTagIds.includes(tag.id);
                           const toggle = () => {
-                            const current = watch("tagIds") ?? [];
+                            const current = form.watch("tagIds") ?? [];
                             const next = toggled
                               ? current.filter((id) => id !== tag.id)
                               : [...current, tag.id];
-                            setValue("tagIds", next, { shouldDirty: true });
+                            form.setValue("tagIds", next, { shouldDirty: true });
                           };
 
                           return (
@@ -475,6 +528,7 @@ export default function ProductsPanel() {
                   <Button type="submit">{editItem ? "Save" : "Create"}</Button>
                 </DialogFooter>
               </form>
+              </Form>
             </DialogContent>
           </Dialog>
         </div>

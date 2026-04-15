@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
@@ -14,7 +14,14 @@ import {
 } from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import {
   Table,
   TableBody,
@@ -127,12 +134,7 @@ export default function StoresPanel() {
     template: "DEFAULT",
   };
 
-  const {
-    register,
-    control,
-    reset,
-    handleSubmit: handleFormSubmit,
-  } = useForm<StoreFormValues>({
+  const form = useForm<StoreFormValues>({
     resolver: zodResolver(storeFormSchema),
     defaultValues,
   });
@@ -159,7 +161,7 @@ export default function StoresPanel() {
     setEditItem(null);
     setLogoFile(null);
     setThumbnailFile(null);
-    reset(defaultValues);
+    form.reset(defaultValues);
     setDialogOpen(true);
   };
 
@@ -167,7 +169,7 @@ export default function StoresPanel() {
     setEditItem(item);
     setLogoFile(null);
     setThumbnailFile(null);
-    reset({
+    form.reset({
       name: item.name,
       description: item.description,
       userId: item.userId,
@@ -206,7 +208,7 @@ export default function StoresPanel() {
     }
 
     setDialogOpen(false);
-    reset(defaultValues);
+    form.reset(defaultValues);
     invalidate();
   };
 
@@ -269,159 +271,175 @@ export default function StoresPanel() {
                     : "Fill in the store details."}
                 </DialogDescription>
               </DialogHeader>
-              <form onSubmit={handleFormSubmit(submitStore)}>
-                <div className="space-y-3">
-                  <div className="space-y-1">
-                    <Label>Name</Label>
-                    <Input {...register("name")} />
-                  </div>
-                  <div className="space-y-1">
-                    <Label>Description</Label>
-                    <Input {...register("description")} />
-                  </div>
-                  <div className="space-y-1">
-                    <Label>Store Template</Label>
-                    <Controller
-                      name="template"
-                      control={control}
-                      render={({ field }) => (
-                        <>
-                          <Select
-                            value={field.value ?? "DEFAULT"}
-                            onValueChange={field.onChange}
-                          >
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(submitStore)} className="space-y-3">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Name</FormLabel>
+                        <FormControl>
+                          <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Description</FormLabel>
+                        <FormControl>
+                          <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="template"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Store Template</FormLabel>
+                        <Select
+                          value={field.value ?? "DEFAULT"}
+                          onValueChange={field.onChange}
+                        >
+                          <FormControl>
                             <SelectTrigger>
                               <SelectValue />
                             </SelectTrigger>
-                            <SelectContent>
-                              {TEMPLATES.map((template) => (
-                                <SelectItem key={template} value={template}>
-                                  <div className="flex items-center gap-2">
-                                    <div className="text-sm">
-                                      {TEMPLATE_LABELS[template]}
-                                    </div>
-                                  </div>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          {/* Template Preview */}
-                          <div className="mt-3 p-4 border rounded-lg bg-card">
-                            <p className="text-xs font-semibold mb-3">
-                              Preview:
-                            </p>
-                            {field.value === "DEFAULT" && (
-                              <div className="space-y-2 text-xs text-muted-foreground">
-                                {/* Full-width Banner */}
-                                <div className="h-16 w-full bg-primary/20 rounded border border-primary/40 relative">
-                                  <span className="absolute inset-0 flex items-center justify-center text-[10px] font-medium">
-                                    Banner
-                                  </span>
-                                </div>
-                                {/* Store identity with logo offset */}
-                                <div className="flex items-start gap-2 -mt-3 relative z-10">
-                                  <div className="h-10 w-10 bg-background rounded-full border-2 border-primary/50 flex items-center justify-center text-[8px]">
-                                    Logo
-                                  </div>
-                                  <div className="pt-3 flex-1 space-y-1">
-                                    <div className="h-3 bg-foreground/80 rounded w-1/3"></div>
-                                    <div className="h-2 bg-foreground/40 rounded w-2/3"></div>
+                          </FormControl>
+                          <SelectContent>
+                            {TEMPLATES.map((template) => (
+                              <SelectItem key={template} value={template}>
+                                <div className="flex items-center gap-2">
+                                  <div className="text-sm">
+                                    {TEMPLATE_LABELS[template]}
                                   </div>
                                 </div>
-                                {/* Sidebar + Products */}
-                                <div className="flex gap-2 pt-1">
-                                  <div className="w-1/5 h-14 bg-secondary rounded border text-[9px] p-1 font-medium">
-                                    Sidebar
-                                  </div>
-                                  <div className="flex-1 grid grid-cols-3 gap-1">
-                                    <div className="h-14 bg-primary/30 rounded border"></div>
-                                    <div className="h-14 bg-primary/30 rounded border"></div>
-                                    <div className="h-14 bg-primary/30 rounded border"></div>
-                                  </div>
-                                </div>
-                                <p className="text-[10px] mt-2 font-medium">
-                                  Full-width Banner + Offset Logo + Sidebar +
-                                  Product Grid
-                                </p>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        {/* Template Preview */}
+                        <div className="mt-3 p-4 border rounded-lg bg-card">
+                          <p className="text-xs font-semibold mb-3">
+                            Preview:
+                          </p>
+                          {field.value === "DEFAULT" && (
+                            <div className="space-y-2 text-xs text-muted-foreground">
+                              <div className="h-16 w-full bg-primary/20 rounded border border-primary/40 relative">
+                                <span className="absolute inset-0 flex items-center justify-center text-[10px] font-medium">
+                                  Banner
+                                </span>
                               </div>
-                            )}
-                            {field.value === "MINIMAL" && (
-                              <div className="space-y-2 text-xs text-muted-foreground">
-                                <div className="text-center space-y-1.5">
-                                  <div className="h-8 w-8 mx-auto bg-primary/40 rounded-full border border-primary"></div>
-                                  <div className="h-2.5 w-24 mx-auto bg-foreground/80 rounded"></div>
-                                  <div className="h-2 w-32 mx-auto bg-foreground/40 rounded"></div>
+                              <div className="flex items-start gap-2 -mt-3 relative z-10">
+                                <div className="h-10 w-10 bg-background rounded-full border-2 border-primary/50 flex items-center justify-center text-[8px]">
+                                  Logo
                                 </div>
-                                <div className="flex gap-2">
-                                  <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1.5 font-medium">
-                                    Sidebar
-                                  </div>
-                                  <div className="flex-1 grid grid-cols-3 gap-1.5">
-                                    <div className="h-16 bg-primary/30 rounded border"></div>
-                                    <div className="h-16 bg-primary/30 rounded border"></div>
-                                    <div className="h-16 bg-primary/30 rounded border"></div>
-                                  </div>
+                                <div className="pt-3 flex-1 space-y-1">
+                                  <div className="h-3 bg-foreground/80 rounded w-1/3"></div>
+                                  <div className="h-2 bg-foreground/40 rounded w-2/3"></div>
                                 </div>
-                                <p className="text-[10px] mt-2 font-medium">
-                                  Clean Header + Sidebar + Simple Grid
-                                </p>
                               </div>
-                            )}
-                            {field.value === "MODERN" && (
-                              <div className="space-y-2 text-xs text-muted-foreground">
-                                <div className="h-24 bg-linear-to-br from-primary/40 to-primary/20 rounded border border-primary/30 flex items-end p-2 gap-2">
-                                  <div className="h-7 w-7 bg-background rounded border-2 border-background"></div>
-                                  <div className="flex-1 h-3 bg-background/90 rounded"></div>
+                              <div className="flex gap-2 pt-1">
+                                <div className="w-1/5 h-14 bg-secondary rounded border text-[9px] p-1 font-medium">
+                                  Sidebar
                                 </div>
-                                <div className="flex gap-2">
-                                  <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1.5 font-medium">
-                                    Sidebar
-                                  </div>
-                                  <div className="flex-1 grid grid-cols-4 gap-1">
-                                    <div className="h-16 bg-primary/30 rounded border"></div>
-                                    <div className="h-16 bg-primary/30 rounded border"></div>
-                                    <div className="h-16 bg-primary/30 rounded border"></div>
-                                    <div className="h-16 bg-primary/30 rounded border"></div>
-                                  </div>
+                                <div className="flex-1 grid grid-cols-3 gap-1">
+                                  <div className="h-14 bg-primary/30 rounded border"></div>
+                                  <div className="h-14 bg-primary/30 rounded border"></div>
+                                  <div className="h-14 bg-primary/30 rounded border"></div>
                                 </div>
-                                <p className="text-[10px] mt-2 font-medium">
-                                  Large Hero Banner + Sidebar + Dense Grid
-                                </p>
                               </div>
-                            )}
-                            {field.value === "CLASSIC" && (
-                              <div className="space-y-2 text-xs text-muted-foreground">
-                                <div className="flex items-center gap-2 p-2 bg-secondary/80 rounded border">
-                                  <div className="h-8 w-8 bg-primary/40 rounded border border-primary"></div>
-                                  <div className="h-3 flex-1 bg-foreground/70 rounded"></div>
-                                </div>
-                                <div className="h-2 bg-foreground/30 rounded w-1/2"></div>
-                                <div className="flex gap-2">
-                                  <div className="w-1/4 h-20 bg-secondary rounded border-2 p-1.5 text-[9px] font-medium">
-                                    Sidebar
-                                  </div>
-                                  <div className="flex-1 grid grid-cols-3 gap-1.5">
-                                    <div className="h-20 bg-primary/30 rounded border-2 border-primary/50"></div>
-                                    <div className="h-20 bg-primary/30 rounded border-2 border-primary/50"></div>
-                                    <div className="h-20 bg-primary/30 rounded border-2 border-primary/50"></div>
-                                  </div>
-                                </div>
-                                <p className="text-[10px] mt-2 font-medium">
-                                  Traditional Header + Breadcrumb + Sidebar +
-                                  Bordered Grid
-                                </p>
+                              <p className="text-[10px] mt-2 font-medium">
+                                Full-width Banner + Offset Logo + Sidebar +
+                                Product Grid
+                              </p>
+                            </div>
+                          )}
+                          {field.value === "MINIMAL" && (
+                            <div className="space-y-2 text-xs text-muted-foreground">
+                              <div className="text-center space-y-1.5">
+                                <div className="h-8 w-8 mx-auto bg-primary/40 rounded-full border border-primary"></div>
+                                <div className="h-2.5 w-24 mx-auto bg-foreground/80 rounded"></div>
+                                <div className="h-2 w-32 mx-auto bg-foreground/40 rounded"></div>
                               </div>
-                            )}
-                          </div>
-                        </>
-                      )}
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      Choose how your store page will look to customers
-                    </p>
-                  </div>
+                              <div className="flex gap-2">
+                                <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1.5 font-medium">
+                                  Sidebar
+                                </div>
+                                <div className="flex-1 grid grid-cols-3 gap-1.5">
+                                  <div className="h-16 bg-primary/30 rounded border"></div>
+                                  <div className="h-16 bg-primary/30 rounded border"></div>
+                                  <div className="h-16 bg-primary/30 rounded border"></div>
+                                </div>
+                              </div>
+                              <p className="text-[10px] mt-2 font-medium">
+                                Clean Header + Sidebar + Simple Grid
+                              </p>
+                            </div>
+                          )}
+                          {field.value === "MODERN" && (
+                            <div className="space-y-2 text-xs text-muted-foreground">
+                              <div className="h-24 bg-linear-to-br from-primary/40 to-primary/20 rounded border border-primary/30 flex items-end p-2 gap-2">
+                                <div className="h-7 w-7 bg-background rounded border-2 border-background"></div>
+                                <div className="flex-1 h-3 bg-background/90 rounded"></div>
+                              </div>
+                              <div className="flex gap-2">
+                                <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1.5 font-medium">
+                                  Sidebar
+                                </div>
+                                <div className="flex-1 grid grid-cols-4 gap-1">
+                                  <div className="h-16 bg-primary/30 rounded border"></div>
+                                  <div className="h-16 bg-primary/30 rounded border"></div>
+                                  <div className="h-16 bg-primary/30 rounded border"></div>
+                                  <div className="h-16 bg-primary/30 rounded border"></div>
+                                </div>
+                              </div>
+                              <p className="text-[10px] mt-2 font-medium">
+                                Large Hero Banner + Sidebar + Dense Grid
+                              </p>
+                            </div>
+                          )}
+                          {field.value === "CLASSIC" && (
+                            <div className="space-y-2 text-xs text-muted-foreground">
+                              <div className="flex items-center gap-2 p-2 bg-secondary/80 rounded border">
+                                <div className="h-8 w-8 bg-primary/40 rounded border border-primary"></div>
+                                <div className="h-3 flex-1 bg-foreground/70 rounded"></div>
+                              </div>
+                              <div className="h-2 bg-foreground/30 rounded w-1/2"></div>
+                              <div className="flex gap-2">
+                                <div className="w-1/4 h-20 bg-secondary rounded border-2 p-1.5 text-[9px] font-medium">
+                                  Sidebar
+                                </div>
+                                <div className="flex-1 grid grid-cols-3 gap-1.5">
+                                  <div className="h-20 bg-primary/30 rounded border-2 border-primary/50"></div>
+                                  <div className="h-20 bg-primary/30 rounded border-2 border-primary/50"></div>
+                                  <div className="h-20 bg-primary/30 rounded border-2 border-primary/50"></div>
+                                </div>
+                              </div>
+                              <p className="text-[10px] mt-2 font-medium">
+                                Traditional Header + Breadcrumb + Sidebar +
+                                Bordered Grid
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Choose how your store page will look to customers
+                        </p>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                   <div className="space-y-1">
-                    <Label>Logo (optional)</Label>
+                    <FormLabel>Logo (optional)</FormLabel>
                     {editItem?.logoUrl && !logoFile && (
                       <img
                         src={editItem.logoUrl}
@@ -456,7 +474,7 @@ export default function StoresPanel() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label>Thumbnail / Banner (optional)</Label>
+                    <FormLabel>Thumbnail / Banner (optional)</FormLabel>
                     {editItem?.thumbnailUrl && !thumbnailFile && (
                       <img
                         src={editItem.thumbnailUrl}
@@ -491,19 +509,21 @@ export default function StoresPanel() {
                     />
                   </div>
                   {isAdmin && (
-                    <div className="space-y-1">
-                      <Label>Owner</Label>
-                      <Controller
-                        control={control}
-                        name="userId"
-                        render={({ field }) => (
+                    <FormField
+                      control={form.control}
+                      name="userId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Owner</FormLabel>
                           <Select
                             value={field.value}
                             onValueChange={field.onChange}
                           >
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select a user" />
-                            </SelectTrigger>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select a user" />
+                              </SelectTrigger>
+                            </FormControl>
                             <SelectContent>
                               {users.map((u) => (
                                 <SelectItem key={u.id} value={u.id}>
@@ -512,15 +532,16 @@ export default function StoresPanel() {
                               ))}
                             </SelectContent>
                           </Select>
-                        )}
-                      />
-                    </div>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                   )}
-                </div>
-                <DialogFooter className="mt-4">
-                  <Button type="submit">{editItem ? "Save" : "Create"}</Button>
-                </DialogFooter>
-              </form>
+                  <DialogFooter>
+                    <Button type="submit">{editItem ? "Save" : "Create"}</Button>
+                  </DialogFooter>
+                </form>
+              </Form>
             </DialogContent>
           </Dialog>
         </div>
@@ -606,67 +627,90 @@ export default function StoresPanel() {
               log entry.
             </DialogDescription>
           </DialogHeader>
-          <form
-            onSubmit={statusForm.handleSubmit(submitChangeStatus)}
-            className="space-y-3"
-          >
-            <div className="space-y-1">
-              <Label>New Status</Label>
-              <Controller
+          <Form {...statusForm}>
+            <form
+              onSubmit={statusForm.handleSubmit(submitChangeStatus)}
+              className="space-y-3"
+            >
+              <FormField
                 control={statusForm.control}
                 name="status"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {STATUSES.map((s) => (
-                        <SelectItem key={s} value={s}>
-                          {s}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <FormItem>
+                    <FormLabel>New Status</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {STATUSES.map((s) => (
+                          <SelectItem key={s} value={s}>
+                            {s}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
                 )}
               />
-            </div>
-            <div className="space-y-1">
-              <Label>Reason (optional)</Label>
-              <Controller
+              <FormField
                 control={statusForm.control}
                 name="reason"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select reason" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {REASONS.map((r) => (
-                        <SelectItem key={r} value={r}>
-                          {r.replace(/_/g, " ")}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <FormItem>
+                    <FormLabel>Reason (optional)</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select reason" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {REASONS.map((r) => (
+                          <SelectItem key={r} value={r}>
+                            {r.replace(/_/g, " ")}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
                 )}
               />
-            </div>
-            <div className="space-y-1">
-              <Label>Title</Label>
-              <Input
-                {...statusForm.register("title")}
-                placeholder="e.g. Store approved"
+              <FormField
+                control={statusForm.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Title</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. Store approved" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            <div className="space-y-1">
-              <Label>Description (optional)</Label>
-              <Input {...statusForm.register("description")} />
-            </div>
-            <DialogFooter>
-              <Button type="submit">Change Status</Button>
-            </DialogFooter>
-          </form>
+              <FormField
+                control={statusForm.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description (optional)</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <DialogFooter>
+                <Button type="submit">Change Status</Button>
+              </DialogFooter>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
 

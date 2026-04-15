@@ -9,7 +9,14 @@ import type { ProductTag } from "@/types";
 import { useAdminProductTags, adminKeys } from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import {
   Table,
   TableBody,
@@ -61,11 +68,7 @@ export default function ProductTagsPanel() {
     name: "",
   };
 
-  const {
-    register,
-    reset,
-    handleSubmit: handleFormSubmit,
-  } = useForm<ProductTagFormValues>({
+  const form = useForm<ProductTagFormValues>({
     resolver: zodResolver(productTagFormSchema),
     defaultValues,
   });
@@ -82,13 +85,13 @@ export default function ProductTagsPanel() {
 
   const openCreate = () => {
     setEditItem(null);
-    reset(defaultValues);
+    form.reset(defaultValues);
     setDialogOpen(true);
   };
 
   const openEdit = (item: ProductTag) => {
     setEditItem(item);
-    reset({ name: item.name });
+    form.reset({ name: item.name });
     setDialogOpen(true);
   };
 
@@ -100,7 +103,7 @@ export default function ProductTagsPanel() {
       await productTagApi.create({ name: values.name.trim() });
     }
     setDialogOpen(false);
-    reset(defaultValues);
+    form.reset(defaultValues);
     invalidate();
   };
 
@@ -132,19 +135,26 @@ export default function ProductTagsPanel() {
                     : "Enter a name for the new tag."}
                 </DialogDescription>
               </DialogHeader>
-              <form onSubmit={handleFormSubmit(submitTag)}>
-                <div className="space-y-2">
-                  <Label htmlFor="tag-name">Name</Label>
-                  <Input
-                    id="tag-name"
-                    {...register("name")}
-                    placeholder="Tag name"
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(submitTag)} className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Tag name" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                </div>
-                <DialogFooter className="mt-4">
-                  <Button type="submit">{editItem ? "Save" : "Create"}</Button>
-                </DialogFooter>
-              </form>
+                  <DialogFooter>
+                    <Button type="submit">{editItem ? "Save" : "Create"}</Button>
+                  </DialogFooter>
+                </form>
+              </Form>
             </DialogContent>
           </Dialog>
         </div>

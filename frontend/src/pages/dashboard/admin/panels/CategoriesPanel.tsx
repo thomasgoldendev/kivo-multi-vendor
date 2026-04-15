@@ -3,12 +3,19 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { categoryApi, type CategorySummary } from "@/api/category.api";
 import { useAdminCategories, adminKeys } from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import {
   Table,
   TableBody,
@@ -60,11 +67,7 @@ export default function CategoriesPanel() {
     name: "",
   };
 
-  const {
-    register,
-    reset,
-    handleSubmit: handleFormSubmit,
-  } = useForm<CategoryFormValues>({
+  const form = useForm<CategoryFormValues>({
     resolver: zodResolver(categoryFormSchema),
     defaultValues,
   });
@@ -81,13 +84,13 @@ export default function CategoriesPanel() {
 
   const openCreate = () => {
     setEditItem(null);
-    reset(defaultValues);
+    form.reset(defaultValues);
     setDialogOpen(true);
   };
 
   const openEdit = (item: CategorySummary) => {
     setEditItem(item);
-    reset({ name: item.name });
+    form.reset({ name: item.name });
     setDialogOpen(true);
   };
 
@@ -99,7 +102,7 @@ export default function CategoriesPanel() {
       await categoryApi.create({ name: values.name.trim() });
     }
     setDialogOpen(false);
-    reset(defaultValues);
+    form.reset(defaultValues);
     invalidate();
   };
 
@@ -133,19 +136,26 @@ export default function CategoriesPanel() {
                     : "Enter a name for the new category."}
                 </DialogDescription>
               </DialogHeader>
-              <form onSubmit={handleFormSubmit(submitCategory)}>
-                <div className="space-y-2">
-                  <Label htmlFor="cat-name">Name</Label>
-                  <Input
-                    id="cat-name"
-                    {...register("name")}
-                    placeholder="Category name"
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(submitCategory)} className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Category name" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                </div>
-                <DialogFooter className="mt-4">
-                  <Button type="submit">{editItem ? "Save" : "Create"}</Button>
-                </DialogFooter>
-              </form>
+                  <DialogFooter>
+                    <Button type="submit">{editItem ? "Save" : "Create"}</Button>
+                  </DialogFooter>
+                </form>
+              </Form>
             </DialogContent>
           </Dialog>
         </div>

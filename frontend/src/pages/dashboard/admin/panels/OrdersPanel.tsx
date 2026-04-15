@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
@@ -10,6 +10,14 @@ import type { Order, OrderStatus } from "@/types";
 import { useAdminOrders, adminKeys } from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import {
   Table,
   TableBody,
@@ -45,7 +53,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
 import { TablePagination } from "@/components/ui/table-pagination";
 
 // ─────────────────────────────────────────────────────────────
@@ -149,8 +156,10 @@ export default function OrdersPanel() {
   const handleDelete = async (id: number) => {
     await orderApi.remove(id);
     invalidate();
-    // ── Render ──────────────────────────────────────────────────
-    return (
+  };
+
+  // ── Render ──────────────────────────────────────────────────
+  return (
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold">Orders</h2>
@@ -284,40 +293,45 @@ export default function OrdersPanel() {
                 <span className="font-medium">{statusOrder?.status}</span>
               </DialogDescription>
             </DialogHeader>
-            <form
-              onSubmit={statusForm.handleSubmit(submitStatus)}
-              className="space-y-4"
-            >
-              <div className="space-y-1">
-                <Label>New Status</Label>
-                <Controller
+            <Form {...statusForm}>
+              <form
+                onSubmit={statusForm.handleSubmit(submitStatus)}
+                className="space-y-4"
+              >
+                <FormField
                   control={statusForm.control}
                   name="status"
                   render={({ field }) => (
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {ORDER_STATUSES.map((s) => (
-                          <SelectItem key={s} value={s}>
-                            {s}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormItem>
+                      <FormLabel>New Status</FormLabel>
+                      <Select value={field.value} onValueChange={field.onChange}>
+                        <FormControl>
+                          <SelectTrigger className="w-full">
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {ORDER_STATUSES.map((s) => (
+                            <SelectItem key={s} value={s}>
+                              {s}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
                   )}
                 />
-              </div>
-              <DialogFooter>
-                <Button
-                  type="submit"
-                  disabled={statusForm.formState.isSubmitting}
-                >
-                  {statusForm.formState.isSubmitting ? "Saving..." : "Update"}
-                </Button>
-              </DialogFooter>
-            </form>
+                <DialogFooter>
+                  <Button
+                    type="submit"
+                    disabled={statusForm.formState.isSubmitting}
+                  >
+                    {statusForm.formState.isSubmitting ? "Saving..." : "Update"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </Form>
           </DialogContent>
         </Dialog>
 
@@ -442,4 +456,3 @@ export default function OrdersPanel() {
       </div>
     );
   };
-}

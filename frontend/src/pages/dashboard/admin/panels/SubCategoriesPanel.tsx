@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
@@ -16,7 +16,14 @@ import {
 } from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import {
   Table,
   TableBody,
@@ -80,12 +87,7 @@ export default function SubCategoriesPanel() {
     categoryId: "",
   };
 
-  const {
-    register,
-    control,
-    reset,
-    handleSubmit: handleFormSubmit,
-  } = useForm<SubCategoryFormValues>({
+  const form = useForm<SubCategoryFormValues>({
     resolver: zodResolver(subCategoryFormSchema),
     defaultValues,
   });
@@ -102,13 +104,13 @@ export default function SubCategoriesPanel() {
 
   const openCreate = () => {
     setEditItem(null);
-    reset(defaultValues);
+    form.reset(defaultValues);
     setDialogOpen(true);
   };
 
   const openEdit = (item: SubCategorySummary) => {
     setEditItem(item);
-    reset({
+    form.reset({
       name: item.name,
       categoryId: String(item.categoryId),
     });
@@ -131,7 +133,7 @@ export default function SubCategoriesPanel() {
     }
 
     setDialogOpen(false);
-    reset(defaultValues);
+    form.reset(defaultValues);
     invalidate();
   };
 
@@ -167,21 +169,23 @@ export default function SubCategoriesPanel() {
                     : "Select a category and enter a name."}
                 </DialogDescription>
               </DialogHeader>
-              <form onSubmit={handleFormSubmit(submitSubCategory)}>
-                <div className="space-y-3">
-                  <div className="space-y-2">
-                    <Label>Category</Label>
-                    <Controller
-                      control={control}
-                      name="categoryId"
-                      render={({ field }) => (
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(submitSubCategory)} className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="categoryId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Category</FormLabel>
                         <Select
                           value={field.value}
                           onValueChange={field.onChange}
                         >
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select a category" />
-                          </SelectTrigger>
+                          <FormControl>
+                            <SelectTrigger className="w-full">
+                              <SelectValue placeholder="Select a category" />
+                            </SelectTrigger>
+                          </FormControl>
                           <SelectContent>
                             {categories.map((c) => (
                               <SelectItem key={c.id} value={String(c.id)}>
@@ -190,22 +194,28 @@ export default function SubCategoriesPanel() {
                             ))}
                           </SelectContent>
                         </Select>
-                      )}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="sub-name">Name</Label>
-                    <Input
-                      id="sub-name"
-                      {...register("name")}
-                      placeholder="Subcategory name"
-                    />
-                  </div>
-                </div>
-                <DialogFooter className="mt-4">
-                  <Button type="submit">{editItem ? "Save" : "Create"}</Button>
-                </DialogFooter>
-              </form>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Subcategory name" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <DialogFooter>
+                    <Button type="submit">{editItem ? "Save" : "Create"}</Button>
+                  </DialogFooter>
+                </form>
+              </Form>
             </DialogContent>
           </Dialog>
         </div>

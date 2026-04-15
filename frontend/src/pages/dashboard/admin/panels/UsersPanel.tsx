@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
@@ -9,7 +9,14 @@ import type { User, UserRole } from "@/types";
 import { useAdminUsers, adminKeys } from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import {
   Table,
   TableBody,
@@ -85,12 +92,7 @@ export default function UsersPanel() {
     role: "CUSTOMER",
   };
 
-  const {
-    register,
-    control,
-    reset,
-    handleSubmit: handleFormSubmit,
-  } = useForm<UserFormValues>({
+  const form = useForm<UserFormValues>({
     resolver: zodResolver(userFormSchema),
     defaultValues,
   });
@@ -106,14 +108,14 @@ export default function UsersPanel() {
   const openCreate = () => {
     setEditItem(null);
     setAvatarFile(null);
-    reset(defaultValues);
+    form.reset(defaultValues);
     setDialogOpen(true);
   };
 
   const openEdit = (item: UserDisplay) => {
     setEditItem(item);
     setAvatarFile(null);
-    reset({
+    form.reset({
       name: item.name,
       phone: item.phone ?? "",
       role: item.role as (typeof ROLES)[number],
@@ -148,7 +150,7 @@ export default function UsersPanel() {
         setAvatarFile(null);
       }
       setDialogOpen(false);
-      reset(defaultValues);
+      form.reset(defaultValues);
       invalidate();
     } catch (e) {
       console.error("User save failed:", e);
@@ -182,30 +184,66 @@ export default function UsersPanel() {
               Update user profile information.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleFormSubmit(submitUser)}>
-            <div className="space-y-3">
-              <div className="space-y-1">
-                <Label>Name</Label>
-                <Input {...register("name")} />
-              </div>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(submitUser)} className="space-y-3">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               {!editItem && (
                 <>
-                  <div className="space-y-1">
-                    <Label>Email</Label>
-                    <Input type="email" {...register("email")} />
-                  </div>
-                  <div className="space-y-1">
-                    <Label>Password</Label>
-                    <Input type="password" {...register("password")} />
-                  </div>
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email</FormLabel>
+                        <FormControl>
+                          <Input type="email" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Password</FormLabel>
+                        <FormControl>
+                          <Input type="password" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </>
               )}
+              <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Phone</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Optional" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <div className="space-y-1">
-                <Label>Phone</Label>
-                <Input {...register("phone")} placeholder="Optional" />
-              </div>
-              <div className="space-y-1">
-                <Label>Avatar (optional)</Label>
+                <FormLabel>Avatar (optional)</FormLabel>
                 {editItem?.image && !avatarFile && (
                   <img
                     src={editItem.image}
@@ -239,16 +277,18 @@ export default function UsersPanel() {
                   }}
                 />
               </div>
-              <div className="space-y-1">
-                <Label>Role</Label>
-                <Controller
-                  control={control}
-                  name="role"
-                  render={({ field }) => (
+              <FormField
+                control={form.control}
+                name="role"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Role</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
                       <SelectContent>
                         {ROLES.map((r) => (
                           <SelectItem key={r} value={r}>
@@ -257,14 +297,15 @@ export default function UsersPanel() {
                         ))}
                       </SelectContent>
                     </Select>
-                  )}
-                />
-              </div>
-            </div>
-            <DialogFooter className="mt-4">
-              <Button type="submit">{editItem ? "Save" : "Create"}</Button>
-            </DialogFooter>
-          </form>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <DialogFooter>
+                <Button type="submit">{editItem ? "Save" : "Create"}</Button>
+              </DialogFooter>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
 
