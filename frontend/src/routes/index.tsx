@@ -28,9 +28,7 @@ function App() {
       <Route path="/register" element={<Register />} />
       <Route path="/email-verified" element={<EmailVerified />} />
       <Route
-        element={
-          <RoleRoute allowedRoles={ADMIN_AND_SELLER} redirectTo="/" />
-        }
+        element={<RoleRoute allowedRoles={ADMIN_AND_SELLER} redirectTo="/" />}
       >
         <Route path="/admin" element={<AdminDashboard />} />
       </Route>

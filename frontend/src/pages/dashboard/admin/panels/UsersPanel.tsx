@@ -5,7 +5,7 @@ import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
 import { useQueryClient } from "@tanstack/react-query";
 import { userApi, type UserDisplay } from "@/api/user.api";
-import type { User, UserRole } from "@/types";
+import type { UserRole } from "@/types";
 import { USER_ROLES } from "@/constants/enums";
 import { useAdminUsers, adminKeys } from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
@@ -292,7 +292,7 @@ export default function UsersPanel() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                          {USER_ROLES.map((r) => (
+                        {USER_ROLES.map((r) => (
                           <SelectItem key={r} value={r}>
                             {r}
                           </SelectItem>

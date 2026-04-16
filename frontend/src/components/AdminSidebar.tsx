@@ -28,6 +28,7 @@ import {
 import { useAdminStore, type AdminTab } from "@/stores/admin.store";
 import { useAuthStore } from "@/stores/auth.store";
 import type { UserRole } from "@/types";
+import { ADMIN_ONLY } from "@/constants/enums";
 import { signOut } from "@/lib/auth-client";
 import { useNavigate } from "react-router-dom";
 
