@@ -15,20 +15,6 @@ import {
 import { productApi } from "@/api/product.api";
 import { storeApi } from "@/api/store.api";
 
-type ProductHit = {
-  id: number;
-  name: string;
-  displayPrice: number;
-  thumbnail: { url: string } | null;
-  store: { id: number; name: string } | null;
-};
-
-type StoreHit = {
-  id: number;
-  name: string;
-  logoUrl?: string | null;
-};
-
 export default function SearchBar() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");

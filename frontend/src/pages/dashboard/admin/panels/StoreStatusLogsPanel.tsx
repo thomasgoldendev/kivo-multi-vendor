@@ -4,10 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
 import { useQueryClient } from "@tanstack/react-query";
-import { storeStatusLogApi, storeApi } from "@/api";
+import { storeStatusLogApi } from "@/api";
 import { useAuthStore } from "@/stores/auth.store";
 import type { StoreStatusLog } from "@/types";
-import type { StoreName } from "@/api/store.api";
 import {
   useAdminStoreStatusLogs,
   useAdminStoreNames,
@@ -59,7 +58,7 @@ import { TablePagination } from "@/components/ui/table-pagination";
 // ─────────────────────────────────────────────────────────────
 const treatLogSchema = z.object({
   description: z.string().optional(),
-  isResolved: z.boolean().default(false),
+  isResolved: z.boolean(),
 });
 
 type TreatLogFormValues = z.infer<typeof treatLogSchema>;

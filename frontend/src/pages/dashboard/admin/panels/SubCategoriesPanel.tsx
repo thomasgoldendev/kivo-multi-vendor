@@ -8,7 +8,6 @@ import {
   subCategoryApi,
   type SubCategorySummary,
 } from "@/api/sub-category.api";
-import { categoryApi } from "@/api/category.api";
 import {
   useAdminSubCategories,
   useAdminCategoryNames,
