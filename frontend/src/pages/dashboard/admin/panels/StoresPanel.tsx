@@ -326,100 +326,190 @@ export default function StoresPanel() {
                           <p className="text-xs font-semibold mb-3">Preview:</p>
                           {field.value === "DEFAULT" && (
                             <div className="space-y-2 text-xs text-muted-foreground">
-                              <div className="h-16 w-full bg-primary/20 rounded border border-primary/40 relative">
-                                <span className="absolute inset-0 flex items-center justify-center text-[10px] font-medium">
+                              {/* Banner */}
+                              <div className="h-14 w-full bg-primary/20 rounded border border-primary/40 relative">
+                                <span className="absolute inset-0 flex items-center justify-center text-[9px] font-semibold tracking-wide uppercase">
                                   Banner
                                 </span>
                               </div>
-                              <div className="flex items-start gap-2 -mt-3 relative z-10">
-                                <div className="h-10 w-10 bg-background rounded-full border-2 border-primary/50 flex items-center justify-center text-[8px]">
+                              {/* Offset logo + title + description */}
+                              <div className="flex items-start gap-2 -mt-4 relative z-10 px-1">
+                                <div className="h-10 w-10 bg-background rounded-full border-2 border-primary/50 flex items-center justify-center text-[8px] font-semibold shrink-0">
                                   Logo
                                 </div>
-                                <div className="pt-3 flex-1 space-y-1">
-                                  <div className="h-3 bg-foreground/80 rounded w-1/3"></div>
-                                  <div className="h-2 bg-foreground/40 rounded w-2/3"></div>
+                                <div className="pt-4 flex-1 space-y-1">
+                                  <div className="h-2.5 bg-foreground/80 rounded w-1/3 relative">
+                                    <span className="absolute -top-3 left-0 text-[8px] text-muted-foreground">
+                                      Title
+                                    </span>
+                                  </div>
+                                  <div className="h-1.5 bg-foreground/40 rounded w-2/3 relative">
+                                    <span className="absolute -bottom-3 left-0 text-[8px] text-muted-foreground">
+                                      Description
+                                    </span>
+                                  </div>
                                 </div>
                               </div>
-                              <div className="flex gap-2 pt-1">
-                                <div className="w-1/5 h-14 bg-secondary rounded border text-[9px] p-1 font-medium">
+                              {/* Sidebar + product grid */}
+                              <div className="flex gap-2 pt-3">
+                                <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1 font-semibold flex items-center justify-center">
                                   Sidebar
                                 </div>
                                 <div className="flex-1 grid grid-cols-3 gap-1">
-                                  <div className="h-14 bg-primary/30 rounded border"></div>
-                                  <div className="h-14 bg-primary/30 rounded border"></div>
-                                  <div className="h-14 bg-primary/30 rounded border"></div>
+                                  {["Product", "Product", "Product"].map(
+                                    (label, i) => (
+                                      <div
+                                        key={i}
+                                        className="h-16 bg-primary/30 rounded border flex items-center justify-center text-[8px] font-medium"
+                                      >
+                                        {label}
+                                      </div>
+                                    ),
+                                  )}
                                 </div>
                               </div>
-                              <p className="text-[10px] mt-2 font-medium">
-                                Full-width Banner + Offset Logo + Sidebar +
-                                Product Grid
+                              <p className="text-[10px] mt-1 font-medium text-foreground/70">
+                                Full-width Banner · Offset Logo · Title ·
+                                Description · Sidebar · Product Grid
                               </p>
                             </div>
                           )}
                           {field.value === "MINIMAL" && (
                             <div className="space-y-2 text-xs text-muted-foreground">
-                              <div className="text-center space-y-1.5">
-                                <div className="h-8 w-8 mx-auto bg-primary/40 rounded-full border border-primary"></div>
-                                <div className="h-2.5 w-24 mx-auto bg-foreground/80 rounded"></div>
-                                <div className="h-2 w-32 mx-auto bg-foreground/40 rounded"></div>
+                              {/* Centered logo + title + description */}
+                              <div className="text-center space-y-1">
+                                <div className="h-8 w-8 mx-auto bg-primary/40 rounded-full border border-primary flex items-center justify-center text-[8px] font-semibold">
+                                  Logo
+                                </div>
+                                <div className="h-2.5 w-24 mx-auto bg-foreground/80 rounded relative">
+                                  <span className="absolute -right-8 top-0 text-[8px] text-muted-foreground">
+                                    Title
+                                  </span>
+                                </div>
+                                <div className="h-1.5 w-36 mx-auto bg-foreground/40 rounded relative">
+                                  <span className="absolute -right-14 top-0 text-[8px] text-muted-foreground">
+                                    Description
+                                  </span>
+                                </div>
                               </div>
-                              <div className="flex gap-2">
-                                <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1.5 font-medium">
+                              {/* Sidebar + product grid */}
+                              <div className="flex gap-2 mt-1">
+                                <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1.5 font-semibold flex items-center justify-center">
                                   Sidebar
                                 </div>
                                 <div className="flex-1 grid grid-cols-3 gap-1.5">
-                                  <div className="h-16 bg-primary/30 rounded border"></div>
-                                  <div className="h-16 bg-primary/30 rounded border"></div>
-                                  <div className="h-16 bg-primary/30 rounded border"></div>
+                                  {["Product", "Product", "Product"].map(
+                                    (label, i) => (
+                                      <div
+                                        key={i}
+                                        className="h-16 bg-primary/30 rounded border flex items-center justify-center text-[8px] font-medium"
+                                      >
+                                        {label}
+                                      </div>
+                                    ),
+                                  )}
                                 </div>
                               </div>
-                              <p className="text-[10px] mt-2 font-medium">
-                                Clean Header + Sidebar + Simple Grid
+                              <p className="text-[10px] mt-1 font-medium text-foreground/70">
+                                Centered Logo · Title · Description · Sidebar ·
+                                Clean Grid
                               </p>
                             </div>
                           )}
                           {field.value === "MODERN" && (
                             <div className="space-y-2 text-xs text-muted-foreground">
-                              <div className="h-24 bg-linear-to-br from-primary/40 to-primary/20 rounded border border-primary/30 flex items-end p-2 gap-2">
-                                <div className="h-7 w-7 bg-background rounded border-2 border-background"></div>
-                                <div className="flex-1 h-3 bg-background/90 rounded"></div>
+                              {/* Hero banner with floating logo + title */}
+                              <div className="h-20 bg-linear-to-br from-primary/40 to-primary/20 rounded border border-primary/30 relative p-2 flex items-end gap-2">
+                                <span className="absolute top-2 left-0 right-0 text-center text-[8px] font-semibold uppercase tracking-wide">
+                                  Hero Banner
+                                </span>
+                                <div className="h-7 w-7 bg-background rounded border-2 border-background flex items-center justify-center text-[7px] font-semibold shrink-0">
+                                  Logo
+                                </div>
+                                <div className="flex-1 space-y-1">
+                                  <div className="h-2 bg-background/90 rounded relative">
+                                    <span className="absolute -top-3 left-0 text-[8px] text-muted-foreground">
+                                      Title
+                                    </span>
+                                  </div>
+                                  <div className="h-1.5 bg-background/60 rounded relative">
+                                    <span className="absolute -bottom-3 left-0 text-[8px] text-muted-foreground">
+                                      Description
+                                    </span>
+                                  </div>
+                                </div>
                               </div>
-                              <div className="flex gap-2">
-                                <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1.5 font-medium">
+                              {/* Sidebar + dense product grid */}
+                              <div className="flex gap-2 pt-2">
+                                <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1.5 font-semibold flex items-center justify-center">
                                   Sidebar
                                 </div>
                                 <div className="flex-1 grid grid-cols-4 gap-1">
-                                  <div className="h-16 bg-primary/30 rounded border"></div>
-                                  <div className="h-16 bg-primary/30 rounded border"></div>
-                                  <div className="h-16 bg-primary/30 rounded border"></div>
-                                  <div className="h-16 bg-primary/30 rounded border"></div>
+                                  {["Prod.", "Prod.", "Prod.", "Prod."].map(
+                                    (label, i) => (
+                                      <div
+                                        key={i}
+                                        className="h-16 bg-primary/30 rounded border flex items-center justify-center text-[8px] font-medium"
+                                      >
+                                        {label}
+                                      </div>
+                                    ),
+                                  )}
                                 </div>
                               </div>
-                              <p className="text-[10px] mt-2 font-medium">
-                                Large Hero Banner + Sidebar + Dense Grid
+                              <p className="text-[10px] mt-1 font-medium text-foreground/70">
+                                Hero Banner · Floating Logo · Title ·
+                                Description · Sidebar · Dense Grid
                               </p>
                             </div>
                           )}
                           {field.value === "CLASSIC" && (
                             <div className="space-y-2 text-xs text-muted-foreground">
+                              {/* Traditional header */}
                               <div className="flex items-center gap-2 p-2 bg-secondary/80 rounded border">
-                                <div className="h-8 w-8 bg-primary/40 rounded border border-primary"></div>
-                                <div className="h-3 flex-1 bg-foreground/70 rounded"></div>
+                                <div className="h-8 w-8 bg-primary/40 rounded border border-primary flex items-center justify-center text-[8px] font-semibold shrink-0">
+                                  Logo
+                                </div>
+                                <div className="flex-1 space-y-1">
+                                  <div className="h-2.5 bg-foreground/70 rounded relative">
+                                    <span className="absolute -top-3 left-0 text-[8px] text-muted-foreground">
+                                      Title
+                                    </span>
+                                  </div>
+                                  <div className="h-1.5 bg-foreground/40 rounded relative">
+                                    <span className="absolute -bottom-3 left-0 text-[8px] text-muted-foreground">
+                                      Description
+                                    </span>
+                                  </div>
+                                </div>
                               </div>
-                              <div className="h-2 bg-foreground/30 rounded w-1/2"></div>
-                              <div className="flex gap-2">
-                                <div className="w-1/4 h-20 bg-secondary rounded border-2 p-1.5 text-[9px] font-medium">
+                              {/* Breadcrumb */}
+                              <div className="h-2 bg-foreground/30 rounded w-1/2 relative mt-2">
+                                <span className="absolute -top-3 left-0 text-[8px] text-muted-foreground">
+                                  Breadcrumb
+                                </span>
+                              </div>
+                              {/* Sidebar + bordered product grid */}
+                              <div className="flex gap-2 pt-2">
+                                <div className="w-1/4 h-20 bg-secondary rounded border-2 p-1.5 text-[9px] font-semibold flex items-center justify-center">
                                   Sidebar
                                 </div>
                                 <div className="flex-1 grid grid-cols-3 gap-1.5">
-                                  <div className="h-20 bg-primary/30 rounded border-2 border-primary/50"></div>
-                                  <div className="h-20 bg-primary/30 rounded border-2 border-primary/50"></div>
-                                  <div className="h-20 bg-primary/30 rounded border-2 border-primary/50"></div>
+                                  {["Product", "Product", "Product"].map(
+                                    (label, i) => (
+                                      <div
+                                        key={i}
+                                        className="h-20 bg-primary/30 rounded border-2 border-primary/50 flex items-center justify-center text-[8px] font-medium"
+                                      >
+                                        {label}
+                                      </div>
+                                    ),
+                                  )}
                                 </div>
                               </div>
-                              <p className="text-[10px] mt-2 font-medium">
-                                Traditional Header + Breadcrumb + Sidebar +
-                                Bordered Grid
+                              <p className="text-[10px] mt-1 font-medium text-foreground/70">
+                                Logo · Title · Description · Breadcrumb ·
+                                Sidebar · Bordered Grid
                               </p>
                             </div>
                           )}
