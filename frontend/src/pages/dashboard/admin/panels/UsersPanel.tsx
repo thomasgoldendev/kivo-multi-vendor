@@ -6,6 +6,7 @@ import { useDebouncedCallback } from "use-debounce";
 import { useQueryClient } from "@tanstack/react-query";
 import { userApi, type UserDisplay } from "@/api/user.api";
 import type { User, UserRole } from "@/types";
+import { USER_ROLES } from "@/constants/enums";
 import { useAdminUsers, adminKeys } from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,14 +55,12 @@ import {
 } from "@/components/ui/select";
 import { TablePagination } from "@/components/ui/table-pagination";
 
-const ROLES = ["CUSTOMER", "SELLER", "ADMIN"] as const;
-
 const userFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().optional(),
   password: z.string().optional(),
   phone: z.string().optional(),
-  role: z.enum(ROLES),
+  role: z.enum(USER_ROLES),
 });
 
 type UserFormValues = z.infer<typeof userFormSchema>;
@@ -118,7 +117,7 @@ export default function UsersPanel() {
     form.reset({
       name: item.name,
       phone: item.phone ?? "",
-      role: item.role as (typeof ROLES)[number],
+      role: item.role as (typeof USER_ROLES)[number],
     });
     setDialogOpen(true);
   };
@@ -293,7 +292,7 @@ export default function UsersPanel() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {ROLES.map((r) => (
+                          {USER_ROLES.map((r) => (
                           <SelectItem key={r} value={r}>
                             {r}
                           </SelectItem>

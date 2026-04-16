@@ -4,7 +4,7 @@ import type { UserRole } from "@/types";
 import { Navigate, Outlet } from "react-router-dom";
 
 interface RoleRouteProps {
-  allowedRoles: UserRole[];
+  allowedRoles: readonly UserRole[];
   redirectTo?: string;
 }
 

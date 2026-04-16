@@ -10,6 +10,7 @@ import ProductPage from "../pages/ProductPage";
 import AdminDashboard from "../pages/dashboard/admin/Dashboard";
 import CartPage from "../pages/CartPage";
 import RoleRoute from "./RoleRoute";
+import { ADMIN_AND_SELLER } from "@/constants/enums";
 import { useAuthStoreSync } from "@/hooks/useAuthStoreSync";
 
 function App() {
@@ -28,7 +29,7 @@ function App() {
       <Route path="/email-verified" element={<EmailVerified />} />
       <Route
         element={
-          <RoleRoute allowedRoles={["ADMIN", "SELLER"]} redirectTo="/" />
+          <RoleRoute allowedRoles={ADMIN_AND_SELLER} redirectTo="/" />
         }
       >
         <Route path="/admin" element={<AdminDashboard />} />

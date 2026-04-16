@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { productApi, type ProductSummary } from "@/api/product.api";
 import { useCategoryStore } from "@/stores/category.store";
 import { productImageApi } from "@/api/product-image.api";
+import { PRODUCT_STATUSES } from "@/constants/enums";
 import {
   useAdminProducts,
   useAdminStoreNames,
@@ -68,7 +69,7 @@ const productFormSchema = z.object({
   price: z.string().min(1, "Price is required"),
   displayPrice: z.string(),
   stock: z.string(),
-  status: z.enum(["AVAILABLE", "UNAVAILABLE"]),
+  status: z.enum(PRODUCT_STATUSES),
   subcategoryId: z.string(),
   storeId: z.string(),
   tagIds: z.array(z.number()),

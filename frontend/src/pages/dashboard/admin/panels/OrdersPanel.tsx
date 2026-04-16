@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { orderApi } from "@/api/order.api";
 import { useAuthStore } from "@/stores/auth.store";
 import type { Order, OrderStatus } from "@/types";
+import { ORDER_STATUSES } from "@/constants/enums";
 import { useAdminOrders, adminKeys } from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,16 +60,6 @@ import { TablePagination } from "@/components/ui/table-pagination";
 // CONSTANTS
 // ─────────────────────────────────────────────────────────────
 
-const ORDER_STATUSES: OrderStatus[] = [
-  "PENDING",
-  "CONFIRMED",
-  "PROCESSING",
-  "SHIPPED",
-  "DELIVERED",
-  "CANCELLED",
-  "REFUNDED",
-];
-
 const statusVariant: Record<
   OrderStatus,
   "default" | "secondary" | "destructive" | "outline"
@@ -87,15 +78,7 @@ const statusVariant: Record<
 // ─────────────────────────────────────────────────────────────
 
 const updateStatusSchema = z.object({
-  status: z.enum([
-    "PENDING",
-    "CONFIRMED",
-    "PROCESSING",
-    "SHIPPED",
-    "DELIVERED",
-    "CANCELLED",
-    "REFUNDED",
-  ]),
+  status: z.enum(ORDER_STATUSES),
 });
 
 type UpdateStatusValues = z.infer<typeof updateStatusSchema>;

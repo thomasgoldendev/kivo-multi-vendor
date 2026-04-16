@@ -8,6 +8,11 @@ import { storeApi, type StoreSummary } from "@/api/store.api";
 import { useAuthStore } from "@/stores/auth.store";
 import type { StoreStatus, StoreStatusReason, StoreTemplate } from "@/types";
 import {
+  STORE_STATUSES,
+  STORE_STATUS_REASONS,
+  STORE_TEMPLATES,
+} from "@/constants/enums";
+import {
   useAdminStores,
   useAdminUserEmails,
   adminKeys,
@@ -59,19 +64,6 @@ import {
 } from "@/components/ui/select";
 import { TablePagination } from "@/components/ui/table-pagination";
 
-const STATUSES = ["PENDING", "ACTIVE", "SUSPENDED", "REJECTED"] as const;
-const REASONS = [
-  "VIOLATION_OF_TERMS",
-  "EMAIL_VERIFICATION",
-  "LEGAL_DOCUMENTS",
-  "PAYMENT_ISSUES",
-  "SCAM_SUSPICION",
-  "STORE_ACTIVATION",
-  "OTHER",
-] as const;
-
-const TEMPLATES: StoreTemplate[] = ["DEFAULT", "MINIMAL", "MODERN", "CLASSIC"];
-
 const TEMPLATE_LABELS: Record<StoreTemplate, string> = {
   DEFAULT: "Default (Banner + Sidebar)",
   MINIMAL: "Minimal (Clean & Simple)",
@@ -93,13 +85,13 @@ const storeFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
   description: z.string().min(1, "Description is required"),
   userId: z.string(),
-  template: z.enum(["DEFAULT", "MINIMAL", "MODERN", "CLASSIC"]).optional(),
+  template: z.enum(STORE_TEMPLATES).optional(),
 });
 
 type StoreFormValues = z.infer<typeof storeFormSchema>;
 
 const changeStatusSchema = z.object({
-  status: z.enum(STATUSES),
+  status: z.enum(STORE_STATUSES),
   reason: z.string().optional(),
   title: z.string().min(1, "Title is required"),
   description: z.string().optional(),
@@ -318,7 +310,7 @@ export default function StoresPanel() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {TEMPLATES.map((template) => (
+                            {STORE_TEMPLATES.map((template) => (
                               <SelectItem key={template} value={template}>
                                 <div className="flex items-center gap-2">
                                   <div className="text-sm">
@@ -648,7 +640,7 @@ export default function StoresPanel() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {STATUSES.map((s) => (
+                        {STORE_STATUSES.map((s) => (
                           <SelectItem key={s} value={s}>
                             {s}
                           </SelectItem>
@@ -672,7 +664,7 @@ export default function StoresPanel() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {REASONS.map((r) => (
+                        {STORE_STATUS_REASONS.map((r) => (
                           <SelectItem key={r} value={r}>
                             {r.replace(/_/g, " ")}
                           </SelectItem>

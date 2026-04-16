@@ -38,7 +38,7 @@ const NAV_GROUPS: {
     tab: AdminTab;
     label: string;
     icon: React.ElementType;
-    roles?: UserRole[];
+    roles?: readonly UserRole[];
   }[];
 }[] = [
   {
@@ -49,20 +49,20 @@ const NAV_GROUPS: {
         tab: "categories",
         label: "Categories",
         icon: LayoutDashboardIcon,
-        roles: ["ADMIN"],
+        roles: ADMIN_ONLY,
       },
       {
         tab: "subcategories",
         label: "Subcategories",
         icon: TagIcon,
-        roles: ["ADMIN"],
+        roles: ADMIN_ONLY,
       },
       { tab: "products", label: "Products", icon: ShoppingBagIcon },
       {
         tab: "product-tags",
         label: "Product Tags",
         icon: TagsIcon,
-        roles: ["ADMIN"],
+        roles: ADMIN_ONLY,
       },
     ],
   },
@@ -82,7 +82,7 @@ const NAV_GROUPS: {
     label: "People",
     icon: Users2Icon,
     items: [
-      { tab: "users", label: "Users", icon: UsersIcon, roles: ["ADMIN"] },
+      { tab: "users", label: "Users", icon: UsersIcon, roles: ADMIN_ONLY },
     ],
   },
   {
@@ -98,7 +98,7 @@ const NAV_GROUPS: {
         tab: "home-page",
         label: "Home Page",
         icon: LayoutIcon,
-        roles: ["ADMIN"],
+        roles: ADMIN_ONLY,
       },
     ],
   },
