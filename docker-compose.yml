@@ -14,7 +14,7 @@ services:
       retries: 5
 
   backend:
-    build: ./backend
+    image: sirvinny/cheebo-backend:latest
     restart: always
     depends_on:
       db:
@@ -29,8 +29,8 @@ services:
       # App
       PORT: 3000
       BETTER_AUTH_SECRET: test-secret-for-docker-local-testing-only
-      BETTER_AUTH_URL: http://localhost
-      FRONTEND_URL: http://localhost
+      BETTER_AUTH_URL: http://165.22.80.11
+      FRONTEND_URL: http://165.22.80.11
       # Admin (auto-created on first startup)
       ADMIN_NAME: Admin
       ADMIN_EMAIL: admin@cheebo.app
@@ -57,12 +57,12 @@ services:
       - uploads:/app/uploads
 
   frontend:
-    build: ./frontend
+    image: sirvinny/cheebo-frontend:latest
     restart: always
     depends_on:
       - backend
     environment:
-      VITE_API_URL: http://localhost
+      VITE_API_URL: http://165.22.80.11
     ports:
       - "80:80"
 
