@@ -3,42 +3,70 @@ services:
     image: mariadb:11
     restart: always
     environment:
-      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD}
-      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: cheebo
     volumes:
       - db_data:/var/lib/mysql
     ports:
       - "3306:3306"
     healthcheck:
-      test:
-        ["CMD", "mariadb-admin", "ping", "-h", "localhost", "-p${DB_PASSWORD}"]
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost", "-proot"]
       interval: 10s
       timeout: 5s
       retries: 5
 
   backend:
-    build: ./backend
+    image: sirvinny/cheebo-backend:latest
     restart: always
     depends_on:
       db:
         condition: service_healthy
-    env_file: .env.production
     environment:
+      # Database
       DB_HOST: db
       DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: cheebo
+      # App
+      PORT: 3000
+      BETTER_AUTH_SECRET: test-secret-for-docker-local-testing-only
+      BETTER_AUTH_URL: http://localhost:3000
+      FRONTEND_URL: http://localhost
+      # Admin (auto-created on first startup)
+      ADMIN_NAME: Admin
+      ADMIN_EMAIL: admin@cheebo.app
+      ADMIN_PASSWORD: Admin123!
+      # Upload
+      UPLOAD_DIR: ./uploads
+      MAX_UPLOAD_FILE_SIZE_MB: 5
+      ALLOWED_UPLOAD_MIME_TYPES: image/jpeg,image/png,image/webp,image/gif
+      # Auth / Session
+      SESSION_EXPIRES_IN: 3600
+      SESSION_UPDATE_AGE: 1800
+      MIN_PASSWORD_LENGTH: 8
+      EMAIL_VERIFICATION_EXPIRES_IN: 900
+      # Swagger (set to empty to disable in prod)
+      SWAGGER_PATH: swagger
+      # SMTP
+      SMTP_HOST: smtp.gmail.com
+      SMTP_USER: vinayter853@gmail.com
+      SMTP_PORT: 587
+      SMTP_SECURE: "false"
+      SMTP_PASS: your-app-password
+      SMTP_FROM: "Cheebo <no-reply@cheebo.app>"
     volumes:
       - uploads:/app/uploads
     ports:
       - "3000:3000"
 
   frontend:
-    build:
-      context: ./frontend
-      args:
-        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+    image: sirvinny/cheebo-frontend:latest
     restart: always
     depends_on:
       - backend
+    environment:
+      VITE_API_URL: http://localhost:3000
     ports:
       - "80:80"
 
