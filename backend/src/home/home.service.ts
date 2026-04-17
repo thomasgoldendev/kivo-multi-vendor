@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 
-const MAX_PRODUCTS = 10;
-const MAX_STORES = 4;
+const MAX_PRODUCTS = Number(process.env.MAX_FEATURED_PRODUCTS) || 10;
+const MAX_STORES = Number(process.env.MAX_FEATURED_STORES) || 4;
 
 const productSelect = {
   id: true,

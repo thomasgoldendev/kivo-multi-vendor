@@ -9,7 +9,8 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  app.useStaticAssets(join(process.cwd(), 'uploads'), {
+  const uploadDir = process.env.UPLOAD_DIR ?? './uploads';
+  app.useStaticAssets(join(process.cwd(), uploadDir), {
     prefix: '/uploads',
   });
 
@@ -33,7 +34,7 @@ async function bootstrap() {
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('swagger', app, document);
+  SwaggerModule.setup(process.env.SWAGGER_PATH ?? 'swagger', app, document);
 
   await app.listen(process.env.PORT ?? 3000);
 }

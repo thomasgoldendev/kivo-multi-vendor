@@ -4,8 +4,9 @@ import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { PrismaClient } from '../generated/prisma/client';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import { sendEmail } from './mailer';
+import { buildDatabaseUrl } from '../common/database-url';
 
-const adapter = new PrismaMariaDb(process.env.DATABASE_URL!);
+const adapter = new PrismaMariaDb(buildDatabaseUrl());
 const prisma = new PrismaClient({ adapter } as any);
 
 const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:5173';
@@ -15,8 +16,8 @@ export const auth = betterAuth({
     provider: 'mysql',
   }),
   session: {
-    expiresIn: 60 * 60, // 1 hour in seconds
-    updateAge: 60 * 30, // refresh session if less than 30 min remaining
+    expiresIn: Number(process.env.SESSION_EXPIRES_IN) || 60 * 60,
+    updateAge: Number(process.env.SESSION_UPDATE_AGE) || 60 * 30,
   },
   user: {
     additionalFields: {
@@ -33,11 +34,11 @@ export const auth = betterAuth({
   trustedOrigins: [frontendUrl],
   emailAndPassword: {
     enabled: true,
-    minPasswordLength: 8,
+    minPasswordLength: Number(process.env.MIN_PASSWORD_LENGTH) || 8,
     requireEmailVerification: true,
   },
   emailVerification: {
-    expiresIn: 60 * 15, // 15 minutes
+    expiresIn: Number(process.env.EMAIL_VERIFICATION_EXPIRES_IN) || 60 * 15,
     sendVerificationEmail: async ({ user, url }) => {
       console.log(`[auth] Sending verification email to ${user.email}`);
       await sendEmail({

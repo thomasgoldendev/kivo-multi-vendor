@@ -3,8 +3,12 @@ import { diskStorage } from 'multer';
 import { extname } from 'path';
 import { Request } from 'express';
 
-const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+const ALLOWED_MIME = (
+  process.env.ALLOWED_UPLOAD_MIME_TYPES ??
+  'image/jpeg,image/png,image/webp,image/gif'
+).split(',');
+const MAX_FILE_SIZE =
+  (Number(process.env.MAX_UPLOAD_FILE_SIZE_MB) || 5) * 1024 * 1024;
 
 function imageFilter(
   _req: Request,

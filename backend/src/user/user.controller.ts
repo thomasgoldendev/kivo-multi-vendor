@@ -75,7 +75,12 @@ export class UserController {
   @Post(':id/avatar')
   @ApiOperation({ summary: 'Upload user avatar' })
   @ApiParam({ name: 'id', type: String })
-  @UseInterceptors(FileInterceptor('file', multerStorage('./uploads/users')))
+  @UseInterceptors(
+    FileInterceptor(
+      'file',
+      multerStorage(`${process.env.UPLOAD_DIR ?? './uploads'}/users`),
+    ),
+  )
   uploadAvatar(
     @Param('id') id: string,
     @UploadedFile() file: Express.Multer.File,

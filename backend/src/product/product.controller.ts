@@ -208,7 +208,12 @@ export class ProductController {
       properties: { file: { type: 'string', format: 'binary' } },
     },
   })
-  @UseInterceptors(FileInterceptor('file', multerStorage('./uploads/products')))
+  @UseInterceptors(
+    FileInterceptor(
+      'file',
+      multerStorage(`${process.env.UPLOAD_DIR ?? './uploads'}/products`),
+    ),
+  )
   uploadImage(
     @Param('id') id: string,
     @UploadedFile() file: Express.Multer.File,

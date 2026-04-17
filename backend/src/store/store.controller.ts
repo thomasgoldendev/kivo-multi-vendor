@@ -121,7 +121,12 @@ export class StoreController {
       properties: { file: { type: 'string', format: 'binary' } },
     },
   })
-  @UseInterceptors(FileInterceptor('file', multerStorage('./uploads/stores')))
+  @UseInterceptors(
+    FileInterceptor(
+      'file',
+      multerStorage(`${process.env.UPLOAD_DIR ?? './uploads'}/stores`),
+    ),
+  )
   uploadLogo(
     @Param('id') id: string,
     @UploadedFile() file: Express.Multer.File,
@@ -139,7 +144,12 @@ export class StoreController {
       properties: { file: { type: 'string', format: 'binary' } },
     },
   })
-  @UseInterceptors(FileInterceptor('file', multerStorage('./uploads/stores')))
+  @UseInterceptors(
+    FileInterceptor(
+      'file',
+      multerStorage(`${process.env.UPLOAD_DIR ?? './uploads'}/stores`),
+    ),
+  )
   uploadThumbnail(
     @Param('id') id: string,
     @UploadedFile() file: Express.Multer.File,
