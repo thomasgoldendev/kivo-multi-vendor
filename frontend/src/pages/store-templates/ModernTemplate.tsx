@@ -1,6 +1,7 @@
 import { type SortOption } from "@/api/product.api";
 import type { StorePageData } from "@/api/store.api";
 import ProductCard from "@/components/ProductCard";
+import { placeholderStore } from "@/constants/placeholders";
 import { Button } from "@/components/ui/button";
 import StoreFilterSidebar from "@/components/StoreFilterSidebar";
 import {
@@ -46,9 +47,8 @@ export default function ModernTemplate({
   onSubcategoryChange,
   onClearFilters,
 }: TemplateProps) {
-  const bannerUrl =
-    store?.thumbnailUrl ?? store?.logoUrl ?? "/uploads/stores/no_img.jpg";
-  const logoUrl = store?.logoUrl ?? "/uploads/stores/no_img.jpg";
+  const bannerUrl = store?.thumbnailUrl ?? store?.logoUrl ?? placeholderStore;
+  const logoUrl = store?.logoUrl ?? placeholderStore;
 
   return (
     <>
@@ -59,7 +59,7 @@ export default function ModernTemplate({
           alt={store?.name ?? "Store banner"}
           className="h-full w-full object-cover"
           onError={(e) => {
-            (e.target as HTMLImageElement).src = "/uploads/stores/no_img.jpg";
+            (e.target as HTMLImageElement).src = placeholderStore;
           }}
         />
         <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/30 to-transparent" />
@@ -73,8 +73,7 @@ export default function ModernTemplate({
                 alt={store?.name ?? "Store logo"}
                 className="h-full w-full object-cover"
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src =
-                    "/uploads/stores/no_img.jpg";
+                  (e.target as HTMLImageElement).src = placeholderStore;
                 }}
               />
             </div>

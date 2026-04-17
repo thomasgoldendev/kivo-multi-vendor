@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
+import { placeholderProduct } from "@/constants/placeholders";
 import { useProduct } from "@/hooks/useProduct";
 import { useCartStore } from "@/stores/cart.store";
 import { Badge } from "@/components/ui/badge";
@@ -34,7 +35,7 @@ export default function ProductPage() {
   product.images?.forEach((img) => {
     if (img.url !== thumb) allImages.push(img.url);
   });
-  if (allImages.length === 0) allImages.push("/uploads/products/no_img.jpg");
+  if (allImages.length === 0) allImages.push(placeholderProduct);
 
   const mainImg = selectedImg ?? allImages[0];
 
@@ -96,8 +97,7 @@ export default function ProductPage() {
                       alt={`${product.name} ${i + 1}`}
                       className="h-full w-full object-cover"
                       onError={(e) => {
-                        (e.target as HTMLImageElement).src =
-                          "/uploads/products/no_img.jpg";
+                        (e.target as HTMLImageElement).src = placeholderProduct;
                       }}
                     />
                   </button>
@@ -112,8 +112,7 @@ export default function ProductPage() {
                 alt={product.name}
                 className="h-full w-full object-cover"
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src =
-                    "/uploads/products/no_img.jpg";
+                  (e.target as HTMLImageElement).src = placeholderProduct;
                 }}
               />
               {product.stock === 0 && (

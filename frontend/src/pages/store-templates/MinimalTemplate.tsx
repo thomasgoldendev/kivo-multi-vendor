@@ -1,6 +1,7 @@
 import { type SortOption } from "@/api/product.api";
 import type { StorePageData } from "@/api/store.api";
 import ProductCard from "@/components/ProductCard";
+import { placeholderStore } from "@/constants/placeholders";
 import { Button } from "@/components/ui/button";
 import StoreFilterSidebar from "@/components/StoreFilterSidebar";
 import {
@@ -46,7 +47,7 @@ export default function MinimalTemplate({
   onSubcategoryChange,
   onClearFilters,
 }: TemplateProps) {
-  const logoUrl = store?.logoUrl ?? "/uploads/stores/no_img.jpg";
+  const logoUrl = store?.logoUrl ?? placeholderStore;
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-12">
@@ -59,8 +60,7 @@ export default function MinimalTemplate({
               alt={store?.name ?? "Store logo"}
               className="h-full w-full object-cover"
               onError={(e) => {
-                (e.target as HTMLImageElement).src =
-                  "/uploads/stores/no_img.jpg";
+                (e.target as HTMLImageElement).src = placeholderStore;
               }}
             />
           </div>

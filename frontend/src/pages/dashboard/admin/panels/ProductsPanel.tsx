@@ -8,6 +8,7 @@ import { productApi, type ProductSummary } from "@/api/product.api";
 import { useCategoryStore } from "@/stores/category.store";
 import { productImageApi } from "@/api/product-image.api";
 import { PRODUCT_STATUSES } from "@/constants/enums";
+import { placeholderProduct } from "@/constants/placeholders";
 import {
   useAdminProducts,
   useAdminStoreNames,
@@ -232,7 +233,7 @@ export default function ProductsPanel() {
             <DialogTrigger asChild>
               <Button onClick={openCreate}>Add Product</Button>
             </DialogTrigger>
-            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-w-lg flex max-h-[90vh] flex-col">
               <DialogHeader>
                 <DialogTitle>
                   {editItem ? "Edit Product" : "New Product"}
@@ -244,7 +245,8 @@ export default function ProductsPanel() {
                 </DialogDescription>
               </DialogHeader>
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(submitProduct)}>
+                <form onSubmit={form.handleSubmit(submitProduct)} className="flex min-h-0 flex-col overflow-hidden">
+                  <div className="flex-1 overflow-y-auto pr-1">
                   <div className="grid gap-3">
                     <FormField
                       control={form.control}
@@ -527,7 +529,9 @@ export default function ProductsPanel() {
                       />
                     </div>
                   </div>
-                  <DialogFooter className="mt-4">
+                  </div>
+                  </div>
+                  <DialogFooter className="border-t pt-4">
                     <Button type="submit">
                       {editItem ? "Save" : "Create"}
                     </Button>
@@ -566,7 +570,7 @@ export default function ProductsPanel() {
                       ? item.images
                       : item.thumbnail?.url
                         ? [{ id: -1, url: item.thumbnail.url }]
-                        : [{ id: -1, url: "/uploads/products/no_img.jpg" }];
+                        : [{ id: -1, url: placeholderProduct }];
                     const idx = imageIndexes[item.id] ?? 0;
                     const clampedIdx = Math.min(idx, imgs.length - 1);
                     return (

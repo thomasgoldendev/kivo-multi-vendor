@@ -141,7 +141,7 @@ export default function StoreStatusLogsPanel() {
         />
 
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogContent>
+          <DialogContent className="flex max-h-[90vh] flex-col">
             <DialogHeader>
               <DialogTitle>Treat Status Log</DialogTitle>
               <DialogDescription>
@@ -152,69 +152,70 @@ export default function StoreStatusLogsPanel() {
             <Form {...form}>
               <form
                 onSubmit={form.handleSubmit(onSubmit)}
-                className="space-y-3"
+                className="flex min-h-0 flex-col overflow-hidden"
               >
-                {editItem && (
-                  <div className="rounded-md border p-3 space-y-1 text-sm">
-                    <p>
-                      <span className="font-medium">Store:</span>{" "}
-                      {getStoreName(editItem.storeId)}
-                    </p>
-                    <p>
-                      <span className="font-medium">Title:</span>{" "}
-                      {editItem.title}
-                    </p>
-                    <p>
-                      <span className="font-medium">Status:</span>{" "}
-                      {editItem.status}
-                    </p>
-                    {editItem.reason && (
+                <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+                  {editItem && (
+                    <div className="rounded-md border p-3 space-y-1 text-sm">
                       <p>
-                        <span className="font-medium">Reason:</span>{" "}
-                        {editItem.reason.replace(/_/g, " ")}
+                        <span className="font-medium">Store:</span>{" "}
+                        {getStoreName(editItem.storeId)}
                       </p>
+                      <p>
+                        <span className="font-medium">Title:</span>{" "}
+                        {editItem.title}
+                      </p>
+                      <p>
+                        <span className="font-medium">Status:</span>{" "}
+                        {editItem.status}
+                      </p>
+                      {editItem.reason && (
+                        <p>
+                          <span className="font-medium">Reason:</span>{" "}
+                          {editItem.reason.replace(/_/g, " ")}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Description */}
+                  <FormField
+                    control={form.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Description (optional)</FormLabel>
+                        <FormControl>
+                          <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
                     )}
-                  </div>
-                )}
+                  />
 
-                {/* Description */}
-                <FormField
-                  control={form.control}
-                  name="description"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Description (optional)</FormLabel>
-                      <FormControl>
-                        <Input {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                {/* isResolved */}
-                <FormField
-                  control={form.control}
-                  name="isResolved"
-                  render={({ field }) => (
-                    <FormItem>
-                      <div className="flex items-center gap-2 rounded-md border p-3">
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={(checked) =>
-                            field.onChange(Boolean(checked))
-                          }
-                        />
-                        <FormLabel className="cursor-pointer">
-                          Resolved
-                        </FormLabel>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <DialogFooter>
+                  {/* isResolved */}
+                  <FormField
+                    control={form.control}
+                    name="isResolved"
+                    render={({ field }) => (
+                      <FormItem>
+                        <div className="flex items-center gap-2 rounded-md border p-3">
+                          <Checkbox
+                            checked={field.value}
+                            onCheckedChange={(checked) =>
+                              field.onChange(Boolean(checked))
+                            }
+                          />
+                          <FormLabel className="cursor-pointer">
+                            Resolved
+                          </FormLabel>
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <DialogFooter className="border-t pt-4">
                   <Button type="submit" disabled={form.formState.isSubmitting}>
                     {form.formState.isSubmitting ? "Saving..." : "Save"}
                   </Button>

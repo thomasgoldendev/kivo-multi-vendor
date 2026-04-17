@@ -12,6 +12,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { useCartStore } from "@/stores/cart.store";
 import { signOut } from "@/lib/auth-client";
 import SearchBar from "@/components/SearchBar";
+import { placeholderUser } from "@/constants/placeholders";
 
 export default function Navbar() {
   const categories = useCategoryStore((s) => s.categories);
@@ -99,10 +100,10 @@ export default function Navbar() {
           {isAuthenticated && user ? (
             <div className="flex items-center gap-2">
               <Avatar className="h-8 w-8 shrink-0">
-                <AvatarImage src={user.image ?? "/uploads/users/no_img.jpg"} />
+                <AvatarImage src={user.image ?? placeholderUser} />
                 <AvatarFallback>
                   <img
-                    src="/uploads/users/no_img.jpg"
+                    src={placeholderUser}
                     alt={user.name}
                     className="h-full w-full object-cover"
                   />

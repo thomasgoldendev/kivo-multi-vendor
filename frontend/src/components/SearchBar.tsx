@@ -13,6 +13,7 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { productApi } from "@/api/product.api";
+import { placeholderProduct, placeholderStore } from "@/constants/placeholders";
 import { storeApi } from "@/api/store.api";
 
 export default function SearchBar() {
@@ -133,8 +134,7 @@ export default function SearchBar() {
                       alt={product.name}
                       className="h-8 w-8 rounded object-cover shrink-0 bg-muted"
                       onError={(e) => {
-                        (e.target as HTMLImageElement).src =
-                          "/uploads/products/no_img.jpg";
+                        (e.target as HTMLImageElement).src = placeholderProduct;
                       }}
                     />
                   ) : (
@@ -185,8 +185,7 @@ export default function SearchBar() {
                         alt={store.name}
                         className="h-8 w-8 rounded-full object-cover shrink-0 bg-muted"
                         onError={(e) => {
-                          (e.target as HTMLImageElement).src =
-                            "/uploads/stores/no_img.jpg";
+                          (e.target as HTMLImageElement).src = placeholderStore;
                         }}
                       />
                     ) : (

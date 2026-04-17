@@ -125,7 +125,7 @@ export default function CategoriesPanel() {
             <DialogTrigger asChild>
               <Button onClick={openCreate}>Add Category</Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="flex max-h-[90vh] flex-col">
               <DialogHeader>
                 <DialogTitle>
                   {editItem ? "Edit Category" : "New Category"}
@@ -139,22 +139,24 @@ export default function CategoriesPanel() {
               <Form {...form}>
                 <form
                   onSubmit={form.handleSubmit(submitCategory)}
-                  className="space-y-4"
+                  className="flex min-h-0 flex-col overflow-hidden"
                 >
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Category name" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <DialogFooter>
+                  <div className="flex-1 overflow-y-auto space-y-4 pr-1">
+                    <FormField
+                      control={form.control}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Category name" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <DialogFooter className="border-t pt-4">
                     <Button type="submit">
                       {editItem ? "Save" : "Create"}
                     </Button>

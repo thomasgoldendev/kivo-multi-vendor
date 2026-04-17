@@ -8,6 +8,7 @@ import { userApi, type UserDisplay } from "@/api/user.api";
 import type { UserRole } from "@/types";
 import { USER_ROLES } from "@/constants/enums";
 import { useAdminUsers, adminKeys } from "@/hooks/useAdminDashboard";
+import { placeholderUser } from "@/constants/placeholders";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -176,7 +177,7 @@ export default function UsersPanel() {
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent>
+        <DialogContent className="flex max-h-[90vh] flex-col">
           <DialogHeader>
             <DialogTitle>Edit User</DialogTitle>
             <DialogDescription>
@@ -186,124 +187,129 @@ export default function UsersPanel() {
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(submitUser)}
-              className="space-y-3"
+              className="flex min-h-0 flex-col overflow-hidden"
             >
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Name</FormLabel>
-                    <FormControl>
-                      <Input {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              {!editItem && (
-                <>
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email</FormLabel>
-                        <FormControl>
-                          <Input type="email" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Password</FormLabel>
-                        <FormControl>
-                          <Input type="password" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </>
-              )}
-              <FormField
-                control={form.control}
-                name="phone"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Phone</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Optional" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="space-y-1">
-                <FormLabel>Avatar (optional)</FormLabel>
-                {editItem?.image && !avatarFile && (
-                  <img
-                    src={editItem.image}
-                    alt="Current avatar"
-                    className="mb-2 h-16 w-16 rounded-full object-cover border"
-                  />
-                )}
-                {avatarFile && (
-                  <div className="mb-2 flex items-center gap-2">
-                    <img
-                      src={URL.createObjectURL(avatarFile)}
-                      alt="Preview"
-                      className="h-16 w-16 rounded-full object-cover border"
+              <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Name</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                {!editItem && (
+                  <>
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Email</FormLabel>
+                          <FormControl>
+                            <Input type="email" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
                     />
-                    <button
-                      type="button"
-                      onClick={() => setAvatarFile(null)}
-                      className="text-sm text-destructive underline"
-                    >
-                      Remove
-                    </button>
-                  </div>
+                    <FormField
+                      control={form.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Password</FormLabel>
+                          <FormControl>
+                            <Input type="password" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </>
                 )}
-                <Input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) setAvatarFile(file);
-                    e.target.value = "";
-                  }}
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Optional" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="space-y-1">
+                  <FormLabel>Avatar (optional)</FormLabel>
+                  {editItem?.image && !avatarFile && (
+                    <img
+                      src={editItem.image}
+                      alt="Current avatar"
+                      className="mb-2 h-16 w-16 rounded-full object-cover border"
+                    />
+                  )}
+                  {avatarFile && (
+                    <div className="mb-2 flex items-center gap-2">
+                      <img
+                        src={URL.createObjectURL(avatarFile)}
+                        alt="Preview"
+                        className="h-16 w-16 rounded-full object-cover border"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setAvatarFile(null)}
+                        className="text-sm text-destructive underline"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) setAvatarFile(file);
+                      e.target.value = "";
+                    }}
+                  />
+                </div>
+                <FormField
+                  control={form.control}
+                  name="role"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Role</FormLabel>
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {USER_ROLES.map((r) => (
+                            <SelectItem key={r} value={r}>
+                              {r}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
               </div>
-              <FormField
-                control={form.control}
-                name="role"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Role</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {USER_ROLES.map((r) => (
-                          <SelectItem key={r} value={r}>
-                            {r}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <DialogFooter>
+              <DialogFooter className="border-t pt-4">
                 <Button type="submit">{editItem ? "Save" : "Create"}</Button>
               </DialogFooter>
             </form>
@@ -331,12 +337,11 @@ export default function UsersPanel() {
               <TableRow key={item.id}>
                 <TableCell>
                   <img
-                    src={item.image ?? "/uploads/users/no_img.jpg"}
+                    src={item.image ?? placeholderUser}
                     alt={item.name}
                     className="h-9 w-9 rounded-full object-cover border"
                     onError={(e) =>
-                      ((e.target as HTMLImageElement).src =
-                        "/uploads/users/no_img.jpg")
+                      ((e.target as HTMLImageElement).src = placeholderUser)
                     }
                   />
                 </TableCell>

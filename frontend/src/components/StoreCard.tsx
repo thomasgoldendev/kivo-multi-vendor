@@ -3,6 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { MapPinIcon } from "lucide-react";
 import type { StoreSummary } from "@/api/store.api";
+import { placeholderStore } from "@/constants/placeholders";
 
 interface StoreCardProps {
   store: StoreSummary;
@@ -22,8 +23,8 @@ function resolveUrl(raw: string | null | undefined): string | null {
 export default function StoreCard({ store, variant = "full" }: StoreCardProps) {
   const logo = resolveUrl(store.logoUrl);
   const thumbnail = resolveUrl(store.thumbnailUrl);
-  const bannerSrc = thumbnail ?? logo ?? "/uploads/stores/no_img.jpg";
-  const logoSrc = logo ?? "/uploads/stores/no_img.jpg";
+  const bannerSrc = thumbnail ?? logo ?? placeholderStore;
+  const logoSrc = logo ?? placeholderStore;
 
   if (variant === "compact") {
     return (
@@ -42,7 +43,7 @@ export default function StoreCard({ store, variant = "full" }: StoreCardProps) {
               <AvatarImage src={logoSrc} />
               <AvatarFallback>
                 <img
-                  src="/uploads/stores/no_img.jpg"
+                  src={placeholderStore}
                   alt={store.name}
                   className="h-full w-full object-cover"
                 />
@@ -86,7 +87,7 @@ export default function StoreCard({ store, variant = "full" }: StoreCardProps) {
             <AvatarImage src={logoSrc} />
             <AvatarFallback>
               <img
-                src="/uploads/stores/no_img.jpg"
+                src={placeholderStore}
                 alt={store.name}
                 className="h-full w-full object-cover"
               />

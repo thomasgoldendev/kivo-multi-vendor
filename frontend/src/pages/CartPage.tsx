@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
+import { placeholderProduct } from "@/constants/placeholders";
 import { useCartStore } from "@/stores/cart.store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,8 +60,7 @@ export default function CartPage() {
           {/* ── Cart items ── */}
           <div className="space-y-4">
             {items.map((item) => {
-              const imgSrc =
-                item.thumbnailUrl ?? "/uploads/products/no_img.jpg";
+              const imgSrc = item.thumbnailUrl ?? placeholderProduct;
               return (
                 <div
                   key={item.id}
@@ -75,7 +75,7 @@ export default function CartPage() {
                         className="h-full w-full object-cover"
                         onError={(e) => {
                           (e.target as HTMLImageElement).src =
-                            "/uploads/products/no_img.jpg";
+                            placeholderProduct;
                         }}
                       />
                     </div>

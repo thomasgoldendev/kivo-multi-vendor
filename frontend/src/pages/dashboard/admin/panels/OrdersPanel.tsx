@@ -160,7 +160,7 @@ export default function OrdersPanel() {
           if (!open) setDetailOrder(null);
         }}
       >
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl flex max-h-[90vh] flex-col">
           <DialogHeader>
             <DialogTitle>Order #{detailOrder?.id}</DialogTitle>
             <DialogDescription>
@@ -176,7 +176,7 @@ export default function OrdersPanel() {
           </DialogHeader>
 
           {detailOrder && (
-            <div className="space-y-4">
+            <div className="flex-1 overflow-y-auto space-y-4 pr-1">
               {/* Shipping info */}
               <div className="rounded-md border p-3 text-sm space-y-1">
                 <p className="font-medium text-muted-foreground uppercase text-xs tracking-wide mb-2">
@@ -261,7 +261,7 @@ export default function OrdersPanel() {
           if (!open) setStatusOrder(null);
         }}
       >
-        <DialogContent>
+        <DialogContent className="flex max-h-[90vh] flex-col">
           <DialogHeader>
             <DialogTitle>Update Order Status</DialogTitle>
             <DialogDescription>
@@ -272,33 +272,38 @@ export default function OrdersPanel() {
           <Form {...statusForm}>
             <form
               onSubmit={statusForm.handleSubmit(submitStatus)}
-              className="space-y-4"
+              className="flex min-h-0 flex-col overflow-hidden"
             >
-              <FormField
-                control={statusForm.control}
-                name="status"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>New Status</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <FormControl>
-                        <SelectTrigger className="w-full">
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {ORDER_STATUSES.map((s) => (
-                          <SelectItem key={s} value={s}>
-                            {s}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <DialogFooter>
+              <div className="flex-1 overflow-y-auto space-y-4 pr-1">
+                <FormField
+                  control={statusForm.control}
+                  name="status"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>New Status</FormLabel>
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <FormControl>
+                          <SelectTrigger className="w-full">
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {ORDER_STATUSES.map((s) => (
+                            <SelectItem key={s} value={s}>
+                              {s}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <DialogFooter className="border-t pt-4">
                 <Button
                   type="submit"
                   disabled={statusForm.formState.isSubmitting}

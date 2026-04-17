@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
+import { placeholderProduct } from "@/constants/placeholders";
 
 type ProductCardProduct = {
   id: number;
@@ -25,7 +26,7 @@ export default function ProductCard({
   storeName,
   className,
 }: ProductCardProps) {
-  const imgSrc = product.thumbnail?.url ?? "/uploads/products/no_img.jpg";
+  const imgSrc = product.thumbnail?.url ?? placeholderProduct;
   const to = href ?? `/product/${product.id}`;
 
   return (
@@ -42,7 +43,7 @@ export default function ProductCard({
           alt={product.name}
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           onError={(e) => {
-            (e.target as HTMLImageElement).src = "/uploads/products/no_img.jpg";
+            (e.target as HTMLImageElement).src = placeholderProduct;
           }}
         />
         {product.stock === 0 && (
