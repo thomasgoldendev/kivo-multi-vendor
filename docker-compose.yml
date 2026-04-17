@@ -7,8 +7,6 @@ services:
       MARIADB_DATABASE: cheebo
     volumes:
       - db_data:/var/lib/mysql
-    ports:
-      - "3306:3306"
     healthcheck:
       test: ["CMD", "mariadb-admin", "ping", "-h", "localhost", "-proot"]
       interval: 10s
@@ -16,7 +14,7 @@ services:
       retries: 5
 
   backend:
-    image: sirvinny/cheebo-backend:latest
+    build: ./backend
     restart: always
     depends_on:
       db:
@@ -31,7 +29,7 @@ services:
       # App
       PORT: 3000
       BETTER_AUTH_SECRET: test-secret-for-docker-local-testing-only
-      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_URL: http://localhost
       FRONTEND_URL: http://localhost
       # Admin (auto-created on first startup)
       ADMIN_NAME: Admin
@@ -57,16 +55,14 @@ services:
       SMTP_FROM: "Cheebo <no-reply@cheebo.app>"
     volumes:
       - uploads:/app/uploads
-    ports:
-      - "3000:3000"
 
   frontend:
-    image: sirvinny/cheebo-frontend:latest
+    build: ./frontend
     restart: always
     depends_on:
       - backend
     environment:
-      VITE_API_URL: http://localhost:3000
+      VITE_API_URL: http://localhost
     ports:
       - "80:80"
 
