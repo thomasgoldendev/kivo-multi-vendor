@@ -56,7 +56,11 @@ export class OrderService {
   async findOne(id: number): Promise<Order> {
     const order = await this.prismaService.order.findUnique({
       where: { id },
-      include: { orderItems: true, user: true, store: true },
+      include: {
+        orderItems: { include: { product: { include: { store: true } } } },
+        user: true,
+        store: true,
+      },
     });
 
     if (!order) {

@@ -205,6 +205,7 @@ export default function OrdersPanel() {
                       <TableRow>
                         <TableHead>Item ID</TableHead>
                         <TableHead>Product</TableHead>
+                        <TableHead>Store</TableHead>
                         <TableHead className="text-right">Qty</TableHead>
                         <TableHead className="text-right">Unit Price</TableHead>
                         <TableHead className="text-right">Subtotal</TableHead>
@@ -218,6 +219,9 @@ export default function OrdersPanel() {
                           </TableCell>
                           <TableCell>
                             {item.product?.name ?? `Product #${item.productId}`}
+                          </TableCell>
+                          <TableCell>
+                            {item.product?.store?.name ?? detailOrder?.store?.name ?? '—'}
                           </TableCell>
                           <TableCell className="text-right">
                             {item.quantity}
@@ -246,7 +250,7 @@ export default function OrdersPanel() {
                   </Badge>
                 </div>
                 <p className="font-semibold text-lg">
-                  Total: ${detailOrder.totalAmount.toFixed(2)}
+                  Total: {detailOrder.totalAmount.toFixed(2)} TND
                 </p>
               </div>
             </div>
@@ -356,7 +360,7 @@ export default function OrdersPanel() {
                   </Badge>
                 </TableCell>
                 <TableCell className="text-right font-medium">
-                  ${order.totalAmount.toFixed(2)}
+                  {order.totalAmount.toFixed(2)} TND
                 </TableCell>
                 <TableCell>
                   <button

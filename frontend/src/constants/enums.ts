@@ -62,6 +62,7 @@ export const STORE_STATUS_REASONS: readonly StoreStatusReason[] = [
 // ─── Role Combinations (for route guards and UI visibility) ──────────────────
 
 export const ADMIN_ONLY: readonly UserRole[] = ["ADMIN"] as const;
+export const SELLER_ONLY: readonly UserRole[] = ["SELLER"] as const;
 export const ADMIN_AND_SELLER: readonly UserRole[] = [
   "ADMIN",
   "SELLER",
