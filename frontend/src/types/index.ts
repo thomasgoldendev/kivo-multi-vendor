@@ -44,6 +44,7 @@ export interface User {
   image?: string;
   role: UserRole;
   isPremium: boolean;
+  premiumExpiresAt?: string;
   createdAt: string;
   updatedAt: string;
 }

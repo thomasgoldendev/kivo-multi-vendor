@@ -1,7 +1,14 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PartialType } from '@nestjs/swagger';
 import { CreateUserDto } from './create-user.dto';
-import { IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsDate,
+  IsIn,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+import { Type } from 'class-transformer';
 import { UserRole } from 'src/generated/prisma/enums';
 
 export class UpdateUserDto extends PartialType(CreateUserDto) {
@@ -21,4 +28,12 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
   @IsOptional()
   @IsBoolean()
   isPremium?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Premium subscription expiration date',
+  })
+  @IsOptional()
+  @IsDate()
+  @Type(() => Date)
+  premiumExpiresAt?: Date;
 }

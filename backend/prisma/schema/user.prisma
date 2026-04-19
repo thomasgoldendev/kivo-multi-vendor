@@ -6,8 +6,9 @@ model User{
     phone         String?
     image         String?
     role          UserRole  @default(CUSTOMER)
-    isPremium     Boolean   @default(false)
-    createdAt     DateTime  @default(now())
+    isPremium         Boolean   @default(false)
+    premiumExpiresAt  DateTime?
+    createdAt         DateTime  @default(now())
     updatedAt     DateTime  @updatedAt
 
     stores   Store[]

@@ -10,6 +10,8 @@ import ProductPage from "../pages/ProductPage";
 import CartPage from "../pages/CartPage";
 import CheckoutPage from "../pages/CheckoutPage";
 import OrderSuccessPage from "../pages/OrderSuccessPage";
+import UpgradePage from "../pages/UpgradePage";
+import UpgradeSuccessPage from "../pages/UpgradeSuccessPage";
 import RoleRoute from "./RoleRoute";
 import { ADMIN_AND_SELLER } from "@/constants/enums";
 import { useAuthStoreSync } from "@/hooks/useAuthStoreSync";
@@ -28,6 +30,8 @@ function App() {
       <Route path="/cart" element={<CartPage />} />
       <Route path="/checkout" element={<CheckoutPage />} />
       <Route path="/order-success" element={<OrderSuccessPage />} />
+      <Route path="/upgrade" element={<UpgradePage />} />
+      <Route path="/upgrade-success" element={<UpgradeSuccessPage />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/email-verified" element={<EmailVerified />} />

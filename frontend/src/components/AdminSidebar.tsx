@@ -14,6 +14,7 @@ import {
   HouseIcon,
   LayoutIcon,
   BarChart2Icon,
+  CrownIcon,
 } from "lucide-react";
 import {
   Sidebar,
@@ -32,6 +33,7 @@ import type { UserRole } from "@/types";
 import { ADMIN_ONLY, SELLER_ONLY } from "@/constants/enums";
 import { signOut } from "@/lib/auth-client";
 import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 
 const NAV_GROUPS: {
   label: string;
@@ -132,6 +134,10 @@ export default function AdminSidebar() {
   const navigate = useNavigate();
   const role = user?.role ?? "CUSTOMER";
 
+  const isPremiumActive =
+    user?.isPremium &&
+    (!user.premiumExpiresAt || new Date(user.premiumExpiresAt) > new Date());
+
   const filteredGroups = NAV_GROUPS.map((group) => ({
     ...group,
     items: group.items.filter(
@@ -176,6 +182,26 @@ export default function AdminSidebar() {
             </SidebarGroupContent>
           </SidebarGroup>
         ))}
+        {role === "SELLER" && !isPremiumActive && (
+          <div className="mx-3 my-2 rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950 p-3">
+            <div className="flex items-center gap-2 mb-1">
+              <CrownIcon className="size-4 text-amber-500" />
+              <span className="text-sm font-semibold text-amber-700 dark:text-amber-400">
+                Go Premium
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground mb-2">
+              Unlock all templates and remove product limits.
+            </p>
+            <Button
+              size="sm"
+              className="w-full bg-amber-500 hover:bg-amber-600 text-white"
+              onClick={() => navigate("/upgrade")}
+            >
+              Upgrade Now
+            </Button>
+          </div>
+        )}
         <SidebarGroup className="mt-auto">
           <SidebarGroupContent>
             <SidebarMenu>

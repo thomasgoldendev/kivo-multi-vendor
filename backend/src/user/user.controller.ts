@@ -9,6 +9,7 @@ import {
   Query,
   UploadedFile,
   UseInterceptors,
+  UseGuards,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
@@ -17,6 +18,8 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { multerStorage } from 'src/common/multer/multer.config';
+import { AuthGuard } from 'src/auth/auth.guard';
+import { CurrentUser } from 'src/auth/current-user.decorator';
 
 @ApiTags('Users')
 @Controller('user')
@@ -49,6 +52,19 @@ export class UserController {
   })
   findAllDisplay(@Query() pagination: PaginationDto) {
     return this.userService.findAllDisplayPaginated(pagination);
+  }
+
+  @Post('upgrade-premium')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Upgrade current user to premium' })
+  async upgradePremium(@CurrentUser() user: any) {
+    const days = parseInt(process.env.PREMIUM_DURATION_DAYS ?? '30', 10);
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + days);
+    return this.userService.update(user.id, {
+      isPremium: true,
+      premiumExpiresAt: expiresAt,
+    });
   }
 
   @Get(':id')

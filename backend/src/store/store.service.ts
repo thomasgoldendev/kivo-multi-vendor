@@ -30,9 +30,12 @@ export class StoreService {
     if (!locked.includes(template)) return;
     const user = await this.prismaService.user.findUnique({
       where: { id: userId },
-      select: { isPremium: true },
+      select: { isPremium: true, premiumExpiresAt: true },
     });
-    if (!user?.isPremium) {
+    const isActive =
+      user?.isPremium &&
+      (!user.premiumExpiresAt || user.premiumExpiresAt > new Date());
+    if (!isActive) {
       throw new BadRequestException(
         `The "${template}" template is a premium feature. Upgrade your account to use it.`,
       );
@@ -291,7 +294,10 @@ export class StoreService {
   ): Promise<Store> {
     const existing = await this.findOne(id);
     if (!isAdmin) {
-      await this.assertTemplateAllowed(existing.userId, updateStoreDto.template);
+      await this.assertTemplateAllowed(
+        existing.userId,
+        updateStoreDto.template,
+      );
     }
 
     return this.prismaService.store.update({

@@ -48,4 +48,6 @@ export const userApi = {
       })
       .then((r) => r.data);
   },
+  upgradePremium: () =>
+    api.post<User>("/user/upgrade-premium").then((r) => r.data),
 };

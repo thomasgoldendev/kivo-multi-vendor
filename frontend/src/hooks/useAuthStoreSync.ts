@@ -10,6 +10,7 @@ type SessionUser = {
   image?: string | null;
   role?: UserRole;
   isPremium?: boolean;
+  premiumExpiresAt?: string;
 };
 
 export function useAuthStoreSync() {
@@ -32,6 +33,7 @@ export function useAuthStoreSync() {
         image: user.image ?? undefined,
         role: user.role,
         isPremium: user.isPremium ?? false,
+        premiumExpiresAt: user.premiumExpiresAt ?? undefined,
       });
       return;
     }

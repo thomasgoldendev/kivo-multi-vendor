@@ -55,42 +55,44 @@ export default function Home() {
 
           {/* Embla carousel */}
           {products.length === 0 ? (
-            <p className="text-center text-muted-foreground py-12">No featured products yet</p>
+            <p className="text-center text-muted-foreground py-12">
+              No featured products yet
+            </p>
           ) : (
-          <div className="relative">
-            {/* Prev */}
-            <button
-              onClick={scrollPrev}
-              className="absolute left-4 top-1/2 z-10 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full border bg-background shadow-sm hover:bg-muted transition-colors"
-            >
-              <ChevronLeftIcon className="h-4 w-4" />
-            </button>
+            <div className="relative">
+              {/* Prev */}
+              <button
+                onClick={scrollPrev}
+                className="absolute left-4 top-1/2 z-10 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full border bg-background shadow-sm hover:bg-muted transition-colors"
+              >
+                <ChevronLeftIcon className="h-4 w-4" />
+              </button>
 
-            <div className="overflow-hidden" ref={emblaRef}>
-              <div className="flex">
-                {products.map((product) => (
-                  <div
-                    key={product.id}
-                    className="min-w-0 shrink-0 grow-0 basis-[70%] sm:basis-[40%] lg:basis-[30%] px-3 flex items-center justify-center"
-                  >
-                    <ProductCard
-                      product={product}
-                      storeName={product.store?.name ?? "Unknown Store"}
-                      className="w-full group flex flex-col rounded-xl border bg-card/60 overflow-hidden opacity-70 hover:opacity-90 transition-opacity"
-                    />
-                  </div>
-                ))}
+              <div className="overflow-hidden" ref={emblaRef}>
+                <div className="flex">
+                  {products.map((product) => (
+                    <div
+                      key={product.id}
+                      className="min-w-0 shrink-0 grow-0 basis-[70%] sm:basis-[40%] lg:basis-[30%] px-3 flex items-center justify-center"
+                    >
+                      <ProductCard
+                        product={product}
+                        storeName={product.store?.name ?? "Unknown Store"}
+                        className="w-full group flex flex-col rounded-xl border bg-card/60 overflow-hidden opacity-70 hover:opacity-90 transition-opacity"
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            {/* Next */}
-            <button
-              onClick={scrollNext}
-              className="absolute right-4 top-1/2 z-10 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full border bg-background shadow-sm hover:bg-muted transition-colors"
-            >
-              <ChevronRightIcon className="h-4 w-4" />
-            </button>
-          </div>
+              {/* Next */}
+              <button
+                onClick={scrollNext}
+                className="absolute right-4 top-1/2 z-10 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full border bg-background shadow-sm hover:bg-muted transition-colors"
+              >
+                <ChevronRightIcon className="h-4 w-4" />
+              </button>
+            </div>
           )}
         </section>
 
@@ -114,7 +116,9 @@ export default function Home() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {stores.length === 0 ? (
-                <p className="col-span-full text-center text-muted-foreground py-12">No featured stores yet</p>
+                <p className="col-span-full text-center text-muted-foreground py-12">
+                  No featured stores yet
+                </p>
               ) : (
                 stores.map((store) => (
                   <StoreCard key={store.id} store={store} variant="compact" />

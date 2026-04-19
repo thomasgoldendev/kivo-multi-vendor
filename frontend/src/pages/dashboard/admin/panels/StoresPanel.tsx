@@ -74,7 +74,6 @@ import {
 } from "@/components/ui/tooltip";
 import { TablePagination } from "@/components/ui/table-pagination";
 
-
 const TEMPLATE_LABELS: Record<StoreTemplate, string> = {
   DEFAULT: "Professional (Banner + Sidebar)",
   MINIMAL: "Minimal (Clean & Simple)",
@@ -114,7 +113,10 @@ export default function StoresPanel() {
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const isAdmin = user?.role === "ADMIN";
-  const isPremiumUser = user?.isPremium ?? false;
+  const isPremiumUser =
+    (user?.isPremium ?? false) &&
+    (!user?.premiumExpiresAt ||
+      new Date(user.premiumExpiresAt) > new Date());
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<StoreSummary | null>(null);
   const [historyStore, setHistoryStore] = useState<StoreSummary | null>(null);

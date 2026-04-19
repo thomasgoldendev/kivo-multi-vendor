@@ -384,7 +384,9 @@ export default function HomePagePanel() {
       );
       setProductsDirty(false);
     } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to save featured products");
+      toast.error(
+        e?.response?.data?.message ?? "Failed to save featured products",
+      );
     } finally {
       setSavingProducts(false);
     }
@@ -418,7 +420,9 @@ export default function HomePagePanel() {
       );
       setStoresDirty(false);
     } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to save featured stores");
+      toast.error(
+        e?.response?.data?.message ?? "Failed to save featured stores",
+      );
     } finally {
       setSavingStores(false);
     }
