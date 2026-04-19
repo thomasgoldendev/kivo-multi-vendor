@@ -1,13 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PartialType } from '@nestjs/swagger';
 import { CreateUserDto } from './create-user.dto';
-import {
-  IsBoolean,
-  IsDate,
-  IsIn,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsBoolean, IsDate, IsIn, IsOptional, IsString } from 'class-validator';
 import { Type } from 'class-transformer';
 import { UserRole } from 'src/generated/prisma/enums';
 

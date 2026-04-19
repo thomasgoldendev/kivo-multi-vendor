@@ -115,8 +115,7 @@ export default function StoresPanel() {
   const isAdmin = user?.role === "ADMIN";
   const isPremiumUser =
     (user?.isPremium ?? false) &&
-    (!user?.premiumExpiresAt ||
-      new Date(user.premiumExpiresAt) > new Date());
+    (!user?.premiumExpiresAt || new Date(user.premiumExpiresAt) > new Date());
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<StoreSummary | null>(null);
   const [historyStore, setHistoryStore] = useState<StoreSummary | null>(null);

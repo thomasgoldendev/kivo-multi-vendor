@@ -51,7 +51,10 @@ export default function UpgradePage() {
             <p className="mt-2 text-muted-foreground">
               Your subscription is active
               {expiresAt && (
-                <> until <strong>{expiresAt.toLocaleDateString()}</strong></>
+                <>
+                  {" "}
+                  until <strong>{expiresAt.toLocaleDateString()}</strong>
+                </>
               )}
               .
             </p>

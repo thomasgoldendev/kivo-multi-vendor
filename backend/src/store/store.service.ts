@@ -34,7 +34,8 @@ export class StoreService {
     });
     const isActive =
       user?.isPremium &&
-      (!user.premiumExpiresAt || user.premiumExpiresAt > new Date());
+      (!user.premiumExpiresAt ||
+        new Date(user.premiumExpiresAt).getTime() > Date.now());
     if (!isActive) {
       throw new BadRequestException(
         `The "${template}" template is a premium feature. Upgrade your account to use it.`,

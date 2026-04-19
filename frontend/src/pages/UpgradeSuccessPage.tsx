@@ -16,8 +16,8 @@ export default function UpgradeSuccessPage() {
         <h1 className="text-2xl font-bold">Welcome to Premium!</h1>
         <p className="mt-2 text-muted-foreground">
           Your account has been upgraded for {days} days (until{" "}
-          <strong>{expiresAt.toLocaleDateString()}</strong>). You now have access
-          to all templates and unlimited products per store.
+          <strong>{expiresAt.toLocaleDateString()}</strong>). You now have
+          access to all templates and unlimited products per store.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Button asChild>
