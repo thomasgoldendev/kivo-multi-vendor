@@ -159,7 +159,9 @@ export default function CheckoutPage() {
       const msg =
         (err as { response?: { data?: { message?: string } } })?.response?.data
           ?.message ?? "An error occurred. Please try again.";
-      setError(Array.isArray(msg) ? (msg as string[]).join(", ") : (msg as string));
+      setError(
+        Array.isArray(msg) ? (msg as string[]).join(", ") : (msg as string),
+      );
     } finally {
       setIsLoading(false);
     }

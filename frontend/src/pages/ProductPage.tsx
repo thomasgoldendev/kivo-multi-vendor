@@ -143,7 +143,7 @@ export default function ProductPage() {
             {/* Price */}
             <div className="flex items-baseline gap-3">
               <span className="text-2xl font-semibold text-primary">
-                ${product.displayPrice.toFixed(2)}
+                {product.displayPrice.toFixed(2)} TND
               </span>
             </div>
 

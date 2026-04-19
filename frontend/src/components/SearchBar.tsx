@@ -153,7 +153,7 @@ export default function SearchBar() {
                     )}
                   </div>
                   <span className="ml-auto shrink-0 text-sm font-semibold text-primary">
-                    ${product.displayPrice.toFixed(2)}
+                    {product.displayPrice.toFixed(2)} TND
                   </span>
                 </CommandItem>
               ))}

@@ -459,7 +459,7 @@ export default function HomePagePanel() {
               )}
             </div>
             <Badge variant="secondary" className="ml-auto shrink-0 text-xs">
-              ${p.displayPrice.toFixed(2)}
+              {p.displayPrice.toFixed(2)} TND
             </Badge>
           </div>
         )}
@@ -472,7 +472,7 @@ export default function HomePagePanel() {
             />
             <span className="text-sm truncate">{p.name}</span>
             <span className="ml-auto text-xs text-muted-foreground shrink-0">
-              ${p.displayPrice.toFixed(2)}
+              {p.displayPrice.toFixed(2)} TND
             </span>
           </div>
         )}

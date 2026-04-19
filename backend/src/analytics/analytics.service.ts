@@ -190,6 +190,147 @@ export class AnalyticsService {
     };
   }
 
+  // ─── Store Owner Summary ─────────────────────────────────────────────────────
+
+  async getStoreSummary(userId: string) {
+    // Get all stores owned by the user
+    const stores = await this.prisma.store.findMany({
+      where: { userId },
+      select: { id: true, name: true },
+    });
+
+    if (stores.length === 0) {
+      return {
+        stores: [],
+        overview: {
+          totalOrders: 0,
+          totalRevenue: 0,
+          totalProducts: 0,
+          ordersByStatus: [],
+          revenueLastSevenDays: [],
+        },
+        topProducts: [],
+      };
+    }
+
+    const storeIds = stores.map((s) => s.id);
+
+    const todayStart = this.startOf('day');
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+    sevenDaysAgo.setHours(0, 0, 0, 0);
+
+    const [totalOrders, revenueAgg, totalProducts, ordersByStatusRaw, recentOrders] =
+      await Promise.all([
+        this.prisma.order.count({ where: { storeId: { in: storeIds } } }),
+        this.prisma.order.aggregate({
+          where: { storeId: { in: storeIds } },
+          _sum: { totalAmount: true },
+        }),
+        this.prisma.product.count({ where: { storeId: { in: storeIds } } }),
+        this.prisma.order.groupBy({
+          by: ['status'],
+          where: { storeId: { in: storeIds } },
+          _count: { id: true },
+        }),
+        this.prisma.order.findMany({
+          where: {
+            storeId: { in: storeIds },
+            createdAt: { gte: sevenDaysAgo },
+          },
+          select: { createdAt: true, totalAmount: true },
+        }),
+      ]);
+
+    const ordersByStatus = ordersByStatusRaw.map((r) => ({
+      status: r.status as string,
+      count: r._count.id,
+    }));
+
+    // Revenue last 7 days
+    const dayMap: Record<string, number> = {};
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(sevenDaysAgo);
+      d.setDate(d.getDate() + i);
+      dayMap[d.toISOString().slice(0, 10)] = 0;
+    }
+    for (const o of recentOrders) {
+      const key = o.createdAt.toISOString().slice(0, 10);
+      if (key in dayMap) dayMap[key] += o.totalAmount;
+    }
+    const revenueLastSevenDays = Object.entries(dayMap).map(
+      ([date, revenue]) => ({ date, revenue }),
+    );
+
+    // Today's stats
+    const [ordersToday, revenueTodayAgg] = await Promise.all([
+      this.prisma.order.count({
+        where: { storeId: { in: storeIds }, createdAt: { gte: todayStart } },
+      }),
+      this.prisma.order.aggregate({
+        where: { storeId: { in: storeIds }, createdAt: { gte: todayStart } },
+        _sum: { totalAmount: true },
+      }),
+    ]);
+
+    // Top products (by sales) for this seller's stores
+    const topProductRows = await this.prisma.orderItems.groupBy({
+      by: ['productId'],
+      where: { order: { storeId: { in: storeIds } } },
+      _sum: { quantity: true, subtotal: true },
+      orderBy: { _sum: { quantity: 'desc' } },
+      take: 10,
+    });
+
+    const topProductIds = topProductRows.map((r) => r.productId);
+    const topProductDetails = await this.prisma.product.findMany({
+      where: { id: { in: topProductIds } },
+      select: { id: true, name: true },
+    });
+    const nameMap = Object.fromEntries(
+      topProductDetails.map((p) => [p.id, p.name]),
+    );
+    const topProducts = topProductRows.map((r) => ({
+      productId: r.productId,
+      name: nameMap[r.productId] ?? 'Unknown',
+      totalSold: r._sum.quantity ?? 0,
+      revenue: r._sum.subtotal ?? 0,
+    }));
+
+    // Per-store breakdown
+    const storeBreakdown = await Promise.all(
+      stores.map(async (store) => {
+        const [orders, revAgg] = await Promise.all([
+          this.prisma.order.count({ where: { storeId: store.id } }),
+          this.prisma.order.aggregate({
+            where: { storeId: store.id },
+            _sum: { totalAmount: true },
+          }),
+        ]);
+        return {
+          storeId: store.id,
+          name: store.name,
+          totalOrders: orders,
+          totalRevenue: revAgg._sum.totalAmount ?? 0,
+        };
+      }),
+    );
+
+    return {
+      stores: storeBreakdown,
+      overview: {
+        totalOrders,
+        totalRevenue: revenueAgg._sum.totalAmount ?? 0,
+        totalProducts,
+        ordersToday,
+        revenueTodayAgg: revenueTodayAgg._sum.totalAmount ?? 0,
+        ordersByStatus,
+        revenueLastSevenDays,
+      },
+      topProducts,
+    };
+  }
+
   // ─── Full Summary ────────────────────────────────────────────────────────────
 
   async getSummary() {

@@ -142,7 +142,7 @@ export default function CartPage() {
                       </div>
 
                       <span className="text-base font-semibold text-primary">
-                        ${(item.displayPrice * item.quantity).toFixed(2)}
+                        {(item.displayPrice * item.quantity).toFixed(2)} TND
                       </span>
                     </div>
                   </div>
@@ -159,7 +159,7 @@ export default function CartPage() {
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
-                <span className="font-medium">${subtotal.toFixed(2)}</span>
+                <span className="font-medium">{subtotal.toFixed(2)} TND</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Shipping</span>
@@ -171,7 +171,7 @@ export default function CartPage() {
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Estimated Tax</span>
-                <span className="font-medium">${tax.toFixed(2)}</span>
+                <span className="font-medium">{tax.toFixed(2)} TND</span>
               </div>
             </div>
 
@@ -179,7 +179,7 @@ export default function CartPage() {
 
             <div className="flex justify-between items-baseline">
               <span className="text-base font-bold">Total</span>
-              <span className="text-2xl font-bold">${total.toFixed(2)}</span>
+              <span className="text-2xl font-bold">{total.toFixed(2)} TND</span>
             </div>
 
             <Button

@@ -29,7 +29,7 @@ import {
 import { useAdminStore, type AdminTab } from "@/stores/admin.store";
 import { useAuthStore } from "@/stores/auth.store";
 import type { UserRole } from "@/types";
-import { ADMIN_ONLY } from "@/constants/enums";
+import { ADMIN_ONLY, ADMIN_AND_SELLER } from "@/constants/enums";
 import { signOut } from "@/lib/auth-client";
 import { useNavigate } from "react-router-dom";
 
@@ -113,6 +113,12 @@ const NAV_GROUPS: {
         label: "Analytics",
         icon: BarChart2Icon,
         roles: ADMIN_ONLY,
+      },
+      {
+        tab: "store-analytics",
+        label: "My Store Analytics",
+        icon: BarChart2Icon,
+        roles: ADMIN_AND_SELLER,
       },
     ],
   },

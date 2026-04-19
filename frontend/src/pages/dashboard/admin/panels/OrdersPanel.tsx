@@ -223,10 +223,10 @@ export default function OrdersPanel() {
                             {item.quantity}
                           </TableCell>
                           <TableCell className="text-right">
-                            ${item.unitPrice.toFixed(2)}
+                            {item.unitPrice.toFixed(2)} TND
                           </TableCell>
                           <TableCell className="text-right font-medium">
-                            ${item.subtotal.toFixed(2)}
+                            {item.subtotal.toFixed(2)} TND
                           </TableCell>
                         </TableRow>
                       ))}

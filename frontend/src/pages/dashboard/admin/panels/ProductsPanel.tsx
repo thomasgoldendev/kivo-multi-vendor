@@ -630,7 +630,7 @@ export default function ProductsPanel() {
                 </TableCell>
                 <TableCell>{item.name}</TableCell>
                 <TableCell>{item.store?.name ?? `#${item.storeId}`}</TableCell>
-                <TableCell>${item.price.toFixed(2)}</TableCell>
+                <TableCell>{item.price.toFixed(2)} TND</TableCell>
                 <TableCell>{item.stock}</TableCell>
                 <TableCell>
                   <Badge

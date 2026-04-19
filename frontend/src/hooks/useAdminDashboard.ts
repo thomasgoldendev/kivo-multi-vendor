@@ -33,6 +33,7 @@ export const adminKeys = {
   categoryNames: () => ["admin", "category-names"] as const,
   allProductTags: () => ["admin", "all-product-tags"] as const,
   analytics: () => ["admin", "analytics"] as const,
+  sellerAnalytics: () => ["seller", "analytics"] as const,
 };
 
 // ─── List queries ─────────────────────────────────────────────────────────────
@@ -135,5 +136,14 @@ export function useAdminAnalytics() {
     queryFn: () => analyticsApi.getSummary(),
     staleTime: 1000 * 60 * 2, // 2-minute cache
     refetchInterval: 1000 * 60 * 5, // auto-refresh every 5 min
+  });
+}
+
+export function useSellerAnalytics() {
+  return useQuery({
+    queryKey: adminKeys.sellerAnalytics(),
+    queryFn: () => analyticsApi.getStoreSummary(),
+    staleTime: 1000 * 60 * 2,
+    refetchInterval: 1000 * 60 * 5,
   });
 }

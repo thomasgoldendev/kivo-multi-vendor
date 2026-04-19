@@ -29,7 +29,7 @@ const PIE_COLORS = [
 ];
 
 function formatCurrency(val: number) {
-  return `$${val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `${val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TND`;
 }
 
 function SectionCard({
@@ -122,7 +122,7 @@ export default function AnalyticsPanel() {
                   tick={{ fontSize: 11 }}
                 />
                 <YAxis
-                  tickFormatter={(v) => `$${v}`}
+                  tickFormatter={(v) => `${v} TND`}
                   tick={{ fontSize: 11 }}
                   width={60}
                 />
@@ -265,7 +265,7 @@ export default function AnalyticsPanel() {
                 <XAxis
                   type="number"
                   tick={{ fontSize: 11 }}
-                  tickFormatter={(v) => `$${v}`}
+                  tickFormatter={(v) => `${v} TND`}
                 />
                 <YAxis
                   dataKey="name"

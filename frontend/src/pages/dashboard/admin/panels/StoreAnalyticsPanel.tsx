@@ -1,0 +1,238 @@
+import { useSellerAnalytics } from "@/hooks/useAdminDashboard";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+  LineChart,
+  Line,
+} from "recharts";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+const PIE_COLORS = [
+  "#6366f1",
+  "#22d3ee",
+  "#f59e0b",
+  "#10b981",
+  "#f43f5e",
+  "#a78bfa",
+  "#34d399",
+];
+
+function formatCurrency(val: number) {
+  return `${val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TND`;
+}
+
+function StatCard({
+  label,
+  value,
+}: {
+  label: string;
+  value: string | number;
+}) {
+  return (
+    <Card>
+      <CardHeader className="pb-1">
+        <CardTitle className="text-sm text-muted-foreground font-medium">
+          {label}
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="text-2xl font-bold">{value}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function SectionCard({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Card>
+      <CardHeader className="pb-2">
+        <CardTitle className="text-base font-semibold">{title}</CardTitle>
+      </CardHeader>
+      <CardContent>{children}</CardContent>
+    </Card>
+  );
+}
+
+export default function StoreAnalyticsPanel() {
+  const { data, isLoading, isError } = useSellerAnalytics();
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64 text-muted-foreground">
+        Loading analytics…
+      </div>
+    );
+  }
+
+  if (isError || !data) {
+    return (
+      <div className="flex items-center justify-center h-64 text-destructive">
+        Failed to load analytics.
+      </div>
+    );
+  }
+
+  const { overview, stores, topProducts } = data;
+
+  return (
+    <div className="space-y-6 p-6">
+      <h2 className="text-xl font-bold">My Store Analytics</h2>
+
+      {/* Overview cards */}
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <StatCard label="Total Orders" value={overview.totalOrders} />
+        <StatCard
+          label="Total Revenue"
+          value={formatCurrency(overview.totalRevenue)}
+        />
+        <StatCard label="Total Products" value={overview.totalProducts} />
+        <StatCard label="Orders Today" value={overview.ordersToday} />
+        <StatCard
+          label="Revenue Today"
+          value={formatCurrency(overview.revenueTodayAgg)}
+        />
+      </div>
+
+      <Tabs defaultValue="revenue">
+        <TabsList>
+          <TabsTrigger value="revenue">Revenue (7 days)</TabsTrigger>
+          <TabsTrigger value="status">Orders by Status</TabsTrigger>
+          <TabsTrigger value="products">Top Products</TabsTrigger>
+          {stores.length > 1 && (
+            <TabsTrigger value="stores">Per-Store Breakdown</TabsTrigger>
+          )}
+        </TabsList>
+
+        {/* Revenue last 7 days */}
+        <TabsContent value="revenue">
+          <SectionCard title="Revenue — Last 7 Days">
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart data={overview.revenueLastSevenDays}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="date" tick={{ fontSize: 12 }} />
+                <YAxis
+                  tickFormatter={(v) => `${v} TND`}
+                  tick={{ fontSize: 12 }}
+                />
+                <Tooltip formatter={(v: number) => formatCurrency(v)} />
+                <Line
+                  type="monotone"
+                  dataKey="revenue"
+                  stroke="#6366f1"
+                  strokeWidth={2}
+                  dot={{ r: 3 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </SectionCard>
+        </TabsContent>
+
+        {/* Orders by status pie */}
+        <TabsContent value="status">
+          <SectionCard title="Orders by Status">
+            <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  data={overview.ordersByStatus}
+                  dataKey="count"
+                  nameKey="status"
+                  cx="50%"
+                  cy="50%"
+                  outerRadius={110}
+                  label={({ status, percent }) =>
+                    `${status} (${(percent * 100).toFixed(0)}%)`
+                  }
+                >
+                  {overview.ordersByStatus.map((_, i) => (
+                    <Cell
+                      key={i}
+                      fill={PIE_COLORS[i % PIE_COLORS.length]}
+                    />
+                  ))}
+                </Pie>
+                <Legend />
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
+          </SectionCard>
+        </TabsContent>
+
+        {/* Top products */}
+        <TabsContent value="products">
+          <SectionCard title="Top 10 Products">
+            <ResponsiveContainer width="100%" height={320}>
+              <BarChart
+                data={topProducts}
+                layout="vertical"
+                margin={{ left: 16 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis type="number" tick={{ fontSize: 12 }} />
+                <YAxis
+                  dataKey="name"
+                  type="category"
+                  width={140}
+                  tick={{ fontSize: 12 }}
+                />
+                <Tooltip
+                  formatter={(v: number, name: string) =>
+                    name === "revenue" ? formatCurrency(v) : v
+                  }
+                />
+                <Legend />
+                <Bar dataKey="totalSold" name="Units Sold" fill="#6366f1" />
+                <Bar dataKey="revenue" name="Revenue (TND)" fill="#10b981" />
+              </BarChart>
+            </ResponsiveContainer>
+          </SectionCard>
+        </TabsContent>
+
+        {/* Per-store breakdown (only when seller has multiple stores) */}
+        {stores.length > 1 && (
+          <TabsContent value="stores">
+            <SectionCard title="Per-Store Breakdown">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b text-muted-foreground">
+                      <th className="py-2 text-left font-medium">Store</th>
+                      <th className="py-2 text-right font-medium">Orders</th>
+                      <th className="py-2 text-right font-medium">Revenue</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stores.map((s) => (
+                      <tr key={s.storeId} className="border-b last:border-0">
+                        <td className="py-2">{s.name}</td>
+                        <td className="py-2 text-right">{s.totalOrders}</td>
+                        <td className="py-2 text-right">
+                          {formatCurrency(s.totalRevenue)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </SectionCard>
+          </TabsContent>
+        )}
+      </Tabs>
+    </div>
+  );
+}

@@ -62,7 +62,7 @@ export default function ProductCard({
           </p>
         )}
         <p className="mt-auto pt-2 text-sm font-semibold text-primary">
-          ${product.displayPrice.toFixed(2)}
+          {product.displayPrice.toFixed(2)} TND
         </p>
       </div>
     </Link>

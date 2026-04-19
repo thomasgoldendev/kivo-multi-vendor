@@ -55,6 +55,36 @@ export type AnalyticsSummary = {
   };
 };
 
+export type StoreBreakdown = {
+  storeId: number;
+  name: string;
+  totalOrders: number;
+  totalRevenue: number;
+};
+
+export type StoreProductStat = {
+  productId: number;
+  name: string;
+  totalSold: number;
+  revenue: number;
+};
+
+export type StoreAnalyticsSummary = {
+  stores: StoreBreakdown[];
+  overview: {
+    totalOrders: number;
+    totalRevenue: number;
+    totalProducts: number;
+    ordersToday: number;
+    revenueTodayAgg: number;
+    ordersByStatus: OrderStatusStat[];
+    revenueLastSevenDays: DayRevenue[];
+  };
+  topProducts: StoreProductStat[];
+};
+
 export const analyticsApi = {
   getSummary: () => api.get<AnalyticsSummary>("/analytics").then((r) => r.data),
+  getStoreSummary: () =>
+    api.get<StoreAnalyticsSummary>("/analytics/store").then((r) => r.data),
 };
