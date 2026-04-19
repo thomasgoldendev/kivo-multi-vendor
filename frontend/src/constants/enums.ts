@@ -29,6 +29,11 @@ export const STORE_TEMPLATES: readonly StoreTemplate[] = [
   "CLASSIC",
 ] as const;
 
+export const PREMIUM_TEMPLATES: readonly StoreTemplate[] = [
+  "DEFAULT",
+  "MODERN",
+] as const;
+
 export const ORDER_STATUSES: readonly OrderStatus[] = [
   "PENDING",
   "CONFIRMED",

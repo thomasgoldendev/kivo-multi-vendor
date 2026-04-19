@@ -20,7 +20,7 @@ export class AnalyticsController {
 
   @Get('store')
   @Roles('SELLER', 'ADMIN')
-  @ApiOperation({ summary: 'Get analytics for the current seller\'s stores' })
+  @ApiOperation({ summary: "Get analytics for the current seller's stores" })
   getStoreSummary(@CurrentUser() user: { id: string; role: string }) {
     return this.analyticsService.getStoreSummary(user.id);
   }

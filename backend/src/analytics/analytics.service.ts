@@ -220,27 +220,32 @@ export class AnalyticsService {
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
     sevenDaysAgo.setHours(0, 0, 0, 0);
 
-    const [totalOrders, revenueAgg, totalProducts, ordersByStatusRaw, recentOrders] =
-      await Promise.all([
-        this.prisma.order.count({ where: { storeId: { in: storeIds } } }),
-        this.prisma.order.aggregate({
-          where: { storeId: { in: storeIds } },
-          _sum: { totalAmount: true },
-        }),
-        this.prisma.product.count({ where: { storeId: { in: storeIds } } }),
-        this.prisma.order.groupBy({
-          by: ['status'],
-          where: { storeId: { in: storeIds } },
-          _count: { id: true },
-        }),
-        this.prisma.order.findMany({
-          where: {
-            storeId: { in: storeIds },
-            createdAt: { gte: sevenDaysAgo },
-          },
-          select: { createdAt: true, totalAmount: true },
-        }),
-      ]);
+    const [
+      totalOrders,
+      revenueAgg,
+      totalProducts,
+      ordersByStatusRaw,
+      recentOrders,
+    ] = await Promise.all([
+      this.prisma.order.count({ where: { storeId: { in: storeIds } } }),
+      this.prisma.order.aggregate({
+        where: { storeId: { in: storeIds } },
+        _sum: { totalAmount: true },
+      }),
+      this.prisma.product.count({ where: { storeId: { in: storeIds } } }),
+      this.prisma.order.groupBy({
+        by: ['status'],
+        where: { storeId: { in: storeIds } },
+        _count: { id: true },
+      }),
+      this.prisma.order.findMany({
+        where: {
+          storeId: { in: storeIds },
+          createdAt: { gte: sevenDaysAgo },
+        },
+        select: { createdAt: true, totalAmount: true },
+      }),
+    ]);
 
     const ordersByStatus = ordersByStatusRaw.map((r) => ({
       status: r.status as string,

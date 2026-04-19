@@ -31,13 +31,7 @@ function formatCurrency(val: number) {
   return `${val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TND`;
 }
 
-function StatCard({
-  label,
-  value,
-}: {
-  label: string;
-  value: string | number;
-}) {
+function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
     <Card>
       <CardHeader className="pb-1">
@@ -160,10 +154,7 @@ export default function StoreAnalyticsPanel() {
                   }
                 >
                   {overview.ordersByStatus.map((_, i) => (
-                    <Cell
-                      key={i}
-                      fill={PIE_COLORS[i % PIE_COLORS.length]}
-                    />
+                    <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                   ))}
                 </Pie>
                 <Legend />

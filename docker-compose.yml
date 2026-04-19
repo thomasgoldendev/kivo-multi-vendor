@@ -54,8 +54,11 @@ services:
       SMTP_PASS: your-app-password
       SMTP_FROM: "Cheebo <no-reply@cheebo.app>"
       # Premium feature limits
-      FREE_TIER_MAX_PRODUCTS: 10
-      PREMIUM_TEMPLATES: "DEFAULT,MODERN"
+      FREE_TIER_MAX_PRODUCTS: ${FREE_TIER_MAX_PRODUCTS:-10}
+      PREMIUM_TEMPLATES: ${PREMIUM_TEMPLATES:-DEFAULT,MODERN}
+      # Home page limits
+      MAX_FEATURED_PRODUCTS: ${MAX_FEATURED_PRODUCTS:-10}
+      MAX_FEATURED_STORES: ${MAX_FEATURED_STORES:-4}
     volumes:
       - uploads:/app/uploads
 

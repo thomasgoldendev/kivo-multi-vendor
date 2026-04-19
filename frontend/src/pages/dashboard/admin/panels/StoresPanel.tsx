@@ -12,6 +12,7 @@ import {
   STORE_STATUSES,
   STORE_STATUS_REASONS,
   STORE_TEMPLATES,
+  PREMIUM_TEMPLATES,
 } from "@/constants/enums";
 import {
   useAdminStores,
@@ -72,7 +73,6 @@ import {
 } from "@/components/ui/tooltip";
 import { TablePagination } from "@/components/ui/table-pagination";
 
-const PREMIUM_TEMPLATES: StoreTemplate[] = ["DEFAULT", "MODERN"];
 
 const TEMPLATE_LABELS: Record<StoreTemplate, string> = {
   DEFAULT: "Professional (Banner + Sidebar)",
