@@ -56,6 +56,5 @@ export type AnalyticsSummary = {
 };
 
 export const analyticsApi = {
-  getSummary: () =>
-    api.get<AnalyticsSummary>("/analytics").then((r) => r.data),
+  getSummary: () => api.get<AnalyticsSummary>("/analytics").then((r) => r.data),
 };

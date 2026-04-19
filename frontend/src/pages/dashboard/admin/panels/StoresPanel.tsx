@@ -865,94 +865,108 @@ export default function StoresPanel() {
                   <TooltipTrigger asChild>
                     <TableRow>
                       <TableCell>{item.id}</TableCell>
-                <TableCell>
-                  <img
-                    src={item.logoUrl ? item.logoUrl : placeholderStore}
-                    alt={item.name}
-                    className="h-10 w-10 rounded object-cover"
-                  />
-                </TableCell>
-                <TableCell>
-                  <img
-                    src={
-                      item.thumbnailUrl ? item.thumbnailUrl : placeholderStore
-                    }
-                    alt={`${item.name} thumbnail`}
-                    className="h-10 w-20 rounded object-cover"
-                  />
-                </TableCell>
-                <TableCell>
-                  <button
-                    type="button"
-                    className="text-left font-medium underline-offset-4 hover:underline"
-                    onClick={() => setHistoryStore(item)}
-                  >
-                    {item.name}
-                  </button>
-                </TableCell>
-                <TableCell>
-                  <Badge variant={statusVariant[item.currentStatus]}>
-                    {item.currentStatus}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-xs text-muted-foreground">
-                  {users.find((u) => u.id === item.userId)?.name ?? "Unknown"} (
-                  {users.find((u) => u.id === item.userId)?.email ?? "Unknown"})
-                </TableCell>
-                <TableCell>
-                  {new Date(item.createdAt).toLocaleDateString()}
-                </TableCell>
-                <TableCell className="text-right space-x-2">
-                  {isAdmin && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => openChangeStatus(item)}
-                    >
-                      Status
-                    </Button>
-                  )}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => openEdit(item)}
-                  >
-                    Edit
-                  </Button>
-                  {isAdmin && (
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button variant="destructive" size="sm">
-                          Delete
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Delete store?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This will permanently delete &ldquo;{item.name}
-                            &rdquo; along with all its products, orders, and
-                            status logs. This action cannot be undone.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction
-                            onClick={() => handleDelete(item.id)}
+                      <TableCell>
+                        <img
+                          src={item.logoUrl ? item.logoUrl : placeholderStore}
+                          alt={item.name}
+                          className="h-10 w-10 rounded object-cover"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <img
+                          src={
+                            item.thumbnailUrl
+                              ? item.thumbnailUrl
+                              : placeholderStore
+                          }
+                          alt={`${item.name} thumbnail`}
+                          className="h-10 w-20 rounded object-cover"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <button
+                          type="button"
+                          className="text-left font-medium underline-offset-4 hover:underline"
+                          onClick={() => setHistoryStore(item)}
+                        >
+                          {item.name}
+                        </button>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={statusVariant[item.currentStatus]}>
+                          {item.currentStatus}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground">
+                        {users.find((u) => u.id === item.userId)?.name ??
+                          "Unknown"}{" "}
+                        (
+                        {users.find((u) => u.id === item.userId)?.email ??
+                          "Unknown"}
+                        )
+                      </TableCell>
+                      <TableCell>
+                        {new Date(item.createdAt).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell className="text-right space-x-2">
+                        {isAdmin && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openChangeStatus(item)}
                           >
-                            Delete
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  )}
-                </TableCell>
-              </TableRow>
+                            Status
+                          </Button>
+                        )}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => openEdit(item)}
+                        >
+                          Edit
+                        </Button>
+                        {isAdmin && (
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button variant="destructive" size="sm">
+                                Delete
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>
+                                  Delete store?
+                                </AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  This will permanently delete &ldquo;
+                                  {item.name}
+                                  &rdquo; along with all its products, orders,
+                                  and status logs. This action cannot be undone.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction
+                                  onClick={() => handleDelete(item.id)}
+                                >
+                                  Delete
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        )}
+                      </TableCell>
+                    </TableRow>
                   </TooltipTrigger>
                   {!isAdmin && !isPremiumUser && (
                     <TooltipContent side="top" className="max-w-56 text-xs">
-                      <p className="font-semibold mb-0.5">Free account limits</p>
-                      <p>Upgrade to premium to unlock all store templates and remove the product limit per store.</p>
+                      <p className="font-semibold mb-0.5">
+                        Free account limits
+                      </p>
+                      <p>
+                        Upgrade to premium to unlock all store templates and
+                        remove the product limit per store.
+                      </p>
                     </TooltipContent>
                   )}
                 </Tooltip>

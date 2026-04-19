@@ -26,6 +26,7 @@ export const orderApi = {
       | "storeId"
       | "totalAmount"
       | "notes"
+      | "userId"
     >,
   ) => api.post<Order>("/order", data).then((r) => r.data),
   updateStatus: (id: number, status: OrderStatus) =>

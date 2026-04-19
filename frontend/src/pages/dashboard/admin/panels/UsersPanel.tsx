@@ -321,7 +321,8 @@ export default function UsersPanel() {
                       <div>
                         <FormLabel>Premium Account</FormLabel>
                         <p className="text-xs text-muted-foreground">
-                          Grants access to premium templates and removes product limits.
+                          Grants access to premium templates and removes product
+                          limits.
                         </p>
                       </div>
                       <FormControl>

@@ -188,6 +188,7 @@ export default function ProductPage() {
                     displayPrice: product.displayPrice,
                     stock: product.stock,
                     thumbnailUrl: (product as any).thumbnail?.url ?? null,
+                    storeId: product.store?.id ?? null,
                     storeName: product.store?.name ?? null,
                     subcategoryName: (product as any).subcategory?.name ?? null,
                   })

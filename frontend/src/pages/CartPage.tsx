@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import { placeholderProduct } from "@/constants/placeholders";
 import { useCartStore } from "@/stores/cart.store";
@@ -13,6 +13,7 @@ const TAX_RATE = 0.08;
 
 export default function CartPage() {
   const { items, removeItem, updateQuantity } = useCartStore();
+  const navigate = useNavigate();
   const [promoCode, setPromoCode] = useState("");
   const [promoApplied, setPromoApplied] = useState(false);
 
@@ -181,7 +182,11 @@ export default function CartPage() {
               <span className="text-2xl font-bold">${total.toFixed(2)}</span>
             </div>
 
-            <Button className="w-full" size="lg">
+            <Button
+              className="w-full"
+              size="lg"
+              onClick={() => navigate("/checkout")}
+            >
               Proceed to Checkout
             </Button>
 

@@ -7,6 +7,7 @@ export type CartItem = {
   displayPrice: number;
   stock: number;
   thumbnailUrl: string | null;
+  storeId: number | null;
   storeName: string | null;
   subcategoryName: string | null;
   quantity: number;

@@ -16,12 +16,7 @@ import {
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const PIE_COLORS = [
   "#6366f1",
@@ -88,9 +83,7 @@ export default function AnalyticsPanel() {
           <Card>
             <CardContent className="pt-6">
               <p className="text-sm text-muted-foreground">Orders Today</p>
-              <p className="text-3xl font-bold">
-                {overview.totalOrdersToday}
-              </p>
+              <p className="text-3xl font-bold">{overview.totalOrdersToday}</p>
             </CardContent>
           </Card>
           <Card>
@@ -114,7 +107,10 @@ export default function AnalyticsPanel() {
           <SectionCard title="Revenue — Last 7 Days">
             <ResponsiveContainer width="100%" height={200}>
               <LineChart data={overview.revenueLastSevenDays}>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  className="stroke-border"
+                />
                 <XAxis
                   dataKey="date"
                   tickFormatter={(d) =>
@@ -173,10 +169,7 @@ export default function AnalyticsPanel() {
                     labelLine={false}
                   >
                     {overview.ordersByStatus.map((_, i) => (
-                      <Cell
-                        key={i}
-                        fill={PIE_COLORS[i % PIE_COLORS.length]}
-                      />
+                      <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                     ))}
                   </Pie>
                   <Tooltip formatter={(v: number) => [v, "Orders"]} />
@@ -238,9 +231,7 @@ export default function AnalyticsPanel() {
                           v.length > 18 ? v.slice(0, 18) + "…" : v
                         }
                       />
-                      <Tooltip
-                        formatter={(v: number) => [v, "Units Sold"]}
-                      />
+                      <Tooltip formatter={(v: number) => [v, "Units Sold"]} />
                       <Bar
                         dataKey="totalSold"
                         fill="#6366f1"
@@ -285,12 +276,10 @@ export default function AnalyticsPanel() {
                     v.length > 18 ? v.slice(0, 18) + "…" : v
                   }
                 />
-                <Tooltip formatter={(v: number) => [formatCurrency(v), "Revenue"]} />
-                <Bar
-                  dataKey="revenue"
-                  fill="#10b981"
-                  radius={[0, 4, 4, 0]}
+                <Tooltip
+                  formatter={(v: number) => [formatCurrency(v), "Revenue"]}
                 />
+                <Bar dataKey="revenue" fill="#10b981" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}

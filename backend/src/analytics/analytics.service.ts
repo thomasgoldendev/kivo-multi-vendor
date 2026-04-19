@@ -29,9 +29,7 @@ export class AnalyticsService {
   ): Promise<{ productId: number; name: string; totalSold: number }[]> {
     const rows = await this.prisma.orderItems.groupBy({
       by: ['productId'],
-      ...(since
-        ? { where: { order: { createdAt: { gte: since } } } }
-        : {}),
+      ...(since ? { where: { order: { createdAt: { gte: since } } } } : {}),
       _sum: { quantity: true },
       orderBy: { _sum: { quantity: 'desc' } },
       take,
