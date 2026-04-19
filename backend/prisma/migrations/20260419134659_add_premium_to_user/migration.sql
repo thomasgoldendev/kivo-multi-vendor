@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE `Store` MODIFY `template` ENUM('DEFAULT', 'MINIMAL', 'MODERN', 'CLASSIC') NOT NULL DEFAULT 'CLASSIC';
+
+-- AlterTable
+ALTER TABLE `User` ADD COLUMN `isPremium` BOOLEAN NOT NULL DEFAULT false;

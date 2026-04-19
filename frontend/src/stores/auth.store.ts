@@ -7,6 +7,7 @@ export interface AuthUser {
   email: string;
   image?: string;
   role?: UserRole;
+  isPremium?: boolean;
 }
 
 interface AuthState {

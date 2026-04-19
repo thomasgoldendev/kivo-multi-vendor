@@ -63,10 +63,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Lock } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { TablePagination } from "@/components/ui/table-pagination";
 
+const PREMIUM_TEMPLATES: StoreTemplate[] = ["DEFAULT", "MODERN"];
+
 const TEMPLATE_LABELS: Record<StoreTemplate, string> = {
-  DEFAULT: "Default (Banner + Sidebar)",
+  DEFAULT: "Professional (Banner + Sidebar)",
   MINIMAL: "Minimal (Clean & Simple)",
   MODERN: "Modern (Image-Heavy Grid)",
   CLASSIC: "Classic (Traditional)",
@@ -104,6 +113,7 @@ export default function StoresPanel() {
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const isAdmin = user?.role === "ADMIN";
+  const isPremiumUser = user?.isPremium ?? false;
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<StoreSummary | null>(null);
   const [historyStore, setHistoryStore] = useState<StoreSummary | null>(null);
@@ -124,7 +134,7 @@ export default function StoresPanel() {
     name: "",
     description: "",
     userId: "",
-    template: "DEFAULT",
+    template: "CLASSIC",
   };
 
   const form = useForm<StoreFormValues>({
@@ -166,7 +176,7 @@ export default function StoresPanel() {
       name: item.name,
       description: item.description,
       userId: item.userId,
-      template: item.template ?? "DEFAULT",
+      template: item.template ?? "CLASSIC",
     });
     setDialogOpen(true);
   };
@@ -303,7 +313,7 @@ export default function StoresPanel() {
                         <FormItem>
                           <FormLabel>Store Template</FormLabel>
                           <Select
-                            value={field.value ?? "DEFAULT"}
+                            value={field.value ?? "CLASSIC"}
                             onValueChange={field.onChange}
                           >
                             <FormControl>
@@ -312,15 +322,35 @@ export default function StoresPanel() {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              {STORE_TEMPLATES.map((template) => (
-                                <SelectItem key={template} value={template}>
-                                  <div className="flex items-center gap-2">
-                                    <div className="text-sm">
-                                      {TEMPLATE_LABELS[template]}
+                              {STORE_TEMPLATES.map((template) => {
+                                const isPremiumTemplate =
+                                  PREMIUM_TEMPLATES.includes(template);
+                                const isLocked =
+                                  isPremiumTemplate &&
+                                  !isAdmin &&
+                                  !isPremiumUser;
+                                return (
+                                  <SelectItem
+                                    key={template}
+                                    value={template}
+                                    disabled={isLocked}
+                                  >
+                                    <div className="flex items-center gap-2">
+                                      <div className="text-sm">
+                                        {TEMPLATE_LABELS[template]}
+                                      </div>
+                                      {isPremiumTemplate && (
+                                        <span
+                                          className={`flex items-center gap-0.5 text-[10px] font-medium ${isLocked ? "text-muted-foreground" : "text-amber-500"}`}
+                                        >
+                                          <Lock className="h-2.5 w-2.5" />
+                                          Premium
+                                        </span>
+                                      )}
                                     </div>
-                                  </div>
-                                </SelectItem>
-                              ))}
+                                  </SelectItem>
+                                );
+                              })}
                             </SelectContent>
                           </Select>
                           {/* Template Preview */}
@@ -830,8 +860,11 @@ export default function StoresPanel() {
           </TableHeader>
           <TableBody>
             {items.map((item) => (
-              <TableRow key={item.id}>
-                <TableCell>{item.id}</TableCell>
+              <TooltipProvider key={item.id}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <TableRow>
+                      <TableCell>{item.id}</TableCell>
                 <TableCell>
                   <img
                     src={item.logoUrl ? item.logoUrl : placeholderStore}
@@ -915,6 +948,15 @@ export default function StoresPanel() {
                   )}
                 </TableCell>
               </TableRow>
+                  </TooltipTrigger>
+                  {!isAdmin && !isPremiumUser && (
+                    <TooltipContent side="top" className="max-w-56 text-xs">
+                      <p className="font-semibold mb-0.5">Free account limits</p>
+                      <p>Upgrade to premium to unlock all store templates and remove the product limit per store.</p>
+                    </TooltipContent>
+                  )}
+                </Tooltip>
+              </TooltipProvider>
             ))}
             {items.length === 0 && (
               <TableRow>

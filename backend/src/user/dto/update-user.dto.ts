@@ -1,7 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PartialType } from '@nestjs/swagger';
 import { CreateUserDto } from './create-user.dto';
-import { IsIn, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
 import { UserRole } from 'src/generated/prisma/enums';
 
 export class UpdateUserDto extends PartialType(CreateUserDto) {
@@ -13,4 +13,12 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
   @IsString()
   @IsIn(['CUSTOMER', 'SELLER', 'ADMIN'])
   role?: UserRole;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'Grant or revoke premium account status',
+  })
+  @IsOptional()
+  @IsBoolean()
+  isPremium?: boolean;
 }

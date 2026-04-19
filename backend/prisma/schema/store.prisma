@@ -5,7 +5,7 @@ model Store{
     logoUrl       String?
     thumbnailUrl  String?
     currentStatus StoreStatus   @default(PENDING)
-    template      StoreTemplate @default(DEFAULT)
+    template      StoreTemplate @default(CLASSIC)
     createdAt     DateTime      @default(now())
     updatedAt     DateTime      @updatedAt
     userId        String

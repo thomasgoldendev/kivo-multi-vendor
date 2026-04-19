@@ -9,6 +9,7 @@ export type UserDisplay = {
   role: string;
   phone?: string | null;
   image?: string | null;
+  isPremium: boolean;
   createdAt: string;
   emailVerified: boolean;
 };
@@ -26,7 +27,7 @@ export const userApi = {
   getById: (id: string) => api.get<User>(`/user/${id}`).then((r) => r.data),
   update: (
     id: string,
-    data: Partial<Pick<User, "name" | "phone" | "image" | "role">>,
+    data: Partial<Pick<User, "name" | "phone" | "image" | "role" | "isPremium">>,
   ) => api.patch<User>(`/user/${id}`, data).then((r) => r.data),
   remove: (id: string) => api.delete<User>(`/user/${id}`).then((r) => r.data),
   create: (data: {

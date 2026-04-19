@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -28,6 +32,26 @@ export class ProductService {
 
   async create(createProductDto: CreateProductDto): Promise<Product> {
     const { tagIds, ...data } = createProductDto;
+
+    // Enforce free-tier product limit per store
+    const freeTierMax = parseInt(
+      process.env.FREE_TIER_MAX_PRODUCTS ?? '10',
+      10,
+    );
+    const store = await this.prismaService.store.findUnique({
+      where: { id: data.storeId },
+      select: { user: { select: { isPremium: true } } },
+    });
+    if (store && !store.user.isPremium) {
+      const count = await this.prismaService.product.count({
+        where: { storeId: data.storeId },
+      });
+      if (count >= freeTierMax) {
+        throw new BadRequestException(
+          `Free accounts can only have up to ${freeTierMax} products per store. Upgrade to premium for unlimited products.`,
+        );
+      }
+    }
 
     return this.prismaService.product.create({
       data: {

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -15,7 +16,35 @@ import { PaginatedResult } from 'src/common/interfaces/paginated-result.interfac
 export class StoreService {
   constructor(private readonly prismaService: PrismaService) {}
 
+  /** Templates locked behind premium accounts (comma-separated env var) */
+  private get premiumTemplates(): string[] {
+    return (process.env.PREMIUM_TEMPLATES ?? 'DEFAULT,MODERN').split(',');
+  }
+
+  private async assertTemplateAllowed(
+    userId: string,
+    template?: string,
+  ): Promise<void> {
+    if (!template) return;
+    const locked = this.premiumTemplates;
+    if (!locked.includes(template)) return;
+    const user = await this.prismaService.user.findUnique({
+      where: { id: userId },
+      select: { isPremium: true },
+    });
+    if (!user?.isPremium) {
+      throw new BadRequestException(
+        `The "${template}" template is a premium feature. Upgrade your account to use it.`,
+      );
+    }
+  }
+
   async create(createStoreDto: CreateStoreDto): Promise<Store> {
+    await this.assertTemplateAllowed(
+      createStoreDto.userId,
+      createStoreDto.template,
+    );
+
     const existing = await this.prismaService.store.findFirst({
       where: { name: createStoreDto.name, userId: createStoreDto.userId },
     });
@@ -251,7 +280,8 @@ export class StoreService {
   }
 
   async update(id: number, updateStoreDto: UpdateStoreDto): Promise<Store> {
-    await this.findOne(id);
+    const existing = await this.findOne(id);
+    await this.assertTemplateAllowed(existing.userId, updateStoreDto.template);
 
     return this.prismaService.store.update({
       where: { id },

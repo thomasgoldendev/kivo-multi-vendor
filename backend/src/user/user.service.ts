@@ -100,6 +100,7 @@ export class UserService {
           phone: true,
           image: true,
           role: true,
+          isPremium: true,
           createdAt: true,
           emailVerified: true,
         },

@@ -277,6 +277,7 @@ export const UserScalarFieldEnum = {
   phone: 'phone',
   image: 'image',
   role: 'role',
+  isPremium: 'isPremium',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

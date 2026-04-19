@@ -43,6 +43,7 @@ export interface User {
   phone?: string;
   image?: string;
   role: UserRole;
+  isPremium: boolean;
   createdAt: string;
   updatedAt: string;
 }

@@ -54,6 +54,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { TablePagination } from "@/components/ui/table-pagination";
 
 const userFormSchema = z.object({
@@ -62,6 +63,7 @@ const userFormSchema = z.object({
   password: z.string().optional(),
   phone: z.string().optional(),
   role: z.enum(USER_ROLES),
+  isPremium: z.boolean(),
 });
 
 type UserFormValues = z.infer<typeof userFormSchema>;
@@ -90,6 +92,7 @@ export default function UsersPanel() {
     password: "",
     phone: "",
     role: "CUSTOMER",
+    isPremium: false,
   };
 
   const form = useForm<UserFormValues>({
@@ -119,6 +122,7 @@ export default function UsersPanel() {
       name: item.name,
       phone: item.phone ?? "",
       role: item.role as (typeof USER_ROLES)[number],
+      isPremium: item.isPremium,
     });
     setDialogOpen(true);
   };
@@ -132,6 +136,7 @@ export default function UsersPanel() {
           name: values.name.trim(),
           phone: values.phone?.trim() || undefined,
           role: values.role,
+          isPremium: values.isPremium,
         });
         userId = editItem.id;
       } else {
@@ -308,6 +313,26 @@ export default function UsersPanel() {
                     </FormItem>
                   )}
                 />
+                <FormField
+                  control={form.control}
+                  name="isPremium"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center justify-between rounded-lg border p-3">
+                      <div>
+                        <FormLabel>Premium Account</FormLabel>
+                        <p className="text-xs text-muted-foreground">
+                          Grants access to premium templates and removes product limits.
+                        </p>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
               </div>
               <DialogFooter className="border-t pt-4">
                 <Button type="submit">{editItem ? "Save" : "Create"}</Button>
@@ -327,6 +352,7 @@ export default function UsersPanel() {
               <TableHead>Name</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Role</TableHead>
+              <TableHead>Premium</TableHead>
               <TableHead>Verified</TableHead>
               <TableHead>Joined</TableHead>
               <TableHead className="text-right">Actions</TableHead>
@@ -351,6 +377,13 @@ export default function UsersPanel() {
                   <Badge variant={roleVariant[item.role as UserRole]}>
                     {item.role}
                   </Badge>
+                </TableCell>
+                <TableCell>
+                  {item.isPremium ? (
+                    <Badge variant="default">Premium</Badge>
+                  ) : (
+                    <Badge variant="outline">Free</Badge>
+                  )}
                 </TableCell>
                 <TableCell>{item.emailVerified ? "Yes" : "No"}</TableCell>
                 <TableCell>
@@ -395,7 +428,7 @@ export default function UsersPanel() {
             {items.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={7}
+                  colSpan={8}
                   className="text-center text-muted-foreground"
                 >
                   No users found

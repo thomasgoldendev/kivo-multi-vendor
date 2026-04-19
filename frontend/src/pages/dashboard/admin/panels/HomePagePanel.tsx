@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 import { GripVerticalIcon, PlusIcon, Trash2Icon, SaveIcon } from "lucide-react";
+import { placeholderProduct, placeholderStore } from "@/constants/placeholders";
 import {
   DndContext,
   closestCenter,
@@ -444,15 +445,11 @@ export default function HomePagePanel() {
         hits={productHits}
         renderItem={(p) => (
           <div className="flex items-center gap-2">
-            {p.thumbnailUrl ? (
-              <img
-                src={p.thumbnailUrl}
-                alt={p.name}
-                className="h-8 w-8 rounded object-cover bg-muted shrink-0"
-              />
-            ) : (
-              <div className="h-8 w-8 rounded bg-muted shrink-0" />
-            )}
+            <img
+              src={p.thumbnailUrl ?? placeholderProduct}
+              alt={p.name}
+              className="h-8 w-8 rounded object-cover bg-muted shrink-0"
+            />
             <div className="min-w-0">
               <p className="text-sm font-medium truncate">{p.name}</p>
               {p.storeName && (
@@ -468,15 +465,11 @@ export default function HomePagePanel() {
         )}
         renderHit={(p) => (
           <div className="flex items-center gap-2">
-            {p.thumbnailUrl ? (
-              <img
-                src={p.thumbnailUrl}
-                alt={p.name}
-                className="h-6 w-6 rounded object-cover bg-muted shrink-0"
-              />
-            ) : (
-              <div className="h-6 w-6 rounded bg-muted shrink-0" />
-            )}
+            <img
+              src={p.thumbnailUrl ?? placeholderProduct}
+              alt={p.name}
+              className="h-6 w-6 rounded object-cover bg-muted shrink-0"
+            />
             <span className="text-sm truncate">{p.name}</span>
             <span className="ml-auto text-xs text-muted-foreground shrink-0">
               ${p.displayPrice.toFixed(2)}
@@ -501,29 +494,21 @@ export default function HomePagePanel() {
         hits={storeHits}
         renderItem={(s) => (
           <div className="flex items-center gap-2">
-            {s.logoUrl ? (
-              <img
-                src={s.logoUrl}
-                alt={s.name}
-                className="h-8 w-8 rounded-full object-cover bg-muted shrink-0"
-              />
-            ) : (
-              <div className="h-8 w-8 rounded-full bg-muted shrink-0" />
-            )}
+            <img
+              src={s.logoUrl ?? placeholderStore}
+              alt={s.name}
+              className="h-8 w-8 rounded-full object-cover bg-muted shrink-0"
+            />
             <p className="text-sm font-medium truncate">{s.name}</p>
           </div>
         )}
         renderHit={(s) => (
           <div className="flex items-center gap-2">
-            {s.logoUrl ? (
-              <img
-                src={s.logoUrl}
-                alt={s.name}
-                className="h-6 w-6 rounded-full object-cover bg-muted shrink-0"
-              />
-            ) : (
-              <div className="h-6 w-6 rounded-full bg-muted shrink-0" />
-            )}
+            <img
+              src={s.logoUrl ?? placeholderStore}
+              alt={s.name}
+              className="h-6 w-6 rounded-full object-cover bg-muted shrink-0"
+            />
             <span className="text-sm truncate">{s.name}</span>
           </div>
         )}
