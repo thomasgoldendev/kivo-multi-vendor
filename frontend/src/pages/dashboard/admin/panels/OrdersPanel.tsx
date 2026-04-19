@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -131,14 +132,18 @@ export default function OrdersPanel() {
       setStatusOrder(null);
       statusForm.reset();
       invalidate();
-    } catch (e) {
-      console.error("Status update failed:", e);
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to update status");
     }
   };
 
   const handleDelete = async (id: number) => {
-    await orderApi.remove(id);
-    invalidate();
+    try {
+      await orderApi.remove(id);
+      invalidate();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to delete order");
+    }
   };
 
   // ── Render ──────────────────────────────────────────────────
@@ -221,7 +226,7 @@ export default function OrdersPanel() {
                             {item.product?.name ?? `Product #${item.productId}`}
                           </TableCell>
                           <TableCell>
-                            {item.product?.store?.name ?? detailOrder?.store?.name ?? '—'}
+                            {detailOrder?.store?.name ?? "—"}
                           </TableCell>
                           <TableCell className="text-right">
                             {item.quantity}

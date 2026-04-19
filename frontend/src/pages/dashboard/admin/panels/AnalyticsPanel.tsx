@@ -70,6 +70,30 @@ export default function AnalyticsPanel() {
 
   const { products, stores, overview } = data;
 
+  if (!overview) {
+    return (
+      <p className="text-sm text-destructive py-8 text-center">
+        Analytics data is incomplete. Please try again later.
+      </p>
+    );
+  }
+
+  const hasData =
+    overview.totalOrdersToday > 0 ||
+    overview.totalRevenueToday > 0 ||
+    overview.totalUsers > 0 ||
+    products.mostBoughtAllTime.length > 0 ||
+    stores.topBySales.length > 0;
+
+  if (!hasData) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
+        <p className="text-lg font-medium">No analytics yet</p>
+        <p className="text-sm">Data will appear here once there are orders and users.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <h2 className="text-xl font-semibold">Analytics</h2>

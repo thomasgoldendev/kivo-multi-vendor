@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -157,14 +158,19 @@ export default function UsersPanel() {
       setDialogOpen(false);
       form.reset(defaultValues);
       invalidate();
-    } catch (e) {
-      console.error("User save failed:", e);
+    } catch (e: any) {
+      const msg = e?.response?.data?.message ?? "Failed to save user";
+      form.setError("root", { message: msg });
     }
   };
 
   const handleDelete = async (id: string) => {
-    await userApi.remove(id);
-    invalidate();
+    try {
+      await userApi.remove(id);
+      invalidate();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to delete user");
+    }
   };
 
   return (
@@ -335,6 +341,11 @@ export default function UsersPanel() {
                   )}
                 />
               </div>
+              {form.formState.errors.root && (
+                <p className="text-sm text-destructive">
+                  {form.formState.errors.root.message}
+                </p>
+              )}
               <DialogFooter className="border-t pt-4">
                 <Button type="submit">{editItem ? "Save" : "Create"}</Button>
               </DialogFooter>

@@ -100,7 +100,10 @@ export class OrderService {
         status,
         store?.name ?? 'Unknown Store',
       ).catch((err) =>
-        console.error(`[order] Failed to send status email for order #${id}:`, err),
+        console.error(
+          `[order] Failed to send status email for order #${id}:`,
+          err,
+        ),
       );
     }
 
@@ -120,10 +123,13 @@ export class OrderService {
       SHIPPED: 'Great news! Your order has been shipped and is on its way.',
       DELIVERED: 'Your order has been delivered. Enjoy your purchase!',
       CANCELLED: 'Your order has been cancelled.',
-      REFUNDED: 'Your order has been refunded. The amount will be returned shortly.',
+      REFUNDED:
+        'Your order has been refunded. The amount will be returned shortly.',
     };
 
-    const message = statusMessages[status] ?? `Your order status has been updated to ${status}.`;
+    const message =
+      statusMessages[status] ??
+      `Your order status has been updated to ${status}.`;
 
     const html = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">

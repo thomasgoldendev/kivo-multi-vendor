@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -123,8 +124,12 @@ export default function StoreStatusLogsPanel() {
   };
 
   const handleDelete = async (id: number) => {
-    await storeStatusLogApi.remove(id);
-    invalidate();
+    try {
+      await storeStatusLogApi.remove(id);
+      invalidate();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to delete status log");
+    }
   };
 
   const getStoreName = (id: number) =>

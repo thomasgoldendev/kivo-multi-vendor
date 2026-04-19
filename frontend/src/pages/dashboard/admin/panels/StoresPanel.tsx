@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -185,39 +186,53 @@ export default function StoresPanel() {
     if (!values.name.trim() || !values.description.trim()) return;
     if (!editItem && !values.userId) return;
 
-    const data = {
-      name: values.name.trim(),
-      description: values.description.trim(),
-      template: values.template,
-    };
+    try {
+      const data = {
+        name: values.name.trim(),
+        description: values.description.trim(),
+        template: values.template,
+      };
 
-    let storeId: number;
-    if (editItem) {
-      await storeApi.update(editItem.id, { ...data, userId: values.userId });
-      storeId = editItem.id;
-    } else {
-      const created = await storeApi.create({ ...data, userId: values.userId });
-      storeId = created.id;
+      let storeId: number;
+      if (editItem) {
+        await storeApi.update(editItem.id, { ...data, userId: values.userId });
+        storeId = editItem.id;
+      } else {
+        const created = await storeApi.create({
+          ...data,
+          userId: values.userId,
+        });
+        storeId = created.id;
+      }
+
+      if (logoFile) {
+        await storeApi.uploadLogo(storeId, logoFile);
+        setLogoFile(null);
+      }
+
+      if (thumbnailFile) {
+        await storeApi.uploadThumbnail(storeId, thumbnailFile);
+        setThumbnailFile(null);
+      }
+
+      setDialogOpen(false);
+      form.reset(defaultValues);
+      invalidate();
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data
+          ?.message ?? "Failed to save store";
+      form.setError("root", { message: msg });
     }
-
-    if (logoFile) {
-      await storeApi.uploadLogo(storeId, logoFile);
-      setLogoFile(null);
-    }
-
-    if (thumbnailFile) {
-      await storeApi.uploadThumbnail(storeId, thumbnailFile);
-      setThumbnailFile(null);
-    }
-
-    setDialogOpen(false);
-    form.reset(defaultValues);
-    invalidate();
   };
 
   const handleDelete = async (id: number) => {
-    await storeApi.remove(id);
-    invalidate();
+    try {
+      await storeApi.remove(id);
+      invalidate();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to delete store");
+    }
   };
 
   const openChangeStatus = (item: StoreSummary) => {
@@ -232,15 +247,20 @@ export default function StoresPanel() {
 
   const submitChangeStatus = async (values: ChangeStatusValues) => {
     if (!statusStore) return;
-    await storeApi.changeStatus(statusStore.id, {
-      status: values.status as StoreStatus,
-      reason: (values.reason || undefined) as StoreStatusReason | undefined,
-      title: values.title.trim(),
-      description: values.description?.trim() || undefined,
-    });
-    setStatusStore(null);
-    statusForm.reset();
-    invalidate();
+    try {
+      await storeApi.changeStatus(statusStore.id, {
+        status: values.status as StoreStatus,
+        reason: (values.reason || undefined) as StoreStatusReason | undefined,
+        title: values.title.trim(),
+        description: values.description?.trim() || undefined,
+      });
+      setStatusStore(null);
+      statusForm.reset();
+      invalidate();
+    } catch (e: any) {
+      const msg = e?.response?.data?.message ?? "Failed to change status";
+      statusForm.setError("root", { message: msg });
+    }
   };
 
   const getSortedLogs = (store: StoreSummary) => {
@@ -655,6 +675,11 @@ export default function StoresPanel() {
                       />
                     )}
                   </div>
+                  {form.formState.errors.root && (
+                    <p className="text-sm text-destructive">
+                      {form.formState.errors.root.message}
+                    </p>
+                  )}
                   <DialogFooter className="border-t pt-4">
                     <Button type="submit">
                       {editItem ? "Save" : "Create"}
@@ -834,6 +859,11 @@ export default function StoresPanel() {
                   )}
                 />
               </div>
+              {statusForm.formState.errors.root && (
+                <p className="text-sm text-destructive">
+                  {statusForm.formState.errors.root.message}
+                </p>
+              )}
               <DialogFooter className="border-t pt-4">
                 <Button type="submit">Change Status</Button>
               </DialogFooter>

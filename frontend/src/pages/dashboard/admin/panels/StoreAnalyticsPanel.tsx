@@ -84,6 +84,23 @@ export default function StoreAnalyticsPanel() {
 
   const { overview, stores, topProducts } = data;
 
+  const hasData =
+    overview.totalOrders > 0 ||
+    overview.totalRevenue > 0 ||
+    overview.totalProducts > 0;
+
+  if (!hasData) {
+    return (
+      <div className="space-y-6 p-6">
+        <h2 className="text-xl font-bold">My Store Analytics</h2>
+        <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
+          <p className="text-lg font-medium">No analytics yet</p>
+          <p className="text-sm">Data will appear here once your stores have orders and products.</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 p-6">
       <h2 className="text-xl font-bold">My Store Analytics</h2>

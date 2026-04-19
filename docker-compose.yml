@@ -29,8 +29,8 @@ services:
       # App
       PORT: 3000
       BETTER_AUTH_SECRET: test-secret-for-docker-local-testing-only
-      BETTER_AUTH_URL: http://165.22.80.11
-      FRONTEND_URL: http://165.22.80.11
+      BETTER_AUTH_URL: http://157.230.185.65
+      FRONTEND_URL: http://157.230.185.65
       # Admin (auto-created on first startup)
       ADMIN_NAME: Admin
       ADMIN_EMAIL: admin@cheebo.app
@@ -51,7 +51,7 @@ services:
       SMTP_USER: vinayter853@gmail.com
       SMTP_PORT: 587
       SMTP_SECURE: "false"
-      SMTP_PASS: your-app-password
+      SMTP_PASS: grei kxmv vpwm tdzc
       SMTP_FROM: "Cheebo <no-reply@cheebo.app>"
       # Premium feature limits
       FREE_TIER_MAX_PRODUCTS: 10
@@ -68,7 +68,7 @@ services:
     depends_on:
       - backend
     environment:
-      VITE_API_URL: http://165.22.80.11
+      VITE_API_URL: http://157.230.185.65
     ports:
       - "80:80"
 

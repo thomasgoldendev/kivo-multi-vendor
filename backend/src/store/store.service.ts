@@ -39,11 +39,16 @@ export class StoreService {
     }
   }
 
-  async create(createStoreDto: CreateStoreDto): Promise<Store> {
-    await this.assertTemplateAllowed(
-      createStoreDto.userId,
-      createStoreDto.template,
-    );
+  async create(
+    createStoreDto: CreateStoreDto,
+    isAdmin = false,
+  ): Promise<Store> {
+    if (!isAdmin) {
+      await this.assertTemplateAllowed(
+        createStoreDto.userId,
+        createStoreDto.template,
+      );
+    }
 
     const existing = await this.prismaService.store.findFirst({
       where: { name: createStoreDto.name, userId: createStoreDto.userId },
@@ -279,9 +284,15 @@ export class StoreService {
     return store;
   }
 
-  async update(id: number, updateStoreDto: UpdateStoreDto): Promise<Store> {
+  async update(
+    id: number,
+    updateStoreDto: UpdateStoreDto,
+    isAdmin = false,
+  ): Promise<Store> {
     const existing = await this.findOne(id);
-    await this.assertTemplateAllowed(existing.userId, updateStoreDto.template);
+    if (!isAdmin) {
+      await this.assertTemplateAllowed(existing.userId, updateStoreDto.template);
+    }
 
     return this.prismaService.store.update({
       where: { id },

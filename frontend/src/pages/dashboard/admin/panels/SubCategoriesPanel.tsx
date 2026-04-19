@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -119,26 +120,35 @@ export default function SubCategoriesPanel() {
   const submitSubCategory = async (values: SubCategoryFormValues) => {
     if (!values.name.trim() || !values.categoryId) return;
 
-    if (editItem) {
-      await subCategoryApi.update(editItem.id, {
-        name: values.name.trim(),
-        categoryId: Number(values.categoryId),
-      });
-    } else {
-      await subCategoryApi.create({
-        name: values.name.trim(),
-        categoryId: Number(values.categoryId),
-      });
-    }
+    try {
+      if (editItem) {
+        await subCategoryApi.update(editItem.id, {
+          name: values.name.trim(),
+          categoryId: Number(values.categoryId),
+        });
+      } else {
+        await subCategoryApi.create({
+          name: values.name.trim(),
+          categoryId: Number(values.categoryId),
+        });
+      }
 
-    setDialogOpen(false);
-    form.reset(defaultValues);
-    invalidate();
+      setDialogOpen(false);
+      form.reset(defaultValues);
+      invalidate();
+    } catch (e: any) {
+      const msg = e?.response?.data?.message ?? "Failed to save subcategory";
+      form.setError("root", { message: msg });
+    }
   };
 
   const handleDelete = async (id: number) => {
-    await subCategoryApi.remove(id);
-    invalidate();
+    try {
+      await subCategoryApi.remove(id);
+      invalidate();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to delete subcategory");
+    }
   };
 
   const getCategoryName = (id: number) =>
@@ -215,6 +225,11 @@ export default function SubCategoriesPanel() {
                       )}
                     />
                   </div>
+                  {form.formState.errors.root && (
+                    <p className="text-sm text-destructive">
+                      {form.formState.errors.root.message}
+                    </p>
+                  )}
                   <DialogFooter className="border-t pt-4">
                     <Button type="submit">
                       {editItem ? "Save" : "Create"}

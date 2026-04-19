@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -96,19 +97,28 @@ export default function CategoriesPanel() {
 
   const submitCategory = async (values: CategoryFormValues) => {
     if (!values.name.trim()) return;
-    if (editItem) {
-      await categoryApi.update(editItem.id, { name: values.name.trim() });
-    } else {
-      await categoryApi.create({ name: values.name.trim() });
+    try {
+      if (editItem) {
+        await categoryApi.update(editItem.id, { name: values.name.trim() });
+      } else {
+        await categoryApi.create({ name: values.name.trim() });
+      }
+      setDialogOpen(false);
+      form.reset(defaultValues);
+      invalidate();
+    } catch (e: any) {
+      const msg = e?.response?.data?.message ?? "Failed to save category";
+      form.setError("root", { message: msg });
     }
-    setDialogOpen(false);
-    form.reset(defaultValues);
-    invalidate();
   };
 
   const handleDelete = async (id: number) => {
-    await categoryApi.remove(id);
-    invalidate();
+    try {
+      await categoryApi.remove(id);
+      invalidate();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to delete category");
+    }
   };
 
   return (
@@ -156,6 +166,11 @@ export default function CategoriesPanel() {
                       )}
                     />
                   </div>
+                  {form.formState.errors.root && (
+                    <p className="text-sm text-destructive">
+                      {form.formState.errors.root.message}
+                    </p>
+                  )}
                   <DialogFooter className="border-t pt-4">
                     <Button type="submit">
                       {editItem ? "Save" : "Create"}

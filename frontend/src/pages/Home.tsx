@@ -54,6 +54,9 @@ export default function Home() {
           </div>
 
           {/* Embla carousel */}
+          {products.length === 0 ? (
+            <p className="text-center text-muted-foreground py-12">No featured products yet</p>
+          ) : (
           <div className="relative">
             {/* Prev */}
             <button
@@ -88,6 +91,7 @@ export default function Home() {
               <ChevronRightIcon className="h-4 w-4" />
             </button>
           </div>
+          )}
         </section>
 
         {/* ── Explore Stores ── */}
@@ -109,9 +113,13 @@ export default function Home() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {stores.map((store) => (
-                <StoreCard key={store.id} store={store} variant="compact" />
-              ))}
+              {stores.length === 0 ? (
+                <p className="col-span-full text-center text-muted-foreground py-12">No featured stores yet</p>
+              ) : (
+                stores.map((store) => (
+                  <StoreCard key={store.id} store={store} variant="compact" />
+                ))
+              )}
             </div>
           </div>
         </section>

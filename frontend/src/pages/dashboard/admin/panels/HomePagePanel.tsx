@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { useDebouncedCallback } from "use-debounce";
 import { GripVerticalIcon, PlusIcon, Trash2Icon, SaveIcon } from "lucide-react";
 import { placeholderProduct, placeholderStore } from "@/constants/placeholders";
@@ -382,6 +383,8 @@ export default function HomePagePanel() {
         products.map((p, i) => ({ productId: p.id, position: i })),
       );
       setProductsDirty(false);
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to save featured products");
     } finally {
       setSavingProducts(false);
     }
@@ -414,6 +417,8 @@ export default function HomePagePanel() {
         stores.map((s, i) => ({ storeId: s.id, position: i })),
       );
       setStoresDirty(false);
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to save featured stores");
     } finally {
       setSavingStores(false);
     }

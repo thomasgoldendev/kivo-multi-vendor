@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -210,8 +211,12 @@ export default function ProductsPanel() {
   };
 
   const handleDelete = async (id: number) => {
-    await productApi.remove(id);
-    invalidate();
+    try {
+      await productApi.remove(id);
+      invalidate();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to delete product");
+    }
   };
 
   const filteredSubcategories = selectedCategoryId

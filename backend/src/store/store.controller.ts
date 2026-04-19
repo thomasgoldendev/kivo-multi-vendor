@@ -34,9 +34,13 @@ export class StoreController {
   constructor(private readonly storeService: StoreService) {}
 
   @Post()
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Create a new store' })
-  create(@Body() createStoreDto: CreateStoreDto) {
-    return this.storeService.create(createStoreDto);
+  create(
+    @Body() createStoreDto: CreateStoreDto,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.storeService.create(createStoreDto, user.role === 'ADMIN');
   }
 
   @Get()
@@ -88,10 +92,15 @@ export class StoreController {
   }
 
   @Patch(':id')
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Update a store' })
   @ApiParam({ name: 'id', type: Number })
-  update(@Param('id') id: string, @Body() updateStoreDto: UpdateStoreDto) {
-    return this.storeService.update(+id, updateStoreDto);
+  update(
+    @Param('id') id: string,
+    @Body() updateStoreDto: UpdateStoreDto,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.storeService.update(+id, updateStoreDto, user.role === 'ADMIN');
   }
 
   @Patch(':id/status')
