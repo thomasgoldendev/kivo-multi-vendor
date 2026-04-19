@@ -117,7 +117,7 @@ export default function Navbar() {
               </div>
               {(user.role === "ADMIN" || user.role === "SELLER") && (
                 <Button variant="outline" size="sm" asChild>
-                  <Link to="/admin">
+                  <Link to="/dashboard">
                     <LayoutDashboardIcon className="h-3.5 w-3.5 mr-1" />
                     Dashboard
                   </Link>

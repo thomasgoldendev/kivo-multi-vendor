@@ -7,6 +7,7 @@ import { categoryApi } from "@/api/category.api";
 import { subCategoryApi } from "@/api/sub-category.api";
 import { productTagApi } from "@/api/product-tag.api";
 import { userApi } from "@/api/user.api";
+import { analyticsApi } from "@/api/analytics.api";
 
 // ─── Key factory ──────────────────────────────────────────────────────────────
 
@@ -31,6 +32,7 @@ export const adminKeys = {
   userEmails: () => ["admin", "user-emails"] as const,
   categoryNames: () => ["admin", "category-names"] as const,
   allProductTags: () => ["admin", "all-product-tags"] as const,
+  analytics: () => ["admin", "analytics"] as const,
 };
 
 // ─── List queries ─────────────────────────────────────────────────────────────
@@ -124,5 +126,14 @@ export function useAdminAllProductTags() {
     queryKey: adminKeys.allProductTags(),
     queryFn: () => productTagApi.getAll(1, 100),
     staleTime: 1000 * 60 * 5,
+  });
+}
+
+export function useAdminAnalytics() {
+  return useQuery({
+    queryKey: adminKeys.analytics(),
+    queryFn: () => analyticsApi.getSummary(),
+    staleTime: 1000 * 60 * 2, // 2-minute cache
+    refetchInterval: 1000 * 60 * 5, // auto-refresh every 5 min
   });
 }

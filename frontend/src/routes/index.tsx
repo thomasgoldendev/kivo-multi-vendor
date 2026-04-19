@@ -7,11 +7,11 @@ import Stores from "../pages/Stores";
 import StorePage from "../pages/StorePage";
 import ProductsPage from "../pages/ProductsPage";
 import ProductPage from "../pages/ProductPage";
-import AdminDashboard from "../pages/dashboard/admin/Dashboard";
 import CartPage from "../pages/CartPage";
 import RoleRoute from "./RoleRoute";
 import { ADMIN_AND_SELLER } from "@/constants/enums";
 import { useAuthStoreSync } from "@/hooks/useAuthStoreSync";
+import Dashboard from "../pages/dashboard/admin/Dashboard";
 
 function App() {
   useAuthStoreSync();
@@ -30,7 +30,7 @@ function App() {
       <Route
         element={<RoleRoute allowedRoles={ADMIN_AND_SELLER} redirectTo="/" />}
       >
-        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/dashboard" element={<Dashboard />} />
       </Route>
     </Routes>
   );

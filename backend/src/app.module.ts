@@ -14,6 +14,7 @@ import { UserModule } from './user/user.module';
 import { StoreModule } from './store/store.module';
 import { AuthModule } from './auth/auth.module';
 import { HomeModule } from './home/home.module';
+import { AnalyticsModule } from './analytics/analytics.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { HomeModule } from './home/home.module';
     StoreModule,
     AuthModule,
     HomeModule,
+    AnalyticsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

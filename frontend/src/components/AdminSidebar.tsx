@@ -13,6 +13,7 @@ import {
   Users2Icon,
   HouseIcon,
   LayoutIcon,
+  BarChart2Icon,
 } from "lucide-react";
 import {
   Sidebar,
@@ -99,6 +100,18 @@ const NAV_GROUPS: {
         tab: "home-page",
         label: "Home Page",
         icon: LayoutIcon,
+        roles: ADMIN_ONLY,
+      },
+    ],
+  },
+  {
+    label: "Insights",
+    icon: BarChart2Icon,
+    items: [
+      {
+        tab: "analytics",
+        label: "Analytics",
+        icon: BarChart2Icon,
         roles: ADMIN_ONLY,
       },
     ],
