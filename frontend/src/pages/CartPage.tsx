@@ -196,7 +196,7 @@ export default function CartPage() {
                 <span>
                   Add{" "}
                   <span className="font-semibold text-foreground">
-                    ${(500 - subtotal).toFixed(2)}
+                    {(350 - subtotal).toFixed(2)} TND
                   </span>{" "}
                   more for complimentary delivery.
                 </span>

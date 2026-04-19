@@ -26,9 +26,6 @@ export default function OrderSuccessPage() {
           <Button asChild>
             <Link to="/products">Continue Shopping</Link>
           </Button>
-          <Button variant="outline" asChild>
-            <Link to="/dashboard">View My Orders</Link>
-          </Button>
         </div>
       </main>
     </div>

@@ -5,6 +5,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { Order } from 'src/generated/prisma/client';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
+import { sendEmail } from 'src/auth/mailer';
 
 @Injectable()
 export class OrderService {
@@ -66,12 +67,91 @@ export class OrderService {
   }
 
   async update(id: number, updateOrderDto: UpdateOrderDto): Promise<Order> {
-    await this.findOne(id);
+    const existing = await this.findOne(id);
 
-    return this.prismaService.order.update({
+    const updated = await this.prismaService.order.update({
       where: { id },
       data: updateOrderDto,
-      include: { orderItems: true, user: true, store: true },
+      include: {
+        orderItems: { include: { product: true } },
+        user: true,
+        store: true,
+      },
+    });
+
+    // Send email notification when status changes
+    if (
+      updateOrderDto.status &&
+      updateOrderDto.status !== existing['status'] &&
+      updated['user']?.email
+    ) {
+      const user = updated['user'] as any;
+      const store = updated['store'] as any;
+      const status = updateOrderDto.status;
+
+      this.sendOrderStatusEmail(
+        user.email,
+        user.name ?? 'Customer',
+        id,
+        status,
+        store?.name ?? 'Unknown Store',
+      ).catch((err) =>
+        console.error(`[order] Failed to send status email for order #${id}:`, err),
+      );
+    }
+
+    return updated;
+  }
+
+  private async sendOrderStatusEmail(
+    to: string,
+    customerName: string,
+    orderId: number,
+    status: string,
+    storeName: string,
+  ) {
+    const statusMessages: Record<string, string> = {
+      CONFIRMED: 'Your order has been confirmed and is being prepared.',
+      PROCESSING: 'Your order is now being processed.',
+      SHIPPED: 'Great news! Your order has been shipped and is on its way.',
+      DELIVERED: 'Your order has been delivered. Enjoy your purchase!',
+      CANCELLED: 'Your order has been cancelled.',
+      REFUNDED: 'Your order has been refunded. The amount will be returned shortly.',
+    };
+
+    const message = statusMessages[status] ?? `Your order status has been updated to ${status}.`;
+
+    const html = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+        <h2 style="color: #333;">Order #${orderId} — Status Update</h2>
+        <p>Hi ${customerName},</p>
+        <p>${message}</p>
+        <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
+          <tr>
+            <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Order</td>
+            <td style="padding: 8px; border: 1px solid #ddd;">#${orderId}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Store</td>
+            <td style="padding: 8px; border: 1px solid #ddd;">${storeName}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Status</td>
+            <td style="padding: 8px; border: 1px solid #ddd;">
+              <strong style="color: ${status === 'DELIVERED' ? '#10b981' : status === 'CANCELLED' || status === 'REFUNDED' ? '#ef4444' : '#6366f1'};">
+                ${status}
+              </strong>
+            </td>
+          </tr>
+        </table>
+        <p style="color: #666; font-size: 13px;">Thank you for shopping with Cheebo!</p>
+      </div>
+    `;
+
+    await sendEmail({
+      to,
+      subject: `Cheebo — Order #${orderId} is now ${status}`,
+      html,
     });
   }
 

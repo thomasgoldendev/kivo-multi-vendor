@@ -3,12 +3,12 @@ services:
     image: mariadb:11
     restart: always
     environment:
-      MARIADB_ROOT_PASSWORD: root
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
       MARIADB_DATABASE: cheebo
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost", "-proot"]
+      test: ["CMD-SHELL", "mariadb-admin ping -h localhost -uroot -p$$MARIADB_ROOT_PASSWORD"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -24,17 +24,17 @@ services:
       DB_HOST: db
       DB_PORT: 3306
       DB_USER: root
-      DB_PASSWORD: root
+      DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: cheebo
       # App
       PORT: 3000
-      BETTER_AUTH_SECRET: test-secret-for-docker-local-testing-only
-      BETTER_AUTH_URL: http://165.22.80.11
-      FRONTEND_URL: http://165.22.80.11
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL}
+      FRONTEND_URL: ${FRONTEND_URL}
       # Admin (auto-created on first startup)
-      ADMIN_NAME: Admin
-      ADMIN_EMAIL: admin@cheebo.app
-      ADMIN_PASSWORD: Admin123!
+      ADMIN_NAME: ${ADMIN_NAME:-Admin}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       # Upload
       UPLOAD_DIR: ./uploads
       MAX_UPLOAD_FILE_SIZE_MB: 5
@@ -44,15 +44,15 @@ services:
       SESSION_UPDATE_AGE: 1800
       MIN_PASSWORD_LENGTH: 8
       EMAIL_VERIFICATION_EXPIRES_IN: 900
-      # Swagger (set to empty to disable in prod)
+      # Swagger (set to empty string to disable in prod)
       SWAGGER_PATH: swagger
       # SMTP
       SMTP_HOST: smtp.gmail.com
-      SMTP_USER: vinayter853@gmail.com
+      SMTP_USER: ${SMTP_USER}
       SMTP_PORT: 587
       SMTP_SECURE: "false"
-      SMTP_PASS: your-app-password
-      SMTP_FROM: "Cheebo <no-reply@cheebo.app>"
+      SMTP_PASS: ${SMTP_PASS}
+      SMTP_FROM: ${SMTP_FROM}
       # Premium feature limits
       FREE_TIER_MAX_PRODUCTS: ${FREE_TIER_MAX_PRODUCTS:-10}
       PREMIUM_TEMPLATES: ${PREMIUM_TEMPLATES:-DEFAULT,MODERN}
@@ -68,7 +68,7 @@ services:
     depends_on:
       - backend
     environment:
-      VITE_API_URL: http://165.22.80.11
+      VITE_API_URL: ${VITE_API_URL}
     ports:
       - "80:80"
 
