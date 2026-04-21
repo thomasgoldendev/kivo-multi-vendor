@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { useDebouncedCallback } from "use-debounce";
 import { GripVerticalIcon, PlusIcon, Trash2Icon, SaveIcon } from "lucide-react";
 import { placeholderProduct, placeholderStore } from "@/constants/placeholders";
+import AiChat from "@/components/AiChat";
 import {
   DndContext,
   closestCenter,
@@ -429,99 +430,107 @@ export default function HomePagePanel() {
   };
 
   return (
-    <div className="flex flex-col gap-6 max-w-2xl">
-      <div>
-        <h2 className="text-lg font-bold">Home Page</h2>
-        <p className="text-sm text-muted-foreground mt-1">
-          Choose which products and stores appear on the public home page. Leave
-          empty to show the latest items automatically.
-        </p>
+    <div className="flex gap-6">
+      {/* Left column — featured content */}
+      <div className="flex flex-col gap-6 flex-1 min-w-0 max-w-2xl">
+        <div>
+          <h2 className="text-lg font-bold">Home Page</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Choose which products and stores appear on the public home page.
+            Leave empty to show the latest items automatically.
+          </p>
+        </div>
+
+        {/* Featured Products */}
+        <Section<PickedProduct>
+          title={`Featured Products (${products.length}/10)`}
+          subtitle="Displayed in the carousel on the home page."
+          items={products}
+          onAdd={addProduct}
+          onRemove={removeProduct}
+          onReorder={reorderProducts}
+          dirty={productsDirty}
+          saving={savingProducts}
+          onSave={saveProducts}
+          searchPlaceholder="Search products to add…"
+          onSearch={debounceProductSearch}
+          hits={productHits}
+          renderItem={(p) => (
+            <div className="flex items-center gap-2">
+              <img
+                src={p.thumbnailUrl ?? placeholderProduct}
+                alt={p.name}
+                className="h-8 w-8 rounded object-cover bg-muted shrink-0"
+              />
+              <div className="min-w-0">
+                <p className="text-sm font-medium truncate">{p.name}</p>
+                {p.storeName && (
+                  <p className="text-xs text-muted-foreground truncate">
+                    {p.storeName}
+                  </p>
+                )}
+              </div>
+              <Badge variant="secondary" className="ml-auto shrink-0 text-xs">
+                {p.displayPrice.toFixed(2)} TND
+              </Badge>
+            </div>
+          )}
+          renderHit={(p) => (
+            <div className="flex items-center gap-2">
+              <img
+                src={p.thumbnailUrl ?? placeholderProduct}
+                alt={p.name}
+                className="h-6 w-6 rounded object-cover bg-muted shrink-0"
+              />
+              <span className="text-sm truncate">{p.name}</span>
+              <span className="ml-auto text-xs text-muted-foreground shrink-0">
+                {p.displayPrice.toFixed(2)} TND
+              </span>
+            </div>
+          )}
+        />
+
+        {/* Featured Stores */}
+        <Section<PickedStore>
+          title={`Featured Stores (${stores.length}/4)`}
+          subtitle="Displayed in the stores grid on the home page."
+          items={stores}
+          onAdd={addStore}
+          onRemove={removeStore}
+          onReorder={reorderStores}
+          dirty={storesDirty}
+          saving={savingStores}
+          onSave={saveStores}
+          searchPlaceholder="Search stores to add…"
+          onSearch={debounceStoreSearch}
+          hits={storeHits}
+          renderItem={(s) => (
+            <div className="flex items-center gap-2">
+              <img
+                src={s.logoUrl ?? placeholderStore}
+                alt={s.name}
+                className="h-8 w-8 rounded-full object-cover bg-muted shrink-0"
+              />
+              <p className="text-sm font-medium truncate">{s.name}</p>
+            </div>
+          )}
+          renderHit={(s) => (
+            <div className="flex items-center gap-2">
+              <img
+                src={s.logoUrl ?? placeholderStore}
+                alt={s.name}
+                className="h-6 w-6 rounded-full object-cover bg-muted shrink-0"
+              />
+              <span className="text-sm truncate">{s.name}</span>
+            </div>
+          )}
+        />
       </div>
 
-      {/* Featured Products */}
-      <Section<PickedProduct>
-        title={`Featured Products (${products.length}/10)`}
-        subtitle="Displayed in the carousel on the home page."
-        items={products}
-        onAdd={addProduct}
-        onRemove={removeProduct}
-        onReorder={reorderProducts}
-        dirty={productsDirty}
-        saving={savingProducts}
-        onSave={saveProducts}
-        searchPlaceholder="Search products to add…"
-        onSearch={debounceProductSearch}
-        hits={productHits}
-        renderItem={(p) => (
-          <div className="flex items-center gap-2">
-            <img
-              src={p.thumbnailUrl ?? placeholderProduct}
-              alt={p.name}
-              className="h-8 w-8 rounded object-cover bg-muted shrink-0"
-            />
-            <div className="min-w-0">
-              <p className="text-sm font-medium truncate">{p.name}</p>
-              {p.storeName && (
-                <p className="text-xs text-muted-foreground truncate">
-                  {p.storeName}
-                </p>
-              )}
-            </div>
-            <Badge variant="secondary" className="ml-auto shrink-0 text-xs">
-              {p.displayPrice.toFixed(2)} TND
-            </Badge>
-          </div>
-        )}
-        renderHit={(p) => (
-          <div className="flex items-center gap-2">
-            <img
-              src={p.thumbnailUrl ?? placeholderProduct}
-              alt={p.name}
-              className="h-6 w-6 rounded object-cover bg-muted shrink-0"
-            />
-            <span className="text-sm truncate">{p.name}</span>
-            <span className="ml-auto text-xs text-muted-foreground shrink-0">
-              {p.displayPrice.toFixed(2)} TND
-            </span>
-          </div>
-        )}
-      />
-
-      {/* Featured Stores */}
-      <Section<PickedStore>
-        title={`Featured Stores (${stores.length}/4)`}
-        subtitle="Displayed in the stores grid on the home page."
-        items={stores}
-        onAdd={addStore}
-        onRemove={removeStore}
-        onReorder={reorderStores}
-        dirty={storesDirty}
-        saving={savingStores}
-        onSave={saveStores}
-        searchPlaceholder="Search stores to add…"
-        onSearch={debounceStoreSearch}
-        hits={storeHits}
-        renderItem={(s) => (
-          <div className="flex items-center gap-2">
-            <img
-              src={s.logoUrl ?? placeholderStore}
-              alt={s.name}
-              className="h-8 w-8 rounded-full object-cover bg-muted shrink-0"
-            />
-            <p className="text-sm font-medium truncate">{s.name}</p>
-          </div>
-        )}
-        renderHit={(s) => (
-          <div className="flex items-center gap-2">
-            <img
-              src={s.logoUrl ?? placeholderStore}
-              alt={s.name}
-              className="h-6 w-6 rounded-full object-cover bg-muted shrink-0"
-            />
-            <span className="text-sm truncate">{s.name}</span>
-          </div>
-        )}
-      />
+      {/* Right column — AI chat */}
+      <div className="w-100 shrink-0 sticky top-0 self-start">
+        <AiChat />
+      </div>
     </div>
   );
 }
