@@ -8,7 +8,6 @@ import { useAuthStore } from "@/stores/auth.store";
 import { userApi } from "@/api/user.api";
 
 const PREMIUM_PRICE = Number(import.meta.env.VITE_PREMIUM_PRICE_TND ?? 30);
-const PREMIUM_DAYS = Number(import.meta.env.VITE_PREMIUM_DURATION_DAYS ?? 30);
 
 const BENEFITS = [
   "Unlock all store templates (Professional & Modern)",
