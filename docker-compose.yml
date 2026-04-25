@@ -3,18 +3,18 @@ services:
     image: mariadb:11
     restart: always
     environment:
-      MARIADB_ROOT_PASSWORD: root
-      MARIADB_DATABASE: cheebo
+      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost", "-proot"]
+      test: ["CMD-SHELL", "mariadb-admin ping -h localhost -p$$MARIADB_ROOT_PASSWORD"]
       interval: 10s
       timeout: 5s
       retries: 5
 
   backend:
-    image: sirvinny/cheebo-backend:latest
+    image: ${DOCKERHUB_USERNAME}/cheebo-backend:latest
     restart: always
     depends_on:
       db:
@@ -24,58 +24,59 @@ services:
       DB_HOST: db
       DB_PORT: 3306
       DB_USER: root
-      DB_PASSWORD: root
-      DB_NAME: cheebo
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
       # App
-      PORT: 3000
-      BETTER_AUTH_SECRET: test-secret-for-docker-local-testing-only
-      BETTER_AUTH_URL: http://107.170.63.34
-      FRONTEND_URL: http://107.170.63.34
+      PORT: ${PORT}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${APP_URL}
+      FRONTEND_URL: ${APP_URL}
       # Admin (auto-created on first startup)
-      ADMIN_NAME: Admin
-      ADMIN_EMAIL: admin@cheebo.app
-      ADMIN_PASSWORD: Admin123!
+      ADMIN_NAME: ${ADMIN_NAME}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       # Upload
       UPLOAD_DIR: ./uploads
-      MAX_UPLOAD_FILE_SIZE_MB: 5
-      ALLOWED_UPLOAD_MIME_TYPES: image/jpeg,image/png,image/webp,image/gif
+      MAX_UPLOAD_FILE_SIZE_MB: ${MAX_UPLOAD_FILE_SIZE_MB}
+      ALLOWED_UPLOAD_MIME_TYPES: ${ALLOWED_UPLOAD_MIME_TYPES}
       # Auth / Session
-      SESSION_EXPIRES_IN: 3600
-      SESSION_UPDATE_AGE: 1800
-      MIN_PASSWORD_LENGTH: 8
-      EMAIL_VERIFICATION_EXPIRES_IN: 900
+      SESSION_EXPIRES_IN: ${SESSION_EXPIRES_IN}
+      SESSION_UPDATE_AGE: ${SESSION_UPDATE_AGE}
+      MIN_PASSWORD_LENGTH: ${MIN_PASSWORD_LENGTH}
+      EMAIL_VERIFICATION_EXPIRES_IN: ${EMAIL_VERIFICATION_EXPIRES_IN}
       # Swagger (set to empty to disable in prod)
-      SWAGGER_PATH: swagger
+      SWAGGER_PATH: ${SWAGGER_PATH}
       # SMTP
-      SMTP_HOST: smtp.gmail.com
-      SMTP_USER: vinayter853@gmail.com
-      SMTP_PORT: 587
-      SMTP_SECURE: "false"
-      SMTP_PASS: grei kxmv vpwm tdzc
-      SMTP_FROM: "Cheebo <no-reply@cheebo.app>"
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_SECURE: ${SMTP_SECURE}
+      SMTP_PASS: ${SMTP_PASS}
+      SMTP_FROM: ${SMTP_FROM}
       # Premium feature limits
-      FREE_TIER_MAX_PRODUCTS: 10
-      PREMIUM_TEMPLATES: "DEFAULT,MODERN"
-      PREMIUM_PRICE_TND: 30
-      PREMIUM_DURATION_DAYS: 30
+      FREE_TIER_MAX_PRODUCTS: ${FREE_TIER_MAX_PRODUCTS}
+      PREMIUM_TEMPLATES: ${PREMIUM_TEMPLATES}
+      PREMIUM_PRICE_TND: ${PREMIUM_PRICE_TND}
+      PREMIUM_DURATION_DAYS: ${PREMIUM_DURATION_DAYS}
       # Home page limits
-      MAX_FEATURED_PRODUCTS: 10
-      MAX_FEATURED_STORES: 4
+      MAX_FEATURED_PRODUCTS: ${MAX_FEATURED_PRODUCTS}
+      MAX_FEATURED_STORES: ${MAX_FEATURED_STORES}
     volumes:
       - uploads:/app/uploads
 
   frontend:
-    image: sirvinny/cheebo-frontend:latest
+    image: ${DOCKERHUB_USERNAME}/cheebo-frontend:latest
     restart: always
     depends_on:
       - backend
     environment:
-      VITE_API_URL: http://107.170.63.34
-      VITE_PREMIUM_PRICE_TND: 30
-      VITE_PREMIUM_DURATION_DAYS: 30
+      VITE_API_URL: ${APP_URL}
+      VITE_PREMIUM_PRICE_TND: ${PREMIUM_PRICE_TND}
+      VITE_PREMIUM_DURATION_DAYS: ${PREMIUM_DURATION_DAYS}
     ports:
       - "80:80"
 
 volumes:
   db_data:
+  uploads:
   uploads:

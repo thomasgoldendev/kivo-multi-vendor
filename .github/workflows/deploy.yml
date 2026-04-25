@@ -1,10 +1,25 @@
 name: Build, Push & Deploy
 
-# Required secrets:
-#   DOCKERHUB_USERNAME    — Docker Hub username
-#   DOCKERHUB_TOKEN       — Docker Hub access token (Settings > Security)
-#   DO_DROPLET_IP         — Public IPv4 of your DigitalOcean droplet
-#   DO_SSH_PRIVATE_KEY    — Private SSH key that has access to the droplet
+# Required GitHub Actions secrets:
+#   DOCKERHUB_USERNAME          — Docker Hub username
+#   DOCKERHUB_TOKEN             — Docker Hub access token
+#   DO_DROPLET_IP               — Public IPv4 of your DigitalOcean droplet
+#   DO_SSH_PRIVATE_KEY          — Private SSH key with root access to the droplet
+#
+#   App secrets written to /app/.env on the droplet:
+#   DB_PASSWORD                 — MariaDB root password
+#   DB_NAME                     — Database name (e.g. cheebo)
+#   PORT                        — Backend port (e.g. 3000)
+#   BETTER_AUTH_SECRET          — Strong random string
+#   APP_URL                     — Public base URL (e.g. http://YOUR_IP)
+#   ADMIN_NAME / ADMIN_EMAIL / ADMIN_PASSWORD
+#   MAX_UPLOAD_FILE_SIZE_MB
+#   ALLOWED_UPLOAD_MIME_TYPES   — e.g. image/jpeg,image/png,image/webp,image/gif
+#   SESSION_EXPIRES_IN / SESSION_UPDATE_AGE / MIN_PASSWORD_LENGTH / EMAIL_VERIFICATION_EXPIRES_IN
+#   SWAGGER_PATH                — Set to empty string to disable in prod
+#   SMTP_HOST / SMTP_USER / SMTP_PORT / SMTP_SECURE / SMTP_PASS / SMTP_FROM
+#   FREE_TIER_MAX_PRODUCTS / PREMIUM_TEMPLATES / PREMIUM_PRICE_TND / PREMIUM_DURATION_DAYS
+#   MAX_FEATURED_PRODUCTS / MAX_FEATURED_STORES
 
 on:
   push:
@@ -80,13 +95,74 @@ jobs:
           source: docker-compose.yml
           target: /app
 
-      - name: Shut down, pull fresh images & restart
+      - name: Write .env, shut down & redeploy
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          PORT: ${{ secrets.PORT }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          APP_URL: ${{ secrets.APP_URL }}
+          ADMIN_NAME: ${{ secrets.ADMIN_NAME }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          MAX_UPLOAD_FILE_SIZE_MB: ${{ secrets.MAX_UPLOAD_FILE_SIZE_MB }}
+          ALLOWED_UPLOAD_MIME_TYPES: ${{ secrets.ALLOWED_UPLOAD_MIME_TYPES }}
+          SESSION_EXPIRES_IN: ${{ secrets.SESSION_EXPIRES_IN }}
+          SESSION_UPDATE_AGE: ${{ secrets.SESSION_UPDATE_AGE }}
+          MIN_PASSWORD_LENGTH: ${{ secrets.MIN_PASSWORD_LENGTH }}
+          EMAIL_VERIFICATION_EXPIRES_IN: ${{ secrets.EMAIL_VERIFICATION_EXPIRES_IN }}
+          SWAGGER_PATH: ${{ secrets.SWAGGER_PATH }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_SECURE: ${{ secrets.SMTP_SECURE }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          FREE_TIER_MAX_PRODUCTS: ${{ secrets.FREE_TIER_MAX_PRODUCTS }}
+          PREMIUM_TEMPLATES: ${{ secrets.PREMIUM_TEMPLATES }}
+          PREMIUM_PRICE_TND: ${{ secrets.PREMIUM_PRICE_TND }}
+          PREMIUM_DURATION_DAYS: ${{ secrets.PREMIUM_DURATION_DAYS }}
+          MAX_FEATURED_PRODUCTS: ${{ secrets.MAX_FEATURED_PRODUCTS }}
+          MAX_FEATURED_STORES: ${{ secrets.MAX_FEATURED_STORES }}
         with:
           host: ${{ secrets.DO_DROPLET_IP }}
           username: root
           key: ${{ secrets.DO_SSH_PRIVATE_KEY }}
+          envs: DOCKERHUB_USERNAME,DB_PASSWORD,DB_NAME,PORT,BETTER_AUTH_SECRET,APP_URL,ADMIN_NAME,ADMIN_EMAIL,ADMIN_PASSWORD,MAX_UPLOAD_FILE_SIZE_MB,ALLOWED_UPLOAD_MIME_TYPES,SESSION_EXPIRES_IN,SESSION_UPDATE_AGE,MIN_PASSWORD_LENGTH,EMAIL_VERIFICATION_EXPIRES_IN,SWAGGER_PATH,SMTP_HOST,SMTP_USER,SMTP_PORT,SMTP_SECURE,SMTP_PASS,SMTP_FROM,FREE_TIER_MAX_PRODUCTS,PREMIUM_TEMPLATES,PREMIUM_PRICE_TND,PREMIUM_DURATION_DAYS,MAX_FEATURED_PRODUCTS,MAX_FEATURED_STORES
           script: |
+            mkdir -p /app
+            cat > /app/.env << EOF
+            DOCKERHUB_USERNAME="$DOCKERHUB_USERNAME"
+            DB_PASSWORD="$DB_PASSWORD"
+            DB_NAME="$DB_NAME"
+            PORT="$PORT"
+            BETTER_AUTH_SECRET="$BETTER_AUTH_SECRET"
+            APP_URL="$APP_URL"
+            ADMIN_NAME="$ADMIN_NAME"
+            ADMIN_EMAIL="$ADMIN_EMAIL"
+            ADMIN_PASSWORD="$ADMIN_PASSWORD"
+            MAX_UPLOAD_FILE_SIZE_MB="$MAX_UPLOAD_FILE_SIZE_MB"
+            ALLOWED_UPLOAD_MIME_TYPES="$ALLOWED_UPLOAD_MIME_TYPES"
+            SESSION_EXPIRES_IN="$SESSION_EXPIRES_IN"
+            SESSION_UPDATE_AGE="$SESSION_UPDATE_AGE"
+            MIN_PASSWORD_LENGTH="$MIN_PASSWORD_LENGTH"
+            EMAIL_VERIFICATION_EXPIRES_IN="$EMAIL_VERIFICATION_EXPIRES_IN"
+            SWAGGER_PATH="$SWAGGER_PATH"
+            SMTP_HOST="$SMTP_HOST"
+            SMTP_USER="$SMTP_USER"
+            SMTP_PORT="$SMTP_PORT"
+            SMTP_SECURE="$SMTP_SECURE"
+            SMTP_PASS="$SMTP_PASS"
+            SMTP_FROM="$SMTP_FROM"
+            FREE_TIER_MAX_PRODUCTS="$FREE_TIER_MAX_PRODUCTS"
+            PREMIUM_TEMPLATES="$PREMIUM_TEMPLATES"
+            PREMIUM_PRICE_TND="$PREMIUM_PRICE_TND"
+            PREMIUM_DURATION_DAYS="$PREMIUM_DURATION_DAYS"
+            MAX_FEATURED_PRODUCTS="$MAX_FEATURED_PRODUCTS"
+            MAX_FEATURED_STORES="$MAX_FEATURED_STORES"
+            EOF
             cd /app
             docker compose down --remove-orphans || true
             docker compose pull
