@@ -90,7 +90,7 @@ jobs:
       - name: Copy docker-compose.yml to droplet
         uses: appleboy/scp-action@v0.1.7
         with:
-          host: ${{ vars.DO_DROPLET_IP }}
+          host: ${{ secrets.DO_DROPLET_IP }}
           username: root
           key: ${{ secrets.DO_SSH_PRIVATE_KEY }}
           source: docker-compose.yml
@@ -100,8 +100,8 @@ jobs:
         uses: appleboy/ssh-action@v1.0.3
         env:
           # Variables (non-sensitive)
-          DO_DROPLET_IP: ${{ vars.DO_DROPLET_IP }}
-          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          DO_DROPLET_IP: ${{ secrets.DO_DROPLET_IP }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
           DB_NAME: ${{ vars.DB_NAME }}
           PORT: ${{ vars.PORT }}
           ADMIN_NAME: ${{ vars.ADMIN_NAME }}
@@ -125,12 +125,12 @@ jobs:
           MAX_FEATURED_PRODUCTS: ${{ vars.MAX_FEATURED_PRODUCTS }}
           MAX_FEATURED_STORES: ${{ vars.MAX_FEATURED_STORES }}
           # Secrets (sensitive)
-          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          DB_PASSWORD: ${{ vars.DB_PASSWORD }}
+          BETTER_AUTH_SECRET: ${{ vars.BETTER_AUTH_SECRET }}
           ADMIN_PASSWORD: ${{ vars.ADMIN_PASSWORD }}
-          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_PASS: ${{ vars.SMTP_PASS }}
         with:
-          host: ${{ vars.DO_DROPLET_IP }}
+          host: ${{ secrets.DO_DROPLET_IP }}
           username: root
           key: ${{ secrets.DO_SSH_PRIVATE_KEY }}
           envs: DO_DROPLET_IP,DOCKERHUB_USERNAME,DB_NAME,PORT,ADMIN_NAME,ADMIN_EMAIL,MAX_UPLOAD_FILE_SIZE_MB,ALLOWED_UPLOAD_MIME_TYPES,SESSION_EXPIRES_IN,SESSION_UPDATE_AGE,MIN_PASSWORD_LENGTH,EMAIL_VERIFICATION_EXPIRES_IN,SWAGGER_PATH,SMTP_HOST,SMTP_USER,SMTP_PORT,SMTP_SECURE,SMTP_FROM,FREE_TIER_MAX_PRODUCTS,PREMIUM_TEMPLATES,PREMIUM_PRICE_TND,PREMIUM_DURATION_DAYS,MAX_FEATURED_PRODUCTS,MAX_FEATURED_STORES,DB_PASSWORD,BETTER_AUTH_SECRET,ADMIN_PASSWORD,SMTP_PASS
