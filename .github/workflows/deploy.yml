@@ -1,23 +1,24 @@
 name: Build, Push & Deploy
 
-# Required GitHub Actions secrets:
-#   DOCKERHUB_USERNAME          — Docker Hub username
+# ── Secrets (Settings > Secrets and variables > Actions > Secrets) ──────────
 #   DOCKERHUB_TOKEN             — Docker Hub access token
-#   DO_DROPLET_IP               — Public IPv4 of your DigitalOcean droplet
 #   DO_SSH_PRIVATE_KEY          — Private SSH key with root access to the droplet
-#
-#   App secrets written to /app/.env on the droplet:
 #   DB_PASSWORD                 — MariaDB root password
+#   BETTER_AUTH_SECRET          — Strong random string for auth
+#   ADMIN_PASSWORD              — Initial admin account password
+#   SMTP_PASS                   — SMTP app password
+#
+# ── Variables (Settings > Secrets and variables > Actions > Variables) ──────
+#   DOCKERHUB_USERNAME          — Docker Hub username
+#   DO_DROPLET_IP               — Public IPv4 of your DigitalOcean droplet
 #   DB_NAME                     — Database name (e.g. cheebo)
 #   PORT                        — Backend port (e.g. 3000)
-#   BETTER_AUTH_SECRET          — Strong random string
-#   APP_URL                     — Public base URL (e.g. http://YOUR_IP)
-#   ADMIN_NAME / ADMIN_EMAIL / ADMIN_PASSWORD
+#   ADMIN_NAME / ADMIN_EMAIL
 #   MAX_UPLOAD_FILE_SIZE_MB
 #   ALLOWED_UPLOAD_MIME_TYPES   — e.g. image/jpeg,image/png,image/webp,image/gif
 #   SESSION_EXPIRES_IN / SESSION_UPDATE_AGE / MIN_PASSWORD_LENGTH / EMAIL_VERIFICATION_EXPIRES_IN
 #   SWAGGER_PATH                — Set to empty string to disable in prod
-#   SMTP_HOST / SMTP_USER / SMTP_PORT / SMTP_SECURE / SMTP_PASS / SMTP_FROM
+#   SMTP_HOST / SMTP_USER / SMTP_PORT / SMTP_SECURE / SMTP_FROM
 #   FREE_TIER_MAX_PRODUCTS / PREMIUM_TEMPLATES / PREMIUM_PRICE_TND / PREMIUM_DURATION_DAYS
 #   MAX_FEATURED_PRODUCTS / MAX_FEATURED_STORES
 
@@ -41,7 +42,7 @@ jobs:
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build & push backend image
@@ -49,7 +50,7 @@ jobs:
         with:
           context: ./backend
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/cheebo-backend:latest
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/cheebo-backend:latest
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
 
@@ -66,7 +67,7 @@ jobs:
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build & push frontend image
@@ -74,7 +75,7 @@ jobs:
         with:
           context: ./frontend
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/cheebo-frontend:latest
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/cheebo-frontend:latest
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
 
@@ -89,7 +90,7 @@ jobs:
       - name: Copy docker-compose.yml to droplet
         uses: appleboy/scp-action@v0.1.7
         with:
-          host: ${{ secrets.DO_DROPLET_IP }}
+          host: ${{ vars.DO_DROPLET_IP }}
           username: root
           key: ${{ secrets.DO_SSH_PRIVATE_KEY }}
           source: docker-compose.yml
@@ -98,39 +99,41 @@ jobs:
       - name: Write .env, shut down & redeploy
         uses: appleboy/ssh-action@v1.0.3
         env:
-          DO_DROPLET_IP: ${{ secrets.DO_DROPLET_IP }}
-          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          # Variables (non-sensitive)
+          DO_DROPLET_IP: ${{ vars.DO_DROPLET_IP }}
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          DB_NAME: ${{ vars.DB_NAME }}
+          PORT: ${{ vars.PORT }}
+          ADMIN_NAME: ${{ vars.ADMIN_NAME }}
+          ADMIN_EMAIL: ${{ vars.ADMIN_EMAIL }}
+          MAX_UPLOAD_FILE_SIZE_MB: ${{ vars.MAX_UPLOAD_FILE_SIZE_MB }}
+          ALLOWED_UPLOAD_MIME_TYPES: ${{ vars.ALLOWED_UPLOAD_MIME_TYPES }}
+          SESSION_EXPIRES_IN: ${{ vars.SESSION_EXPIRES_IN }}
+          SESSION_UPDATE_AGE: ${{ vars.SESSION_UPDATE_AGE }}
+          MIN_PASSWORD_LENGTH: ${{ vars.MIN_PASSWORD_LENGTH }}
+          EMAIL_VERIFICATION_EXPIRES_IN: ${{ vars.EMAIL_VERIFICATION_EXPIRES_IN }}
+          SWAGGER_PATH: ${{ vars.SWAGGER_PATH }}
+          SMTP_HOST: ${{ vars.SMTP_HOST }}
+          SMTP_USER: ${{ vars.SMTP_USER }}
+          SMTP_PORT: ${{ vars.SMTP_PORT }}
+          SMTP_SECURE: ${{ vars.SMTP_SECURE }}
+          SMTP_FROM: ${{ vars.SMTP_FROM }}
+          FREE_TIER_MAX_PRODUCTS: ${{ vars.FREE_TIER_MAX_PRODUCTS }}
+          PREMIUM_TEMPLATES: ${{ vars.PREMIUM_TEMPLATES }}
+          PREMIUM_PRICE_TND: ${{ vars.PREMIUM_PRICE_TND }}
+          PREMIUM_DURATION_DAYS: ${{ vars.PREMIUM_DURATION_DAYS }}
+          MAX_FEATURED_PRODUCTS: ${{ vars.MAX_FEATURED_PRODUCTS }}
+          MAX_FEATURED_STORES: ${{ vars.MAX_FEATURED_STORES }}
+          # Secrets (sensitive)
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-          DB_NAME: ${{ secrets.DB_NAME }}
-          PORT: ${{ secrets.PORT }}
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
-          ADMIN_NAME: ${{ secrets.ADMIN_NAME }}
-          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-          MAX_UPLOAD_FILE_SIZE_MB: ${{ secrets.MAX_UPLOAD_FILE_SIZE_MB }}
-          ALLOWED_UPLOAD_MIME_TYPES: ${{ secrets.ALLOWED_UPLOAD_MIME_TYPES }}
-          SESSION_EXPIRES_IN: ${{ secrets.SESSION_EXPIRES_IN }}
-          SESSION_UPDATE_AGE: ${{ secrets.SESSION_UPDATE_AGE }}
-          MIN_PASSWORD_LENGTH: ${{ secrets.MIN_PASSWORD_LENGTH }}
-          EMAIL_VERIFICATION_EXPIRES_IN: ${{ secrets.EMAIL_VERIFICATION_EXPIRES_IN }}
-          SWAGGER_PATH: ${{ secrets.SWAGGER_PATH }}
-          SMTP_HOST: ${{ secrets.SMTP_HOST }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
-          SMTP_PORT: ${{ secrets.SMTP_PORT }}
-          SMTP_SECURE: ${{ secrets.SMTP_SECURE }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
-          SMTP_FROM: ${{ secrets.SMTP_FROM }}
-          FREE_TIER_MAX_PRODUCTS: ${{ secrets.FREE_TIER_MAX_PRODUCTS }}
-          PREMIUM_TEMPLATES: ${{ secrets.PREMIUM_TEMPLATES }}
-          PREMIUM_PRICE_TND: ${{ secrets.PREMIUM_PRICE_TND }}
-          PREMIUM_DURATION_DAYS: ${{ secrets.PREMIUM_DURATION_DAYS }}
-          MAX_FEATURED_PRODUCTS: ${{ secrets.MAX_FEATURED_PRODUCTS }}
-          MAX_FEATURED_STORES: ${{ secrets.MAX_FEATURED_STORES }}
         with:
-          host: ${{ secrets.DO_DROPLET_IP }}
+          host: ${{ vars.DO_DROPLET_IP }}
           username: root
           key: ${{ secrets.DO_SSH_PRIVATE_KEY }}
-          envs: DO_DROPLET_IP,DOCKERHUB_USERNAME,DB_PASSWORD,DB_NAME,PORT,BETTER_AUTH_SECRET,ADMIN_NAME,ADMIN_EMAIL,ADMIN_PASSWORD,MAX_UPLOAD_FILE_SIZE_MB,ALLOWED_UPLOAD_MIME_TYPES,SESSION_EXPIRES_IN,SESSION_UPDATE_AGE,MIN_PASSWORD_LENGTH,EMAIL_VERIFICATION_EXPIRES_IN,SWAGGER_PATH,SMTP_HOST,SMTP_USER,SMTP_PORT,SMTP_SECURE,SMTP_PASS,SMTP_FROM,FREE_TIER_MAX_PRODUCTS,PREMIUM_TEMPLATES,PREMIUM_PRICE_TND,PREMIUM_DURATION_DAYS,MAX_FEATURED_PRODUCTS,MAX_FEATURED_STORES
+          envs: DO_DROPLET_IP,DOCKERHUB_USERNAME,DB_NAME,PORT,ADMIN_NAME,ADMIN_EMAIL,MAX_UPLOAD_FILE_SIZE_MB,ALLOWED_UPLOAD_MIME_TYPES,SESSION_EXPIRES_IN,SESSION_UPDATE_AGE,MIN_PASSWORD_LENGTH,EMAIL_VERIFICATION_EXPIRES_IN,SWAGGER_PATH,SMTP_HOST,SMTP_USER,SMTP_PORT,SMTP_SECURE,SMTP_FROM,FREE_TIER_MAX_PRODUCTS,PREMIUM_TEMPLATES,PREMIUM_PRICE_TND,PREMIUM_DURATION_DAYS,MAX_FEATURED_PRODUCTS,MAX_FEATURED_STORES,DB_PASSWORD,BETTER_AUTH_SECRET,ADMIN_PASSWORD,SMTP_PASS
           script: |
             mkdir -p /app
             cat > /app/.env << EOF
