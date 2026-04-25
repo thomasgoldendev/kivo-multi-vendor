@@ -29,8 +29,8 @@ services:
       # App
       PORT: 3000
       BETTER_AUTH_SECRET: test-secret-for-docker-local-testing-only
-      BETTER_AUTH_URL: http://157.230.185.65
-      FRONTEND_URL: http://157.230.185.65
+      BETTER_AUTH_URL: http://107.170.63.34
+      FRONTEND_URL: http://107.170.63.34
       # Admin (auto-created on first startup)
       ADMIN_NAME: Admin
       ADMIN_EMAIL: admin@cheebo.app
@@ -70,7 +70,7 @@ services:
     depends_on:
       - backend
     environment:
-      VITE_API_URL: http://157.230.185.65
+      VITE_API_URL: http://107.170.63.34
       VITE_PREMIUM_PRICE_TND: 30
       VITE_PREMIUM_DURATION_DAYS: 30
     ports:
