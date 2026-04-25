@@ -18,7 +18,7 @@ services:
       retries: 5
 
   backend:
-    image: ${DOCKERHUB_USERNAME}/cheebo-backend:latest
+    image: sirvinny/cheebo-backend:latest
     restart: always
     depends_on:
       db:
@@ -69,7 +69,7 @@ services:
       - uploads:/app/uploads
 
   frontend:
-    image: ${DOCKERHUB_USERNAME}/cheebo-frontend:latest
+    image: sirvinny/cheebo-frontend:latest
     restart: always
     depends_on:
       - backend
