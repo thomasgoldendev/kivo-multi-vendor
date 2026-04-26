@@ -55,6 +55,28 @@ jobs:
         working-directory: terraform
         run: terraform init
 
+      - name: Auto-import existing resources
+        working-directory: terraform
+        env:
+          TF_VAR_do_token: ${{ secrets.DO_TOKEN }}
+          TF_VAR_ssh_key_fingerprint: ${{ vars.DO_SSH_KEY_FINGERPRINT }}
+          DO_TOKEN: ${{ secrets.DO_TOKEN }}
+          DROPLET_NAME: ${{ vars.DROPLET_NAME || 'cheebo' }}
+        run: |
+          query() { curl -sf -H "Authorization: Bearer $DO_TOKEN" "$1"; }
+
+          VPC_ID=$(query "https://api.digitalocean.com/v2/vpcs?per_page=200" \
+            | python3 -c "import sys,json; v=[x['id'] for x in json.load(sys.stdin).get('vpcs',[]) if x['name']=='cheebo-vpc']; print(v[0] if v else '')")
+          [ -n "$VPC_ID" ] && terraform import -input=false digitalocean_vpc.cheebo "$VPC_ID" || true
+
+          DROPLET_ID=$(query "https://api.digitalocean.com/v2/droplets?per_page=200" \
+            | python3 -c "import sys,json; d=[x['id'] for x in json.load(sys.stdin).get('droplets',[]) if x['name']=='$DROPLET_NAME']; print(d[0] if d else '')")
+          [ -n "$DROPLET_ID" ] && terraform import -input=false digitalocean_droplet.cheebo "$DROPLET_ID" || true
+
+          FW_ID=$(query "https://api.digitalocean.com/v2/firewalls?per_page=200" \
+            | python3 -c "import sys,json; f=[x['id'] for x in json.load(sys.stdin).get('firewalls',[]) if x['name']=='cheebo-firewall']; print(f[0] if f else '')")
+          [ -n "$FW_ID" ] && terraform import -input=false digitalocean_firewall.cheebo "$FW_ID" || true
+
       - name: Terraform Apply
         working-directory: terraform
         env:
