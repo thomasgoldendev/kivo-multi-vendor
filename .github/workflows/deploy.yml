@@ -79,10 +79,6 @@ jobs:
             | python3 -c "import sys,json; d=[x['id'] for x in json.load(sys.stdin).get('droplets',[]) if x['name']=='$DROPLET_NAME']; print(d[0] if d else '')")
           [ -n "$DROPLET_ID" ] && terraform import -input=false digitalocean_droplet.cheebo "$DROPLET_ID" || true
 
-          FW_ID=$(query "https://api.digitalocean.com/v2/firewalls?per_page=200" \
-            | python3 -c "import sys,json; f=[x['id'] for x in json.load(sys.stdin).get('firewalls',[]) if x['name']=='cheebo-firewall']; print(f[0] if f else '')")
-          [ -n "$FW_ID" ] && terraform import -input=false digitalocean_firewall.cheebo "$FW_ID" || true
-
       - name: Terraform Apply
         working-directory: terraform
         env:
@@ -307,10 +303,6 @@ jobs:
           DROPLET_ID=$(query "https://api.digitalocean.com/v2/droplets?per_page=200" \
             | python3 -c "import sys,json; d=[x['id'] for x in json.load(sys.stdin).get('droplets',[]) if x['name']=='cheebo']; print(d[0] if d else '')")
           [ -n "$DROPLET_ID" ] && terraform import -input=false digitalocean_droplet.cheebo "$DROPLET_ID" || true
-
-          FW_ID=$(query "https://api.digitalocean.com/v2/firewalls?per_page=200" \
-            | python3 -c "import sys,json; f=[x['id'] for x in json.load(sys.stdin).get('firewalls',[]) if x['name']=='cheebo-firewall']; print(f[0] if f else '')")
-          [ -n "$FW_ID" ] && terraform import -input=false digitalocean_firewall.cheebo "$FW_ID" || true
 
       - name: Terraform Destroy
         working-directory: terraform
