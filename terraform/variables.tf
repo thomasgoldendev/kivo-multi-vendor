@@ -12,17 +12,14 @@ variable "ssh_key_fingerprint" {
 variable "droplet_name" {
   description = "Name for the droplet"
   type        = string
-  default     = "cheebo"
 }
 
 variable "region" {
   description = "DigitalOcean region slug (see: https://slugs.do-api.dev)"
   type        = string
-  default     = "fra1"
 }
 
 variable "droplet_size" {
   description = "Droplet size slug (see: https://slugs.do-api.dev)"
   type        = string
-  default     = "s-1vcpu-2gb"
 }
