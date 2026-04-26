@@ -1,0 +1,5 @@
+do_token            = "YOUR_DO_TOKEN"
+ssh_key_fingerprint = "e7:95:76:65:36:78:30:fc:f0:5d:c1:d9:a0:2b:c9:32"
+droplet_name        = "cheebo"
+region              = "fra1"
+droplet_size        = "s-2vcpu-4gb-120gb-intel"

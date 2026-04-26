@@ -3,6 +3,7 @@ name: Build, Push & Deploy
 # ── Secrets (Settings > Secrets and variables > Actions > Secrets) ──────────
 #   DOCKERHUB_TOKEN             — Docker Hub access token
 #   DO_SSH_PRIVATE_KEY          — Private SSH key with root access to the droplet
+#   DO_TOKEN                    — DigitalOcean API token (used by Terraform)
 #   DB_PASSWORD                 — MariaDB root password
 #   BETTER_AUTH_SECRET          — Strong random string for auth
 #   ADMIN_PASSWORD              — Initial admin account password
@@ -10,7 +11,7 @@ name: Build, Push & Deploy
 #
 # ── Variables (Settings > Secrets and variables > Actions > Variables) ──────
 #   DOCKERHUB_USERNAME          — Docker Hub username
-#   DO_DROPLET_IP               — Public IPv4 of your DigitalOcean droplet
+#   DO_SSH_KEY_FINGERPRINT      — Fingerprint of the SSH key added to your DO account
 #   DB_NAME                     — Database name (e.g. cheebo)
 #   PORT                        — Backend port (e.g. 3000)
 #   ADMIN_NAME / ADMIN_EMAIL
@@ -29,6 +30,52 @@ on:
   workflow_dispatch:
 
 jobs:
+  provision:
+    name: Provision Droplet (Terraform)
+    runs-on: ubuntu-latest
+    outputs:
+      droplet_ip: ${{ steps.ip.outputs.ip }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore Terraform state
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: terraform-state
+          path: terraform/
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Terraform Init
+        working-directory: terraform
+        run: terraform init
+
+      - name: Terraform Apply
+        working-directory: terraform
+        env:
+          TF_VAR_do_token: ${{ secrets.DO_TOKEN }}
+          TF_VAR_ssh_key_fingerprint: ${{ vars.DO_SSH_KEY_FINGERPRINT }}
+        run: terraform apply -auto-approve
+
+      - name: Export droplet IP
+        id: ip
+        working-directory: terraform
+        run: echo "ip=$(terraform output -raw droplet_ip)" >> $GITHUB_OUTPUT
+
+      - name: Save Terraform state
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-state
+          path: terraform/terraform.tfstate
+          retention-days: 90
+          overwrite: true
+
   build-backend:
     name: Build & Push Backend
     runs-on: ubuntu-latest
@@ -42,7 +89,7 @@ jobs:
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build & push backend image
@@ -50,7 +97,7 @@ jobs:
         with:
           context: ./backend
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/cheebo-backend:latest
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/cheebo-backend:latest
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
 
@@ -67,7 +114,7 @@ jobs:
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build & push frontend image
@@ -75,14 +122,14 @@ jobs:
         with:
           context: ./frontend
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/cheebo-frontend:latest
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/cheebo-frontend:latest
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
 
   deploy:
     name: Deploy to DigitalOcean
     runs-on: ubuntu-latest
-    needs: [build-backend, build-frontend]
+    needs: [provision, build-backend, build-frontend]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -90,7 +137,7 @@ jobs:
       - name: Copy docker-compose.yml to droplet
         uses: appleboy/scp-action@v0.1.7
         with:
-          host: ${{ secrets.DO_DROPLET_IP }}
+          host: ${{ needs.provision.outputs.droplet_ip }}
           username: root
           key: ${{ secrets.DO_SSH_PRIVATE_KEY }}
           source: docker-compose.yml
@@ -99,9 +146,7 @@ jobs:
       - name: Write .env, shut down & redeploy
         uses: appleboy/ssh-action@v1.0.3
         env:
-          # Variables (non-sensitive)
-          DO_DROPLET_IP: ${{ secrets.DO_DROPLET_IP }}
-          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DO_DROPLET_IP: ${{ needs.provision.outputs.droplet_ip }}
           DB_NAME: ${{ vars.DB_NAME }}
           PORT: ${{ vars.PORT }}
           ADMIN_NAME: ${{ vars.ADMIN_NAME }}
@@ -124,16 +169,15 @@ jobs:
           PREMIUM_DURATION_DAYS: ${{ vars.PREMIUM_DURATION_DAYS }}
           MAX_FEATURED_PRODUCTS: ${{ vars.MAX_FEATURED_PRODUCTS }}
           MAX_FEATURED_STORES: ${{ vars.MAX_FEATURED_STORES }}
-          # Secrets (sensitive)
-          DB_PASSWORD: ${{ vars.DB_PASSWORD }}
-          BETTER_AUTH_SECRET: ${{ vars.BETTER_AUTH_SECRET }}
-          ADMIN_PASSWORD: ${{ vars.ADMIN_PASSWORD }}
-          SMTP_PASS: ${{ vars.SMTP_PASS }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
         with:
-          host: ${{ secrets.DO_DROPLET_IP }}
+          host: ${{ needs.provision.outputs.droplet_ip }}
           username: root
           key: ${{ secrets.DO_SSH_PRIVATE_KEY }}
-          envs: DO_DROPLET_IP,DOCKERHUB_USERNAME,DB_NAME,PORT,ADMIN_NAME,ADMIN_EMAIL,MAX_UPLOAD_FILE_SIZE_MB,ALLOWED_UPLOAD_MIME_TYPES,SESSION_EXPIRES_IN,SESSION_UPDATE_AGE,MIN_PASSWORD_LENGTH,EMAIL_VERIFICATION_EXPIRES_IN,SWAGGER_PATH,SMTP_HOST,SMTP_USER,SMTP_PORT,SMTP_SECURE,SMTP_FROM,FREE_TIER_MAX_PRODUCTS,PREMIUM_TEMPLATES,PREMIUM_PRICE_TND,PREMIUM_DURATION_DAYS,MAX_FEATURED_PRODUCTS,MAX_FEATURED_STORES,DB_PASSWORD,BETTER_AUTH_SECRET,ADMIN_PASSWORD,SMTP_PASS
+          envs: DO_DROPLET_IP,DB_NAME,PORT,ADMIN_NAME,ADMIN_EMAIL,MAX_UPLOAD_FILE_SIZE_MB,ALLOWED_UPLOAD_MIME_TYPES,SESSION_EXPIRES_IN,SESSION_UPDATE_AGE,MIN_PASSWORD_LENGTH,EMAIL_VERIFICATION_EXPIRES_IN,SWAGGER_PATH,SMTP_HOST,SMTP_USER,SMTP_PORT,SMTP_SECURE,SMTP_FROM,FREE_TIER_MAX_PRODUCTS,PREMIUM_TEMPLATES,PREMIUM_PRICE_TND,PREMIUM_DURATION_DAYS,MAX_FEATURED_PRODUCTS,MAX_FEATURED_STORES,DB_PASSWORD,BETTER_AUTH_SECRET,ADMIN_PASSWORD,SMTP_PASS
           script: |
             mkdir -p /app
             cat > /app/.env << EOF

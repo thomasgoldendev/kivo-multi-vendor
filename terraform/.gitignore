@@ -1,0 +1,10 @@
+# Terraform state — contains sensitive output values, never commit
+*.tfstate
+*.tfstate.backup
+
+# Provider plugins
+.terraform/
+.terraform.lock.hcl
+
+# Real vars file (copy from terraform.tfvars.example and fill in values)
+terraform.tfvars
