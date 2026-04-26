@@ -28,17 +28,10 @@ on:
     branches:
       - main
   workflow_dispatch:
-    inputs:
-      destroy:
-        description: 'Destroy all infrastructure (IRREVERSIBLE)'
-        type: boolean
-        required: false
-        default: false
 
 jobs:
   provision:
     name: Provision Droplet (Terraform)
-    if: ${{ github.event.inputs.destroy != 'true' }}
     runs-on: ubuntu-latest
     outputs:
       droplet_ip: ${{ steps.ip.outputs.ip }}
@@ -106,7 +99,6 @@ jobs:
 
   build-backend:
     name: Build & Push Backend
-    if: ${{ github.event.inputs.destroy != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -132,7 +124,6 @@ jobs:
 
   build-frontend:
     name: Build & Push Frontend
-    if: ${{ github.event.inputs.destroy != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -158,7 +149,6 @@ jobs:
 
   deploy:
     name: Deploy to DigitalOcean
-    if: ${{ github.event.inputs.destroy != 'true' }}
     runs-on: ubuntu-latest
     needs: [provision, build-backend, build-frontend]
     steps:
@@ -260,66 +250,3 @@ jobs:
             docker compose down --remove-orphans || true
             docker compose pull
             docker compose up -d
-
-  destroy:
-    name: "\u26A0\uFE0F Destroy Infrastructure"
-    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.destroy == 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Restore Terraform state
-        uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: terraform-state
-          path: terraform/
-
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_wrapper: false
-
-      - name: Terraform Init
-        working-directory: terraform
-        run: terraform init
-
-      - name: Auto-import existing resources
-        working-directory: terraform
-        env:
-          TF_VAR_do_token: ${{ secrets.DO_TOKEN }}
-          TF_VAR_ssh_key_fingerprint: ${{ vars.DO_SSH_KEY_FINGERPRINT }}
-          TF_VAR_droplet_name: ${{ vars.DROPLET_NAME || 'cheebo' }}
-          TF_VAR_region: ${{ vars.DO_REGION || 'fra1' }}
-          TF_VAR_droplet_size: ${{ vars.DROPLET_SIZE || 's-2vcpu-4gb-120gb-intel' }}
-          DO_TOKEN: ${{ secrets.DO_TOKEN }}
-        run: |
-          query() { curl -sf -H "Authorization: Bearer $DO_TOKEN" "$1"; }
-
-          VPC_ID=$(query "https://api.digitalocean.com/v2/vpcs?per_page=200" \
-            | python3 -c "import sys,json; v=[x['id'] for x in json.load(sys.stdin).get('vpcs',[]) if x['name']=='cheebo-vpc']; print(v[0] if v else '')")
-          [ -n "$VPC_ID" ] && terraform import -input=false digitalocean_vpc.cheebo "$VPC_ID" || true
-
-          DROPLET_ID=$(query "https://api.digitalocean.com/v2/droplets?per_page=200" \
-            | python3 -c "import sys,json; d=[x['id'] for x in json.load(sys.stdin).get('droplets',[]) if x['name']=='cheebo']; print(d[0] if d else '')")
-          [ -n "$DROPLET_ID" ] && terraform import -input=false digitalocean_droplet.cheebo "$DROPLET_ID" || true
-
-      - name: Terraform Destroy
-        working-directory: terraform
-        env:
-          TF_VAR_do_token: ${{ secrets.DO_TOKEN }}
-          TF_VAR_ssh_key_fingerprint: ${{ vars.DO_SSH_KEY_FINGERPRINT }}
-          TF_VAR_droplet_name: ${{ vars.DROPLET_NAME || 'cheebo' }}
-          TF_VAR_region: ${{ vars.DO_REGION || 'fra1' }}
-          TF_VAR_droplet_size: ${{ vars.DROPLET_SIZE || 's-2vcpu-4gb-120gb-intel' }}
-        run: terraform destroy -auto-approve
-
-      - name: Clear Terraform state artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: terraform-state
-          path: terraform/terraform.tfstate
-          retention-days: 7
-          overwrite: true
