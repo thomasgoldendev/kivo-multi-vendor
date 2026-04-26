@@ -12,12 +12,19 @@ provider "digitalocean" {
   token = var.do_token
 }
 
+resource "digitalocean_vpc" "cheebo" {
+  name     = "cheebo-vpc"
+  region   = var.region
+  ip_range = "192.168.1.0/24"
+}
+
 resource "digitalocean_droplet" "cheebo" {
   name      = var.droplet_name
   region    = var.region
   size      = var.droplet_size
   image     = "ubuntu-24-04-x64"
   ssh_keys  = [var.ssh_key_fingerprint]
+  vpc_uuid  = digitalocean_vpc.cheebo.id
   tags      = ["cheebo"]
 
   user_data = <<-EOF
