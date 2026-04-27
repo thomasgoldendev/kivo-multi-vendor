@@ -130,69 +130,6 @@ export default function Home() {
       </main>
 
       {/* ── Footer ── */}
-      <footer className="border-t bg-background">
-        <div className="mx-auto max-w-7xl px-6 py-12">
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
-            {/* Brand */}
-            <div>
-              <p className="text-base font-bold">Cheebo</p>
-              <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-xs">
-                A curated selection of quality pet products, brought to you by
-                trusted sellers and specialized boutiques.
-              </p>
-              <div className="mt-4 flex gap-3">
-                <button className="text-muted-foreground hover:text-foreground transition-colors">
-                  <GlobeIcon className="h-4 w-4" />
-                </button>
-                <button className="text-muted-foreground hover:text-foreground transition-colors">
-                  <MailIcon className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Marketplace links */}
-            <div>
-              <p className="text-sm font-semibold">Marketplace</p>
-              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-                {["About Us", "Vendor Terms", "Privacy Policy"].map((link) => (
-                  <li key={link}>
-                    <a
-                      href="#"
-                      className="hover:text-foreground transition-colors"
-                    >
-                      {link}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Support links */}
-            <div>
-              <p className="text-sm font-semibold">Support</p>
-              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-                {["Shipping & Returns", "Contact"].map((link) => (
-                  <li key={link}>
-                    <a
-                      href="#"
-                      className="hover:text-foreground transition-colors"
-                    >
-                      {link}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <Separator className="my-8" />
-
-          <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">
-            <span>© 2026 Cheebo. All rights reserved.</span>
-            <span>English · USD</span>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
