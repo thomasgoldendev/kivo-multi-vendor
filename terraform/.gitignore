@@ -1,4 +1,4 @@
-# Terraform state — contains sensitive output values, never commit
+# Terraform state — state is now stored in DigitalOcean Spaces, never commit locally
 *.tfstate
 *.tfstate.backup
 
@@ -8,3 +8,6 @@
 
 # Real vars file (copy from terraform.tfvars.example and fill in values)
 terraform.tfvars
+
+# Local backend credentials for terraform init (S3/Spaces access keys)
+backend.tfvars

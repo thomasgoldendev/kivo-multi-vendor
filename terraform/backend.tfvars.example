@@ -1,0 +1,8 @@
+# Copy to backend.tfvars (gitignored) and fill in your DigitalOcean Spaces credentials.
+# Used for: terraform init -backend-config=backend.tfvars
+#
+# Create a Spaces access key at:
+# https://cloud.digitalocean.com/account/api/spaces
+
+access_key = "YOUR_DO_SPACES_ACCESS_KEY"
+secret_key = "YOUR_DO_SPACES_SECRET_KEY"
