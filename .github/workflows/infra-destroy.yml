@@ -4,33 +4,26 @@ name: "⚠️ Destroy Infrastructure"
 # Run this only when you want to tear down the entire deployment.
 #
 # Required secrets:
-#   DO_TOKEN               — DigitalOcean API token
-#   DO_SSH_KEY_FINGERPRINT — Fingerprint of the SSH key in your DO account
+#   DO_TOKEN                — DigitalOcean API token
+#   DO_SPACES_ACCESS_KEY    — Spaces access key (for Terraform state backend)
+#   DO_SPACES_SECRET_KEY    — Spaces secret key (for Terraform state backend)
 
 on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Destroy all infrastructure (IRREVERSIBLE)'
-        type: boolean
+        description: 'Type "destroy" to confirm teardown of all infrastructure'
         required: true
-        default: false
+        default: ''
 
 jobs:
   terraform-destroy:
     name: Terraform Destroy
-    if: ${{ github.event.inputs.confirm == 'true' }}
+    if: github.event.inputs.confirm == 'destroy'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Restore Terraform state
-        uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: terraform-state
-          path: terraform/
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
@@ -39,27 +32,10 @@ jobs:
 
       - name: Terraform Init
         working-directory: terraform
-        run: terraform init
-
-      - name: Auto-import existing resources
-        working-directory: terraform
         env:
-          TF_VAR_do_token: ${{ secrets.DO_TOKEN }}
-          TF_VAR_ssh_key_fingerprint: ${{ vars.DO_SSH_KEY_FINGERPRINT }}
-          TF_VAR_droplet_name: ${{ vars.DROPLET_NAME || 'cheebo' }}
-          TF_VAR_region: ${{ vars.DO_REGION || 'fra1' }}
-          TF_VAR_droplet_size: ${{ vars.DROPLET_SIZE || 's-2vcpu-4gb-120gb-intel' }}
-          DO_TOKEN: ${{ secrets.DO_TOKEN }}
-        run: |
-          query() { curl -sf -H "Authorization: Bearer $DO_TOKEN" "$1"; }
-
-          VPC_ID=$(query "https://api.digitalocean.com/v2/vpcs?per_page=200" \
-            | python3 -c "import sys,json; v=[x['id'] for x in json.load(sys.stdin).get('vpcs',[]) if x['name']=='cheebo-vpc']; print(v[0] if v else '')")
-          [ -n "$VPC_ID" ] && terraform import -input=false digitalocean_vpc.cheebo "$VPC_ID" || true
-
-          DROPLET_ID=$(query "https://api.digitalocean.com/v2/droplets?per_page=200" \
-            | python3 -c "import sys,json; d=[x['id'] for x in json.load(sys.stdin).get('droplets',[]) if x['name']=='cheebo']; print(d[0] if d else '')")
-          [ -n "$DROPLET_ID" ] && terraform import -input=false digitalocean_droplet.cheebo "$DROPLET_ID" || true
+          AWS_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.DO_SPACES_SECRET_KEY }}
+        run: terraform init
 
       - name: Terraform Destroy
         working-directory: terraform
@@ -69,13 +45,6 @@ jobs:
           TF_VAR_droplet_name: ${{ vars.DROPLET_NAME || 'cheebo' }}
           TF_VAR_region: ${{ vars.DO_REGION || 'fra1' }}
           TF_VAR_droplet_size: ${{ vars.DROPLET_SIZE || 's-2vcpu-4gb-120gb-intel' }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.DO_SPACES_SECRET_KEY }}
         run: terraform destroy -auto-approve
-
-      - name: Clear Terraform state artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: terraform-state
-          path: terraform/terraform.tfstate
-          retention-days: 7
-          overwrite: true

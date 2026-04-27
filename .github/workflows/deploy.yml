@@ -4,6 +4,8 @@ name: Build, Push & Deploy
 #   DOCKERHUB_TOKEN             — Docker Hub access token
 #   DO_SSH_PRIVATE_KEY          — Private SSH key with root access to the droplet
 #   DO_TOKEN                    — DigitalOcean API token (used by Terraform)
+#   DO_SPACES_ACCESS_KEY        — DigitalOcean Spaces access key (Terraform state backend)
+#   DO_SPACES_SECRET_KEY        — DigitalOcean Spaces secret key (Terraform state backend)
 #   DB_PASSWORD                 — MariaDB root password
 #   BETTER_AUTH_SECRET          — Strong random string for auth
 #   ADMIN_PASSWORD              — Initial admin account password
@@ -39,13 +41,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Restore Terraform state
-        uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: terraform-state
-          path: terraform/
-
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
@@ -53,6 +48,9 @@ jobs:
 
       - name: Terraform Init
         working-directory: terraform
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.DO_SPACES_SECRET_KEY }}
         run: terraform init
 
       - name: Auto-import existing resources
@@ -62,6 +60,8 @@ jobs:
           TF_VAR_ssh_key_fingerprint: ${{ vars.DO_SSH_KEY_FINGERPRINT }}
           DO_TOKEN: ${{ secrets.DO_TOKEN }}
           DROPLET_NAME: ${{ vars.DROPLET_NAME || 'cheebo' }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.DO_SPACES_SECRET_KEY }}
         run: |
           query() { curl -sf -H "Authorization: Bearer $DO_TOKEN" "$1"; }
 
@@ -81,21 +81,17 @@ jobs:
           TF_VAR_droplet_name: ${{ vars.DROPLET_NAME || 'cheebo' }}
           TF_VAR_region: ${{ vars.DO_REGION || 'fra1' }}
           TF_VAR_droplet_size: ${{ vars.DROPLET_SIZE || 's-2vcpu-4gb-120gb-intel' }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.DO_SPACES_SECRET_KEY }}
         run: terraform apply -auto-approve
 
       - name: Export droplet IP
         id: ip
         working-directory: terraform
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.DO_SPACES_SECRET_KEY }}
         run: echo "ip=$(terraform output -raw droplet_ip)" >> $GITHUB_OUTPUT
-
-      - name: Save Terraform state
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: terraform-state
-          path: terraform/terraform.tfstate
-          retention-days: 90
-          overwrite: true
 
   build-backend:
     name: Build & Push Backend
@@ -150,6 +146,7 @@ jobs:
   deploy:
     name: Deploy to DigitalOcean
     runs-on: ubuntu-latest
+    if: github.event.inputs.destroy != 'destroy'
     needs: [provision, build-backend, build-frontend]
     steps:
       - name: Checkout
