@@ -1,12 +1,6 @@
 import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
-import { Separator } from "@/components/ui/separator";
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  GlobeIcon,
-  MailIcon,
-} from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useFeatured } from "@/hooks/useFeatured";
 import Navbar from "@/components/Navbar";
 import ProductCard from "@/components/ProductCard";
