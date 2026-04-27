@@ -82,7 +82,22 @@ export default function StoreAnalyticsPanel() {
     );
   }
 
-  const { overview, stores, topProducts } = data;
+  const {
+    overview,
+    stores = [],
+    topProducts = [],
+  } = data ?? {};
+
+  if (!overview) {
+    return (
+      <div className="flex items-center justify-center h-64 text-destructive">
+        Failed to load analytics.
+      </div>
+    );
+  }
+
+  const safeOrdersByStatus = overview.ordersByStatus ?? [];
+  const safeRevenueLastSevenDays = overview.revenueLastSevenDays ?? [];
 
   if (stores.length === 0) {
     return (
@@ -150,7 +165,7 @@ export default function StoreAnalyticsPanel() {
         <TabsContent value="revenue">
           <SectionCard title="Revenue — Last 7 Days">
             <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={overview.revenueLastSevenDays}>
+              <LineChart data={safeRevenueLastSevenDays}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                 <YAxis
@@ -176,7 +191,7 @@ export default function StoreAnalyticsPanel() {
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
                 <Pie
-                  data={overview.ordersByStatus}
+                  data={safeOrdersByStatus}
                   dataKey="count"
                   nameKey="status"
                   cx="50%"
@@ -186,7 +201,7 @@ export default function StoreAnalyticsPanel() {
                     `${status} (${(percent * 100).toFixed(0)}%)`
                   }
                 >
-                  {overview.ordersByStatus.map((_, i) => (
+                  {safeOrdersByStatus.map((_, i) => (
                     <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                   ))}
                 </Pie>
