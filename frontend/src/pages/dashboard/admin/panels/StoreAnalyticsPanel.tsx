@@ -84,6 +84,20 @@ export default function StoreAnalyticsPanel() {
 
   const { overview, stores, topProducts } = data;
 
+  if (stores.length === 0) {
+    return (
+      <div className="space-y-6 p-6">
+        <h2 className="text-xl font-bold">My Stores Analytics</h2>
+        <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
+          <p className="text-lg font-medium">No stores yet</p>
+          <p className="text-sm">
+            Create a store to start seeing your analytics here.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const hasData =
     overview.totalOrders > 0 ||
     overview.totalRevenue > 0 ||
@@ -92,7 +106,7 @@ export default function StoreAnalyticsPanel() {
   if (!hasData) {
     return (
       <div className="space-y-6 p-6">
-        <h2 className="text-xl font-bold">My Store Analytics</h2>
+        <h2 className="text-xl font-bold">My Stores Analytics</h2>
         <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
           <p className="text-lg font-medium">No analytics yet</p>
           <p className="text-sm">
@@ -105,7 +119,7 @@ export default function StoreAnalyticsPanel() {
 
   return (
     <div className="space-y-6 p-6">
-      <h2 className="text-xl font-bold">My Store Analytics</h2>
+      <h2 className="text-xl font-bold">My Stores Analytics</h2>
 
       {/* Overview cards */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">

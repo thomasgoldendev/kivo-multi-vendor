@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  IsBoolean,
   IsEmail,
   IsIn,
   IsNotEmpty,
@@ -36,4 +37,9 @@ export class CreateUserDto {
   @IsString()
   @IsIn(['CUSTOMER', 'SELLER', 'ADMIN'])
   role?: string;
+
+  @ApiPropertyOptional({ example: false, description: 'Grant premium account on creation' })
+  @IsOptional()
+  @IsBoolean()
+  isPremium?: boolean;
 }

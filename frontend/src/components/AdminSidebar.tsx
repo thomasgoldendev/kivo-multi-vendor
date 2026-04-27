@@ -34,6 +34,7 @@ import { ADMIN_ONLY, SELLER_ONLY } from "@/constants/enums";
 import { signOut } from "@/lib/auth-client";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { useIsPremium } from "@/hooks/useIsPremium";
 
 const NAV_GROUPS: {
   label: string;
@@ -134,9 +135,8 @@ export default function AdminSidebar() {
   const navigate = useNavigate();
   const role = user?.role ?? "CUSTOMER";
 
-  const isPremiumActive =
-    user?.isPremium &&
-    (!user.premiumExpiresAt || new Date(user.premiumExpiresAt) > new Date());
+  const { isPremium: isPremiumActive, isLoading: premiumLoading } =
+    useIsPremium();
 
   const filteredGroups = NAV_GROUPS.map((group) => ({
     ...group,
@@ -182,7 +182,7 @@ export default function AdminSidebar() {
             </SidebarGroupContent>
           </SidebarGroup>
         ))}
-        {role === "SELLER" && !isPremiumActive && (
+        {role === "SELLER" && !premiumLoading && !isPremiumActive && (
           <div className="mx-3 my-2 rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950 p-3">
             <div className="flex items-center gap-2 mb-1">
               <CrownIcon className="size-4 text-amber-500" />

@@ -67,6 +67,13 @@ export class UserController {
     });
   }
 
+  @Get('premium-status')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Get premium status of the authenticated user' })
+  async getPremiumStatus(@CurrentUser() user: any) {
+    return this.userService.getPremiumStatus(user.id);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a user by ID' })
   @ApiParam({ name: 'id', type: String })

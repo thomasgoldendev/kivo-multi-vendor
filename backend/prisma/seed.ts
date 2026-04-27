@@ -39,6 +39,8 @@ async function main() {
         emailVerified: true,
         role: 'SELLER',
         phone: '+1-555-100-0001',
+        isPremium: true,
+        premiumExpiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 365),
       },
     }),
     prisma.user.create({
@@ -115,13 +117,14 @@ async function main() {
     pocketPets,
     groomingDen,
   ] = await Promise.all([
-    // Sarah's store
+    // Sarah's store (premium user → gets a premium template)
     prisma.store.create({
       data: {
         name: 'Pawsome Pet Foods',
         description:
           'Premium nutrition for your furry companions. We offer hand-picked, organic, and vet-approved meals for dogs and cats of all breeds and ages.',
         currentStatus: 'ACTIVE',
+        template: 'MODERN',
         userId: sarahId,
       },
     }),
@@ -935,6 +938,19 @@ async function main() {
   });
 
   console.log('  ✓ Created 3 orders with items');
+
+  // ── Featured Products & Stores ─────────────────────────────────────
+  await Promise.all([
+    prisma.featuredProduct.create({ data: { productId: pawsomeProducts[0].id, position: 1 } }),
+    prisma.featuredProduct.create({ data: { productId: whiskersProducts[1].id, position: 2 } }),
+    prisma.featuredProduct.create({ data: { productId: toyProducts[2].id, position: 3 } }),
+    prisma.featuredProduct.create({ data: { productId: groomProducts[1].id, position: 4 } }),
+    prisma.featuredStore.create({ data: { storeId: pawsome.id, position: 1 } }),
+    prisma.featuredStore.create({ data: { storeId: happyTails.id, position: 2 } }),
+    prisma.featuredStore.create({ data: { storeId: groomingDen.id, position: 3 } }),
+  ]);
+
+  console.log('  ✓ Created featured products and stores');
 
   console.log('\n✅ Seed completed successfully!');
   console.log('\n📋 Login credentials (all use password "Password123"):');

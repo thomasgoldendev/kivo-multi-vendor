@@ -38,6 +38,7 @@ export const userApi = {
     password: string;
     phone?: string;
     role?: string;
+    isPremium?: boolean;
   }) => api.post<User>("/user", data).then((r) => r.data),
   uploadAvatar: (id: string, file: File) => {
     const form = new FormData();
@@ -50,4 +51,10 @@ export const userApi = {
   },
   upgradePremium: () =>
     api.post<User>("/user/upgrade-premium").then((r) => r.data),
+  getPremiumStatus: () =>
+    api
+      .get<{ isPremium: boolean; premiumExpiresAt: string | null }>(
+        "/user/premium-status",
+      )
+      .then((r) => r.data),
 };

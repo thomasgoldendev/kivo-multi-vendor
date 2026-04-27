@@ -20,6 +20,7 @@ import {
   useAdminUserEmails,
   adminKeys,
 } from "@/hooks/useAdminDashboard";
+import { useIsPremium } from "@/hooks/useIsPremium";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -113,9 +114,7 @@ export default function StoresPanel() {
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const isAdmin = user?.role === "ADMIN";
-  const isPremiumUser =
-    (user?.isPremium ?? false) &&
-    (!user?.premiumExpiresAt || new Date(user.premiumExpiresAt) > new Date());
+  const { isPremium: isPremiumUser } = useIsPremium();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<StoreSummary | null>(null);
   const [historyStore, setHistoryStore] = useState<StoreSummary | null>(null);

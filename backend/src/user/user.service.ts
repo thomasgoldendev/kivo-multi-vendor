@@ -16,7 +16,7 @@ export class UserService {
   constructor(private readonly prismaService: PrismaService) {}
 
   async create(createUserDto: CreateUserDto): Promise<User> {
-    const { password, role, phone, name, email } = createUserDto;
+    const { password, role, phone, name, email, isPremium } = createUserDto;
 
     // Delegate to Better Auth so the password is hashed in the format it expects
     try {
@@ -33,13 +33,21 @@ export class UserService {
       where: { email },
     });
 
-    // Admin-created users are pre-verified; apply role and phone overrides
+    let premiumExpiresAt: Date | undefined;
+    if (isPremium) {
+      const days = parseInt(process.env.PREMIUM_DURATION_DAYS ?? '30', 10);
+      premiumExpiresAt = new Date();
+      premiumExpiresAt.setDate(premiumExpiresAt.getDate() + days);
+    }
+
+    // Admin-created users are pre-verified; apply role, phone and premium overrides
     return this.prismaService.user.update({
       where: { id: user.id },
       data: {
         emailVerified: true,
         role: (role as any) ?? 'CUSTOMER',
         phone: phone ?? null,
+        ...(isPremium ? { isPremium: true, premiumExpiresAt } : {}),
       },
     });
   }
@@ -155,5 +163,19 @@ export class UserService {
     return this.prismaService.user.delete({
       where: { id },
     });
+  }
+
+  async getPremiumStatus(
+    id: string,
+  ): Promise<{ isPremium: boolean; premiumExpiresAt: Date | null }> {
+    const user = await this.prismaService.user.findUniqueOrThrow({
+      where: { id },
+      select: { isPremium: true, premiumExpiresAt: true },
+    });
+    const isPremium =
+      user.isPremium &&
+      (!user.premiumExpiresAt ||
+        new Date(user.premiumExpiresAt).getTime() > Date.now());
+    return { isPremium, premiumExpiresAt: user.premiumExpiresAt };
   }
 }

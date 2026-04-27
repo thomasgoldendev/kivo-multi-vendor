@@ -148,6 +148,7 @@ export default function UsersPanel() {
           password: values.password.trim(),
           phone: values.phone?.trim() || undefined,
           role: values.role,
+          isPremium: values.isPremium,
         });
         userId = created.id;
       }

@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/stores/auth.store";
 import { userApi } from "@/api/user.api";
+import { useIsPremium } from "@/hooks/useIsPremium";
 
 const PREMIUM_PRICE = Number(import.meta.env.VITE_PREMIUM_PRICE_TND ?? 30);
 
@@ -20,6 +21,7 @@ export default function UpgradePage() {
   const setUser = useAuthStore((s) => s.setUser);
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const { isPremium, premiumExpiresAt } = useIsPremium();
 
   if (!user) {
     return (
@@ -35,12 +37,10 @@ export default function UpgradePage() {
   }
 
   if (user.isPremium) {
-    const expiresAt = user.premiumExpiresAt
-      ? new Date(user.premiumExpiresAt)
-      : null;
+    const expiresAt = premiumExpiresAt ? new Date(premiumExpiresAt) : null;
     const isExpired = expiresAt ? expiresAt < new Date() : false;
 
-    if (!isExpired) {
+    if (isPremium && !isExpired) {
       return (
         <div className="min-h-screen bg-background">
           <Navbar />
