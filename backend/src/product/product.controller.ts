@@ -261,6 +261,22 @@ export class ProductController {
     return this.productService.remove(+id);
   }
 
+  @Patch(':id/ban')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Ban a product (Admin only)' })
+  @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
+  ban(@Param('id') id: string) {
+    return this.productService.setBanned(+id, true);
+  }
+
+  @Patch(':id/unban')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Unban a product (Admin only)' })
+  @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
+  unban(@Param('id') id: string) {
+    return this.productService.setBanned(+id, false);
+  }
+
   @Post(':id/image')
   @ApiOperation({
     summary: 'Upload a product image',

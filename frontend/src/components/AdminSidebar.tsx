@@ -98,18 +98,6 @@ const NAV_GROUPS: {
     items: [{ tab: "orders", label: "Orders", icon: ShoppingCartIcon }],
   },
   {
-    label: "Content",
-    icon: LayoutIcon,
-    items: [
-      {
-        tab: "home-page",
-        label: "Home Page",
-        icon: LayoutIcon,
-        roles: ADMIN_ONLY,
-      },
-    ],
-  },
-  {
     label: "Insights",
     icon: BarChart2Icon,
     items: [
@@ -131,6 +119,12 @@ const NAV_GROUPS: {
     label: "Configuration",
     icon: SettingsIcon,
     items: [
+      {
+        tab: "home-page",
+        label: "Home Page",
+        icon: LayoutIcon,
+        roles: ADMIN_ONLY,
+      },
       {
         tab: "settings",
         label: "Settings",

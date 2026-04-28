@@ -10,6 +10,7 @@ import { useCategoryStore } from "@/stores/category.store";
 import { productImageApi } from "@/api/product-image.api";
 import { PRODUCT_STATUSES } from "@/constants/enums";
 import { placeholderProduct } from "@/constants/placeholders";
+import { useAuthStore } from "@/stores/auth.store";
 import {
   useAdminProducts,
   useAdminStoreNames,
@@ -81,10 +82,13 @@ type ProductFormValues = z.infer<typeof productFormSchema>;
 
 export default function ProductsPanel() {
   const queryClient = useQueryClient();
+  const user = useAuthStore((s) => s.user);
+  const isAdmin = user?.role === "ADMIN";
   const categories = useCategoryStore((s) => s.categories);
   const loadCategories = useCategoryStore((s) => s.load);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<ProductSummary | null>(null);
+  const [detailItem, setDetailItem] = useState<ProductSummary | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -219,6 +223,26 @@ export default function ProductsPanel() {
     }
   };
 
+  const handleToggleStatus = async (item: ProductSummary) => {
+    const next = item.status === "AVAILABLE" ? "UNAVAILABLE" : "AVAILABLE";
+    try {
+      await productApi.update(item.id, { status: next });
+      invalidate();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to update status");
+    }
+  };
+
+  const handleToggleBan = async (item: ProductSummary) => {
+    try {
+      if (item.isBanned) await productApi.unban(item.id);
+      else await productApi.ban(item.id);
+      invalidate();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to update product");
+    }
+  };
+
   const filteredSubcategories = selectedCategoryId
     ? (categories.find((c) => c.id === Number(selectedCategoryId))
         ?.subcategories ?? [])
@@ -237,9 +261,11 @@ export default function ProductsPanel() {
             onChange={(e) => debouncedSearch(e.target.value)}
           />
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <DialogTrigger asChild>
-              <Button onClick={openCreate}>Add Product</Button>
-            </DialogTrigger>
+            {!isAdmin && (
+              <DialogTrigger asChild>
+                <Button onClick={openCreate}>Add Product</Button>
+              </DialogTrigger>
+            )}
             <DialogContent className="max-w-lg flex max-h-[90vh] flex-col">
               <DialogHeader>
                 <DialogTitle>
@@ -582,7 +608,11 @@ export default function ProductsPanel() {
           </TableHeader>
           <TableBody>
             {items.map((item) => (
-              <TableRow key={item.id}>
+              <TableRow
+                key={item.id}
+                className={`cursor-pointer hover:bg-muted/50 ${item.isBanned ? "bg-destructive/10" : ""}`}
+                onClick={() => setDetailItem(item)}
+              >
                 <TableCell>{item.id}</TableCell>
                 <TableCell>
                   {(() => {
@@ -656,16 +686,49 @@ export default function ProductsPanel() {
                   </div>
                 </TableCell>
                 <TableCell className="text-right space-x-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => openEdit(item)}
-                  >
-                    Edit
-                  </Button>
+                  {isAdmin && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleToggleStatus(item);
+                      }}
+                    >
+                      {item.status === "AVAILABLE" ? "Deactivate" : "Activate"}
+                    </Button>
+                  )}
+                  {isAdmin && (
+                    <Button
+                      variant={item.isBanned ? "outline" : "secondary"}
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleToggleBan(item);
+                      }}
+                    >
+                      {item.isBanned ? "Unban" : "Ban"}
+                    </Button>
+                  )}
+                  {!isAdmin && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openEdit(item);
+                      }}
+                    >
+                      Edit
+                    </Button>
+                  )}
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <Button variant="destructive" size="sm">
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         Delete
                       </Button>
                     </AlertDialogTrigger>
@@ -709,6 +772,125 @@ export default function ProductsPanel() {
         totalPages={totalPages}
         onPageChange={setPage}
       />
+
+      {/* Product Detail Dialog */}
+      <Dialog
+        open={!!detailItem}
+        onOpenChange={(open) => {
+          if (!open) setDetailItem(null);
+        }}
+      >
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Product Details</DialogTitle>
+            <DialogDescription>
+              Read-only view of the product.
+            </DialogDescription>
+          </DialogHeader>
+          {detailItem && (
+            <div className="space-y-3 text-sm">
+              {/* Images */}
+              {detailItem.images?.length || detailItem.thumbnail?.url ? (
+                <div className="flex flex-wrap gap-2">
+                  {(detailItem.images?.length
+                    ? detailItem.images
+                    : [{ id: -1, url: detailItem.thumbnail!.url }]
+                  ).map((img) => (
+                    <img
+                      key={img.id}
+                      src={img.url}
+                      className="h-20 w-20 rounded object-cover border"
+                      alt=""
+                    />
+                  ))}
+                </div>
+              ) : (
+                <img
+                  src={placeholderProduct}
+                  className="h-20 w-20 rounded object-cover border"
+                  alt=""
+                />
+              )}
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                <div>
+                  <span className="font-medium text-muted-foreground">ID</span>
+                  <p>{detailItem.id}</p>
+                </div>
+                <div>
+                  <span className="font-medium text-muted-foreground">
+                    Status
+                  </span>
+                  <p>
+                    <Badge
+                      variant={
+                        detailItem.status === "AVAILABLE"
+                          ? "default"
+                          : "secondary"
+                      }
+                    >
+                      {detailItem.status}
+                    </Badge>
+                  </p>
+                </div>
+                <div className="col-span-2">
+                  <span className="font-medium text-muted-foreground">
+                    Name
+                  </span>
+                  <p>{detailItem.name}</p>
+                </div>
+                {detailItem.description && (
+                  <div className="col-span-2">
+                    <span className="font-medium text-muted-foreground">
+                      Description
+                    </span>
+                    <p className="whitespace-pre-wrap">
+                      {detailItem.description}
+                    </p>
+                  </div>
+                )}
+                <div>
+                  <span className="font-medium text-muted-foreground">
+                    Price
+                  </span>
+                  <p>{detailItem.price.toFixed(2)} TND</p>
+                </div>
+                <div>
+                  <span className="font-medium text-muted-foreground">
+                    Display Price
+                  </span>
+                  <p>{detailItem.displayPrice.toFixed(2)} TND</p>
+                </div>
+                <div>
+                  <span className="font-medium text-muted-foreground">
+                    Stock
+                  </span>
+                  <p>{detailItem.stock}</p>
+                </div>
+                <div>
+                  <span className="font-medium text-muted-foreground">
+                    Store
+                  </span>
+                  <p>{detailItem.store?.name ?? `#${detailItem.storeId}`}</p>
+                </div>
+                {detailItem.tags?.length ? (
+                  <div className="col-span-2">
+                    <span className="font-medium text-muted-foreground">
+                      Tags
+                    </span>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {detailItem.tags.map((t) => (
+                        <Badge key={t.id} variant="outline">
+                          {t.name}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

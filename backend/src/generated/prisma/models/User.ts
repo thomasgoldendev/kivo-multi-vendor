@@ -32,6 +32,7 @@ export type UserMinAggregateOutputType = {
   phone: string | null
   image: string | null
   role: $Enums.UserRole | null
+  isBanned: boolean | null
   isPremium: boolean | null
   premiumExpiresAt: Date | null
   createdAt: Date | null
@@ -46,6 +47,7 @@ export type UserMaxAggregateOutputType = {
   phone: string | null
   image: string | null
   role: $Enums.UserRole | null
+  isBanned: boolean | null
   isPremium: boolean | null
   premiumExpiresAt: Date | null
   createdAt: Date | null
@@ -60,6 +62,7 @@ export type UserCountAggregateOutputType = {
   phone: number
   image: number
   role: number
+  isBanned: number
   isPremium: number
   premiumExpiresAt: number
   createdAt: number
@@ -76,6 +79,7 @@ export type UserMinAggregateInputType = {
   phone?: true
   image?: true
   role?: true
+  isBanned?: true
   isPremium?: true
   premiumExpiresAt?: true
   createdAt?: true
@@ -90,6 +94,7 @@ export type UserMaxAggregateInputType = {
   phone?: true
   image?: true
   role?: true
+  isBanned?: true
   isPremium?: true
   premiumExpiresAt?: true
   createdAt?: true
@@ -104,6 +109,7 @@ export type UserCountAggregateInputType = {
   phone?: true
   image?: true
   role?: true
+  isBanned?: true
   isPremium?: true
   premiumExpiresAt?: true
   createdAt?: true
@@ -191,6 +197,7 @@ export type UserGroupByOutputType = {
   phone: string | null
   image: string | null
   role: $Enums.UserRole
+  isBanned: boolean
   isPremium: boolean
   premiumExpiresAt: Date | null
   createdAt: Date
@@ -226,6 +233,7 @@ export type UserWhereInput = {
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   image?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
+  isBanned?: Prisma.BoolFilter<"User"> | boolean
   isPremium?: Prisma.BoolFilter<"User"> | boolean
   premiumExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -244,6 +252,7 @@ export type UserOrderByWithRelationInput = {
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   image?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
+  isBanned?: Prisma.SortOrder
   isPremium?: Prisma.SortOrder
   premiumExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -266,6 +275,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   image?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
+  isBanned?: Prisma.BoolFilter<"User"> | boolean
   isPremium?: Prisma.BoolFilter<"User"> | boolean
   premiumExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -284,6 +294,7 @@ export type UserOrderByWithAggregationInput = {
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   image?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
+  isBanned?: Prisma.SortOrder
   isPremium?: Prisma.SortOrder
   premiumExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -304,6 +315,7 @@ export type UserScalarWhereWithAggregatesInput = {
   phone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   image?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   role?: Prisma.EnumUserRoleWithAggregatesFilter<"User"> | $Enums.UserRole
+  isBanned?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   isPremium?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   premiumExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -318,6 +330,7 @@ export type UserCreateInput = {
   phone?: string | null
   image?: string | null
   role?: $Enums.UserRole
+  isBanned?: boolean
   isPremium?: boolean
   premiumExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -336,6 +349,7 @@ export type UserUncheckedCreateInput = {
   phone?: string | null
   image?: string | null
   role?: $Enums.UserRole
+  isBanned?: boolean
   isPremium?: boolean
   premiumExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -354,6 +368,7 @@ export type UserUpdateInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPremium?: Prisma.BoolFieldUpdateOperationsInput | boolean
   premiumExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -372,6 +387,7 @@ export type UserUncheckedUpdateInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPremium?: Prisma.BoolFieldUpdateOperationsInput | boolean
   premiumExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -390,6 +406,7 @@ export type UserCreateManyInput = {
   phone?: string | null
   image?: string | null
   role?: $Enums.UserRole
+  isBanned?: boolean
   isPremium?: boolean
   premiumExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -404,6 +421,7 @@ export type UserUpdateManyMutationInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPremium?: Prisma.BoolFieldUpdateOperationsInput | boolean
   premiumExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -418,6 +436,7 @@ export type UserUncheckedUpdateManyInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPremium?: Prisma.BoolFieldUpdateOperationsInput | boolean
   premiumExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -443,6 +462,7 @@ export type UserCountOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   image?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  isBanned?: Prisma.SortOrder
   isPremium?: Prisma.SortOrder
   premiumExpiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -457,6 +477,7 @@ export type UserMaxOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   image?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  isBanned?: Prisma.SortOrder
   isPremium?: Prisma.SortOrder
   premiumExpiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -471,6 +492,7 @@ export type UserMinOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   image?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  isBanned?: Prisma.SortOrder
   isPremium?: Prisma.SortOrder
   premiumExpiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -545,6 +567,7 @@ export type UserCreateWithoutSessionsInput = {
   phone?: string | null
   image?: string | null
   role?: $Enums.UserRole
+  isBanned?: boolean
   isPremium?: boolean
   premiumExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -562,6 +585,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   phone?: string | null
   image?: string | null
   role?: $Enums.UserRole
+  isBanned?: boolean
   isPremium?: boolean
   premiumExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -595,6 +619,7 @@ export type UserUpdateWithoutSessionsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPremium?: Prisma.BoolFieldUpdateOperationsInput | boolean
   premiumExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -612,6 +637,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPremium?: Prisma.BoolFieldUpdateOperationsInput | boolean
   premiumExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -629,6 +655,7 @@ export type UserCreateWithoutAccountsInput = {
   phone?: string | null
   image?: string | null
   role?: $Enums.UserRole
+  isBanned?: boolean
   isPremium?: boolean
   premiumExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -646,6 +673,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   phone?: string | null
   image?: string | null
   role?: $Enums.UserRole
+  isBanned?: boolean
   isPremium?: boolean
   premiumExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -679,6 +707,7 @@ export type UserUpdateWithoutAccountsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPremium?: Prisma.BoolFieldUpdateOperationsInput | boolean
   premiumExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -696,6 +725,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPremium?: Prisma.BoolFieldUpdateOperationsInput | boolean
   premiumExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -713,6 +743,7 @@ export type UserCreateWithoutOrdersInput = {
   phone?: string | null
   image?: string | null
   role?: $Enums.UserRole
+  isBanned?: boolean
   isPremium?: boolean
   premiumExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -730,6 +761,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   phone?: string | null
   image?: string | null
   role?: $Enums.UserRole
+  isBanned?: boolean
   isPremium?: boolean
   premiumExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -763,6 +795,7 @@ export type UserUpdateWithoutOrdersInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPremium?: Prisma.BoolFieldUpdateOperationsInput | boolean
   premiumExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -780,6 +813,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPremium?: Prisma.BoolFieldUpdateOperationsInput | boolean
   premiumExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -797,6 +831,7 @@ export type UserCreateWithoutStoresInput = {
   phone?: string | null
   image?: string | null
   role?: $Enums.UserRole
+  isBanned?: boolean
   isPremium?: boolean
   premiumExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -814,6 +849,7 @@ export type UserUncheckedCreateWithoutStoresInput = {
   phone?: string | null
   image?: string | null
   role?: $Enums.UserRole
+  isBanned?: boolean
   isPremium?: boolean
   premiumExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -847,6 +883,7 @@ export type UserUpdateWithoutStoresInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPremium?: Prisma.BoolFieldUpdateOperationsInput | boolean
   premiumExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -864,6 +901,7 @@ export type UserUncheckedUpdateWithoutStoresInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPremium?: Prisma.BoolFieldUpdateOperationsInput | boolean
   premiumExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -939,6 +977,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   phone?: boolean
   image?: boolean
   role?: boolean
+  isBanned?: boolean
   isPremium?: boolean
   premiumExpiresAt?: boolean
   createdAt?: boolean
@@ -960,13 +999,14 @@ export type UserSelectScalar = {
   phone?: boolean
   image?: boolean
   role?: boolean
+  isBanned?: boolean
   isPremium?: boolean
   premiumExpiresAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "phone" | "image" | "role" | "isPremium" | "premiumExpiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "phone" | "image" | "role" | "isBanned" | "isPremium" | "premiumExpiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   stores?: boolean | Prisma.User$storesArgs<ExtArgs>
   orders?: boolean | Prisma.User$ordersArgs<ExtArgs>
@@ -991,6 +1031,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     phone: string | null
     image: string | null
     role: $Enums.UserRole
+    isBanned: boolean
     isPremium: boolean
     premiumExpiresAt: Date | null
     createdAt: Date
@@ -1375,6 +1416,7 @@ export interface UserFieldRefs {
   readonly phone: Prisma.FieldRef<"User", 'String'>
   readonly image: Prisma.FieldRef<"User", 'String'>
   readonly role: Prisma.FieldRef<"User", 'UserRole'>
+  readonly isBanned: Prisma.FieldRef<"User", 'Boolean'>
   readonly isPremium: Prisma.FieldRef<"User", 'Boolean'>
   readonly premiumExpiresAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>

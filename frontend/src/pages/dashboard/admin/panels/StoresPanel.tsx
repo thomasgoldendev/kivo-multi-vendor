@@ -281,7 +281,7 @@ export default function StoresPanel() {
             className="w-60"
             onChange={(e) => debouncedSearch(e.target.value)}
           />
-          {isAdmin && <Button onClick={openCreate}>Add Store</Button>}
+          {!isAdmin && <Button onClick={openCreate}>Add Store</Button>}
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogContent className="flex max-h-[90vh] flex-col">
               <DialogHeader>
@@ -948,13 +948,15 @@ export default function StoresPanel() {
                             Status
                           </Button>
                         )}
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => openEdit(item)}
-                        >
-                          Edit
-                        </Button>
+                        {!isAdmin && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openEdit(item)}
+                          >
+                            Edit
+                          </Button>
+                        )}
                         {isAdmin && (
                           <AlertDialog>
                             <AlertDialogTrigger asChild>

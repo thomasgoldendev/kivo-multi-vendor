@@ -27,7 +27,33 @@ export const auth = betterAuth({
         input: false,
         defaultValue: 'CUSTOMER',
       },
+      isBanned: {
+        type: 'boolean',
+        required: false,
+        input: false,
+        defaultValue: false,
+      },
     },
+  },
+  hooks: {
+    before: [
+      {
+        matcher: (ctx) => ctx.path === '/sign-in/email',
+        handler: async (ctx) => {
+          const body = ctx.body as { email?: string };
+          if (!body?.email) return;
+          const user = await prisma.user.findUnique({ where: { email: body.email } });
+          if (user?.isBanned) {
+            return {
+              response: new Response(
+                JSON.stringify({ error: 'Your account has been banned. Please contact support.' }),
+                { status: 403, headers: { 'Content-Type': 'application/json' } },
+              ),
+            };
+          }
+        },
+      },
+    ],
   },
   secret: process.env.BETTER_AUTH_SECRET!,
   baseURL: process.env.BETTER_AUTH_URL ?? 'http://localhost:3000',

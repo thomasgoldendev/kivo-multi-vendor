@@ -108,6 +108,7 @@ export class UserService {
           phone: true,
           image: true,
           role: true,
+          isBanned: true,
           isPremium: true,
           createdAt: true,
           emailVerified: true,
@@ -155,6 +156,11 @@ export class UserService {
       where: { id },
       data: updateUserDto,
     });
+  }
+
+  async setBanned(id: string, isBanned: boolean): Promise<User> {
+    await this.findOne(id);
+    return this.prismaService.user.update({ where: { id }, data: { isBanned } });
   }
 
   async remove(id: string): Promise<User> {

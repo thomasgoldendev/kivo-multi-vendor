@@ -174,6 +174,16 @@ export default function UsersPanel() {
     }
   };
 
+  const handleBan = async (id: string, ban: boolean) => {
+    try {
+      if (ban) await userApi.ban(id);
+      else await userApi.unban(id);
+      invalidate();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to update user");
+    }
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -373,7 +383,7 @@ export default function UsersPanel() {
           </TableHeader>
           <TableBody>
             {items.map((item) => (
-              <TableRow key={item.id}>
+              <TableRow key={item.id} className={item.isBanned ? "bg-destructive/10" : undefined}>
                 <TableCell>
                   <img
                     src={item.image ?? placeholderUser}
@@ -384,7 +394,7 @@ export default function UsersPanel() {
                     }
                   />
                 </TableCell>
-                <TableCell>{item.name}</TableCell>
+                <TableCell>{item.name}{item.isBanned && <Badge variant="destructive" className="ml-2 text-xs">Banned</Badge>}</TableCell>
                 <TableCell>{item.email}</TableCell>
                 <TableCell>
                   <Badge variant={roleVariant[item.role as UserRole]}>
@@ -404,11 +414,11 @@ export default function UsersPanel() {
                 </TableCell>
                 <TableCell className="text-right space-x-2">
                   <Button
-                    variant="outline"
+                    variant={item.isBanned ? "outline" : "secondary"}
                     size="sm"
-                    onClick={() => openEdit(item)}
+                    onClick={() => handleBan(item.id, !item.isBanned)}
                   >
-                    Edit
+                    {item.isBanned ? "Unban" : "Ban"}
                   </Button>
                   <AlertDialog>
                     <AlertDialogTrigger asChild>

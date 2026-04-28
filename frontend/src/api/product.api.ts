@@ -9,6 +9,7 @@ export type ProductSummary = {
   displayPrice: number;
   stock: number;
   status: ProductStatus;
+  isBanned: boolean;
   storeId: number;
   subcategoryId: number;
   store: { id: number; name: string } | null;
@@ -192,6 +193,10 @@ export const productApi = {
   ) => api.patch<Product>(`/product/${id}`, data).then((r) => r.data),
   remove: (id: number) =>
     api.delete<Product>(`/product/${id}`).then((r) => r.data),
+  ban: (id: number) =>
+    api.patch<Product>(`/product/${id}/ban`).then((r) => r.data),
+  unban: (id: number) =>
+    api.patch<Product>(`/product/${id}/unban`).then((r) => r.data),
   uploadImage: (id: number, file: File) => {
     const form = new FormData();
     form.append("file", file);

@@ -95,6 +95,22 @@ export class UserController {
     return this.userService.remove(id);
   }
 
+  @Patch(':id/ban')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Ban a user (Admin only)' })
+  @ApiParam({ name: 'id', type: String })
+  ban(@Param('id') id: string) {
+    return this.userService.setBanned(id, true);
+  }
+
+  @Patch(':id/unban')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Unban a user (Admin only)' })
+  @ApiParam({ name: 'id', type: String })
+  unban(@Param('id') id: string) {
+    return this.userService.setBanned(id, false);
+  }
+
   @Post(':id/avatar')
   @ApiOperation({ summary: 'Upload user avatar' })
   @ApiParam({ name: 'id', type: String })

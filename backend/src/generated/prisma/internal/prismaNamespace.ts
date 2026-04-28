@@ -1647,6 +1647,7 @@ export const ProductScalarFieldEnum = {
   displayPrice: 'displayPrice',
   stock: 'stock',
   status: 'status',
+  isBanned: 'isBanned',
   subcategoryId: 'subcategoryId',
   thumbnailId: 'thumbnailId',
   createdAt: 'createdAt',
@@ -1715,6 +1716,7 @@ export const UserScalarFieldEnum = {
   phone: 'phone',
   image: 'image',
   role: 'role',
+  isBanned: 'isBanned',
   isPremium: 'isPremium',
   premiumExpiresAt: 'premiumExpiresAt',
   createdAt: 'createdAt',
@@ -1912,6 +1914,13 @@ export type EnumProductStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 
 
 /**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
  * Reference to a field of type 'StoreStatus'
  */
 export type EnumStoreStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StoreStatus'>
@@ -1922,13 +1931,6 @@ export type EnumStoreStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
  * Reference to a field of type 'StoreStatusReason'
  */
 export type EnumStoreStatusReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StoreStatusReason'>
-    
-
-
-/**
- * Reference to a field of type 'Boolean'
- */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 

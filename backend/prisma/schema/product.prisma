@@ -6,6 +6,7 @@ model Product {
   displayPrice  Float
   stock         Int
   status        ProductStatus @default(AVAILABLE)
+  isBanned      Boolean       @default(false)
   subcategoryId Int
   thumbnailId   Int?     @unique
   createdAt     DateTime @default(now())
