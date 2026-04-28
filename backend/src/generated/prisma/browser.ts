@@ -73,6 +73,11 @@ export type ProductTag = Prisma.ProductTagModel
  */
 export type Product = Prisma.ProductModel
 /**
+ * Model Setting
+ * 
+ */
+export type Setting = Prisma.SettingModel
+/**
  * Model StoreStatusLog
  * 
  */

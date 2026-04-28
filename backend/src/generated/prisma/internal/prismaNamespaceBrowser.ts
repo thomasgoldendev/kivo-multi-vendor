@@ -62,6 +62,7 @@ export const ModelName = {
   ProductImage: 'ProductImage',
   ProductTag: 'ProductTag',
   Product: 'Product',
+  Setting: 'Setting',
   StoreStatusLog: 'StoreStatusLog',
   Store: 'Store',
   Subcategory: 'Subcategory',
@@ -227,6 +228,14 @@ export const ProductScalarFieldEnum = {
 export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeof ProductScalarFieldEnum]
 
 
+export const SettingScalarFieldEnum = {
+  key: 'key',
+  value: 'value'
+} as const
+
+export type SettingScalarFieldEnum = (typeof SettingScalarFieldEnum)[keyof typeof SettingScalarFieldEnum]
+
+
 export const StoreStatusLogScalarFieldEnum = {
   id: 'id',
   status: 'status',
@@ -378,6 +387,14 @@ export const ProductOrderByRelevanceFieldEnum = {
 } as const
 
 export type ProductOrderByRelevanceFieldEnum = (typeof ProductOrderByRelevanceFieldEnum)[keyof typeof ProductOrderByRelevanceFieldEnum]
+
+
+export const SettingOrderByRelevanceFieldEnum = {
+  key: 'key',
+  value: 'value'
+} as const
+
+export type SettingOrderByRelevanceFieldEnum = (typeof SettingOrderByRelevanceFieldEnum)[keyof typeof SettingOrderByRelevanceFieldEnum]
 
 
 export const StoreStatusLogOrderByRelevanceFieldEnum = {

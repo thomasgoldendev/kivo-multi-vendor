@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router-dom";
+import PlatformHead from "@/components/PlatformHead";
 import Home from "../pages/Home";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
@@ -21,26 +22,29 @@ function App() {
   useAuthStoreSync();
 
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/stores" element={<Stores />} />
-      <Route path="/stores/:storeId" element={<StorePage />} />
-      <Route path="/products" element={<ProductsPage />} />
-      <Route path="/product/:productId" element={<ProductPage />} />
-      <Route path="/cart" element={<CartPage />} />
-      <Route path="/checkout" element={<CheckoutPage />} />
-      <Route path="/order-success" element={<OrderSuccessPage />} />
-      <Route path="/upgrade" element={<UpgradePage />} />
-      <Route path="/upgrade-success" element={<UpgradeSuccessPage />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/email-verified" element={<EmailVerified />} />
-      <Route
-        element={<RoleRoute allowedRoles={ADMIN_AND_SELLER} redirectTo="/" />}
-      >
-        <Route path="/dashboard" element={<Dashboard />} />
-      </Route>
-    </Routes>
+    <>
+      <PlatformHead />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/stores" element={<Stores />} />
+        <Route path="/stores/:storeId" element={<StorePage />} />
+        <Route path="/products" element={<ProductsPage />} />
+        <Route path="/product/:productId" element={<ProductPage />} />
+        <Route path="/cart" element={<CartPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/order-success" element={<OrderSuccessPage />} />
+        <Route path="/upgrade" element={<UpgradePage />} />
+        <Route path="/upgrade-success" element={<UpgradeSuccessPage />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/email-verified" element={<EmailVerified />} />
+        <Route
+          element={<RoleRoute allowedRoles={ADMIN_AND_SELLER} redirectTo="/" />}
+        >
+          <Route path="/dashboard" element={<Dashboard />} />
+        </Route>
+      </Routes>
+    </>
   );
 }
 

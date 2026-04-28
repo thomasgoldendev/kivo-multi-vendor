@@ -16,6 +16,7 @@ import { AuthModule } from './auth/auth.module';
 import { HomeModule } from './home/home.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { ChatModule } from './chat/chat.module';
+import { SettingsModule } from './settings/settings.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { ChatModule } from './chat/chat.module';
     HomeModule,
     AnalyticsModule,
     ChatModule,
+    SettingsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

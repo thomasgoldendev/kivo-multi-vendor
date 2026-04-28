@@ -13,6 +13,7 @@ import { useCartStore } from "@/stores/cart.store";
 import { signOut } from "@/lib/auth-client";
 import SearchBar from "@/components/SearchBar";
 import { placeholderUser } from "@/constants/placeholders";
+import { usePlatformSettings } from "@/hooks/usePlatformLogo";
 
 export default function Navbar() {
   const categories = useCategoryStore((s) => s.categories);
@@ -23,6 +24,7 @@ export default function Navbar() {
     s.items.reduce((n, i) => n + i.quantity, 0),
   );
   const navigate = useNavigate();
+  const { logoUrl, platformName } = usePlatformSettings();
 
   const handleSignOut = async () => {
     await signOut();
@@ -40,8 +42,15 @@ export default function Navbar() {
         {/* Left: Logo + Categories */}
         <div className="flex items-center gap-6">
           {/* Logo */}
-          <Link to="/" className="text-base font-bold shrink-0">
-            Cheebo
+          <Link to="/" className="flex items-center gap-2 shrink-0">
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt="Platform logo"
+                className="h-7 w-auto object-contain"
+              />
+            ) : null}
+            <span className="text-base font-bold">{platformName}</span>
           </Link>
 
           {/* Category nav */}

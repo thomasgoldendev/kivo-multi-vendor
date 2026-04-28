@@ -15,6 +15,7 @@ import {
   LayoutIcon,
   BarChart2Icon,
   CrownIcon,
+  SettingsIcon,
 } from "lucide-react";
 import {
   Sidebar,
@@ -35,6 +36,7 @@ import { signOut } from "@/lib/auth-client";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useIsPremium } from "@/hooks/useIsPremium";
+import { usePlatformSettings } from "@/hooks/usePlatformLogo";
 
 const NAV_GROUPS: {
   label: string;
@@ -125,6 +127,18 @@ const NAV_GROUPS: {
       },
     ],
   },
+  {
+    label: "Configuration",
+    icon: SettingsIcon,
+    items: [
+      {
+        tab: "settings",
+        label: "Settings",
+        icon: SettingsIcon,
+        roles: ADMIN_ONLY,
+      },
+    ],
+  },
 ];
 
 export default function AdminSidebar() {
@@ -137,6 +151,7 @@ export default function AdminSidebar() {
 
   const { isPremium: isPremiumActive, isLoading: premiumLoading } =
     useIsPremium();
+  const { platformName } = usePlatformSettings();
 
   const filteredGroups = NAV_GROUPS.map((group) => ({
     ...group,
@@ -155,7 +170,9 @@ export default function AdminSidebar() {
     <Sidebar>
       <SidebarHeader className="p-4">
         <h1 className="text-lg font-bold">
-          {role === "ADMIN" ? "Cheebo Admin" : "Cheebo Dashboard"}
+          {role === "ADMIN"
+            ? `${platformName} Admin`
+            : `${platformName} Dashboard`}
         </h1>
         {user && (
           <p className="text-xs text-muted-foreground truncate">{user.email}</p>
