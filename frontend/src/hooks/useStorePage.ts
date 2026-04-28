@@ -21,20 +21,20 @@ export function useStoreCategories(storeId: number) {
 type StoreProductsParams = {
   storeId: number;
   page: number;
-  subcategoryId?: number;
+  subcategoryIds?: number[];
   sort: SortOption;
 };
 
 export function useStoreProducts({
   storeId,
   page,
-  subcategoryId,
+  subcategoryIds,
   sort,
 }: StoreProductsParams) {
   return useQuery({
-    queryKey: ["store", storeId, "products", { page, subcategoryId, sort }],
+    queryKey: ["store", storeId, "products", { page, subcategoryIds, sort }],
     queryFn: () =>
-      productApi.getByStoreCards(storeId, page, 21, subcategoryId, sort),
+      productApi.getByStoreCards(storeId, page, 20, subcategoryIds, sort),
     enabled: Number.isFinite(storeId) && storeId > 0,
   });
 }

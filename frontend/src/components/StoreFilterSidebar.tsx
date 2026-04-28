@@ -10,7 +10,7 @@ interface Category {
 
 interface StoreFilterSidebarProps {
   categories: Category[];
-  selectedSubcategory: number | null;
+  selectedSubcategory: number | number[];
   onSubcategoryChange: (subId: number | null) => void;
   onClearFilters: () => void;
   /** "default" = minimal sticky sidebar; "card" = bordered card (Classic template) */
@@ -26,6 +26,13 @@ export default function StoreFilterSidebar({
   variant = "default",
   className,
 }: StoreFilterSidebarProps) {
+  const isSelected = (subId: number) =>
+    Array.isArray(selectedSubcategory)
+      ? selectedSubcategory.includes(subId)
+      : selectedSubcategory === subId;
+  const hasFilter = Array.isArray(selectedSubcategory)
+    ? selectedSubcategory.length > 0
+    : selectedSubcategory !== null;
   const inner =
     variant === "card" ? (
       <div className="sticky top-20 max-h-[calc(100vh-5rem)] overflow-y-auto space-y-6 border rounded-lg p-4 bg-card">
@@ -46,12 +53,8 @@ export default function StoreFilterSidebar({
                     <li key={sub.id} className="flex items-center gap-2">
                       <Checkbox
                         id={`card-sub-${sub.id}`}
-                        checked={selectedSubcategory === sub.id}
-                        onCheckedChange={() =>
-                          onSubcategoryChange(
-                            selectedSubcategory === sub.id ? null : sub.id,
-                          )
-                        }
+                        checked={isSelected(sub.id)}
+                        onCheckedChange={() => onSubcategoryChange(sub.id)}
                       />
                       <label
                         htmlFor={`card-sub-${sub.id}`}
@@ -66,7 +69,7 @@ export default function StoreFilterSidebar({
             ))}
           </div>
         )}
-        {selectedSubcategory && (
+        {hasFilter && (
           <Button
             variant="link"
             size="sm"
@@ -81,7 +84,7 @@ export default function StoreFilterSidebar({
       <div className="sticky top-20 max-h-[calc(100vh-5rem)] overflow-y-auto border-r bg-background px-4 py-6 space-y-6">
         <div className="flex items-center justify-between">
           <h3 className="font-semibold text-sm">Filter</h3>
-          {selectedSubcategory && (
+          {hasFilter && (
             <button
               onClick={onClearFilters}
               className="text-xs text-primary hover:underline"
@@ -104,12 +107,8 @@ export default function StoreFilterSidebar({
                   <li key={sub.id} className="flex items-center gap-2">
                     <Checkbox
                       id={`sub-${sub.id}`}
-                      checked={selectedSubcategory === sub.id}
-                      onCheckedChange={() =>
-                        onSubcategoryChange(
-                          selectedSubcategory === sub.id ? null : sub.id,
-                        )
-                      }
+                      checked={isSelected(sub.id)}
+                      onCheckedChange={() => onSubcategoryChange(sub.id)}
                     />
                     <label
                       htmlFor={`sub-${sub.id}`}

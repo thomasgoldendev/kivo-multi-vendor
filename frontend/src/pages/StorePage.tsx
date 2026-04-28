@@ -25,26 +25,34 @@ export default function StorePage() {
 
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<SortOption>("newest");
-  const [selectedSubcategory, setSelectedSubcategory] = useState<number | null>(
-    null,
-  );
+  const [selectedSubcategoryIds, setSelectedSubcategoryIds] = useState<
+    number[]
+  >([]);
 
   const { data: store } = useStorePageData(id);
   const { data: categories = [] } = useStoreCategories(id);
   const { data: result, isLoading: loading } = useStoreProducts({
     storeId: id,
     page,
-    subcategoryId: selectedSubcategory ?? undefined,
+    subcategoryIds: selectedSubcategoryIds,
     sort,
   });
 
   const handleSubcategoryChange = (subId: number | null) => {
-    setSelectedSubcategory(subId);
+    if (subId === null) {
+      setSelectedSubcategoryIds([]);
+    } else {
+      setSelectedSubcategoryIds((prev) =>
+        prev.includes(subId)
+          ? prev.filter((id) => id !== subId)
+          : [...prev, subId],
+      );
+    }
     setPage(1);
   };
 
   const handleClearFilters = () => {
-    setSelectedSubcategory(null);
+    setSelectedSubcategoryIds([]);
     setPage(1);
   };
 
@@ -70,7 +78,7 @@ export default function StorePage() {
         loading={loading}
         page={page}
         sort={sort}
-        selectedSubcategory={selectedSubcategory}
+        selectedSubcategory={selectedSubcategoryIds}
         onPageChange={setPage}
         onSortChange={handleSortChange}
         onSubcategoryChange={handleSubcategoryChange}

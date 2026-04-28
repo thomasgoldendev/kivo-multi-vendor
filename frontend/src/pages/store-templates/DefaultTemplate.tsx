@@ -26,7 +26,7 @@ interface TemplateProps {
   loading: boolean;
   page: number;
   sort: SortOption;
-  selectedSubcategory: number | null;
+  selectedSubcategory: number[];
   onPageChange: (page: number) => void;
   onSortChange: (sort: SortOption) => void;
   onSubcategoryChange: (subId: number | null) => void;
@@ -152,7 +152,8 @@ export default function DefaultTemplate({
             </div>
           ) : products.length === 0 ? (
             <div className="py-24 text-center text-muted-foreground">
-              No products found{selectedSubcategory ? " for this filter" : ""}.
+              No products found
+              {selectedSubcategory.length > 0 ? " for this filter" : ""}.
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">

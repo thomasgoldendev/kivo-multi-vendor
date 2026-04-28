@@ -152,14 +152,26 @@ export class ProductController {
   @ApiParam({ name: 'storeId', type: Number, description: 'Store ID' })
   findByStoreCards(
     @Param('storeId') storeId: string,
-    @Query() query: StoreProductQueryDto,
+    @Query('subcategoryIds') subcategoryIds: string | string[] | undefined,
+    @Query('page') page: string | undefined,
+    @Query('limit') limit: string | undefined,
+    @Query('sort') sort: string | undefined,
   ) {
-    const { subcategoryId, ...pagination } = query;
-    return this.productService.findByStoreCards(
-      +storeId,
-      pagination,
-      subcategoryId,
-    );
+    const subIds = (
+      Array.isArray(subcategoryIds)
+        ? subcategoryIds
+        : subcategoryIds
+          ? [subcategoryIds]
+          : []
+    )
+      .map(Number)
+      .filter(Boolean);
+    const pagination: PaginationDto = {
+      page: page ? Number(page) : 1,
+      limit: limit ? Number(limit) : 20,
+      sort: (sort as PaginationDto['sort']) ?? 'newest',
+    };
+    return this.productService.findByStoreCards(+storeId, pagination, subIds);
   }
 
   @Get('by-store/:storeId')
@@ -170,10 +182,26 @@ export class ProductController {
   @ApiParam({ name: 'storeId', type: Number, description: 'Store ID' })
   findByStore(
     @Param('storeId') storeId: string,
-    @Query() query: StoreProductQueryDto,
+    @Query('subcategoryIds') subcategoryIds: string | string[] | undefined,
+    @Query('page') page: string | undefined,
+    @Query('limit') limit: string | undefined,
+    @Query('sort') sort: string | undefined,
   ) {
-    const { subcategoryId, ...pagination } = query;
-    return this.productService.findByStore(+storeId, pagination, subcategoryId);
+    const subIds = (
+      Array.isArray(subcategoryIds)
+        ? subcategoryIds
+        : subcategoryIds
+          ? [subcategoryIds]
+          : []
+    )
+      .map(Number)
+      .filter(Boolean);
+    const pagination: PaginationDto = {
+      page: page ? Number(page) : 1,
+      limit: limit ? Number(limit) : 20,
+      sort: (sort as PaginationDto['sort']) ?? 'newest',
+    };
+    return this.productService.findByStore(+storeId, pagination, subIds);
   }
 
   @Get('store-categories/:storeId')

@@ -26,7 +26,7 @@ interface TemplateProps {
   loading: boolean;
   page: number;
   sort: SortOption;
-  selectedSubcategory: number | null;
+  selectedSubcategory: number[];
   onPageChange: (page: number) => void;
   onSortChange: (sort: SortOption) => void;
   onSubcategoryChange: (subId: number | null) => void;

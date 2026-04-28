@@ -287,11 +287,14 @@ export class ProductService {
   async findByStore(
     storeId: number,
     { page = 1, limit = 20, sort }: PaginationDto,
-    subcategoryId?: number,
+    subcategoryIds?: number[],
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const orderBy = this.buildOrderBy(sort);
-    const where = subcategoryId ? { storeId, subcategoryId } : { storeId };
+    const where: any =
+      subcategoryIds && subcategoryIds.length > 0
+        ? { storeId, subcategoryId: { in: subcategoryIds } }
+        : { storeId };
     const select = {
       id: true,
       name: true,
@@ -375,11 +378,14 @@ export class ProductService {
   async findByStoreCards(
     storeId: number,
     { page = 1, limit = 20, sort }: PaginationDto,
-    subcategoryId?: number,
+    subcategoryIds?: number[],
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const orderBy = this.buildOrderBy(sort);
-    const where = subcategoryId ? { storeId, subcategoryId } : { storeId };
+    const where: any =
+      subcategoryIds && subcategoryIds.length > 0
+        ? { storeId, subcategoryId: { in: subcategoryIds } }
+        : { storeId };
     const select = {
       id: true,
       name: true,

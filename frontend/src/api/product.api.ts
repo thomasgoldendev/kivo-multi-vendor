@@ -38,36 +38,42 @@ export const productApi = {
     storeId: number,
     page = 1,
     limit = 20,
-    subcategoryId?: number,
+    subcategoryIds?: number[],
     sort: SortOption = "newest",
-  ) =>
-    api
-      .get<PaginatedResult<ProductSummary>>(`/product/by-store/${storeId}`, {
-        params: {
-          page,
-          limit,
-          sort,
-          ...(subcategoryId ? { subcategoryId } : {}),
-        },
-      })
-      .then((r) => r.data),
+  ) => {
+    const params = new URLSearchParams();
+    params.set("page", String(page));
+    params.set("limit", String(limit));
+    params.set("sort", sort);
+    (subcategoryIds ?? []).forEach((id) =>
+      params.append("subcategoryIds", String(id)),
+    );
+    return api
+      .get<
+        PaginatedResult<ProductSummary>
+      >(`/product/by-store/${storeId}?${params.toString()}`)
+      .then((r) => r.data);
+  },
   getByStoreCards: (
     storeId: number,
     page = 1,
     limit = 20,
-    subcategoryId?: number,
+    subcategoryIds?: number[],
     sort: SortOption = "newest",
-  ) =>
-    api
-      .get<PaginatedResult<StoreCard>>(`/product/by-store/${storeId}/cards`, {
-        params: {
-          page,
-          limit,
-          sort,
-          ...(subcategoryId ? { subcategoryId } : {}),
-        },
-      })
-      .then((r) => r.data),
+  ) => {
+    const params = new URLSearchParams();
+    params.set("page", String(page));
+    params.set("limit", String(limit));
+    params.set("sort", sort);
+    (subcategoryIds ?? []).forEach((id) =>
+      params.append("subcategoryIds", String(id)),
+    );
+    return api
+      .get<
+        PaginatedResult<StoreCard>
+      >(`/product/by-store/${storeId}/cards?${params.toString()}`)
+      .then((r) => r.data);
+  },
   getStoreCategories: (storeId: number) =>
     api
       .get<StoreCategory[]>(`/product/store-categories/${storeId}`)
