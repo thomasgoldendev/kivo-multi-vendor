@@ -184,7 +184,8 @@ export default function StoresPanel() {
 
   const submitStore = async (values: StoreFormValues) => {
     if (!values.name.trim() || !values.description.trim()) return;
-    if (!editItem && !values.userId) return;
+    const resolvedUserId = values.userId || user?.id || "";
+    if (!editItem && !resolvedUserId) return;
 
     try {
       const data = {
@@ -195,12 +196,12 @@ export default function StoresPanel() {
 
       let storeId: number;
       if (editItem) {
-        await storeApi.update(editItem.id, { ...data, userId: values.userId });
+        await storeApi.update(editItem.id, { ...data, userId: resolvedUserId });
         storeId = editItem.id;
       } else {
         const created = await storeApi.create({
           ...data,
-          userId: values.userId,
+          userId: resolvedUserId,
         });
         storeId = created.id;
       }
@@ -282,6 +283,7 @@ export default function StoresPanel() {
             onChange={(e) => debouncedSearch(e.target.value)}
           />
           {!isAdmin && <Button onClick={openCreate}>Add Store</Button>}
+          {!isAdmin && (
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogContent className="flex max-h-[90vh] flex-col">
               <DialogHeader>
@@ -576,7 +578,7 @@ export default function StoresPanel() {
                       )}
                     />
                     <div className="space-y-1">
-                      <FormLabel>Logo (optional)</FormLabel>
+                      <label htmlFor="store-logo" className="text-sm font-medium">Logo (optional)</label>
                       {editItem?.logoUrl && !logoFile && (
                         <img
                           src={editItem.logoUrl}
@@ -601,6 +603,7 @@ export default function StoresPanel() {
                         </div>
                       )}
                       <Input
+                        id="store-logo"
                         type="file"
                         accept="image/*"
                         onChange={(e) => {
@@ -611,7 +614,7 @@ export default function StoresPanel() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <FormLabel>Thumbnail / Banner (optional)</FormLabel>
+                      <label htmlFor="store-thumbnail" className="text-sm font-medium">Thumbnail / Banner (optional)</label>
                       {editItem?.thumbnailUrl && !thumbnailFile && (
                         <img
                           src={editItem.thumbnailUrl}
@@ -636,6 +639,7 @@ export default function StoresPanel() {
                         </div>
                       )}
                       <Input
+                        id="store-thumbnail"
                         type="file"
                         accept="image/*"
                         onChange={(e) => {
@@ -689,6 +693,7 @@ export default function StoresPanel() {
               </Form>
             </DialogContent>
           </Dialog>
+          )}
         </div>
       </div>
 

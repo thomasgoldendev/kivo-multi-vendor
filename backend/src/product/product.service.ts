@@ -87,13 +87,14 @@ export class ProductService {
   async findAllPaginated(
     { page = 1, limit = 10, sort, search }: PaginationDto,
     userId?: string,
+    includeBanned = false,
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const orderBy = this.buildOrderBy(sort);
     const where: any = {};
     if (search) where.name = { contains: search };
     if (userId) where.store = { userId };
-    else where.isBanned = false;
+    else if (!includeBanned) where.isBanned = false;
     const select = {
       id: true,
       name: true,

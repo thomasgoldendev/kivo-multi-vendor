@@ -38,7 +38,7 @@ export class AuthGuard implements CanActivate {
     );
 
     if (requiredRoles && requiredRoles.length > 0) {
-      const userRole = session.user.role ?? '';
+      const userRole = (session.user as any).role ?? '';
       if (!requiredRoles.includes(userRole)) {
         throw new UnauthorizedException('Insufficient permissions');
       }

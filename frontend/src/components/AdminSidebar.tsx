@@ -145,7 +145,7 @@ export default function AdminSidebar() {
 
   const { isPremium: isPremiumActive, isLoading: premiumLoading } =
     useIsPremium();
-  const { platformName } = usePlatformSettings();
+  const { platformName, logoUrl } = usePlatformSettings();
 
   const filteredGroups = NAV_GROUPS.map((group) => ({
     ...group,
@@ -163,11 +163,16 @@ export default function AdminSidebar() {
   return (
     <Sidebar>
       <SidebarHeader className="p-4">
-        <h1 className="text-lg font-bold">
-          {role === "ADMIN"
-            ? `${platformName} Admin`
-            : `${platformName} Dashboard`}
-        </h1>
+        <div className="flex items-center gap-2">
+          {logoUrl && (
+            <img src={logoUrl} alt="Logo" className="h-7 w-auto object-contain shrink-0" />
+          )}
+          <h1 className="text-lg font-bold truncate">
+            {role === "ADMIN"
+              ? `${platformName} Admin`
+              : `${platformName} Dashboard`}
+          </h1>
+        </div>
         {user && (
           <p className="text-xs text-muted-foreground truncate">{user.email}</p>
         )}

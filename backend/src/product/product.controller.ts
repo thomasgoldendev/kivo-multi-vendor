@@ -63,7 +63,8 @@ export class ProductController {
     @CurrentUser() user: { id: string; role: string },
   ) {
     const userId = user.role === 'SELLER' ? user.id : undefined;
-    return this.productService.findAllPaginated(pagination, userId);
+    const includeBanned = user.role === 'ADMIN';
+    return this.productService.findAllPaginated(pagination, userId, includeBanned);
   }
 
   @Get('by-categories')

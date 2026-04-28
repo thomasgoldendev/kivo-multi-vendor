@@ -3,6 +3,7 @@ import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { PrismaClient } from '../generated/prisma/client';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import { createAuthMiddleware, APIError } from 'better-auth/api';
 import { sendEmail } from './mailer';
 import { buildDatabaseUrl } from '../common/database-url';
 
@@ -36,24 +37,17 @@ export const auth = betterAuth({
     },
   },
   hooks: {
-    before: [
-      {
-        matcher: (ctx) => ctx.path === '/sign-in/email',
-        handler: async (ctx) => {
-          const body = ctx.body as { email?: string };
-          if (!body?.email) return;
-          const user = await prisma.user.findUnique({ where: { email: body.email } });
-          if (user?.isBanned) {
-            return {
-              response: new Response(
-                JSON.stringify({ error: 'Your account has been banned. Please contact support.' }),
-                { status: 403, headers: { 'Content-Type': 'application/json' } },
-              ),
-            };
-          }
-        },
-      },
-    ],
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== '/sign-in/email') return;
+      const body = ctx.body as { email?: string };
+      if (!body?.email) return;
+      const user = await prisma.user.findUnique({ where: { email: body.email } });
+      if (user?.isBanned) {
+        throw new APIError('FORBIDDEN', {
+          message: 'Your account has been banned. Please contact support.',
+        });
+      }
+    }),
   },
   secret: process.env.BETTER_AUTH_SECRET!,
   baseURL: process.env.BETTER_AUTH_URL ?? 'http://localhost:3000',

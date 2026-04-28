@@ -223,16 +223,6 @@ export default function ProductsPanel() {
     }
   };
 
-  const handleToggleStatus = async (item: ProductSummary) => {
-    const next = item.status === "AVAILABLE" ? "UNAVAILABLE" : "AVAILABLE";
-    try {
-      await productApi.update(item.id, { status: next });
-      invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to update status");
-    }
-  };
-
   const handleToggleBan = async (item: ProductSummary) => {
     try {
       if (item.isBanned) await productApi.unban(item.id);
@@ -260,12 +250,11 @@ export default function ProductsPanel() {
             className="w-60"
             onChange={(e) => debouncedSearch(e.target.value)}
           />
+          {!isAdmin && (
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            {!isAdmin && (
-              <DialogTrigger asChild>
-                <Button onClick={openCreate}>Add Product</Button>
-              </DialogTrigger>
-            )}
+            <DialogTrigger asChild>
+              <Button onClick={openCreate}>Add Product</Button>
+            </DialogTrigger>
             <DialogContent className="max-w-lg flex max-h-[90vh] flex-col">
               <DialogHeader>
                 <DialogTitle>
@@ -586,6 +575,7 @@ export default function ProductsPanel() {
               </Form>
             </DialogContent>
           </Dialog>
+          )}
         </div>
       </div>
 
@@ -663,7 +653,12 @@ export default function ProductsPanel() {
                     );
                   })()}
                 </TableCell>
-                <TableCell>{item.name}</TableCell>
+                <TableCell>
+                  {item.name}
+                  {item.isBanned && (
+                    <Badge variant="destructive" className="ml-2 text-xs">Banned</Badge>
+                  )}
+                </TableCell>
                 <TableCell>{item.store?.name ?? `#${item.storeId}`}</TableCell>
                 <TableCell>{item.price.toFixed(2)} TND</TableCell>
                 <TableCell>{item.stock}</TableCell>
@@ -686,18 +681,6 @@ export default function ProductsPanel() {
                   </div>
                 </TableCell>
                 <TableCell className="text-right space-x-2">
-                  {isAdmin && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleToggleStatus(item);
-                      }}
-                    >
-                      {item.status === "AVAILABLE" ? "Deactivate" : "Activate"}
-                    </Button>
-                  )}
                   {isAdmin && (
                     <Button
                       variant={item.isBanned ? "outline" : "secondary"}
