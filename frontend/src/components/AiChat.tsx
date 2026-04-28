@@ -5,6 +5,7 @@ import {
   UserIcon,
   Loader2Icon,
   AlertCircleIcon,
+  SparklesIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,21 @@ type Message = {
   role: "user" | "assistant";
   content: string;
 };
+
+const QUICK_PROMPTS = [
+  {
+    label: "Suggest top 10 products",
+    icon: "🏆",
+    message:
+      "@agent connect to cheebo-database and suggest the top 10 best-selling products to feature on the home page",
+  },
+  {
+    label: "Suggest top 4 stores",
+    icon: "🏪",
+    message:
+      "@agent connect to cheebo-database and suggest the top 4 stores by revenue to feature on the home page",
+  },
+];
 
 export default function AiChat() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -30,11 +46,10 @@ export default function AiChat() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const send = async () => {
-    const text = input.trim();
+  const send = async (overrideMessage?: string) => {
+    const text = (overrideMessage ?? input).trim();
     if (!text || loading || unavailable) return;
-
-    setInput("");
+    if (!overrideMessage) setInput("");
     setMessages((prev) => [...prev, { role: "user", content: text }]);
     setLoading(true);
 
@@ -110,13 +125,22 @@ export default function AiChat() {
             <p className="text-sm">
               Ask me anything about your store data, orders, or analytics.
             </p>
-            <p className="text-xs mt-2 bg-muted rounded-md px-3 py-1.5">
-              Tip: Use <code className="font-semibold">@agent</code> to query
-              the database. Example:{" "}
-              <span className="italic">
-                "@agent connect to cheebo-database and show me all users"
-              </span>
-            </p>
+
+            {/* Quick action suggestion bubbles */}
+            <div className="mt-4 flex flex-col gap-2 w-full max-w-xs">
+              {QUICK_PROMPTS.map((action) => (
+                <button
+                  key={action.label}
+                  onClick={() => send(action.message)}
+                  disabled={loading}
+                  className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2 text-sm hover:bg-muted transition-colors text-left disabled:opacity-50"
+                >
+                  <span className="text-base">{action.icon}</span>
+                  <span>{action.label}</span>
+                  <SparklesIcon className="h-3.5 w-3.5 ml-auto text-primary opacity-60" />
+                </button>
+              ))}
+            </div>
           </div>
         )}
         {messages.map((msg, i) => (
@@ -157,6 +181,23 @@ export default function AiChat() {
         )}
         <div ref={bottomRef} />
       </div>
+
+      {/* Quick action chips — visible once conversation has started */}
+      {messages.length > 0 && (
+        <div className="border-t px-3 pt-2 pb-1 flex gap-2 overflow-x-auto">
+          {QUICK_PROMPTS.map((action) => (
+            <button
+              key={action.label}
+              onClick={() => send(action.message)}
+              disabled={loading}
+              className="shrink-0 flex items-center gap-1.5 rounded-full border bg-background px-3 py-1 text-xs hover:bg-muted transition-colors disabled:opacity-50 whitespace-nowrap"
+            >
+              <span>{action.icon}</span>
+              <span>{action.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Input */}
       <div className="border-t px-3 py-3">
