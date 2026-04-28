@@ -284,415 +284,425 @@ export default function StoresPanel() {
           />
           {!isAdmin && <Button onClick={openCreate}>Add Store</Button>}
           {!isAdmin && (
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <DialogContent className="flex max-h-[90vh] flex-col">
-              <DialogHeader>
-                <DialogTitle>
-                  {editItem ? "Edit Store" : "New Store"}
-                </DialogTitle>
-                <DialogDescription>
-                  {editItem
-                    ? "Update the store details."
-                    : "Fill in the store details."}
-                </DialogDescription>
-              </DialogHeader>
-              <Form {...form}>
-                <form
-                  onSubmit={form.handleSubmit(submitStore)}
-                  className="flex min-h-0 flex-col overflow-hidden"
-                >
-                  <div className="flex-1 overflow-y-auto space-y-3 pr-1">
-                    <FormField
-                      control={form.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Name</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="description"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Description</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="template"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Store Template</FormLabel>
-                          <Select
-                            value={field.value ?? "CLASSIC"}
-                            onValueChange={field.onChange}
-                          >
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {STORE_TEMPLATES.map((template) => {
-                                const isPremiumTemplate =
-                                  PREMIUM_TEMPLATES.includes(template);
-                                const isLocked =
-                                  isPremiumTemplate &&
-                                  !isAdmin &&
-                                  !isPremiumUser;
-                                return (
-                                  <SelectItem
-                                    key={template}
-                                    value={template}
-                                    disabled={isLocked}
-                                  >
-                                    <div className="flex items-center gap-2">
-                                      <div className="text-sm">
-                                        {TEMPLATE_LABELS[template]}
-                                      </div>
-                                      {isPremiumTemplate && (
-                                        <span
-                                          className={`flex items-center gap-0.5 text-[10px] font-medium ${isLocked ? "text-muted-foreground" : "text-amber-500"}`}
-                                        >
-                                          <Lock className="h-2.5 w-2.5" />
-                                          Premium
-                                        </span>
-                                      )}
-                                    </div>
-                                  </SelectItem>
-                                );
-                              })}
-                            </SelectContent>
-                          </Select>
-                          {/* Template Preview */}
-                          <div className="mt-3 p-4 border rounded-lg bg-card">
-                            <p className="text-xs font-semibold mb-3">
-                              Preview:
-                            </p>
-                            {field.value === "DEFAULT" && (
-                              <div className="space-y-2 text-xs text-muted-foreground">
-                                {/* Banner */}
-                                <div className="h-14 w-full bg-primary/20 rounded border border-primary/40 relative">
-                                  <span className="absolute inset-0 flex items-center justify-center text-[9px] font-semibold tracking-wide uppercase">
-                                    Banner
-                                  </span>
-                                </div>
-                                {/* Offset logo + title + description */}
-                                <div className="flex items-start gap-2 -mt-4 relative z-10 px-1">
-                                  <div className="h-10 w-10 bg-background rounded-full border-2 border-primary/50 flex items-center justify-center text-[8px] font-semibold shrink-0">
-                                    Logo
-                                  </div>
-                                  <div className="pt-4 flex-1 space-y-1">
-                                    <div className="h-2.5 bg-foreground/80 rounded w-1/3 relative">
-                                      <span className="absolute -top-3 left-0 text-[8px] text-muted-foreground">
-                                        Title
-                                      </span>
-                                    </div>
-                                    <div className="h-1.5 bg-foreground/40 rounded w-2/3 relative">
-                                      <span className="absolute -bottom-3 left-0 text-[8px] text-muted-foreground">
-                                        Description
-                                      </span>
-                                    </div>
-                                  </div>
-                                </div>
-                                {/* Sidebar + product grid */}
-                                <div className="flex gap-2 pt-3">
-                                  <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1 font-semibold flex items-center justify-center">
-                                    Sidebar
-                                  </div>
-                                  <div className="flex-1 grid grid-cols-3 gap-1">
-                                    {["Product", "Product", "Product"].map(
-                                      (label, i) => (
-                                        <div
-                                          key={i}
-                                          className="h-16 bg-primary/30 rounded border flex items-center justify-center text-[8px] font-medium"
-                                        >
-                                          {label}
-                                        </div>
-                                      ),
-                                    )}
-                                  </div>
-                                </div>
-                                <p className="text-[10px] mt-1 font-medium text-foreground/70">
-                                  Full-width Banner · Offset Logo · Title ·
-                                  Description · Sidebar · Product Grid
-                                </p>
-                              </div>
-                            )}
-                            {field.value === "MINIMAL" && (
-                              <div className="space-y-2 text-xs text-muted-foreground">
-                                {/* Centered logo + title + description */}
-                                <div className="text-center space-y-1">
-                                  <div className="h-8 w-8 mx-auto bg-primary/40 rounded-full border border-primary flex items-center justify-center text-[8px] font-semibold">
-                                    Logo
-                                  </div>
-                                  <div className="h-2.5 w-24 mx-auto bg-foreground/80 rounded relative">
-                                    <span className="absolute -right-8 top-0 text-[8px] text-muted-foreground">
-                                      Title
-                                    </span>
-                                  </div>
-                                  <div className="h-1.5 w-36 mx-auto bg-foreground/40 rounded relative">
-                                    <span className="absolute -right-14 top-0 text-[8px] text-muted-foreground">
-                                      Description
-                                    </span>
-                                  </div>
-                                </div>
-                                {/* Sidebar + product grid */}
-                                <div className="flex gap-2 mt-1">
-                                  <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1.5 font-semibold flex items-center justify-center">
-                                    Sidebar
-                                  </div>
-                                  <div className="flex-1 grid grid-cols-3 gap-1.5">
-                                    {["Product", "Product", "Product"].map(
-                                      (label, i) => (
-                                        <div
-                                          key={i}
-                                          className="h-16 bg-primary/30 rounded border flex items-center justify-center text-[8px] font-medium"
-                                        >
-                                          {label}
-                                        </div>
-                                      ),
-                                    )}
-                                  </div>
-                                </div>
-                                <p className="text-[10px] mt-1 font-medium text-foreground/70">
-                                  Centered Logo · Title · Description · Sidebar
-                                  · Clean Grid
-                                </p>
-                              </div>
-                            )}
-                            {field.value === "MODERN" && (
-                              <div className="space-y-2 text-xs text-muted-foreground">
-                                {/* Hero banner with floating logo + title */}
-                                <div className="h-20 bg-linear-to-br from-primary/40 to-primary/20 rounded border border-primary/30 relative p-2 flex items-end gap-2">
-                                  <span className="absolute top-2 left-0 right-0 text-center text-[8px] font-semibold uppercase tracking-wide">
-                                    Hero Banner
-                                  </span>
-                                  <div className="h-7 w-7 bg-background rounded border-2 border-background flex items-center justify-center text-[7px] font-semibold shrink-0">
-                                    Logo
-                                  </div>
-                                  <div className="flex-1 space-y-1">
-                                    <div className="h-2 bg-background/90 rounded relative">
-                                      <span className="absolute -top-3 left-0 text-[8px] text-muted-foreground">
-                                        Title
-                                      </span>
-                                    </div>
-                                    <div className="h-1.5 bg-background/60 rounded relative">
-                                      <span className="absolute -bottom-3 left-0 text-[8px] text-muted-foreground">
-                                        Description
-                                      </span>
-                                    </div>
-                                  </div>
-                                </div>
-                                {/* Sidebar + dense product grid */}
-                                <div className="flex gap-2 pt-2">
-                                  <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1.5 font-semibold flex items-center justify-center">
-                                    Sidebar
-                                  </div>
-                                  <div className="flex-1 grid grid-cols-4 gap-1">
-                                    {["Prod.", "Prod.", "Prod.", "Prod."].map(
-                                      (label, i) => (
-                                        <div
-                                          key={i}
-                                          className="h-16 bg-primary/30 rounded border flex items-center justify-center text-[8px] font-medium"
-                                        >
-                                          {label}
-                                        </div>
-                                      ),
-                                    )}
-                                  </div>
-                                </div>
-                                <p className="text-[10px] mt-1 font-medium text-foreground/70">
-                                  Hero Banner · Floating Logo · Title ·
-                                  Description · Sidebar · Dense Grid
-                                </p>
-                              </div>
-                            )}
-                            {field.value === "CLASSIC" && (
-                              <div className="space-y-2 text-xs text-muted-foreground">
-                                {/* Traditional header */}
-                                <div className="flex items-center gap-2 p-2 bg-secondary/80 rounded border">
-                                  <div className="h-8 w-8 bg-primary/40 rounded border border-primary flex items-center justify-center text-[8px] font-semibold shrink-0">
-                                    Logo
-                                  </div>
-                                  <div className="flex-1 space-y-1">
-                                    <div className="h-2.5 bg-foreground/70 rounded relative">
-                                      <span className="absolute -top-3 left-0 text-[8px] text-muted-foreground">
-                                        Title
-                                      </span>
-                                    </div>
-                                    <div className="h-1.5 bg-foreground/40 rounded relative">
-                                      <span className="absolute -bottom-3 left-0 text-[8px] text-muted-foreground">
-                                        Description
-                                      </span>
-                                    </div>
-                                  </div>
-                                </div>
-                                {/* Breadcrumb */}
-                                <div className="h-2 bg-foreground/30 rounded w-1/2 relative mt-2">
-                                  <span className="absolute -top-3 left-0 text-[8px] text-muted-foreground">
-                                    Breadcrumb
-                                  </span>
-                                </div>
-                                {/* Sidebar + bordered product grid */}
-                                <div className="flex gap-2 pt-2">
-                                  <div className="w-1/4 h-20 bg-secondary rounded border-2 p-1.5 text-[9px] font-semibold flex items-center justify-center">
-                                    Sidebar
-                                  </div>
-                                  <div className="flex-1 grid grid-cols-3 gap-1.5">
-                                    {["Product", "Product", "Product"].map(
-                                      (label, i) => (
-                                        <div
-                                          key={i}
-                                          className="h-20 bg-primary/30 rounded border-2 border-primary/50 flex items-center justify-center text-[8px] font-medium"
-                                        >
-                                          {label}
-                                        </div>
-                                      ),
-                                    )}
-                                  </div>
-                                </div>
-                                <p className="text-[10px] mt-1 font-medium text-foreground/70">
-                                  Logo · Title · Description · Breadcrumb ·
-                                  Sidebar · Bordered Grid
-                                </p>
-                              </div>
-                            )}
-                          </div>
-                          <p className="text-xs text-muted-foreground">
-                            Choose how your store page will look to customers
-                          </p>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <div className="space-y-1">
-                      <label htmlFor="store-logo" className="text-sm font-medium">Logo (optional)</label>
-                      {editItem?.logoUrl && !logoFile && (
-                        <img
-                          src={editItem.logoUrl}
-                          alt="Current logo"
-                          className="mb-2 h-16 w-16 rounded object-cover border"
-                        />
-                      )}
-                      {logoFile && (
-                        <div className="mb-2 flex items-center gap-2">
-                          <img
-                            src={URL.createObjectURL(logoFile)}
-                            alt="New logo preview"
-                            className="h-16 w-16 rounded object-cover border"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setLogoFile(null)}
-                            className="text-sm text-destructive underline"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      )}
-                      <Input
-                        id="store-logo"
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) setLogoFile(file);
-                          e.target.value = "";
-                        }}
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label htmlFor="store-thumbnail" className="text-sm font-medium">Thumbnail / Banner (optional)</label>
-                      {editItem?.thumbnailUrl && !thumbnailFile && (
-                        <img
-                          src={editItem.thumbnailUrl}
-                          alt="Current thumbnail"
-                          className="mb-2 h-16 w-32 rounded object-cover border"
-                        />
-                      )}
-                      {thumbnailFile && (
-                        <div className="mb-2 flex items-center gap-2">
-                          <img
-                            src={URL.createObjectURL(thumbnailFile)}
-                            alt="New thumbnail preview"
-                            className="h-16 w-32 rounded object-cover border"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setThumbnailFile(null)}
-                            className="text-sm text-destructive underline"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      )}
-                      <Input
-                        id="store-thumbnail"
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) setThumbnailFile(file);
-                          e.target.value = "";
-                        }}
-                      />
-                    </div>
-                    {isAdmin && (
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <DialogContent className="flex max-h-[90vh] flex-col">
+                <DialogHeader>
+                  <DialogTitle>
+                    {editItem ? "Edit Store" : "New Store"}
+                  </DialogTitle>
+                  <DialogDescription>
+                    {editItem
+                      ? "Update the store details."
+                      : "Fill in the store details."}
+                  </DialogDescription>
+                </DialogHeader>
+                <Form {...form}>
+                  <form
+                    onSubmit={form.handleSubmit(submitStore)}
+                    className="flex min-h-0 flex-col overflow-hidden"
+                  >
+                    <div className="flex-1 overflow-y-auto space-y-3 pr-1">
                       <FormField
                         control={form.control}
-                        name="userId"
+                        name="name"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Owner</FormLabel>
-                            <Select
-                              value={field.value}
-                              onValueChange={field.onChange}
-                            >
-                              <FormControl>
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select a user" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                {users.map((u) => (
-                                  <SelectItem key={u.id} value={u.id}>
-                                    {u.name} ({u.email})
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            <FormLabel>Name</FormLabel>
+                            <FormControl>
+                              <Input {...field} />
+                            </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
+                      <FormField
+                        control={form.control}
+                        name="description"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Description</FormLabel>
+                            <FormControl>
+                              <Input {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="template"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Store Template</FormLabel>
+                            <Select
+                              value={field.value ?? "CLASSIC"}
+                              onValueChange={field.onChange}
+                            >
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {STORE_TEMPLATES.map((template) => {
+                                  const isPremiumTemplate =
+                                    PREMIUM_TEMPLATES.includes(template);
+                                  const isLocked =
+                                    isPremiumTemplate &&
+                                    !isAdmin &&
+                                    !isPremiumUser;
+                                  return (
+                                    <SelectItem
+                                      key={template}
+                                      value={template}
+                                      disabled={isLocked}
+                                    >
+                                      <div className="flex items-center gap-2">
+                                        <div className="text-sm">
+                                          {TEMPLATE_LABELS[template]}
+                                        </div>
+                                        {isPremiumTemplate && (
+                                          <span
+                                            className={`flex items-center gap-0.5 text-[10px] font-medium ${isLocked ? "text-muted-foreground" : "text-amber-500"}`}
+                                          >
+                                            <Lock className="h-2.5 w-2.5" />
+                                            Premium
+                                          </span>
+                                        )}
+                                      </div>
+                                    </SelectItem>
+                                  );
+                                })}
+                              </SelectContent>
+                            </Select>
+                            {/* Template Preview */}
+                            <div className="mt-3 p-4 border rounded-lg bg-card">
+                              <p className="text-xs font-semibold mb-3">
+                                Preview:
+                              </p>
+                              {field.value === "DEFAULT" && (
+                                <div className="space-y-2 text-xs text-muted-foreground">
+                                  {/* Banner */}
+                                  <div className="h-14 w-full bg-primary/20 rounded border border-primary/40 relative">
+                                    <span className="absolute inset-0 flex items-center justify-center text-[9px] font-semibold tracking-wide uppercase">
+                                      Banner
+                                    </span>
+                                  </div>
+                                  {/* Offset logo + title + description */}
+                                  <div className="flex items-start gap-2 -mt-4 relative z-10 px-1">
+                                    <div className="h-10 w-10 bg-background rounded-full border-2 border-primary/50 flex items-center justify-center text-[8px] font-semibold shrink-0">
+                                      Logo
+                                    </div>
+                                    <div className="pt-4 flex-1 space-y-1">
+                                      <div className="h-2.5 bg-foreground/80 rounded w-1/3 relative">
+                                        <span className="absolute -top-3 left-0 text-[8px] text-muted-foreground">
+                                          Title
+                                        </span>
+                                      </div>
+                                      <div className="h-1.5 bg-foreground/40 rounded w-2/3 relative">
+                                        <span className="absolute -bottom-3 left-0 text-[8px] text-muted-foreground">
+                                          Description
+                                        </span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  {/* Sidebar + product grid */}
+                                  <div className="flex gap-2 pt-3">
+                                    <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1 font-semibold flex items-center justify-center">
+                                      Sidebar
+                                    </div>
+                                    <div className="flex-1 grid grid-cols-3 gap-1">
+                                      {["Product", "Product", "Product"].map(
+                                        (label, i) => (
+                                          <div
+                                            key={i}
+                                            className="h-16 bg-primary/30 rounded border flex items-center justify-center text-[8px] font-medium"
+                                          >
+                                            {label}
+                                          </div>
+                                        ),
+                                      )}
+                                    </div>
+                                  </div>
+                                  <p className="text-[10px] mt-1 font-medium text-foreground/70">
+                                    Full-width Banner · Offset Logo · Title ·
+                                    Description · Sidebar · Product Grid
+                                  </p>
+                                </div>
+                              )}
+                              {field.value === "MINIMAL" && (
+                                <div className="space-y-2 text-xs text-muted-foreground">
+                                  {/* Centered logo + title + description */}
+                                  <div className="text-center space-y-1">
+                                    <div className="h-8 w-8 mx-auto bg-primary/40 rounded-full border border-primary flex items-center justify-center text-[8px] font-semibold">
+                                      Logo
+                                    </div>
+                                    <div className="h-2.5 w-24 mx-auto bg-foreground/80 rounded relative">
+                                      <span className="absolute -right-8 top-0 text-[8px] text-muted-foreground">
+                                        Title
+                                      </span>
+                                    </div>
+                                    <div className="h-1.5 w-36 mx-auto bg-foreground/40 rounded relative">
+                                      <span className="absolute -right-14 top-0 text-[8px] text-muted-foreground">
+                                        Description
+                                      </span>
+                                    </div>
+                                  </div>
+                                  {/* Sidebar + product grid */}
+                                  <div className="flex gap-2 mt-1">
+                                    <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1.5 font-semibold flex items-center justify-center">
+                                      Sidebar
+                                    </div>
+                                    <div className="flex-1 grid grid-cols-3 gap-1.5">
+                                      {["Product", "Product", "Product"].map(
+                                        (label, i) => (
+                                          <div
+                                            key={i}
+                                            className="h-16 bg-primary/30 rounded border flex items-center justify-center text-[8px] font-medium"
+                                          >
+                                            {label}
+                                          </div>
+                                        ),
+                                      )}
+                                    </div>
+                                  </div>
+                                  <p className="text-[10px] mt-1 font-medium text-foreground/70">
+                                    Centered Logo · Title · Description ·
+                                    Sidebar · Clean Grid
+                                  </p>
+                                </div>
+                              )}
+                              {field.value === "MODERN" && (
+                                <div className="space-y-2 text-xs text-muted-foreground">
+                                  {/* Hero banner with floating logo + title */}
+                                  <div className="h-20 bg-linear-to-br from-primary/40 to-primary/20 rounded border border-primary/30 relative p-2 flex items-end gap-2">
+                                    <span className="absolute top-2 left-0 right-0 text-center text-[8px] font-semibold uppercase tracking-wide">
+                                      Hero Banner
+                                    </span>
+                                    <div className="h-7 w-7 bg-background rounded border-2 border-background flex items-center justify-center text-[7px] font-semibold shrink-0">
+                                      Logo
+                                    </div>
+                                    <div className="flex-1 space-y-1">
+                                      <div className="h-2 bg-background/90 rounded relative">
+                                        <span className="absolute -top-3 left-0 text-[8px] text-muted-foreground">
+                                          Title
+                                        </span>
+                                      </div>
+                                      <div className="h-1.5 bg-background/60 rounded relative">
+                                        <span className="absolute -bottom-3 left-0 text-[8px] text-muted-foreground">
+                                          Description
+                                        </span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  {/* Sidebar + dense product grid */}
+                                  <div className="flex gap-2 pt-2">
+                                    <div className="w-1/5 h-16 bg-secondary rounded border text-[9px] p-1.5 font-semibold flex items-center justify-center">
+                                      Sidebar
+                                    </div>
+                                    <div className="flex-1 grid grid-cols-4 gap-1">
+                                      {["Prod.", "Prod.", "Prod.", "Prod."].map(
+                                        (label, i) => (
+                                          <div
+                                            key={i}
+                                            className="h-16 bg-primary/30 rounded border flex items-center justify-center text-[8px] font-medium"
+                                          >
+                                            {label}
+                                          </div>
+                                        ),
+                                      )}
+                                    </div>
+                                  </div>
+                                  <p className="text-[10px] mt-1 font-medium text-foreground/70">
+                                    Hero Banner · Floating Logo · Title ·
+                                    Description · Sidebar · Dense Grid
+                                  </p>
+                                </div>
+                              )}
+                              {field.value === "CLASSIC" && (
+                                <div className="space-y-2 text-xs text-muted-foreground">
+                                  {/* Traditional header */}
+                                  <div className="flex items-center gap-2 p-2 bg-secondary/80 rounded border">
+                                    <div className="h-8 w-8 bg-primary/40 rounded border border-primary flex items-center justify-center text-[8px] font-semibold shrink-0">
+                                      Logo
+                                    </div>
+                                    <div className="flex-1 space-y-1">
+                                      <div className="h-2.5 bg-foreground/70 rounded relative">
+                                        <span className="absolute -top-3 left-0 text-[8px] text-muted-foreground">
+                                          Title
+                                        </span>
+                                      </div>
+                                      <div className="h-1.5 bg-foreground/40 rounded relative">
+                                        <span className="absolute -bottom-3 left-0 text-[8px] text-muted-foreground">
+                                          Description
+                                        </span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  {/* Breadcrumb */}
+                                  <div className="h-2 bg-foreground/30 rounded w-1/2 relative mt-2">
+                                    <span className="absolute -top-3 left-0 text-[8px] text-muted-foreground">
+                                      Breadcrumb
+                                    </span>
+                                  </div>
+                                  {/* Sidebar + bordered product grid */}
+                                  <div className="flex gap-2 pt-2">
+                                    <div className="w-1/4 h-20 bg-secondary rounded border-2 p-1.5 text-[9px] font-semibold flex items-center justify-center">
+                                      Sidebar
+                                    </div>
+                                    <div className="flex-1 grid grid-cols-3 gap-1.5">
+                                      {["Product", "Product", "Product"].map(
+                                        (label, i) => (
+                                          <div
+                                            key={i}
+                                            className="h-20 bg-primary/30 rounded border-2 border-primary/50 flex items-center justify-center text-[8px] font-medium"
+                                          >
+                                            {label}
+                                          </div>
+                                        ),
+                                      )}
+                                    </div>
+                                  </div>
+                                  <p className="text-[10px] mt-1 font-medium text-foreground/70">
+                                    Logo · Title · Description · Breadcrumb ·
+                                    Sidebar · Bordered Grid
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                              Choose how your store page will look to customers
+                            </p>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <div className="space-y-1">
+                        <label
+                          htmlFor="store-logo"
+                          className="text-sm font-medium"
+                        >
+                          Logo (optional)
+                        </label>
+                        {editItem?.logoUrl && !logoFile && (
+                          <img
+                            src={editItem.logoUrl}
+                            alt="Current logo"
+                            className="mb-2 h-16 w-16 rounded object-cover border"
+                          />
+                        )}
+                        {logoFile && (
+                          <div className="mb-2 flex items-center gap-2">
+                            <img
+                              src={URL.createObjectURL(logoFile)}
+                              alt="New logo preview"
+                              className="h-16 w-16 rounded object-cover border"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setLogoFile(null)}
+                              className="text-sm text-destructive underline"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        )}
+                        <Input
+                          id="store-logo"
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) setLogoFile(file);
+                            e.target.value = "";
+                          }}
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label
+                          htmlFor="store-thumbnail"
+                          className="text-sm font-medium"
+                        >
+                          Thumbnail / Banner (optional)
+                        </label>
+                        {editItem?.thumbnailUrl && !thumbnailFile && (
+                          <img
+                            src={editItem.thumbnailUrl}
+                            alt="Current thumbnail"
+                            className="mb-2 h-16 w-32 rounded object-cover border"
+                          />
+                        )}
+                        {thumbnailFile && (
+                          <div className="mb-2 flex items-center gap-2">
+                            <img
+                              src={URL.createObjectURL(thumbnailFile)}
+                              alt="New thumbnail preview"
+                              className="h-16 w-32 rounded object-cover border"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setThumbnailFile(null)}
+                              className="text-sm text-destructive underline"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        )}
+                        <Input
+                          id="store-thumbnail"
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) setThumbnailFile(file);
+                            e.target.value = "";
+                          }}
+                        />
+                      </div>
+                      {isAdmin && (
+                        <FormField
+                          control={form.control}
+                          name="userId"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Owner</FormLabel>
+                              <Select
+                                value={field.value}
+                                onValueChange={field.onChange}
+                              >
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select a user" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {users.map((u) => (
+                                    <SelectItem key={u.id} value={u.id}>
+                                      {u.name} ({u.email})
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      )}
+                    </div>
+                    {form.formState.errors.root && (
+                      <p className="text-sm text-destructive">
+                        {form.formState.errors.root.message}
+                      </p>
                     )}
-                  </div>
-                  {form.formState.errors.root && (
-                    <p className="text-sm text-destructive">
-                      {form.formState.errors.root.message}
-                    </p>
-                  )}
-                  <DialogFooter className="border-t pt-4">
-                    <Button type="submit">
-                      {editItem ? "Save" : "Create"}
-                    </Button>
-                  </DialogFooter>
-                </form>
-              </Form>
-            </DialogContent>
-          </Dialog>
+                    <DialogFooter className="border-t pt-4">
+                      <Button type="submit">
+                        {editItem ? "Save" : "Create"}
+                      </Button>
+                    </DialogFooter>
+                  </form>
+                </Form>
+              </DialogContent>
+            </Dialog>
           )}
         </div>
       </div>

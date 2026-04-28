@@ -34,7 +34,8 @@ export const userApi = {
   ) => api.patch<User>(`/user/${id}`, data).then((r) => r.data),
   remove: (id: string) => api.delete<User>(`/user/${id}`).then((r) => r.data),
   ban: (id: string) => api.patch<User>(`/user/${id}/ban`).then((r) => r.data),
-  unban: (id: string) => api.patch<User>(`/user/${id}/unban`).then((r) => r.data),
+  unban: (id: string) =>
+    api.patch<User>(`/user/${id}/unban`).then((r) => r.data),
   create: (data: {
     name: string;
     email: string;
@@ -56,8 +57,9 @@ export const userApi = {
     api.post<User>("/user/upgrade-premium").then((r) => r.data),
   getPremiumStatus: () =>
     api
-      .get<{ isPremium: boolean; premiumExpiresAt: string | null }>(
-        "/user/premium-status",
-      )
+      .get<{
+        isPremium: boolean;
+        premiumExpiresAt: string | null;
+      }>("/user/premium-status")
       .then((r) => r.data),
 };

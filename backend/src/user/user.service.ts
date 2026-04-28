@@ -160,7 +160,10 @@ export class UserService {
 
   async setBanned(id: string, isBanned: boolean): Promise<User> {
     await this.findOne(id);
-    return this.prismaService.user.update({ where: { id }, data: { isBanned } });
+    return this.prismaService.user.update({
+      where: { id },
+      data: { isBanned },
+    });
   }
 
   async remove(id: string): Promise<User> {

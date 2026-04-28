@@ -256,7 +256,11 @@ export class ProductService {
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const orderBy = this.buildOrderBy(sort);
-    const where = { isBanned: false, subcategoryId, subcategory: { categoryId } };
+    const where = {
+      isBanned: false,
+      subcategoryId,
+      subcategory: { categoryId },
+    };
     const select = {
       id: true,
       name: true,

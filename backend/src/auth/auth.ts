@@ -41,7 +41,9 @@ export const auth = betterAuth({
       if (ctx.path !== '/sign-in/email') return;
       const body = ctx.body as { email?: string };
       if (!body?.email) return;
-      const user = await prisma.user.findUnique({ where: { email: body.email } });
+      const user = await prisma.user.findUnique({
+        where: { email: body.email },
+      });
       if (user?.isBanned) {
         throw new APIError('FORBIDDEN', {
           message: 'Your account has been banned. Please contact support.',

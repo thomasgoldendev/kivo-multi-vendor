@@ -165,7 +165,11 @@ export default function AdminSidebar() {
       <SidebarHeader className="p-4">
         <div className="flex items-center gap-2">
           {logoUrl && (
-            <img src={logoUrl} alt="Logo" className="h-7 w-auto object-contain shrink-0" />
+            <img
+              src={logoUrl}
+              alt="Logo"
+              className="h-7 w-auto object-contain shrink-0"
+            />
           )}
           <h1 className="text-lg font-bold truncate">
             {role === "ADMIN"

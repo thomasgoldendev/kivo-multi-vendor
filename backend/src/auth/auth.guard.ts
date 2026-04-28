@@ -25,7 +25,9 @@ export class AuthGuard implements CanActivate {
     }
 
     if ((session.user as any).isBanned) {
-      throw new UnauthorizedException('Your account has been banned. Please contact support.');
+      throw new UnauthorizedException(
+        'Your account has been banned. Please contact support.',
+      );
     }
 
     request.user = session.user;

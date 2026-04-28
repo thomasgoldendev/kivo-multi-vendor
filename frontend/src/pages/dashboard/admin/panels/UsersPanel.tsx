@@ -116,18 +116,6 @@ export default function UsersPanel() {
     setDialogOpen(true);
   };
 
-  const openEdit = (item: UserDisplay) => {
-    setEditItem(item);
-    setAvatarFile(null);
-    form.reset({
-      name: item.name,
-      phone: item.phone ?? "",
-      role: item.role as (typeof USER_ROLES)[number],
-      isPremium: item.isPremium,
-    });
-    setDialogOpen(true);
-  };
-
   const submitUser = async (values: UserFormValues) => {
     if (!values.name.trim()) return;
     try {
@@ -383,7 +371,10 @@ export default function UsersPanel() {
           </TableHeader>
           <TableBody>
             {items.map((item) => (
-              <TableRow key={item.id} className={item.isBanned ? "bg-destructive/10" : undefined}>
+              <TableRow
+                key={item.id}
+                className={item.isBanned ? "bg-destructive/10" : undefined}
+              >
                 <TableCell>
                   <img
                     src={item.image ?? placeholderUser}
@@ -394,7 +385,14 @@ export default function UsersPanel() {
                     }
                   />
                 </TableCell>
-                <TableCell>{item.name}{item.isBanned && <Badge variant="destructive" className="ml-2 text-xs">Banned</Badge>}</TableCell>
+                <TableCell>
+                  {item.name}
+                  {item.isBanned && (
+                    <Badge variant="destructive" className="ml-2 text-xs">
+                      Banned
+                    </Badge>
+                  )}
+                </TableCell>
                 <TableCell>{item.email}</TableCell>
                 <TableCell>
                   <Badge variant={roleVariant[item.role as UserRole]}>
