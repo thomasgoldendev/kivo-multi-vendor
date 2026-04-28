@@ -66,6 +66,45 @@ export class ProductController {
     return this.productService.findAllPaginated(pagination, userId);
   }
 
+  @Get('by-categories')
+  @ApiOperation({
+    summary: 'Get products by multiple categories/subcategories',
+    description:
+      'Returns paginated products filtered by multiple categoryIds and/or subcategoryIds',
+  })
+  findByCategories(
+    @Query('categoryIds') categoryIds: string | string[] | undefined,
+    @Query('subcategoryIds') subcategoryIds: string | string[] | undefined,
+    @Query('page') page: string | undefined,
+    @Query('limit') limit: string | undefined,
+    @Query('sort') sort: string | undefined,
+  ) {
+    const catIds = (
+      Array.isArray(categoryIds)
+        ? categoryIds
+        : categoryIds
+          ? [categoryIds]
+          : []
+    )
+      .map(Number)
+      .filter(Boolean);
+    const subIds = (
+      Array.isArray(subcategoryIds)
+        ? subcategoryIds
+        : subcategoryIds
+          ? [subcategoryIds]
+          : []
+    )
+      .map(Number)
+      .filter(Boolean);
+    const pagination: PaginationDto = {
+      page: page ? Number(page) : 1,
+      limit: limit ? Number(limit) : 20,
+      sort: (sort as PaginationDto['sort']) ?? 'newest',
+    };
+    return this.productService.findByCategories(catIds, subIds, pagination);
+  }
+
   @Get('by-category/:categoryId')
   @ApiOperation({
     summary: 'Get products by category',

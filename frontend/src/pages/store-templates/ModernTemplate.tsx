@@ -101,86 +101,84 @@ export default function ModernTemplate({
       </div>
 
       {/* Products with sidebar */}
-      <div className="mx-auto max-w-7xl px-6 py-10">
-        <div className="flex gap-8">
-          <StoreFilterSidebar
-            categories={categories}
-            selectedSubcategory={selectedSubcategory}
-            onSubcategoryChange={onSubcategoryChange}
-            onClearFilters={onClearFilters}
-            className="w-56"
-          />
+      <div className="flex py-10">
+        <StoreFilterSidebar
+          categories={categories}
+          selectedSubcategory={selectedSubcategory}
+          onSubcategoryChange={onSubcategoryChange}
+          onClearFilters={onClearFilters}
+          className="w-56"
+        />
 
-          {/* Products */}
-          <div className="flex-1 min-w-0">
-            {/* Toolbar */}
-            <div className="mb-8 flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">
-                {result ? `${result.meta.total} products` : "Loading…"}
-              </p>
-              <Select
-                value={sort}
-                onValueChange={(v) => onSortChange(v as SortOption)}
-              >
-                <SelectTrigger className="w-44">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {SORT_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>
-                      {o.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Masonry-style grid */}
-            {loading ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {Array.from({ length: 8 }).map((_, i) => (
-                  <div key={i} className="space-y-3">
-                    <div className="aspect-square animate-pulse rounded-xl bg-muted" />
-                    <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
-                    <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
-                  </div>
+        {/* Products */}
+        <div className="flex-1 min-w-0 px-6">
+          {/* Toolbar */}
+          <div className="mb-8 flex items-center justify-between">
+            <p className="text-sm text-muted-foreground">
+              {result ? `${result.meta.total} products` : "Loading…"}
+            </p>
+            <Select
+              value={sort}
+              onValueChange={(v) => onSortChange(v as SortOption)}
+            >
+              <SelectTrigger className="w-44">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {SORT_OPTIONS.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>
+                    {o.label}
+                  </SelectItem>
                 ))}
-              </div>
-            ) : products.length === 0 ? (
-              <div className="py-24 text-center text-muted-foreground">
-                No products found.
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {products.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-            )}
-
-            {/* Pagination */}
-            {result && result.meta.totalPages > 1 && (
-              <div className="mt-12 flex items-center justify-center gap-2">
-                <Button
-                  variant="outline"
-                  disabled={page === 1}
-                  onClick={() => onPageChange(page - 1)}
-                >
-                  ← Previous
-                </Button>
-                <span className="text-sm text-muted-foreground mx-4">
-                  Page {page} of {result.meta.totalPages}
-                </span>
-                <Button
-                  variant="outline"
-                  disabled={page === result.meta.totalPages}
-                  onClick={() => onPageChange(page + 1)}
-                >
-                  Next →
-                </Button>
-              </div>
-            )}
+              </SelectContent>
+            </Select>
           </div>
+
+          {/* Masonry-style grid */}
+          {loading ? (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="space-y-3">
+                  <div className="aspect-square animate-pulse rounded-xl bg-muted" />
+                  <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
+                  <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
+                </div>
+              ))}
+            </div>
+          ) : products.length === 0 ? (
+            <div className="py-24 text-center text-muted-foreground">
+              No products found.
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
+
+          {/* Pagination */}
+          {result && result.meta.totalPages > 1 && (
+            <div className="mt-12 flex items-center justify-center gap-2">
+              <Button
+                variant="outline"
+                disabled={page === 1}
+                onClick={() => onPageChange(page - 1)}
+              >
+                ← Previous
+              </Button>
+              <span className="text-sm text-muted-foreground mx-4">
+                Page {page} of {result.meta.totalPages}
+              </span>
+              <Button
+                variant="outline"
+                disabled={page === result.meta.totalPages}
+                onClick={() => onPageChange(page + 1)}
+              >
+                Next →
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </>

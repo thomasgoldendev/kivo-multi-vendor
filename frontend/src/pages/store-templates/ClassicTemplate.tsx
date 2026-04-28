@@ -94,7 +94,7 @@ export default function ClassicTemplate({
       </div>
 
       {/* Main content */}
-      <div className="mx-auto max-w-6xl px-6 py-8 flex gap-8">
+      <div className="flex py-8">
         <StoreFilterSidebar
           categories={categories}
           selectedSubcategory={selectedSubcategory}
@@ -105,7 +105,7 @@ export default function ClassicTemplate({
         />
 
         {/* Products */}
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 px-6">
           {/* Toolbar */}
           <div className="mb-6 p-4 border rounded-lg bg-card flex items-center justify-between">
             <p className="text-sm font-medium">
@@ -135,7 +135,7 @@ export default function ClassicTemplate({
 
           {/* Grid */}
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="border rounded-lg p-4 space-y-3">
                   <div className="aspect-square animate-pulse rounded bg-muted" />
@@ -152,7 +152,7 @@ export default function ClassicTemplate({
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

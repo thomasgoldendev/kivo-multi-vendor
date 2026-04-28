@@ -201,6 +201,50 @@ export class ProductService {
     };
   }
 
+  async findByCategories(
+    categoryIds: number[],
+    subcategoryIds: number[],
+    { page = 1, limit = 10, sort }: PaginationDto,
+  ): Promise<PaginatedResult<any>> {
+    const skip = (page - 1) * limit;
+    const orderBy = this.buildOrderBy(sort);
+    const where: any = {};
+    if (subcategoryIds.length > 0) {
+      where.subcategoryId = { in: subcategoryIds };
+    } else if (categoryIds.length > 0) {
+      where.subcategory = { categoryId: { in: categoryIds } };
+    }
+    const select = {
+      id: true,
+      name: true,
+      description: true,
+      price: true,
+      displayPrice: true,
+      stock: true,
+      status: true,
+      storeId: true,
+      subcategoryId: true,
+      store: { select: { id: true, name: true } },
+      tags: { select: { id: true, name: true } },
+      thumbnail: { select: { url: true } },
+      images: { select: { id: true, url: true } },
+    };
+    const [data, total] = await Promise.all([
+      this.prismaService.product.findMany({
+        where,
+        select,
+        skip,
+        take: limit,
+        orderBy,
+      }),
+      this.prismaService.product.count({ where }),
+    ]);
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
   async findByCategoryAndSubcategory(
     categoryId: number,
     subcategoryId: number,

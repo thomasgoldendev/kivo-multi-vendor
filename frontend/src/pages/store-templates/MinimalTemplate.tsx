@@ -50,9 +50,9 @@ export default function MinimalTemplate({
   const logoUrl = store?.logoUrl ?? placeholderStore;
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-12">
+    <div>
       {/* Minimal header */}
-      <div className="text-center mb-12">
+      <div className="text-center mb-12 pt-12">
         <div className="inline-block">
           <div className="h-16 w-16 mx-auto mb-4 overflow-hidden rounded-full bg-muted">
             <img
@@ -85,7 +85,7 @@ export default function MinimalTemplate({
       </div>
 
       {/* Content with sidebar */}
-      <div className="flex gap-8">
+      <div className="flex">
         <StoreFilterSidebar
           categories={categories}
           selectedSubcategory={selectedSubcategory}
@@ -95,7 +95,7 @@ export default function MinimalTemplate({
         />
 
         {/* Products */}
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 px-6">
           {/* Toolbar */}
           <div className="mb-8 flex items-center justify-between border-b pb-4">
             <p className="text-sm text-muted-foreground">
@@ -137,7 +137,7 @@ export default function MinimalTemplate({
               No products found.
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

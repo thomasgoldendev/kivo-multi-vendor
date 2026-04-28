@@ -101,7 +101,7 @@ export default function DefaultTemplate({
       <div className="border-t" />
 
       {/* Main content: sidebar + products */}
-      <div className="mx-auto max-w-6xl px-6 py-8 flex gap-8">
+      <div className="flex">
         <StoreFilterSidebar
           categories={categories}
           selectedSubcategory={selectedSubcategory}
@@ -111,7 +111,7 @@ export default function DefaultTemplate({
         />
 
         {/* Products section */}
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 px-6 py-8">
           {/* Toolbar */}
           <div className="mb-6 flex items-center justify-between">
             <p className="text-sm text-muted-foreground">
@@ -141,7 +141,7 @@ export default function DefaultTemplate({
 
           {/* Grid */}
           {loading ? (
-            <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="space-y-3">
                   <div className="aspect-square animate-pulse rounded-xl bg-muted" />
@@ -155,7 +155,7 @@ export default function DefaultTemplate({
               No products found{selectedSubcategory ? " for this filter" : ""}.
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

@@ -22,20 +22,20 @@ const SORT_OPTIONS = [
   { value: "price-desc", label: "Price: High to Low" },
 ];
 
-type Filter = { categoryId: number | null; subcategoryId: number | null };
+type Filter = { categoryIds: number[]; subcategoryIds: number[] };
 
 export default function ProductsPage() {
   const [searchParams] = useSearchParams();
   const categories = useCategoryStore((s) => s.categories);
   const loadCategories = useCategoryStore((s) => s.load);
-  const [filter, setFilter] = useState<Filter>(() => ({
-    categoryId: searchParams.get("categoryId")
-      ? Number(searchParams.get("categoryId"))
-      : null,
-    subcategoryId: searchParams.get("subcategoryId")
-      ? Number(searchParams.get("subcategoryId"))
-      : null,
-  }));
+  const [filter, setFilter] = useState<Filter>(() => {
+    const catId = searchParams.get("categoryId");
+    const subId = searchParams.get("subcategoryId");
+    return {
+      categoryIds: catId ? [Number(catId)] : [],
+      subcategoryIds: subId ? [Number(subId)] : [],
+    };
+  });
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<SortOption>("newest");
 
@@ -44,53 +44,63 @@ export default function ProductsPage() {
   }, []);
 
   useEffect(() => {
+    const catId = searchParams.get("categoryId");
+    const subId = searchParams.get("subcategoryId");
     setFilter({
-      categoryId: searchParams.get("categoryId")
-        ? Number(searchParams.get("categoryId"))
-        : null,
-      subcategoryId: searchParams.get("subcategoryId")
-        ? Number(searchParams.get("subcategoryId"))
-        : null,
+      categoryIds: catId ? [Number(catId)] : [],
+      subcategoryIds: subId ? [Number(subId)] : [],
     });
     setPage(1);
   }, [searchParams]);
 
   const { data: result, isLoading: loading } = useProducts({
-    categoryId: filter.categoryId,
-    subcategoryId: filter.subcategoryId,
+    categoryIds: filter.categoryIds,
+    subcategoryIds: filter.subcategoryIds,
     page,
     sort,
   });
 
-  const handleSubcategoryClick = (categoryId: number, subId: number) => {
+  const toggleCategory = (catId: number) => {
     setFilter((prev) => {
-      if (prev.subcategoryId === subId) {
-        // deselect subcategory → fall back to parent category
-        return { categoryId, subcategoryId: null };
-      }
-      return { categoryId, subcategoryId: subId };
+      const already = prev.categoryIds.includes(catId);
+      const newCatIds = already
+        ? prev.categoryIds.filter((id) => id !== catId)
+        : [...prev.categoryIds, catId];
+      // Remove subcategories that belong to deselected category
+      const cat = categories.find((c) => c.id === catId);
+      const subIdsOfCat = cat ? cat.subcategories.map((s: any) => s.id) : [];
+      const newSubIds = already
+        ? prev.subcategoryIds.filter((id) => !subIdsOfCat.includes(id))
+        : prev.subcategoryIds;
+      return { categoryIds: newCatIds, subcategoryIds: newSubIds };
     });
     setPage(1);
   };
 
-  const handleCategoryClick = (categoryId: number) => {
+  const toggleSubcategory = (subId: number, parentCatId: number) => {
     setFilter((prev) => {
-      if (prev.categoryId === categoryId && prev.subcategoryId === null) {
-        // deselect category entirely
-        return { categoryId: null, subcategoryId: null };
-      }
-      return { categoryId, subcategoryId: null };
+      const alreadySub = prev.subcategoryIds.includes(subId);
+      const newSubIds = alreadySub
+        ? prev.subcategoryIds.filter((id) => id !== subId)
+        : [...prev.subcategoryIds, subId];
+      // Auto-select parent category when a sub is selected
+      const newCatIds =
+        !alreadySub && !prev.categoryIds.includes(parentCatId)
+          ? [...prev.categoryIds, parentCatId]
+          : prev.categoryIds;
+      return { categoryIds: newCatIds, subcategoryIds: newSubIds };
     });
     setPage(1);
   };
 
   const handleClearFilters = () => {
-    setFilter({ categoryId: null, subcategoryId: null });
+    setFilter({ categoryIds: [], subcategoryIds: [] });
     setPage(1);
   };
 
   const products = result?.data ?? [];
-  const hasFilter = filter.categoryId !== null;
+  const hasFilter =
+    filter.categoryIds.length > 0 || filter.subcategoryIds.length > 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -98,7 +108,7 @@ export default function ProductsPage() {
 
       {/* Page header */}
       <div className="border-b bg-muted/30">
-        <div className="mx-auto max-w-6xl px-6 py-8">
+        <div className="lg:ml-56 px-6 py-8">
           <h1 className="text-3xl font-bold">All Products</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Browse our full catalog of curated products.
@@ -107,10 +117,10 @@ export default function ProductsPage() {
       </div>
 
       {/* Main: sidebar + grid */}
-      <div className="mx-auto max-w-6xl px-6 py-8 flex gap-8">
+      <div className="flex">
         {/* Filter Sidebar */}
         <aside className="hidden lg:block w-56 shrink-0">
-          <div className="sticky top-20 space-y-6">
+          <div className="fixed top-20 left-0 w-56 h-[calc(100vh-5rem)] overflow-y-auto border-r bg-background px-4 py-6 space-y-6">
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-sm">Category</h3>
               {hasFilter && (
@@ -132,8 +142,8 @@ export default function ProductsPage() {
                   <div className="flex items-center gap-2 mb-2">
                     <Checkbox
                       id={`cat-${cat.id}`}
-                      checked={filter.categoryId === cat.id}
-                      onCheckedChange={() => handleCategoryClick(cat.id)}
+                      checked={filter.categoryIds.includes(cat.id)}
+                      onCheckedChange={() => toggleCategory(cat.id)}
                     />
                     <label
                       htmlFor={`cat-${cat.id}`}
@@ -146,13 +156,13 @@ export default function ProductsPage() {
                   {/* Subcategories */}
                   {cat.subcategories.length > 0 && (
                     <ul className="ml-5 space-y-1.5 mb-2">
-                      {cat.subcategories.map((sub) => (
+                      {cat.subcategories.map((sub: any) => (
                         <li key={sub.id} className="flex items-center gap-2">
                           <Checkbox
                             id={`sub-${sub.id}`}
-                            checked={filter.subcategoryId === sub.id}
+                            checked={filter.subcategoryIds.includes(sub.id)}
                             onCheckedChange={() =>
-                              handleSubcategoryClick(cat.id, sub.id)
+                              toggleSubcategory(sub.id, cat.id)
                             }
                           />
                           <label
@@ -174,7 +184,7 @@ export default function ProductsPage() {
         </aside>
 
         {/* Products section */}
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 px-6 py-8">
           {/* Toolbar */}
           <div className="mb-6 flex items-center justify-between">
             <p className="text-sm text-muted-foreground">
@@ -207,7 +217,7 @@ export default function ProductsPage() {
 
           {/* Grid */}
           {loading ? (
-            <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="space-y-3">
                   <div className="aspect-square animate-pulse rounded-xl bg-muted" />
@@ -221,23 +231,15 @@ export default function ProductsPage() {
               No products found{hasFilter ? " for the selected filter" : ""}.
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
-              {products.map((product) => {
-                const params = new URLSearchParams();
-                if (filter.categoryId)
-                  params.set("categoryId", String(filter.categoryId));
-                if (filter.subcategoryId)
-                  params.set("subcategoryId", String(filter.subcategoryId));
-                const qs = params.toString();
-                return (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    href={`/product/${product.id}${qs ? `?${qs}` : ""}`}
-                    storeName={product.store?.name}
-                  />
-                );
-              })}
+            <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
+              {products.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  href={`/product/${product.id}`}
+                  storeName={product.store?.name}
+                />
+              ))}
             </div>
           )}
 

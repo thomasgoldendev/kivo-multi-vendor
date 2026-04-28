@@ -118,6 +118,25 @@ export const productApi = {
         },
       )
       .then((r) => r.data),
+  getByCategories: (
+    categoryIds: number[],
+    subcategoryIds: number[],
+    page = 1,
+    limit = 20,
+    sort: SortOption = "newest",
+  ) => {
+    const params = new URLSearchParams();
+    categoryIds.forEach((id) => params.append("categoryIds", String(id)));
+    subcategoryIds.forEach((id) => params.append("subcategoryIds", String(id)));
+    params.set("page", String(page));
+    params.set("limit", String(limit));
+    params.set("sort", sort);
+    return api
+      .get<
+        PaginatedResult<ProductSummary>
+      >(`/product/by-categories?${params.toString()}`)
+      .then((r) => r.data);
+  },
   getByCategoryAndSubcategory: (
     categoryId: number,
     subcategoryId: number,
