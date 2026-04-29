@@ -69,12 +69,6 @@ const userFormSchema = z.object({
 
 type UserFormValues = z.infer<typeof userFormSchema>;
 
-const roleVariant: Record<UserRole, "default" | "secondary" | "destructive"> = {
-  CUSTOMER: "secondary",
-  SELLER: "default",
-  ADMIN: "destructive",
-};
-
 export default function UsersPanel() {
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -169,6 +163,24 @@ export default function UsersPanel() {
       invalidate();
     } catch (e: any) {
       toast.error(e?.response?.data?.message ?? "Failed to update user");
+    }
+  };
+
+  const handleRoleChange = async (id: string, role: UserRole) => {
+    try {
+      await userApi.update(id, { role });
+      invalidate();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to update role");
+    }
+  };
+
+  const handleTogglePremium = async (id: string, isPremium: boolean) => {
+    try {
+      await userApi.update(id, { isPremium });
+      invalidate();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to update premium status");
     }
   };
 
@@ -395,16 +407,42 @@ export default function UsersPanel() {
                 </TableCell>
                 <TableCell>{item.email}</TableCell>
                 <TableCell>
-                  <Badge variant={roleVariant[item.role as UserRole]}>
-                    {item.role}
-                  </Badge>
+                  <Select
+                    value={item.role}
+                    onValueChange={(val) =>
+                      handleRoleChange(item.id, val as UserRole)
+                    }
+                  >
+                    <SelectTrigger className="h-7 w-28 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {USER_ROLES.map((r) => (
+                        <SelectItem key={r} value={r} className="text-xs">
+                          {r}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </TableCell>
                 <TableCell>
-                  {item.isPremium ? (
-                    <Badge variant="default">Premium</Badge>
-                  ) : (
-                    <Badge variant="outline">Free</Badge>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleTogglePremium(item.id, !item.isPremium)
+                    }
+                    className="focus-visible:outline-none"
+                  >
+                    {item.isPremium ? (
+                      <Badge variant="default" className="cursor-pointer hover:opacity-80">
+                        Premium
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="cursor-pointer hover:opacity-80">
+                        Free
+                      </Badge>
+                    )}
+                  </button>
                 </TableCell>
                 <TableCell>{item.emailVerified ? "Yes" : "No"}</TableCell>
                 <TableCell>

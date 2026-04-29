@@ -16,6 +16,7 @@ import {
   BarChart2Icon,
   CrownIcon,
   SettingsIcon,
+  PaintbrushIcon,
 } from "lucide-react";
 import {
   Sidebar,
@@ -82,6 +83,12 @@ const NAV_GROUPS: {
         tab: "store-status-logs",
         label: "Status Logs",
         icon: ClipboardListIcon,
+      },
+      {
+        tab: "customize",
+        label: "Customize",
+        icon: PaintbrushIcon,
+        roles: SELLER_ONLY,
       },
     ],
   },

@@ -105,4 +105,6 @@ export const storeApi = {
       })
       .then((r) => r.data);
   },
+  setTemplate: (id: number, template: StoreTemplate) =>
+    api.patch<Store>(`/store/${id}`, { template }).then((r) => r.data),
 };

@@ -12,7 +12,8 @@ type AdminTab =
   | "home-page"
   | "analytics"
   | "store-analytics"
-  | "settings";
+  | "settings"
+  | "customize";
 
 interface AdminState {
   activeTab: AdminTab;
