@@ -180,7 +180,9 @@ export default function UsersPanel() {
       await userApi.update(id, { isPremium });
       invalidate();
     } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to update premium status");
+      toast.error(
+        e?.response?.data?.message ?? "Failed to update premium status",
+      );
     }
   };
 
@@ -434,11 +436,17 @@ export default function UsersPanel() {
                     className="focus-visible:outline-none"
                   >
                     {item.isPremium ? (
-                      <Badge variant="default" className="cursor-pointer hover:opacity-80">
+                      <Badge
+                        variant="default"
+                        className="cursor-pointer hover:opacity-80"
+                      >
                         Premium
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="cursor-pointer hover:opacity-80">
+                      <Badge
+                        variant="outline"
+                        className="cursor-pointer hover:opacity-80"
+                      >
                         Free
                       </Badge>
                     )}
