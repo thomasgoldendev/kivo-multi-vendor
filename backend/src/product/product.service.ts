@@ -5,8 +5,9 @@ import {
 } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { VerifyProductDto } from './dto/verify-product.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { Product } from 'src/generated/prisma/client';
+import { Product, VerificationStatus } from 'src/generated/prisma/client';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
 
@@ -66,7 +67,10 @@ export class ProductService {
 
   findAll() {
     return this.prismaService.product.findMany({
-      where: { isBanned: false },
+      where: {
+        isBanned: false,
+        verificationStatus: VerificationStatus.APPROVED,
+      },
       select: {
         id: true,
         name: true,
@@ -88,13 +92,23 @@ export class ProductService {
     { page = 1, limit = 10, sort, search }: PaginationDto,
     userId?: string,
     includeBanned = false,
+    verificationStatus?: VerificationStatus,
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const orderBy = this.buildOrderBy(sort);
     const where: any = {};
     if (search) where.name = { contains: search };
-    if (userId) where.store = { userId };
-    else if (!includeBanned) where.isBanned = false;
+    if (userId) {
+      where.store = { userId };
+    } else if (includeBanned) {
+      // admin: no extra filters
+    } else {
+      where.isBanned = false;
+      where.verificationStatus = VerificationStatus.APPROVED;
+    }
+    if (verificationStatus) {
+      where.verificationStatus = verificationStatus;
+    }
     const select = {
       id: true,
       name: true,
@@ -104,6 +118,8 @@ export class ProductService {
       stock: true,
       status: true,
       isBanned: true,
+      verificationStatus: true,
+      verificationNote: true,
       storeId: true,
       subcategoryId: true,
       store: { select: { id: true, name: true } },
@@ -141,7 +157,11 @@ export class ProductService {
   > {
     if (!q.trim()) return [];
     return this.prismaService.product.findMany({
-      where: { isBanned: false, name: { contains: q } },
+      where: {
+        isBanned: false,
+        verificationStatus: VerificationStatus.APPROVED,
+        name: { contains: q },
+      },
       take: limit,
       orderBy: { id: 'desc' },
       select: {
@@ -173,7 +193,11 @@ export class ProductService {
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const orderBy = this.buildOrderBy(sort);
-    const where = { isBanned: false, subcategory: { categoryId } };
+    const where = {
+      isBanned: false,
+      verificationStatus: VerificationStatus.APPROVED,
+      subcategory: { categoryId },
+    };
     const select = {
       id: true,
       name: true,
@@ -212,7 +236,10 @@ export class ProductService {
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const orderBy = this.buildOrderBy(sort);
-    const where: any = { isBanned: false };
+    const where: any = {
+      isBanned: false,
+      verificationStatus: VerificationStatus.APPROVED,
+    };
     if (subcategoryIds.length > 0) {
       where.subcategoryId = { in: subcategoryIds };
     } else if (categoryIds.length > 0) {
@@ -258,6 +285,7 @@ export class ProductService {
     const orderBy = this.buildOrderBy(sort);
     const where = {
       isBanned: false,
+      verificationStatus: VerificationStatus.APPROVED,
       subcategoryId,
       subcategory: { categoryId },
     };
@@ -299,10 +327,15 @@ export class ProductService {
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const orderBy = this.buildOrderBy(sort);
+    const baseWhere = {
+      isBanned: false,
+      verificationStatus: VerificationStatus.APPROVED,
+      storeId,
+    };
     const where: any =
       subcategoryIds && subcategoryIds.length > 0
-        ? { isBanned: false, storeId, subcategoryId: { in: subcategoryIds } }
-        : { isBanned: false, storeId };
+        ? { ...baseWhere, subcategoryId: { in: subcategoryIds } }
+        : baseWhere;
     const select = {
       id: true,
       name: true,
@@ -390,10 +423,15 @@ export class ProductService {
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const orderBy = this.buildOrderBy(sort);
+    const baseWhere = {
+      isBanned: false,
+      verificationStatus: VerificationStatus.APPROVED,
+      storeId,
+    };
     const where: any =
       subcategoryIds && subcategoryIds.length > 0
-        ? { isBanned: false, storeId, subcategoryId: { in: subcategoryIds } }
-        : { isBanned: false, storeId };
+        ? { ...baseWhere, subcategoryId: { in: subcategoryIds } }
+        : baseWhere;
     const select = {
       id: true,
       name: true,
@@ -448,6 +486,18 @@ export class ProductService {
     return this.prismaService.product.update({
       where: { id },
       data: { isBanned },
+      include: this.includeRelations,
+    });
+  }
+
+  async verify(id: number, dto: VerifyProductDto): Promise<Product> {
+    await this.findOne(id);
+    return this.prismaService.product.update({
+      where: { id },
+      data: {
+        verificationStatus: dto.status,
+        verificationNote: dto.verificationNote ?? null,
+      },
       include: this.includeRelations,
     });
   }

@@ -55,6 +55,8 @@ export type ProductMinAggregateOutputType = {
   stock: number | null
   status: $Enums.ProductStatus | null
   isBanned: boolean | null
+  verificationStatus: $Enums.VerificationStatus | null
+  verificationNote: string | null
   subcategoryId: number | null
   thumbnailId: number | null
   createdAt: Date | null
@@ -71,6 +73,8 @@ export type ProductMaxAggregateOutputType = {
   stock: number | null
   status: $Enums.ProductStatus | null
   isBanned: boolean | null
+  verificationStatus: $Enums.VerificationStatus | null
+  verificationNote: string | null
   subcategoryId: number | null
   thumbnailId: number | null
   createdAt: Date | null
@@ -87,6 +91,8 @@ export type ProductCountAggregateOutputType = {
   stock: number
   status: number
   isBanned: number
+  verificationStatus: number
+  verificationNote: number
   subcategoryId: number
   thumbnailId: number
   createdAt: number
@@ -125,6 +131,8 @@ export type ProductMinAggregateInputType = {
   stock?: true
   status?: true
   isBanned?: true
+  verificationStatus?: true
+  verificationNote?: true
   subcategoryId?: true
   thumbnailId?: true
   createdAt?: true
@@ -141,6 +149,8 @@ export type ProductMaxAggregateInputType = {
   stock?: true
   status?: true
   isBanned?: true
+  verificationStatus?: true
+  verificationNote?: true
   subcategoryId?: true
   thumbnailId?: true
   createdAt?: true
@@ -157,6 +167,8 @@ export type ProductCountAggregateInputType = {
   stock?: true
   status?: true
   isBanned?: true
+  verificationStatus?: true
+  verificationNote?: true
   subcategoryId?: true
   thumbnailId?: true
   createdAt?: true
@@ -260,6 +272,8 @@ export type ProductGroupByOutputType = {
   stock: number
   status: $Enums.ProductStatus
   isBanned: boolean
+  verificationStatus: $Enums.VerificationStatus
+  verificationNote: string | null
   subcategoryId: number
   thumbnailId: number | null
   createdAt: Date
@@ -299,6 +313,8 @@ export type ProductWhereInput = {
   stock?: Prisma.IntFilter<"Product"> | number
   status?: Prisma.EnumProductStatusFilter<"Product"> | $Enums.ProductStatus
   isBanned?: Prisma.BoolFilter<"Product"> | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFilter<"Product"> | $Enums.VerificationStatus
+  verificationNote?: Prisma.StringNullableFilter<"Product"> | string | null
   subcategoryId?: Prisma.IntFilter<"Product"> | number
   thumbnailId?: Prisma.IntNullableFilter<"Product"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
@@ -322,6 +338,8 @@ export type ProductOrderByWithRelationInput = {
   stock?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isBanned?: Prisma.SortOrder
+  verificationStatus?: Prisma.SortOrder
+  verificationNote?: Prisma.SortOrderInput | Prisma.SortOrder
   subcategoryId?: Prisma.SortOrder
   thumbnailId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -350,6 +368,8 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   stock?: Prisma.IntFilter<"Product"> | number
   status?: Prisma.EnumProductStatusFilter<"Product"> | $Enums.ProductStatus
   isBanned?: Prisma.BoolFilter<"Product"> | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFilter<"Product"> | $Enums.VerificationStatus
+  verificationNote?: Prisma.StringNullableFilter<"Product"> | string | null
   subcategoryId?: Prisma.IntFilter<"Product"> | number
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Product"> | Date | string
@@ -372,6 +392,8 @@ export type ProductOrderByWithAggregationInput = {
   stock?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isBanned?: Prisma.SortOrder
+  verificationStatus?: Prisma.SortOrder
+  verificationNote?: Prisma.SortOrderInput | Prisma.SortOrder
   subcategoryId?: Prisma.SortOrder
   thumbnailId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -396,6 +418,8 @@ export type ProductScalarWhereWithAggregatesInput = {
   stock?: Prisma.IntWithAggregatesFilter<"Product"> | number
   status?: Prisma.EnumProductStatusWithAggregatesFilter<"Product"> | $Enums.ProductStatus
   isBanned?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusWithAggregatesFilter<"Product"> | $Enums.VerificationStatus
+  verificationNote?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
   subcategoryId?: Prisma.IntWithAggregatesFilter<"Product"> | number
   thumbnailId?: Prisma.IntNullableWithAggregatesFilter<"Product"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Product"> | Date | string
@@ -411,6 +435,8 @@ export type ProductCreateInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -431,6 +457,8 @@ export type ProductUncheckedCreateInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -450,6 +478,8 @@ export type ProductUpdateInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -470,6 +500,8 @@ export type ProductUncheckedUpdateInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -490,6 +522,8 @@ export type ProductCreateManyInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -505,6 +539,8 @@ export type ProductUpdateManyMutationInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -518,6 +554,8 @@ export type ProductUncheckedUpdateManyInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -560,6 +598,8 @@ export type ProductCountOrderByAggregateInput = {
   stock?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isBanned?: Prisma.SortOrder
+  verificationStatus?: Prisma.SortOrder
+  verificationNote?: Prisma.SortOrder
   subcategoryId?: Prisma.SortOrder
   thumbnailId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -586,6 +626,8 @@ export type ProductMaxOrderByAggregateInput = {
   stock?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isBanned?: Prisma.SortOrder
+  verificationStatus?: Prisma.SortOrder
+  verificationNote?: Prisma.SortOrder
   subcategoryId?: Prisma.SortOrder
   thumbnailId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -602,6 +644,8 @@ export type ProductMinOrderByAggregateInput = {
   stock?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isBanned?: Prisma.SortOrder
+  verificationStatus?: Prisma.SortOrder
+  verificationNote?: Prisma.SortOrder
   subcategoryId?: Prisma.SortOrder
   thumbnailId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -739,6 +783,10 @@ export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
 
+export type EnumVerificationStatusFieldUpdateOperationsInput = {
+  set?: $Enums.VerificationStatus
+}
+
 export type NullableIntFieldUpdateOperationsInput = {
   set?: number | null
   increment?: number
@@ -839,6 +887,8 @@ export type ProductCreateWithoutFeaturedProductInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -858,6 +908,8 @@ export type ProductUncheckedCreateWithoutFeaturedProductInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -892,6 +944,8 @@ export type ProductUpdateWithoutFeaturedProductInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -911,6 +965,8 @@ export type ProductUncheckedUpdateWithoutFeaturedProductInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -929,6 +985,8 @@ export type ProductCreateWithoutOrderItemsInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -948,6 +1006,8 @@ export type ProductUncheckedCreateWithoutOrderItemsInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -982,6 +1042,8 @@ export type ProductUpdateWithoutOrderItemsInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1001,6 +1063,8 @@ export type ProductUncheckedUpdateWithoutOrderItemsInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1019,6 +1083,8 @@ export type ProductCreateWithoutImagesInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -1038,6 +1104,8 @@ export type ProductUncheckedCreateWithoutImagesInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -1061,6 +1129,8 @@ export type ProductCreateWithoutThumbnailInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -1080,6 +1150,8 @@ export type ProductUncheckedCreateWithoutThumbnailInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   subcategoryId: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1114,6 +1186,8 @@ export type ProductUpdateWithoutImagesInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1133,6 +1207,8 @@ export type ProductUncheckedUpdateWithoutImagesInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1162,6 +1238,8 @@ export type ProductUpdateWithoutThumbnailInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1181,6 +1259,8 @@ export type ProductUncheckedUpdateWithoutThumbnailInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1199,6 +1279,8 @@ export type ProductCreateWithoutTagsInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -1218,6 +1300,8 @@ export type ProductUncheckedCreateWithoutTagsInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -1261,6 +1345,8 @@ export type ProductScalarWhereInput = {
   stock?: Prisma.IntFilter<"Product"> | number
   status?: Prisma.EnumProductStatusFilter<"Product"> | $Enums.ProductStatus
   isBanned?: Prisma.BoolFilter<"Product"> | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFilter<"Product"> | $Enums.VerificationStatus
+  verificationNote?: Prisma.StringNullableFilter<"Product"> | string | null
   subcategoryId?: Prisma.IntFilter<"Product"> | number
   thumbnailId?: Prisma.IntNullableFilter<"Product"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
@@ -1276,6 +1362,8 @@ export type ProductCreateWithoutStoreInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -1295,6 +1383,8 @@ export type ProductUncheckedCreateWithoutStoreInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -1339,6 +1429,8 @@ export type ProductCreateWithoutSubcategoryInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   thumbnail?: Prisma.ProductImageCreateNestedOneWithoutThumbnailOfProductInput
@@ -1358,6 +1450,8 @@ export type ProductUncheckedCreateWithoutSubcategoryInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   thumbnailId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1402,6 +1496,8 @@ export type ProductUpdateWithoutTagsInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1421,6 +1517,8 @@ export type ProductUncheckedUpdateWithoutTagsInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1440,6 +1538,8 @@ export type ProductUncheckedUpdateManyWithoutTagsInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1456,6 +1556,8 @@ export type ProductCreateManyStoreInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -1470,6 +1572,8 @@ export type ProductUpdateWithoutStoreInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1489,6 +1593,8 @@ export type ProductUncheckedUpdateWithoutStoreInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1508,6 +1614,8 @@ export type ProductUncheckedUpdateManyWithoutStoreInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1523,6 +1631,8 @@ export type ProductCreateManySubcategoryInput = {
   stock: number
   status?: $Enums.ProductStatus
   isBanned?: boolean
+  verificationStatus?: $Enums.VerificationStatus
+  verificationNote?: string | null
   thumbnailId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1537,6 +1647,8 @@ export type ProductUpdateWithoutSubcategoryInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   thumbnail?: Prisma.ProductImageUpdateOneWithoutThumbnailOfProductNestedInput
@@ -1556,6 +1668,8 @@ export type ProductUncheckedUpdateWithoutSubcategoryInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1575,6 +1689,8 @@ export type ProductUncheckedUpdateManyWithoutSubcategoryInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1639,6 +1755,8 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   stock?: boolean
   status?: boolean
   isBanned?: boolean
+  verificationStatus?: boolean
+  verificationNote?: boolean
   subcategoryId?: boolean
   thumbnailId?: boolean
   createdAt?: boolean
@@ -1665,6 +1783,8 @@ export type ProductSelectScalar = {
   stock?: boolean
   status?: boolean
   isBanned?: boolean
+  verificationStatus?: boolean
+  verificationNote?: boolean
   subcategoryId?: boolean
   thumbnailId?: boolean
   createdAt?: boolean
@@ -1672,7 +1792,7 @@ export type ProductSelectScalar = {
   storeId?: boolean
 }
 
-export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "displayPrice" | "stock" | "status" | "isBanned" | "subcategoryId" | "thumbnailId" | "createdAt" | "updatedAt" | "storeId", ExtArgs["result"]["product"]>
+export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "displayPrice" | "stock" | "status" | "isBanned" | "verificationStatus" | "verificationNote" | "subcategoryId" | "thumbnailId" | "createdAt" | "updatedAt" | "storeId", ExtArgs["result"]["product"]>
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subcategory?: boolean | Prisma.SubcategoryDefaultArgs<ExtArgs>
   thumbnail?: boolean | Prisma.Product$thumbnailArgs<ExtArgs>
@@ -1704,6 +1824,8 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     stock: number
     status: $Enums.ProductStatus
     isBanned: boolean
+    verificationStatus: $Enums.VerificationStatus
+    verificationNote: string | null
     subcategoryId: number
     thumbnailId: number | null
     createdAt: Date
@@ -2093,6 +2215,8 @@ export interface ProductFieldRefs {
   readonly stock: Prisma.FieldRef<"Product", 'Int'>
   readonly status: Prisma.FieldRef<"Product", 'ProductStatus'>
   readonly isBanned: Prisma.FieldRef<"Product", 'Boolean'>
+  readonly verificationStatus: Prisma.FieldRef<"Product", 'VerificationStatus'>
+  readonly verificationNote: Prisma.FieldRef<"Product", 'String'>
   readonly subcategoryId: Prisma.FieldRef<"Product", 'Int'>
   readonly thumbnailId: Prisma.FieldRef<"Product", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Product", 'DateTime'>

@@ -1648,6 +1648,8 @@ export const ProductScalarFieldEnum = {
   stock: 'stock',
   status: 'status',
   isBanned: 'isBanned',
+  verificationStatus: 'verificationStatus',
+  verificationNote: 'verificationNote',
   subcategoryId: 'subcategoryId',
   thumbnailId: 'thumbnailId',
   createdAt: 'createdAt',
@@ -1814,7 +1816,8 @@ export type ProductTagOrderByRelevanceFieldEnum = (typeof ProductTagOrderByRelev
 
 export const ProductOrderByRelevanceFieldEnum = {
   name: 'name',
-  description: 'description'
+  description: 'description',
+  verificationNote: 'verificationNote'
 } as const
 
 export type ProductOrderByRelevanceFieldEnum = (typeof ProductOrderByRelevanceFieldEnum)[keyof typeof ProductOrderByRelevanceFieldEnum]
@@ -1917,6 +1920,13 @@ export type EnumProductStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'VerificationStatus'
+ */
+export type EnumVerificationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationStatus'>
     
 
 

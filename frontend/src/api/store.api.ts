@@ -49,11 +49,11 @@ export const storeApi = {
         PaginatedResult<StoreSummary>
       >("/store", { params: { page, limit, ...(search ? { search } : {}) } })
       .then((r) => r.data),
-  getDashboard: (page = 1, limit = 10, search?: string) =>
+  getDashboard: (page = 1, limit = 10, search?: string, status?: StoreStatus) =>
     api
       .get<
         PaginatedResult<StoreSummary>
-      >("/store/dashboard", { params: { page, limit, ...(search ? { search } : {}) } })
+      >("/store/dashboard", { params: { page, limit, ...(search ? { search } : {}), ...(status ? { status } : {}) } })
       .then((r) => r.data),
   search: (page = 1, limit = 10, search?: string) =>
     api

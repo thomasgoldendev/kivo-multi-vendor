@@ -219,6 +219,8 @@ export const ProductScalarFieldEnum = {
   stock: 'stock',
   status: 'status',
   isBanned: 'isBanned',
+  verificationStatus: 'verificationStatus',
+  verificationNote: 'verificationNote',
   subcategoryId: 'subcategoryId',
   thumbnailId: 'thumbnailId',
   createdAt: 'createdAt',
@@ -385,7 +387,8 @@ export type ProductTagOrderByRelevanceFieldEnum = (typeof ProductTagOrderByRelev
 
 export const ProductOrderByRelevanceFieldEnum = {
   name: 'name',
-  description: 'description'
+  description: 'description',
+  verificationNote: 'verificationNote'
 } as const
 
 export type ProductOrderByRelevanceFieldEnum = (typeof ProductOrderByRelevanceFieldEnum)[keyof typeof ProductOrderByRelevanceFieldEnum]

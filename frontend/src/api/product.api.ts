@@ -1,5 +1,10 @@
 import { api } from "@/lib/axios";
-import type { Product, ProductStatus, PaginatedResult } from "@/types";
+import type {
+  Product,
+  ProductStatus,
+  VerificationStatus,
+  PaginatedResult,
+} from "@/types";
 
 export type ProductSummary = {
   id: number;
@@ -10,6 +15,8 @@ export type ProductSummary = {
   stock: number;
   status: ProductStatus;
   isBanned: boolean;
+  verificationStatus: VerificationStatus;
+  verificationNote?: string | null;
   storeId: number;
   subcategoryId: number;
   store: { id: number; name: string } | null;
@@ -100,6 +107,7 @@ export const productApi = {
     limit = 20,
     sort: SortOption = "newest",
     search?: string,
+    verificationStatus?: VerificationStatus,
   ) =>
     api
       .get<PaginatedResult<ProductSummary>>("/product/dashboard", {
@@ -108,6 +116,7 @@ export const productApi = {
           limit,
           sort,
           ...(search ? { search } : {}),
+          ...(verificationStatus ? { verificationStatus } : {}),
         },
       })
       .then((r) => r.data),
@@ -197,6 +206,10 @@ export const productApi = {
     api.patch<Product>(`/product/${id}/ban`).then((r) => r.data),
   unban: (id: number) =>
     api.patch<Product>(`/product/${id}/unban`).then((r) => r.data),
+  verify: (id: number, status: VerificationStatus, verificationNote?: string) =>
+    api
+      .patch<Product>(`/product/${id}/verify`, { status, verificationNote })
+      .then((r) => r.data),
   uploadImage: (id: number, file: File) => {
     const form = new FormData();
     form.append("file", file);

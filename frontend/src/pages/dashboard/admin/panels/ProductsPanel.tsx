@@ -6,6 +6,7 @@ import { z } from "zod";
 import { useDebouncedCallback } from "use-debounce";
 import { useQueryClient } from "@tanstack/react-query";
 import { productApi, type ProductSummary } from "@/api/product.api";
+import type { VerificationStatus } from "@/types";
 import { useCategoryStore } from "@/stores/category.store";
 import { productImageApi } from "@/api/product-image.api";
 import { PRODUCT_STATUSES } from "@/constants/enums";
@@ -92,13 +93,14 @@ export default function ProductsPanel() {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const [verificationFilter, setVerificationFilter] = useState<VerificationStatus | undefined>(undefined);
   const [imageIndexes, setImageIndexes] = useState<Record<number, number>>({});
   const [pendingImages, setPendingImages] = useState<File[]>([]);
   const [existingImages, setExistingImages] = useState<
     { id: number; url: string }[]
   >([]);
 
-  const { data, isLoading: loading } = useAdminProducts(page, search);
+  const { data, isLoading: loading } = useAdminProducts(page, search, verificationFilter);
   const items = data?.data ?? [];
   const totalPages = data?.meta.totalPages ?? 1;
 
@@ -136,7 +138,7 @@ export default function ProductsPanel() {
 
   const invalidate = () =>
     queryClient.invalidateQueries({
-      queryKey: adminKeys.products(page, search),
+      queryKey: adminKeys.products(page, search, verificationFilter),
     });
 
   const openCreate = () => {
@@ -232,6 +234,7 @@ export default function ProductsPanel() {
       toast.error(e?.response?.data?.message ?? "Failed to update product");
     }
   };
+
 
   const filteredSubcategories = selectedCategoryId
     ? (categories.find((c) => c.id === Number(selectedCategoryId))
@@ -582,6 +585,24 @@ export default function ProductsPanel() {
       {loading ? (
         <p className="text-sm text-muted-foreground">Loading...</p>
       ) : (
+        <>
+          {/* Verification filter tabs */}
+          <div className="flex gap-1 border-b pb-1">
+            {([undefined, "PENDING", "APPROVED", "REJECTED"] as (VerificationStatus | undefined)[]).map((v) => (
+              <button
+                key={v ?? "all"}
+                type="button"
+                onClick={() => { setVerificationFilter(v); setPage(1); }}
+                className={`px-3 py-1.5 text-sm rounded-t font-medium transition-colors ${
+                  verificationFilter === v
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {v ?? "All"}
+              </button>
+            ))}
+          </div>
         <Table>
           <TableHeader>
             <TableRow>
@@ -592,6 +613,7 @@ export default function ProductsPanel() {
               <TableHead>Price</TableHead>
               <TableHead>Stock</TableHead>
               <TableHead>Status</TableHead>
+              <TableHead>Verification</TableHead>
               <TableHead>Tags</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -674,6 +696,19 @@ export default function ProductsPanel() {
                   </Badge>
                 </TableCell>
                 <TableCell>
+                  <Badge
+                    variant={
+                      item.verificationStatus === "APPROVED"
+                        ? "default"
+                        : item.verificationStatus === "REJECTED"
+                          ? "destructive"
+                          : "secondary"
+                    }
+                  >
+                    {item.verificationStatus}
+                  </Badge>
+                </TableCell>
+                <TableCell>
                   <div className="flex flex-wrap gap-1">
                     {item.tags?.map((t) => (
                       <Badge key={t.id} variant="outline">
@@ -742,7 +777,7 @@ export default function ProductsPanel() {
             {items.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={9}
+                  colSpan={10}
                   className="text-center text-muted-foreground"
                 >
                   No products yet
@@ -751,6 +786,7 @@ export default function ProductsPanel() {
             )}
           </TableBody>
         </Table>
+        </>
       )}
       <TablePagination
         page={page}
@@ -817,6 +853,44 @@ export default function ProductsPanel() {
                     </Badge>
                   </p>
                 </div>
+                <div>
+                  <span className="font-medium text-muted-foreground">
+                    Ban Status
+                  </span>
+                  <p>
+                    {detailItem.isBanned ? (
+                      <Badge variant="destructive">Banned</Badge>
+                    ) : (
+                      <Badge variant="outline">Active</Badge>
+                    )}
+                  </p>
+                </div>
+                <div>
+                  <span className="font-medium text-muted-foreground">
+                    Verification
+                  </span>
+                  <p>
+                    <Badge
+                      variant={
+                        detailItem.verificationStatus === "APPROVED"
+                          ? "default"
+                          : detailItem.verificationStatus === "REJECTED"
+                            ? "destructive"
+                            : "secondary"
+                      }
+                    >
+                      {detailItem.verificationStatus}
+                    </Badge>
+                  </p>
+                </div>
+                {detailItem.verificationNote && (
+                  <div className="col-span-2">
+                    <span className="font-medium text-muted-foreground">
+                      Rejection Note
+                    </span>
+                    <p className="text-destructive">{detailItem.verificationNote}</p>
+                  </div>
+                )}
                 <div className="col-span-2">
                   <span className="font-medium text-muted-foreground">
                     Name

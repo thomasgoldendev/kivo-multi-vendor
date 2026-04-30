@@ -23,7 +23,7 @@ import { StoreService } from './store.service';
 import { CreateStoreDto } from './dto/create-store.dto';
 import { UpdateStoreDto } from './dto/update-store.dto';
 import { ChangeStoreStatusDto } from './dto/change-store-status.dto';
-import { StoreQueryDto } from './dto/store-query.dto';
+import { StoreQueryDto, StoreDashboardQueryDto } from './dto/store-query.dto';
 import { multerStorage } from 'src/common/multer/multer.config';
 import { AuthGuard } from 'src/auth/auth.guard';
 import { CurrentUser } from 'src/auth/current-user.decorator';
@@ -53,11 +53,11 @@ export class StoreController {
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Get stores for dashboard (scoped to seller)' })
   findAllDashboard(
-    @Query() query: StoreQueryDto,
+    @Query() query: StoreDashboardQueryDto,
     @CurrentUser() user: { id: string; role: string },
   ) {
     const userId = user.role === 'SELLER' ? user.id : undefined;
-    return this.storeService.findAllPaginated(query, userId);
+    return this.storeService.findAllPaginated(query, userId, false, query.status);
   }
 
   @Get('search')

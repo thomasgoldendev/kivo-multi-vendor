@@ -23,6 +23,8 @@ import {
 import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { VerifyProductDto } from './dto/verify-product.dto';
+import { ProductDashboardQueryDto } from './dto/product-dashboard-query.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { StoreProductQueryDto } from './dto/store-product-query.dto';
 import { multerStorage } from 'src/common/multer/multer.config';
@@ -59,15 +61,16 @@ export class ProductController {
     description: 'Returns paginated products scoped to seller',
   })
   findAllDashboard(
-    @Query() pagination: PaginationDto,
+    @Query() query: ProductDashboardQueryDto,
     @CurrentUser() user: { id: string; role: string },
   ) {
     const userId = user.role === 'SELLER' ? user.id : undefined;
     const includeBanned = user.role === 'ADMIN';
     return this.productService.findAllPaginated(
-      pagination,
+      query,
       userId,
       includeBanned,
+      query.verificationStatus,
     );
   }
 
@@ -280,6 +283,14 @@ export class ProductController {
   @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
   unban(@Param('id') id: string) {
     return this.productService.setBanned(+id, false);
+  }
+
+  @Patch(':id/verify')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Approve or reject a product (Admin only)' })
+  @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
+  verify(@Param('id') id: string, @Body() dto: VerifyProductDto) {
+    return this.productService.verify(+id, dto);
   }
 
   @Post(':id/image')

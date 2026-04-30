@@ -4,19 +4,18 @@ import {
   ShoppingBagIcon,
   TagsIcon,
   StoreIcon,
-  UsersIcon,
   ClipboardListIcon,
   ShoppingCartIcon,
   LogOutIcon,
   PackageIcon,
   StoreIcon as MarketplaceIcon,
-  Users2Icon,
   HouseIcon,
-  LayoutIcon,
   BarChart2Icon,
-  CrownIcon,
   SettingsIcon,
   PaintbrushIcon,
+  ShieldCheckIcon,
+  UsersIcon,
+  CrownIcon,
 } from "lucide-react";
 import {
   Sidebar,
@@ -49,95 +48,47 @@ const NAV_GROUPS: {
     roles?: readonly UserRole[];
   }[];
 }[] = [
+  // ── Seller-only group ──────────────────────────────────
   {
-    label: "Catalog",
+    label: "My Store",
+    icon: StoreIcon,
+    items: [
+      { tab: "products", label: "Products", icon: ShoppingBagIcon, roles: SELLER_ONLY },
+      { tab: "orders", label: "Orders", icon: ShoppingCartIcon, roles: SELLER_ONLY },
+      { tab: "store-status-logs", label: "Status History", icon: ClipboardListIcon, roles: SELLER_ONLY },
+      { tab: "store-analytics", label: "Analytics", icon: BarChart2Icon, roles: SELLER_ONLY },
+      { tab: "customize", label: "Customize", icon: PaintbrushIcon, roles: SELLER_ONLY },
+    ],
+  },
+  // ── Admin groups ───────────────────────────────────────
+  {
+    label: "Products",
     icon: PackageIcon,
     items: [
-      {
-        tab: "categories",
-        label: "Categories",
-        icon: LayoutDashboardIcon,
-        roles: ADMIN_ONLY,
-      },
-      {
-        tab: "subcategories",
-        label: "Subcategories",
-        icon: TagIcon,
-        roles: ADMIN_ONLY,
-      },
-      { tab: "products", label: "Products", icon: ShoppingBagIcon },
-      {
-        tab: "product-tags",
-        label: "Product Tags",
-        icon: TagsIcon,
-        roles: ADMIN_ONLY,
-      },
+      { tab: "products", label: "All Products", icon: ShoppingBagIcon, roles: ADMIN_ONLY },
+      { tab: "verification", label: "Verification", icon: ShieldCheckIcon, roles: ADMIN_ONLY },
+      { tab: "categories", label: "Categories", icon: LayoutDashboardIcon, roles: ADMIN_ONLY },
+      { tab: "subcategories", label: "Subcategories", icon: TagIcon, roles: ADMIN_ONLY },
+      { tab: "product-tags", label: "Tags", icon: TagsIcon, roles: ADMIN_ONLY },
     ],
   },
   {
     label: "Marketplace",
     icon: MarketplaceIcon,
     items: [
-      { tab: "stores", label: "Stores", icon: StoreIcon },
-      {
-        tab: "store-status-logs",
-        label: "Status Logs",
-        icon: ClipboardListIcon,
-      },
-      {
-        tab: "customize",
-        label: "Customize",
-        icon: PaintbrushIcon,
-        roles: SELLER_ONLY,
-      },
-    ],
-  },
-  {
-    label: "People",
-    icon: Users2Icon,
-    items: [
+      { tab: "stores", label: "Stores", icon: StoreIcon, roles: ADMIN_ONLY },
+      { tab: "store-status-logs", label: "Status Logs", icon: ClipboardListIcon, roles: ADMIN_ONLY },
       { tab: "users", label: "Users", icon: UsersIcon, roles: ADMIN_ONLY },
+      { tab: "orders", label: "Orders", icon: ShoppingCartIcon, roles: ADMIN_ONLY },
     ],
   },
   {
-    label: "Commerce",
-    icon: ShoppingCartIcon,
-    items: [{ tab: "orders", label: "Orders", icon: ShoppingCartIcon }],
-  },
-  {
-    label: "Insights",
+    label: "Insights & Config",
     icon: BarChart2Icon,
     items: [
-      {
-        tab: "analytics",
-        label: "Analytics",
-        icon: BarChart2Icon,
-        roles: ADMIN_ONLY,
-      },
-      {
-        tab: "store-analytics",
-        label: "My Store Analytics",
-        icon: BarChart2Icon,
-        roles: SELLER_ONLY,
-      },
-    ],
-  },
-  {
-    label: "Configuration",
-    icon: SettingsIcon,
-    items: [
-      {
-        tab: "home-page",
-        label: "Home Page",
-        icon: LayoutIcon,
-        roles: ADMIN_ONLY,
-      },
-      {
-        tab: "settings",
-        label: "Settings",
-        icon: SettingsIcon,
-        roles: ADMIN_ONLY,
-      },
+      { tab: "analytics", label: "Analytics", icon: BarChart2Icon, roles: ADMIN_ONLY },
+      { tab: "home-page", label: "Home Page", icon: HouseIcon, roles: ADMIN_ONLY },
+      { tab: "settings", label: "Settings", icon: SettingsIcon, roles: ADMIN_ONLY },
     ],
   },
 ];

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { productApi } from "@/api/product.api";
+import type { VerificationStatus, StoreStatus } from "@/types";
 import { storeApi } from "@/api/store.api";
 import { orderApi } from "@/api/order.api";
 import { storeStatusLogApi } from "@/api/store-status-log.api";
@@ -12,10 +13,13 @@ import { analyticsApi } from "@/api/analytics.api";
 // ─── Key factory ──────────────────────────────────────────────────────────────
 
 export const adminKeys = {
-  products: (page: number, search: string) =>
-    ["admin", "products", page, search] as const,
-  stores: (page: number, search: string) =>
-    ["admin", "stores", page, search] as const,
+  products: (
+    page: number,
+    search: string,
+    verificationStatus?: VerificationStatus,
+  ) => ["admin", "products", page, search, verificationStatus] as const,
+  stores: (page: number, search: string, status?: StoreStatus) =>
+    ["admin", "stores", page, search, status] as const,
   orders: (page: number, search: string) =>
     ["admin", "orders", page, search] as const,
   storeStatusLogs: (page: number, search: string) =>
@@ -38,18 +42,28 @@ export const adminKeys = {
 
 // ─── List queries ─────────────────────────────────────────────────────────────
 
-export function useAdminProducts(page: number, search: string) {
+export function useAdminProducts(
+  page: number,
+  search: string,
+  verificationStatus?: VerificationStatus,
+) {
   return useQuery({
-    queryKey: adminKeys.products(page, search),
+    queryKey: adminKeys.products(page, search, verificationStatus),
     queryFn: () =>
-      productApi.getDashboard(page, 20, "newest", search || undefined),
+      productApi.getDashboard(
+        page,
+        20,
+        "newest",
+        search || undefined,
+        verificationStatus,
+      ),
   });
 }
 
-export function useAdminStores(page: number, search: string) {
+export function useAdminStores(page: number, search: string, status?: StoreStatus) {
   return useQuery({
-    queryKey: adminKeys.stores(page, search),
-    queryFn: () => storeApi.getDashboard(page, 10, search || undefined),
+    queryKey: adminKeys.stores(page, search, status),
+    queryFn: () => storeApi.getDashboard(page, 10, search || undefined, status),
   });
 }
 

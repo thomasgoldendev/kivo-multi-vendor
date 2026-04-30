@@ -5,6 +5,7 @@ type AdminTab =
   | "subcategories"
   | "products"
   | "product-tags"
+  | "verification"
   | "stores"
   | "users"
   | "store-status-logs"

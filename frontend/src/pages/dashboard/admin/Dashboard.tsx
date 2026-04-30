@@ -10,6 +10,7 @@ import AdminSidebar from "../../../components/AdminSidebar";
 import CategoriesPanel from "./panels/CategoriesPanel";
 import SubCategoriesPanel from "./panels/SubCategoriesPanel";
 import ProductsPanel from "./panels/ProductsPanel";
+import VerificationPanel from "./panels/VerificationPanel";
 import ProductTagsPanel from "./panels/ProductTagsPanel";
 import StoresPanel from "./panels/StoresPanel";
 import UsersPanel from "./panels/UsersPanel";
@@ -28,6 +29,7 @@ const PANELS: Record<AdminTab, React.ElementType> = {
   subcategories: SubCategoriesPanel,
   products: ProductsPanel,
   "product-tags": ProductTagsPanel,
+  verification: VerificationPanel,
   stores: StoresPanel,
   users: UsersPanel,
   "store-status-logs": StoreStatusLogsPanel,

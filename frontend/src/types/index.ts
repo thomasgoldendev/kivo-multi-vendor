@@ -12,6 +12,7 @@ export type OrderStatus =
   | "CANCELLED"
   | "REFUNDED";
 export type ProductStatus = "AVAILABLE" | "UNAVAILABLE";
+export type VerificationStatus = "PENDING" | "APPROVED" | "REJECTED";
 export type StoreStatusReason =
   | "VIOLATION_OF_TERMS"
   | "EMAIL_VERIFICATION"

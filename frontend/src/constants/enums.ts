@@ -5,6 +5,7 @@ import type {
   OrderStatus,
   ProductStatus,
   StoreStatusReason,
+  VerificationStatus,
 } from "@/types";
 
 // ─── Enum Value Arrays ───────────────────────────────────────────────────────
@@ -47,6 +48,12 @@ export const ORDER_STATUSES: readonly OrderStatus[] = [
 export const PRODUCT_STATUSES: readonly ProductStatus[] = [
   "AVAILABLE",
   "UNAVAILABLE",
+] as const;
+
+export const VERIFICATION_STATUSES: readonly VerificationStatus[] = [
+  "PENDING",
+  "APPROVED",
+  "REJECTED",
 ] as const;
 
 export const STORE_STATUS_REASONS: readonly StoreStatusReason[] = [

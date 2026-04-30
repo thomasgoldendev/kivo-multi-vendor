@@ -201,12 +201,17 @@ export class StoreService {
     { page = 1, limit = 10, search }: PaginationDto,
     userId?: string,
     onlyActive = false,
+    statusFilter?: import('src/generated/prisma/client').StoreStatus,
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const where: any = {};
     if (search) where.name = { contains: search };
     if (userId) where.userId = userId;
-    if (onlyActive) where.currentStatus = 'ACTIVE';
+    if (statusFilter) {
+      where.currentStatus = statusFilter;
+    } else if (onlyActive) {
+      where.currentStatus = 'ACTIVE';
+    }
     const select = {
       id: true,
       name: true,

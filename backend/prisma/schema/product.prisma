@@ -5,8 +5,10 @@ model Product {
   price         Float
   displayPrice  Float
   stock         Int
-  status        ProductStatus @default(AVAILABLE)
-  isBanned      Boolean       @default(false)
+  status               ProductStatus      @default(AVAILABLE)
+  isBanned             Boolean            @default(false)
+  verificationStatus   VerificationStatus @default(PENDING)
+  verificationNote     String?
   subcategoryId Int
   thumbnailId   Int?     @unique
   createdAt     DateTime @default(now())
