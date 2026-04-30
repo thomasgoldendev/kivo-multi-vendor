@@ -57,7 +57,12 @@ export class StoreController {
     @CurrentUser() user: { id: string; role: string },
   ) {
     const userId = user.role === 'SELLER' ? user.id : undefined;
-    return this.storeService.findAllPaginated(query, userId, false, query.status);
+    return this.storeService.findAllPaginated(
+      query,
+      userId,
+      false,
+      query.status,
+    );
   }
 
   @Get('search')

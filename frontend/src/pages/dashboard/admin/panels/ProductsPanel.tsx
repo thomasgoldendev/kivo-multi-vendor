@@ -94,7 +94,6 @@ export default function ProductsPanel() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [verificationFilter, setVerificationFilter] = useState<VerificationStatus | undefined>(undefined);
-  const [imageIndexes, setImageIndexes] = useState<Record<number, number>>({});
   const [pendingImages, setPendingImages] = useState<File[]>([]);
   const [existingImages, setExistingImages] = useState<
     { id: number; url: string }[]
@@ -627,53 +626,17 @@ export default function ProductsPanel() {
               >
                 <TableCell>{item.id}</TableCell>
                 <TableCell>
-                  {(() => {
-                    const imgs = item.images?.length
-                      ? item.images
-                      : item.thumbnail?.url
-                        ? [{ id: -1, url: item.thumbnail.url }]
-                        : [{ id: -1, url: placeholderProduct }];
-                    const idx = imageIndexes[item.id] ?? 0;
-                    const clampedIdx = Math.min(idx, imgs.length - 1);
-                    return (
-                      <div className="flex items-center gap-1">
-                        {imgs.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setImageIndexes((prev) => ({
-                                ...prev,
-                                [item.id]:
-                                  (clampedIdx - 1 + imgs.length) % imgs.length,
-                              }))
-                            }
-                            className="text-muted-foreground hover:text-foreground"
-                          >
-                            ‹
-                          </button>
-                        )}
-                        <img
-                          src={imgs[clampedIdx].url}
-                          alt={item.name}
-                          className="h-10 w-10 rounded object-cover"
-                        />
-                        {imgs.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setImageIndexes((prev) => ({
-                                ...prev,
-                                [item.id]: (clampedIdx + 1) % imgs.length,
-                              }))
-                            }
-                            className="text-muted-foreground hover:text-foreground"
-                          >
-                            ›
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })()}
+                  <img
+                    src={
+                      item.thumbnail?.url ??
+                      (item.images?.[0]?.url ?? placeholderProduct)
+                    }
+                    alt={item.name}
+                    className="h-10 w-10 rounded object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = placeholderProduct;
+                    }}
+                  />
                 </TableCell>
                 <TableCell>
                   {item.name}

@@ -68,6 +68,11 @@ export type FeaturedProduct = Prisma.FeaturedProductModel
  */
 export type FeaturedStore = Prisma.FeaturedStoreModel
 /**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel
+/**
  * Model OrderItems
  * 
  */

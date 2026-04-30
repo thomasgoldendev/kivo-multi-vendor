@@ -10,10 +10,15 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { Product, VerificationStatus } from 'src/generated/prisma/client';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
+import { NotificationService } from 'src/notification/notification.service';
+import { NOTIFICATION_EVENTS } from 'src/notification/notification.events';
 
 @Injectable()
 export class ProductService {
-  constructor(private readonly prismaService: PrismaService) {}
+  constructor(
+    private readonly prismaService: PrismaService,
+    private readonly notificationService: NotificationService,
+  ) {}
 
   private readonly includeRelations = {
     store: true,
@@ -54,7 +59,7 @@ export class ProductService {
       }
     }
 
-    return this.prismaService.product.create({
+    const product = await this.prismaService.product.create({
       data: {
         ...data,
         tags: tagIds?.length
@@ -63,6 +68,19 @@ export class ProductService {
       },
       include: this.includeRelations,
     });
+
+    // Notify all admins about the new product
+    const storeName = (product.store as any)?.name ?? `Store #${data.storeId}`;
+    this.notificationService
+      .notifyAdmins(
+        NOTIFICATION_EVENTS.NEW_PRODUCT,
+        'New product submitted',
+        `"${product.name}" was submitted by ${storeName} and is awaiting verification.`,
+        { productId: product.id, storeId: product.storeId },
+      )
+      .catch(() => undefined); // fire-and-forget, never block the response
+
+    return product;
   }
 
   findAll() {
@@ -491,8 +509,8 @@ export class ProductService {
   }
 
   async verify(id: number, dto: VerifyProductDto): Promise<Product> {
-    await this.findOne(id);
-    return this.prismaService.product.update({
+    const existing = await this.findOne(id);
+    const product = await this.prismaService.product.update({
       where: { id },
       data: {
         verificationStatus: dto.status,
@@ -500,6 +518,32 @@ export class ProductService {
       },
       include: this.includeRelations,
     });
+
+    // Notify the store owner
+    const storeOwnerUserId = (existing as any).store?.userId;
+    if (storeOwnerUserId) {
+      const approved = dto.status === VerificationStatus.APPROVED;
+      const eventType = approved
+        ? NOTIFICATION_EVENTS.PRODUCT_VERIFIED
+        : NOTIFICATION_EVENTS.PRODUCT_REJECTED;
+      const title = approved ? 'Product approved' : 'Product rejected';
+      const message = approved
+        ? `Your product "${existing.name}" has been approved and is now visible on the platform.`
+        : `Your product "${existing.name}" was rejected.${
+            dto.verificationNote ? ` Reason: ${dto.verificationNote}` : ''
+          }`;
+      this.notificationService
+        .notifyUser(
+          storeOwnerUserId,
+          eventType,
+          title,
+          message,
+          { productId: id },
+        )
+        .catch(() => undefined);
+    }
+
+    return product;
   }
 
   async uploadImage(id: number, file: Express.Multer.File): Promise<Product> {

@@ -60,7 +60,11 @@ export function useAdminProducts(
   });
 }
 
-export function useAdminStores(page: number, search: string, status?: StoreStatus) {
+export function useAdminStores(
+  page: number,
+  search: string,
+  status?: StoreStatus,
+) {
   return useQuery({
     queryKey: adminKeys.stores(page, search, status),
     queryFn: () => storeApi.getDashboard(page, 10, search || undefined, status),

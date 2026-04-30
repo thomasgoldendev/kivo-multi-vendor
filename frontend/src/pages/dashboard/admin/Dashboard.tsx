@@ -5,6 +5,8 @@ import {
 } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { useAdminStore } from "@/stores/admin.store";
+import { useNotificationStream } from "@/hooks/useNotifications";
+import NotificationBell from "@/components/NotificationBell";
 
 import AdminSidebar from "../../../components/AdminSidebar";
 import CategoriesPanel from "./panels/CategoriesPanel";
@@ -45,6 +47,8 @@ export default function AdminDashboard() {
   const activeTab = useAdminStore((s) => s.activeTab);
   const ActivePanel = PANELS[activeTab];
 
+  useNotificationStream();
+
   return (
     <SidebarProvider>
       <AdminSidebar />
@@ -52,9 +56,10 @@ export default function AdminDashboard() {
         <header className="flex h-14 items-center gap-2 border-b px-4">
           <SidebarTrigger />
           <Separator orientation="vertical" className="h-6" />
-          <h2 className="text-sm font-medium capitalize">
+          <h2 className="flex-1 text-sm font-medium capitalize">
             {activeTab.replace(/-/g, " ")}
           </h2>
+          <NotificationBell />
         </header>
         <main className="flex-1 p-6">
           <ActivePanel />

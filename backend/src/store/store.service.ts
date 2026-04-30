@@ -11,10 +11,15 @@ import { Store } from 'src/generated/prisma/client';
 import { StoreStatus, StoreStatusReason } from 'src/generated/prisma/enums';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
+import { NotificationService } from 'src/notification/notification.service';
+import { NOTIFICATION_EVENTS } from 'src/notification/notification.events';
 
 @Injectable()
 export class StoreService {
-  constructor(private readonly prismaService: PrismaService) {}
+  constructor(
+    private readonly prismaService: PrismaService,
+    private readonly notificationService: NotificationService,
+  ) {}
 
   /** Templates locked behind premium accounts (comma-separated env var) */
   private get premiumTemplates(): string[] {
@@ -92,6 +97,16 @@ export class StoreService {
       );
     }
 
+    // Notify all admins about the new store
+    this.notificationService
+      .notifyAdmins(
+        NOTIFICATION_EVENTS.NEW_STORE,
+        'New store submitted',
+        `"${store.name}" was submitted and is awaiting activation.`,
+        { storeId: store.id },
+      )
+      .catch(() => undefined);
+
     return store;
   }
 
@@ -104,9 +119,9 @@ export class StoreService {
       description?: string;
     },
   ) {
-    await this.findOne(id);
+    const storeBeforeUpdate = await this.findOne(id);
 
-    return this.prismaService.$transaction(async (tx) => {
+    const result = await this.prismaService.$transaction(async (tx) => {
       await tx.store.update({
         where: { id },
         data: { currentStatus: data.status },
@@ -127,6 +142,36 @@ export class StoreService {
         include: { statusLogs: true },
       });
     });
+
+    // Notify the store owner if status is ACTIVE (approved) or REJECTED
+    const storeOwnerId = (storeBeforeUpdate as any)?.userId;
+    if (storeOwnerId) {
+      if (data.status === StoreStatus.ACTIVE) {
+        this.notificationService
+          .notifyUser(
+            storeOwnerId,
+            NOTIFICATION_EVENTS.STORE_VERIFIED,
+            'Store approved',
+            `Your store "${(storeBeforeUpdate as any).name}" has been approved and is now live on the platform.`,
+            { storeId: id },
+          )
+          .catch(() => undefined);
+      } else if (data.status === StoreStatus.REJECTED) {
+        this.notificationService
+          .notifyUser(
+            storeOwnerId,
+            NOTIFICATION_EVENTS.STORE_REJECTED,
+            'Store rejected',
+            `Your store "${(storeBeforeUpdate as any).name}" was rejected.${
+              data.description ? ` Reason: ${data.description}` : ''
+            }`,
+            { storeId: id },
+          )
+          .catch(() => undefined);
+      }
+    }
+
+    return result;
   }
 
   findAllNames(userId?: string): Promise<{ id: number; name: string }[]> {
