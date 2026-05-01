@@ -36,8 +36,24 @@ export class ProductService {
     return { id: 'desc' };
   }
 
-  async create(createProductDto: CreateProductDto): Promise<Product> {
+  async create(
+    createProductDto: CreateProductDto,
+    user: { id: string; role: string },
+  ): Promise<Product> {
     const { tagIds, ...data } = createProductDto;
+
+    // Sellers must own at least one ACTIVE (verified) store before adding products
+    if (user.role !== 'ADMIN') {
+      const activeStore = await this.prismaService.store.findFirst({
+        where: { userId: user.id, currentStatus: 'ACTIVE' },
+        select: { id: true },
+      });
+      if (!activeStore) {
+        throw new BadRequestException(
+          'You must have at least one verified store before you can create products.',
+        );
+      }
+    }
 
     // Enforce free-tier product limit per store
     const freeTierMax = parseInt(

@@ -37,12 +37,16 @@ export class ProductController {
   constructor(private readonly productService: ProductService) {}
 
   @Post()
+  @UseGuards(AuthGuard)
   @ApiOperation({
     summary: 'Create a new product',
     description: 'Creates a product with optional tag IDs',
   })
-  create(@Body() createProductDto: CreateProductDto) {
-    return this.productService.create(createProductDto);
+  create(
+    @Body() createProductDto: CreateProductDto,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.productService.create(createProductDto, user);
   }
 
   @Get()
