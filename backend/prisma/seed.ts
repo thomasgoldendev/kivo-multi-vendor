@@ -1,16 +1,19 @@
+import 'dotenv/config';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
-import { hashSync } from 'bcryptjs';
+import { hashPassword } from 'better-auth/crypto';
 import { randomUUID } from 'crypto';
 import { buildDatabaseUrl } from '../src/common/database-url';
 
 const adapter = new PrismaMariaDb(buildDatabaseUrl());
 const prisma = new PrismaClient({ adapter });
 
-const PASSWORD_HASH = hashSync('Password123', 10);
+const PLAIN_PASSWORD = 'Password123';
 
 async function main() {
   console.log('🌱 Seeding database...');
+
+  const PASSWORD_HASH = await hashPassword(PLAIN_PASSWORD);
 
   // ── Users ──────────────────────────────────────────────────────────
   const adminId = randomUUID();

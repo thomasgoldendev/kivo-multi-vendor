@@ -7,5 +7,5 @@ export function buildDatabaseUrl(): string {
   const password = process.env.DB_PASSWORD ?? '';
   const name = process.env.DB_NAME ?? 'cheebo';
 
-  return `mysql://${user}:${password}@${host}:${port}/${name}`;
+  return `mariadb://${user}:${password}@${host}:${port}/${name}`;
 }

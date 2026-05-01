@@ -7,7 +7,11 @@ import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { VerifyProductDto } from './dto/verify-product.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { Product, VerificationStatus } from 'src/generated/prisma/client';
+import {
+  Prisma,
+  Product,
+  VerificationStatus,
+} from 'src/generated/prisma/client';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
 import { NotificationService } from 'src/notification/notification.service';
@@ -86,7 +90,9 @@ export class ProductService {
     });
 
     // Notify all admins about the new product
-    const storeName = (product.store as any)?.name ?? `Store #${data.storeId}`;
+    const storeName =
+      (product as Product & { store: { name: string } | null }).store?.name ??
+      `Store #${data.storeId}`;
     this.notificationService
       .notifyAdmins(
         NOTIFICATION_EVENTS.NEW_PRODUCT,
@@ -130,7 +136,7 @@ export class ProductService {
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const orderBy = this.buildOrderBy(sort);
-    const where: any = {};
+    const where: Prisma.ProductWhereInput = {};
     if (search) where.name = { contains: search };
     if (userId) {
       where.store = { userId };
@@ -270,7 +276,7 @@ export class ProductService {
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const orderBy = this.buildOrderBy(sort);
-    const where: any = {
+    const where: Prisma.ProductWhereInput = {
       isBanned: false,
       verificationStatus: VerificationStatus.APPROVED,
     };
@@ -361,12 +367,12 @@ export class ProductService {
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const orderBy = this.buildOrderBy(sort);
-    const baseWhere = {
+    const baseWhere: Prisma.ProductWhereInput = {
       isBanned: false,
       verificationStatus: VerificationStatus.APPROVED,
       storeId,
     };
-    const where: any =
+    const where: Prisma.ProductWhereInput =
       subcategoryIds && subcategoryIds.length > 0
         ? { ...baseWhere, subcategoryId: { in: subcategoryIds } }
         : baseWhere;
@@ -457,12 +463,12 @@ export class ProductService {
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const orderBy = this.buildOrderBy(sort);
-    const baseWhere = {
+    const baseWhere: Prisma.ProductWhereInput = {
       isBanned: false,
       verificationStatus: VerificationStatus.APPROVED,
       storeId,
     };
-    const where: any =
+    const where: Prisma.ProductWhereInput =
       subcategoryIds && subcategoryIds.length > 0
         ? { ...baseWhere, subcategoryId: { in: subcategoryIds } }
         : baseWhere;
@@ -536,7 +542,11 @@ export class ProductService {
     });
 
     // Notify the store owner
-    const storeOwnerUserId = (existing as any).store?.userId;
+    const storeRecord = await this.prismaService.store.findUnique({
+      where: { id: existing.storeId },
+      select: { userId: true },
+    });
+    const storeOwnerUserId = storeRecord?.userId;
     if (storeOwnerUserId) {
       const approved = dto.status === VerificationStatus.APPROVED;
       const eventType = approved
@@ -549,13 +559,9 @@ export class ProductService {
             dto.verificationNote ? ` Reason: ${dto.verificationNote}` : ''
           }`;
       this.notificationService
-        .notifyUser(
-          storeOwnerUserId,
-          eventType,
-          title,
-          message,
-          { productId: id },
-        )
+        .notifyUser(storeOwnerUserId, eventType, title, message, {
+          productId: id,
+        })
         .catch(() => undefined);
     }
 
