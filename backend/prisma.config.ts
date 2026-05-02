@@ -9,6 +9,7 @@ export default defineConfig({
     seed: 'npx tsx prisma/seed.ts',
   },
   datasource: {
-    url: buildDatabaseUrl(),
+    // migrate deploy uses the native engine which requires mysql:// not mariadb://
+    url: buildDatabaseUrl().replace('mariadb://', 'mysql://'),
   },
 });
