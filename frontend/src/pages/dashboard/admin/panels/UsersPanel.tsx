@@ -360,7 +360,9 @@ export default function UsersPanel() {
                 </p>
               )}
               <DialogFooter className="border-t pt-4">
-                <Button type="submit">{editItem ? "Save" : "Create"}</Button>
+                <Button type="submit" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? "Saving..." : editItem ? "Save" : "Create"}
+                </Button>
               </DialogFooter>
             </form>
           </Form>
