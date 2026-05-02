@@ -2,43 +2,56 @@ import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 
 @Injectable()
 export class ChatService {
-  private readonly apiUrl: string;
-  private readonly apiKey: string;
-  private readonly workspace: string;
+  private readonly webhookUrl: string;
+  private readonly webhookSecret: string;
 
   constructor() {
-    this.apiUrl = process.env.ANYTHINGLLM_URL ?? 'http://localhost:3001';
-    this.apiKey = process.env.ANYTHINGLLM_API_KEY ?? '';
-    this.workspace = process.env.ANYTHINGLLM_WORKSPACE ?? 'my-workspace';
+    this.webhookUrl =
+      process.env.N8N_WEBHOOK_URL ??
+      'http://localhost:5678/webhook/cheebo-ai-chat';
+    this.webhookSecret = process.env.N8N_WEBHOOK_SECRET ?? '';
   }
 
   async sendMessage(
     message: string,
     sessionId?: string,
-  ): Promise<{ textResponse: string; sources: any[] }> {
-    const url = `${this.apiUrl}/api/v1/workspace/${this.workspace}/chat`;
-
-    const res = await fetch(url, {
+  ): Promise<{ textResponse: string; sources: [] }> {
+    const res = await fetch(this.webhookUrl, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${this.apiKey}`,
         'Content-Type': 'application/json',
+        'x-api-key': this.webhookSecret,
       },
       body: JSON.stringify({
         message,
-        mode: 'chat',
-        ...(sessionId ? { sessionId } : {}),
+        sessionId: sessionId ?? `anon-${Date.now()}`,
       }),
     });
 
     if (!res.ok) {
-      throw new HttpException('AI service unavailable', HttpStatus.BAD_GATEWAY);
+      const errBody = await res.text().catch(() => '');
+      throw new HttpException(
+        `AI service error (${res.status}): ${errBody}`,
+        HttpStatus.BAD_GATEWAY,
+      );
     }
 
-    const data = await res.json();
+    const raw = await res.text();
+    if (!raw || raw.trim() === '') {
+      throw new HttpException('AI service returned empty response', HttpStatus.BAD_GATEWAY);
+    }
+
+    let data: { output?: string; text?: string };
+    try {
+      data = JSON.parse(raw) as { output?: string; text?: string };
+    } catch {
+      throw new HttpException('AI service returned invalid response', HttpStatus.BAD_GATEWAY);
+    }
+
     return {
-      textResponse: data.textResponse ?? '',
-      sources: data.sources ?? [],
+      textResponse: data.output ?? data.text ?? '',
+      sources: [],
     };
   }
 }
+

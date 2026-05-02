@@ -20,14 +20,12 @@ const QUICK_PROMPTS = [
   {
     label: "Suggest top 10 products",
     icon: "🏆",
-    message:
-      "@agent connect to cheebo-database and suggest the top 10 best-selling products to feature on the home page",
+    message: "Suggest the top 10 best-selling products to feature on the home page",
   },
   {
     label: "Suggest top 4 stores",
     icon: "🏪",
-    message:
-      "@agent connect to cheebo-database and suggest the top 4 stores by revenue to feature on the home page",
+    message: "Suggest the top 4 stores by revenue to feature on the home page",
   },
 ];
 
