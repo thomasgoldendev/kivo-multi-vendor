@@ -13,6 +13,9 @@ export const NOTIFICATION_EVENTS = {
   NEW_STORE: 'notification.new_store',
   PRODUCT_VERIFIED: 'notification.product_verified',
   PRODUCT_REJECTED: 'notification.product_rejected',
+  PRODUCT_BANNED: 'notification.product_banned',
+  PRODUCT_UNBANNED: 'notification.product_unbanned',
   STORE_VERIFIED: 'notification.store_verified',
   STORE_REJECTED: 'notification.store_rejected',
+  STORE_STATUS_CHANGED: 'notification.store_status_changed',
 } as const;

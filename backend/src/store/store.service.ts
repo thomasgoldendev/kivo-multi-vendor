@@ -7,7 +7,7 @@ import {
 import { CreateStoreDto } from './dto/create-store.dto';
 import { UpdateStoreDto } from './dto/update-store.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { Store } from 'src/generated/prisma/client';
+import { Prisma, Store } from 'src/generated/prisma/client';
 import { StoreStatus, StoreStatusReason } from 'src/generated/prisma/enums';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
@@ -143,32 +143,35 @@ export class StoreService {
       });
     });
 
-    // Notify the store owner if status is ACTIVE (approved) or REJECTED
-    const storeOwnerId = (storeBeforeUpdate as any)?.userId;
+    // Notify the store owner on every status change
+    const storeOwnerId = storeBeforeUpdate.userId;
+    const storeName = storeBeforeUpdate.name;
     if (storeOwnerId) {
+      let eventType: string;
+      let title: string;
+      let message: string;
+
       if (data.status === StoreStatus.ACTIVE) {
-        this.notificationService
-          .notifyUser(
-            storeOwnerId,
-            NOTIFICATION_EVENTS.STORE_VERIFIED,
-            'Store approved',
-            `Your store "${(storeBeforeUpdate as any).name}" has been approved and is now live on the platform.`,
-            { storeId: id },
-          )
-          .catch(() => undefined);
+        eventType = NOTIFICATION_EVENTS.STORE_VERIFIED;
+        title = 'Store approved';
+        message = `Your store "${storeName}" has been approved and is now live on the platform.`;
       } else if (data.status === StoreStatus.REJECTED) {
-        this.notificationService
-          .notifyUser(
-            storeOwnerId,
-            NOTIFICATION_EVENTS.STORE_REJECTED,
-            'Store rejected',
-            `Your store "${(storeBeforeUpdate as any).name}" was rejected.${
-              data.description ? ` Reason: ${data.description}` : ''
-            }`,
-            { storeId: id },
-          )
-          .catch(() => undefined);
+        eventType = NOTIFICATION_EVENTS.STORE_REJECTED;
+        title = 'Store rejected';
+        message = `Your store "${storeName}" was rejected.${
+          data.description ? ` Reason: ${data.description}` : ''
+        }`;
+      } else {
+        eventType = NOTIFICATION_EVENTS.STORE_STATUS_CHANGED;
+        title = `Store status updated`;
+        message = `Your store "${storeName}" status has changed to ${data.status}.${
+          data.description ? ` ${data.description}` : ''
+        }`;
       }
+
+      this.notificationService
+        .notifyUser(storeOwnerId, eventType, title, message, { storeId: id })
+        .catch(() => undefined);
     }
 
     return result;
@@ -214,7 +217,7 @@ export class StoreService {
     search,
   }: PaginationDto): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
-    const where: any = { currentStatus: 'ACTIVE' };
+    const where: Prisma.StoreWhereInput = { currentStatus: 'ACTIVE' };
     if (search) where.name = { contains: search };
     const select = {
       id: true,
@@ -249,7 +252,7 @@ export class StoreService {
     statusFilter?: import('src/generated/prisma/client').StoreStatus,
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
-    const where: any = {};
+    const where: Prisma.StoreWhereInput = {};
     if (search) where.name = { contains: search };
     if (userId) where.userId = userId;
     if (statusFilter) {

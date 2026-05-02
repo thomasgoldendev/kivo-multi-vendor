@@ -522,12 +522,34 @@ export class ProductService {
   }
 
   async setBanned(id: number, isBanned: boolean): Promise<Product> {
-    await this.findOne(id);
-    return this.prismaService.product.update({
+    const existing = await this.findOne(id);
+    const product = await this.prismaService.product.update({
       where: { id },
       data: { isBanned },
       include: this.includeRelations,
     });
+
+    // Notify the store owner
+    const storeRecord = await this.prismaService.store.findUnique({
+      where: { id: existing.storeId },
+      select: { userId: true },
+    });
+    if (storeRecord?.userId) {
+      const eventType = isBanned
+        ? NOTIFICATION_EVENTS.PRODUCT_BANNED
+        : NOTIFICATION_EVENTS.PRODUCT_UNBANNED;
+      const title = isBanned ? 'Product banned' : 'Product unbanned';
+      const message = isBanned
+        ? `Your product "${existing.name}" has been banned and is no longer visible on the platform.`
+        : `Your product "${existing.name}" has been unbanned and is now visible again.`;
+      this.notificationService
+        .notifyUser(storeRecord.userId, eventType, title, message, {
+          productId: id,
+        })
+        .catch(() => undefined);
+    }
+
+    return product;
   }
 
   async verify(id: number, dto: VerifyProductDto): Promise<Product> {
