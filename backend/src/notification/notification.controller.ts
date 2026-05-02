@@ -42,7 +42,14 @@ export class NotificationController {
     return new Observable((subscriber) => {
       const subject = this.notificationService.getStream(user.id);
       const sub = subject.subscribe(subscriber);
+
+      // Heartbeat every 30s to keep the connection alive through proxies
+      const heartbeat = setInterval(() => {
+        subscriber.next({ data: '' } as MessageEvent);
+      }, 30_000);
+
       return () => {
+        clearInterval(heartbeat);
         sub.unsubscribe();
         this.notificationService.removeStream(user.id);
       };
