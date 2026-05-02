@@ -65,6 +65,9 @@ services:
       # Home page limits
       MAX_FEATURED_PRODUCTS: ${MAX_FEATURED_PRODUCTS}
       MAX_FEATURED_STORES: ${MAX_FEATURED_STORES}
+      # AI Chat (n8n webhook)
+      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL}
+      N8N_WEBHOOK_SECRET: ${N8N_WEBHOOK_SECRET}
     volumes:
       - uploads:/app/uploads
 
