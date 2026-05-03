@@ -9,6 +9,7 @@ import { useNotificationStream } from "@/hooks/useNotifications";
 import NotificationBell from "@/components/NotificationBell";
 
 import AdminSidebar from "../../../components/AdminSidebar";
+import AiChatFab from "../../../components/AiChatFab";
 import CategoriesPanel from "./panels/CategoriesPanel";
 import SubCategoriesPanel from "./panels/SubCategoriesPanel";
 import ProductsPanel from "./panels/ProductsPanel";
@@ -64,6 +65,7 @@ export default function AdminDashboard() {
         <main className="flex-1 p-6">
           <ActivePanel />
         </main>
+        <AiChatFab />
       </SidebarInset>
     </SidebarProvider>
   );

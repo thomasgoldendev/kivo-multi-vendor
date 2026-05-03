@@ -29,7 +29,7 @@ const QUICK_PROMPTS = [
   },
 ];
 
-export default function AiChat() {
+export default function AiChat({ hideHeader = false }: { hideHeader?: boolean }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -105,15 +105,17 @@ export default function AiChat() {
   return (
     <div className="flex flex-col h-125 rounded-xl border bg-card shadow-sm">
       {/* Header */}
-      <div className="flex items-center gap-2 border-b px-4 py-3">
-        <BotIcon className="h-5 w-5 text-primary" />
-        <div>
-          <h3 className="text-sm font-semibold">AI Assistant</h3>
-          <p className="text-xs text-muted-foreground">
-            Ask questions about your database
-          </p>
+      {!hideHeader && (
+        <div className="flex items-center gap-2 border-b px-4 py-3">
+          <BotIcon className="h-5 w-5 text-primary" />
+          <div>
+            <h3 className="text-sm font-semibold">AI Assistant</h3>
+            <p className="text-xs text-muted-foreground">
+              Ask questions about your database
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">

@@ -3,7 +3,6 @@ import { toast } from "sonner";
 import { useDebouncedCallback } from "use-debounce";
 import { GripVerticalIcon, PlusIcon, Trash2Icon, SaveIcon } from "lucide-react";
 import { placeholderProduct, placeholderStore } from "@/constants/placeholders";
-import AiChat from "@/components/AiChat";
 import {
   DndContext,
   closestCenter,
@@ -430,9 +429,7 @@ export default function HomePagePanel() {
   };
 
   return (
-    <div className="flex gap-6">
-      {/* Left column — featured content */}
-      <div className="flex flex-col gap-6 flex-1 min-w-0 max-w-2xl">
+    <div className="flex flex-col gap-6 max-w-2xl">
         <div>
           <h2 className="text-lg font-bold">Home Page</h2>
           <p className="text-sm text-muted-foreground mt-1">
@@ -525,12 +522,6 @@ export default function HomePagePanel() {
             </div>
           )}
         />
-      </div>
-
-      {/* Right column — AI chat */}
-      <div className="w-100 shrink-0 sticky top-0 self-start">
-        <AiChat />
-      </div>
     </div>
   );
 }
