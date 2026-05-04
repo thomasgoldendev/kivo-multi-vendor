@@ -24,8 +24,36 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { Badge } from "@/components/ui/badge";
+
+function AiReviewBadge({
+  aiReviewed,
+  aiReviewNote,
+}: {
+  aiReviewed: boolean;
+  aiReviewNote?: string | null;
+}) {
+  if (!aiReviewed) return <span className="text-muted-foreground text-xs">—</span>;
+  return (
+    <span
+      title={aiReviewNote ?? undefined}
+      className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 cursor-help"
+    >
+      ⚠ AI Flagged
+    </span>
+  );
+}
 
 const FILTER_TABS: { label: string; value: StoreStatus | undefined }[] = [
   { label: "Pending", value: "PENDING" },
@@ -55,6 +83,7 @@ export default function StoreVerificationPanel() {
     null,
   );
   const [rejectNote, setRejectNote] = useState("");
+  const [deleteItem, setDeleteItem] = useState<StoreSummary | null>(null);
 
   const { data, isLoading } = useAdminStores(page, search, filter);
   const items = data?.data ?? [];
@@ -103,6 +132,18 @@ export default function StoreVerificationPanel() {
     }
   };
 
+  const handleDelete = async () => {
+    if (!deleteItem) return;
+    try {
+      await storeApi.remove(deleteItem.id);
+      toast.success(`"${deleteItem.name}" deleted`);
+      setDeleteItem(null);
+      invalidate();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to delete store");
+    }
+  };
+
   return (
     <div className="space-y-4">
       <Input
@@ -141,6 +182,7 @@ export default function StoreVerificationPanel() {
               <TableHead>Logo</TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Status</TableHead>
+              <TableHead>AI Review</TableHead>
               <TableHead>Products</TableHead>
               <TableHead>Created</TableHead>
               <TableHead className="text-right">Actions</TableHead>
@@ -171,6 +213,12 @@ export default function StoreVerificationPanel() {
                   <Badge variant={STATUS_VARIANT[item.currentStatus]}>
                     {item.currentStatus}
                   </Badge>
+                </TableCell>
+                <TableCell>
+                  <AiReviewBadge
+                    aiReviewed={item.aiReviewed}
+                    aiReviewNote={item.aiReviewNote}
+                  />
                 </TableCell>
                 <TableCell>{item._count?.products ?? 0}</TableCell>
                 <TableCell className="text-muted-foreground text-sm">
@@ -204,13 +252,26 @@ export default function StoreVerificationPanel() {
                       Reject
                     </Button>
                   )}
+                  {item.currentStatus === "REJECTED" && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-destructive border-destructive hover:bg-destructive/10"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDeleteItem(item);
+                      }}
+                    >
+                      Delete
+                    </Button>
+                  )}
                 </TableCell>
               </TableRow>
             ))}
             {items.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={6}
+                  colSpan={7}
                   className="text-center text-muted-foreground"
                 >
                   No stores
@@ -368,6 +429,33 @@ export default function StoreVerificationPanel() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Delete confirmation */}
+      <AlertDialog
+        open={!!deleteItem}
+        onOpenChange={(open) => {
+          if (!open) setDeleteItem(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete store?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete &ldquo;{deleteItem?.name}&rdquo; and
+              all its data. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive hover:bg-destructive/90"
+              onClick={handleDelete}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

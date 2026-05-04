@@ -52,6 +52,24 @@ function VerificationBadge({ status }: { status: VerificationStatus }) {
   );
 }
 
+function AiReviewBadge({
+  aiReviewed,
+  aiReviewNote,
+}: {
+  aiReviewed: boolean;
+  aiReviewNote?: string | null;
+}) {
+  if (!aiReviewed) return <span className="text-muted-foreground text-xs">—</span>;
+  return (
+    <span
+      title={aiReviewNote ?? undefined}
+      className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 cursor-help"
+    >
+      ⚠ AI Flagged
+    </span>
+  );
+}
+
 export default function ProductVerificationPanel() {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
@@ -146,6 +164,7 @@ export default function ProductVerificationPanel() {
               <TableHead>Price</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Verification</TableHead>
+              <TableHead>AI Review</TableHead>
               <TableHead>Note</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -180,6 +199,12 @@ export default function ProductVerificationPanel() {
                 </TableCell>
                 <TableCell>
                   <VerificationBadge status={item.verificationStatus} />
+                </TableCell>
+                <TableCell>
+                  <AiReviewBadge
+                    aiReviewed={item.aiReviewed}
+                    aiReviewNote={item.aiReviewNote}
+                  />
                 </TableCell>
                 <TableCell className="max-w-[160px] truncate text-muted-foreground text-xs">
                   {item.verificationNote ?? "—"}

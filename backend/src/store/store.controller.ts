@@ -27,6 +27,8 @@ import { StoreQueryDto, StoreDashboardQueryDto } from './dto/store-query.dto';
 import { multerStorage } from 'src/common/multer/multer.config';
 import { AuthGuard } from 'src/auth/auth.guard';
 import { CurrentUser } from 'src/auth/current-user.decorator';
+import { ApiKeyGuard } from 'src/common/guards/api-key.guard';
+import { AiReviewDto } from 'src/common/dto/ai-review.dto';
 
 @ApiTags('Stores')
 @Controller('store')
@@ -116,6 +118,14 @@ export class StoreController {
     @Body() changeStoreStatusDto: ChangeStoreStatusDto,
   ) {
     return this.storeService.changeStatus(+id, changeStoreStatusDto);
+  }
+
+  @Patch(':id/ai-review')
+  @UseGuards(ApiKeyGuard)
+  @ApiOperation({ summary: 'Record AI pre-screening result for a store' })
+  @ApiParam({ name: 'id', type: Number })
+  aiReview(@Param('id') id: string, @Body() dto: AiReviewDto) {
+    return this.storeService.aiReview(+id, dto);
   }
 
   @Delete(':id')

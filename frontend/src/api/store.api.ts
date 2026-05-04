@@ -16,6 +16,8 @@ export type StoreSummary = {
   userId: string;
   currentStatus: StoreStatus;
   template?: StoreTemplate;
+  aiReviewed: boolean;
+  aiReviewNote?: string | null;
   createdAt: string;
   _count?: { products: number };
   statusLogs: {

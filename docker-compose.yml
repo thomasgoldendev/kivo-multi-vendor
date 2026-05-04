@@ -68,6 +68,8 @@ services:
       # AI Chat (n8n webhook)
       N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL}
       N8N_WEBHOOK_SECRET: ${N8N_WEBHOOK_SECRET}
+      # AI Verification (n8n verify webhook)
+      N8N_VERIFY_WEBHOOK_URL: ${N8N_VERIFY_WEBHOOK_URL}
     volumes:
       - uploads:/app/uploads
 

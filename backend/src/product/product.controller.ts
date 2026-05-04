@@ -26,9 +26,10 @@ import { UpdateProductDto } from './dto/update-product.dto';
 import { VerifyProductDto } from './dto/verify-product.dto';
 import { ProductDashboardQueryDto } from './dto/product-dashboard-query.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
-import { StoreProductQueryDto } from './dto/store-product-query.dto';
 import { multerStorage } from 'src/common/multer/multer.config';
 import { AuthGuard } from 'src/auth/auth.guard';
+import { ApiKeyGuard } from 'src/common/guards/api-key.guard';
+import { AiReviewDto } from 'src/common/dto/ai-review.dto';
 import { CurrentUser } from 'src/auth/current-user.decorator';
 
 @ApiTags('Products')
@@ -295,6 +296,14 @@ export class ProductController {
   @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
   verify(@Param('id') id: string, @Body() dto: VerifyProductDto) {
     return this.productService.verify(+id, dto);
+  }
+
+  @Patch(':id/ai-review')
+  @UseGuards(ApiKeyGuard)
+  @ApiOperation({ summary: 'Record AI pre-screening result for a product' })
+  @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
+  aiReview(@Param('id') id: string, @Body() dto: AiReviewDto) {
+    return this.productService.aiReview(+id, dto);
   }
 
   @Post(':id/image')

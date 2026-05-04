@@ -13,6 +13,7 @@ import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
 import { NotificationService } from 'src/notification/notification.service';
 import { NOTIFICATION_EVENTS } from 'src/notification/notification.events';
+import { AiReviewDto, AiDecision } from 'src/common/dto/ai-review.dto';
 
 @Injectable()
 export class StoreService {
@@ -107,6 +108,25 @@ export class StoreService {
       )
       .catch(() => undefined);
 
+    // Fire n8n AI verification webhook asynchronously
+    const verifyWebhookUrl = process.env.N8N_VERIFY_WEBHOOK_URL;
+    if (verifyWebhookUrl) {
+      fetch(verifyWebhookUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': process.env.N8N_WEBHOOK_SECRET ?? '',
+        },
+        body: JSON.stringify({
+          type: 'store',
+          id: store.id,
+          name: store.name,
+          description: store.description,
+          images: [store.logoUrl, store.thumbnailUrl].filter(Boolean),
+        }),
+      }).catch(() => undefined);
+    }
+
     return store;
   }
 
@@ -180,7 +200,11 @@ export class StoreService {
   findAllNames(userId?: string): Promise<{ id: number; name: string }[]> {
     return this.prismaService.store.findMany({
       select: { id: true, name: true },
-      ...(userId ? { where: { userId } } : {}),
+      where: {
+        ...(userId ? { userId } : {}),
+        // Sellers can only assign products to their ACTIVE stores
+        ...(userId ? { currentStatus: StoreStatus.ACTIVE } : {}),
+      },
     });
   }
 
@@ -385,5 +409,28 @@ export class StoreService {
       where: { id },
       data: { thumbnailUrl },
     });
+  }
+
+  async aiReview(id: number, dto: AiReviewDto): Promise<{ ok: boolean }> {
+    await this.findOne(id);
+
+    if (dto.decision === AiDecision.APPROVED) {
+      await this.changeStatus(id, {
+        status: StoreStatus.ACTIVE,
+        reason: StoreStatusReason.STORE_ACTIVATION,
+        title: 'Store approved',
+        description: dto.reason ?? 'Auto-approved by AI screening',
+      });
+    } else {
+      await this.prismaService.store.update({
+        where: { id },
+        data: {
+          aiReviewed: true,
+          aiReviewNote: dto.reason ?? 'Flagged by AI for manual review',
+        },
+      });
+    }
+
+    return { ok: true };
   }
 }

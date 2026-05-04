@@ -6,6 +6,7 @@ import {
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { VerifyProductDto } from './dto/verify-product.dto';
+import { AiReviewDto, AiDecision } from 'src/common/dto/ai-review.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import {
   Prisma,
@@ -101,6 +102,31 @@ export class ProductService {
         { productId: product.id, storeId: product.storeId },
       )
       .catch(() => undefined); // fire-and-forget, never block the response
+
+    // Fire n8n AI verification webhook asynchronously
+    const verifyWebhookUrl = process.env.N8N_VERIFY_WEBHOOK_URL;
+    if (verifyWebhookUrl) {
+      const productWithRelations = product as Product & {
+        store: { name: string } | null;
+        subcategory: { name: string } | null;
+        images: { url: string }[];
+      };
+      fetch(verifyWebhookUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': process.env.N8N_WEBHOOK_SECRET ?? '',
+        },
+        body: JSON.stringify({
+          type: 'product',
+          id: product.id,
+          name: product.name,
+          description: product.description,
+          categoryName: productWithRelations.subcategory?.name ?? '',
+          images: productWithRelations.images.map((i) => i.url),
+        }),
+      }).catch(() => undefined);
+    }
 
     return product;
   }
@@ -604,5 +630,26 @@ export class ProductService {
       data: { thumbnailId: image.id },
       include: this.includeRelations,
     });
+  }
+
+  async aiReview(id: number, dto: AiReviewDto): Promise<{ ok: boolean }> {
+    await this.findOne(id);
+
+    if (dto.decision === AiDecision.APPROVED) {
+      await this.verify(id, {
+        status: VerificationStatus.APPROVED,
+        verificationNote: dto.reason ?? 'Auto-approved by AI screening',
+      });
+    } else {
+      await this.prismaService.product.update({
+        where: { id },
+        data: {
+          aiReviewed: true,
+          aiReviewNote: dto.reason ?? 'Flagged by AI for manual review',
+        },
+      });
+    }
+
+    return { ok: true };
   }
 }

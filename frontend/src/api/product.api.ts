@@ -17,6 +17,8 @@ export type ProductSummary = {
   isBanned: boolean;
   verificationStatus: VerificationStatus;
   verificationNote?: string | null;
+  aiReviewed: boolean;
+  aiReviewNote?: string | null;
   storeId: number;
   subcategoryId: number;
   store: { id: number; name: string } | null;

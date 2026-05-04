@@ -9,6 +9,8 @@ model Product {
   isBanned             Boolean            @default(false)
   verificationStatus   VerificationStatus @default(PENDING)
   verificationNote     String?
+  aiReviewed           Boolean            @default(false)
+  aiReviewNote         String?
   subcategoryId Int
   thumbnailId   Int?     @unique
   createdAt     DateTime @default(now())

@@ -11,6 +11,7 @@ name: Build, Push & Deploy
 #   ADMIN_PASSWORD              — Initial admin account password
 #   SMTP_PASS                   — SMTP app password
 #   N8N_WEBHOOK_SECRET          — Secret key for n8n webhook header auth
+#   N8N_VERIFY_WEBHOOK_URL      — n8n webhook URL for AI product/store verification (Variable)
 #
 # ── Variables (Settings > Secrets and variables > Actions > Variables) ──────
 #   DOCKERHUB_USERNAME          — Docker Hub username
@@ -195,11 +196,12 @@ jobs:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           N8N_WEBHOOK_SECRET: ${{ secrets.N8N_WEBHOOK_SECRET }}
+          N8N_VERIFY_WEBHOOK_URL: ${{ vars.N8N_VERIFY_WEBHOOK_URL }}
         with:
           host: ${{ needs.provision.outputs.droplet_ip }}
           username: root
           key: ${{ secrets.DO_SSH_PRIVATE_KEY }}
-          envs: DO_DROPLET_IP,DB_NAME,PORT,ADMIN_NAME,ADMIN_EMAIL,MAX_UPLOAD_FILE_SIZE_MB,ALLOWED_UPLOAD_MIME_TYPES,SESSION_EXPIRES_IN,SESSION_UPDATE_AGE,MIN_PASSWORD_LENGTH,EMAIL_VERIFICATION_EXPIRES_IN,SWAGGER_PATH,SMTP_HOST,SMTP_USER,SMTP_PORT,SMTP_SECURE,SMTP_FROM,FREE_TIER_MAX_PRODUCTS,PREMIUM_TEMPLATES,PREMIUM_PRICE_TND,PREMIUM_DURATION_DAYS,MAX_FEATURED_PRODUCTS,MAX_FEATURED_STORES,N8N_WEBHOOK_URL,DB_PASSWORD,BETTER_AUTH_SECRET,ADMIN_PASSWORD,SMTP_PASS,N8N_WEBHOOK_SECRET
+          envs: DO_DROPLET_IP,DB_NAME,PORT,ADMIN_NAME,ADMIN_EMAIL,MAX_UPLOAD_FILE_SIZE_MB,ALLOWED_UPLOAD_MIME_TYPES,SESSION_EXPIRES_IN,SESSION_UPDATE_AGE,MIN_PASSWORD_LENGTH,EMAIL_VERIFICATION_EXPIRES_IN,SWAGGER_PATH,SMTP_HOST,SMTP_USER,SMTP_PORT,SMTP_SECURE,SMTP_FROM,FREE_TIER_MAX_PRODUCTS,PREMIUM_TEMPLATES,PREMIUM_PRICE_TND,PREMIUM_DURATION_DAYS,MAX_FEATURED_PRODUCTS,MAX_FEATURED_STORES,N8N_WEBHOOK_URL,DB_PASSWORD,BETTER_AUTH_SECRET,ADMIN_PASSWORD,SMTP_PASS,N8N_WEBHOOK_SECRET,N8N_VERIFY_WEBHOOK_URL
           script: |
             # ── Wait for cloud-init to finish (avoids apt lock on new droplets) ──
             cloud-init status --wait 2>/dev/null || true
@@ -251,6 +253,7 @@ jobs:
             MAX_FEATURED_STORES=$MAX_FEATURED_STORES
             N8N_WEBHOOK_URL=$N8N_WEBHOOK_URL
             N8N_WEBHOOK_SECRET=$N8N_WEBHOOK_SECRET
+            N8N_VERIFY_WEBHOOK_URL=$N8N_VERIFY_WEBHOOK_URL
             EOF
             cd /app
             docker compose down --remove-orphans || true
