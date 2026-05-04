@@ -40,17 +40,24 @@ import { Badge } from "@/components/ui/badge";
 function AiReviewBadge({
   aiReviewed,
   aiReviewNote,
+  currentStatus,
 }: {
   aiReviewed: boolean;
   aiReviewNote?: string | null;
+  currentStatus?: string;
 }) {
   if (!aiReviewed) return <span className="text-muted-foreground text-xs">—</span>;
+  const isApproved = currentStatus === 'ACTIVE';
   return (
     <span
       title={aiReviewNote ?? undefined}
-      className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 cursor-help"
+      className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
+        isApproved
+          ? 'text-green-700 bg-green-50 border-green-200'
+          : 'text-amber-700 bg-amber-50 border-amber-200'
+      }`}
     >
-      ⚠ AI Flagged
+      {isApproved ? '✓ AI Approved' : '⚠ AI Flagged'}
     </span>
   );
 }
@@ -218,6 +225,7 @@ export default function StoreVerificationPanel() {
                   <AiReviewBadge
                     aiReviewed={item.aiReviewed}
                     aiReviewNote={item.aiReviewNote}
+                    currentStatus={item.currentStatus}
                   />
                 </TableCell>
                 <TableCell>{item._count?.products ?? 0}</TableCell>

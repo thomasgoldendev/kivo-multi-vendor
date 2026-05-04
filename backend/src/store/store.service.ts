@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -294,6 +295,8 @@ export class StoreService {
       currentStatus: true,
       template: true,
       createdAt: true,
+      aiReviewed: true,
+      aiReviewNote: true,
       _count: { select: { products: true } },
       statusLogs: {
         select: {
@@ -385,12 +388,37 @@ export class StoreService {
     });
   }
 
-  async remove(id: number): Promise<Store> {
-    await this.findOne(id);
+  async remove(
+    id: number,
+    user: { id: string; role: string },
+  ): Promise<{ ok: boolean }> {
+    const store = await this.findOne(id);
+    if (user.role !== 'ADMIN' && store.userId !== user.id) {
+      throw new ForbiddenException(
+        'You do not have permission to delete this store',
+      );
+    }
 
-    return this.prismaService.store.delete({
-      where: { id },
+    await this.prismaService.$transaction(async (tx) => {
+      // Delete order items for products in this store
+      const products = await tx.product.findMany({
+        where: { storeId: id },
+        select: { id: true },
+      });
+      const productIds = products.map((p) => p.id);
+      if (productIds.length) {
+        await tx.orderItems.deleteMany({
+          where: { productId: { in: productIds } },
+        });
+      }
+      // Delete orders, status logs, then products (images cascade), then store
+      await tx.order.deleteMany({ where: { storeId: id } });
+      await tx.storeStatusLog.deleteMany({ where: { storeId: id } });
+      await tx.product.deleteMany({ where: { storeId: id } });
+      await tx.store.delete({ where: { id } });
     });
+
+    return { ok: true };
   }
 
   async uploadLogo(id: number, file: Express.Multer.File): Promise<Store> {
@@ -421,12 +449,25 @@ export class StoreService {
         title: 'Store approved',
         description: dto.reason ?? 'Auto-approved by AI screening',
       });
-    } else {
       await this.prismaService.store.update({
         where: { id },
         data: {
           aiReviewed: true,
-          aiReviewNote: dto.reason ?? 'Flagged by AI for manual review',
+          aiReviewNote: dto.reason ?? 'Auto-approved by AI screening',
+        },
+      });
+    } else {
+      await this.changeStatus(id, {
+        status: StoreStatus.REJECTED,
+        reason: StoreStatusReason.OTHER,
+        title: 'Store rejected',
+        description: dto.reason ?? 'Flagged by AI screening',
+      });
+      await this.prismaService.store.update({
+        where: { id },
+        data: {
+          aiReviewed: true,
+          aiReviewNote: dto.reason ?? 'Flagged by AI screening',
         },
       });
     }

@@ -10,6 +10,7 @@ import {
   UploadedFile,
   UseInterceptors,
   UseGuards,
+  ForbiddenException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
@@ -111,12 +112,15 @@ export class StoreController {
   }
 
   @Patch(':id/status')
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Change store status' })
   @ApiParam({ name: 'id', type: Number })
   changeStatus(
     @Param('id') id: string,
     @Body() changeStoreStatusDto: ChangeStoreStatusDto,
+    @CurrentUser() user: { id: string; role: string },
   ) {
+    if (user.role !== 'ADMIN') throw new ForbiddenException();
     return this.storeService.changeStatus(+id, changeStoreStatusDto);
   }
 
@@ -129,10 +133,14 @@ export class StoreController {
   }
 
   @Delete(':id')
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Delete a store' })
   @ApiParam({ name: 'id', type: Number })
-  remove(@Param('id') id: string) {
-    return this.storeService.remove(+id);
+  remove(
+    @Param('id') id: string,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.storeService.remove(+id, user);
   }
 
   @Post(':id/logo')

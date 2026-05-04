@@ -186,6 +186,8 @@ export class ProductService {
       isBanned: true,
       verificationStatus: true,
       verificationNote: true,
+      aiReviewed: true,
+      aiReviewNote: true,
       storeId: true,
       subcategoryId: true,
       store: { select: { id: true, name: true } },
@@ -640,12 +642,23 @@ export class ProductService {
         status: VerificationStatus.APPROVED,
         verificationNote: dto.reason ?? 'Auto-approved by AI screening',
       });
-    } else {
       await this.prismaService.product.update({
         where: { id },
         data: {
           aiReviewed: true,
-          aiReviewNote: dto.reason ?? 'Flagged by AI for manual review',
+          aiReviewNote: dto.reason ?? 'Auto-approved by AI screening',
+        },
+      });
+    } else {
+      await this.verify(id, {
+        status: VerificationStatus.REJECTED,
+        verificationNote: dto.reason ?? 'Flagged by AI screening',
+      });
+      await this.prismaService.product.update({
+        where: { id },
+        data: {
+          aiReviewed: true,
+          aiReviewNote: dto.reason ?? 'Flagged by AI screening',
         },
       });
     }

@@ -81,6 +81,31 @@ const productFormSchema = z.object({
 
 type ProductFormValues = z.infer<typeof productFormSchema>;
 
+function AiReviewBadge({
+  aiReviewed,
+  aiReviewNote,
+  verificationStatus,
+}: {
+  aiReviewed: boolean;
+  aiReviewNote?: string | null;
+  verificationStatus?: string;
+}) {
+  if (!aiReviewed) return <span className="text-muted-foreground text-xs">—</span>;
+  const isApproved = verificationStatus === 'APPROVED';
+  return (
+    <span
+      title={aiReviewNote ?? undefined}
+      className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
+        isApproved
+          ? 'text-green-700 bg-green-50 border-green-200'
+          : 'text-amber-700 bg-amber-50 border-amber-200'
+      }`}
+    >
+      {isApproved ? '✓ AI Approved' : '⚠ AI Flagged'}
+    </span>
+  );
+}
+
 export default function ProductsPanel() {
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
@@ -613,6 +638,7 @@ export default function ProductsPanel() {
               <TableHead>Stock</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Verification</TableHead>
+              <TableHead>AI Review</TableHead>
               <TableHead>Tags</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -670,6 +696,13 @@ export default function ProductsPanel() {
                   >
                     {item.verificationStatus}
                   </Badge>
+                </TableCell>
+                <TableCell>
+                  <AiReviewBadge
+                    aiReviewed={item.aiReviewed}
+                    aiReviewNote={item.aiReviewNote}
+                    verificationStatus={item.verificationStatus}
+                  />
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-wrap gap-1">

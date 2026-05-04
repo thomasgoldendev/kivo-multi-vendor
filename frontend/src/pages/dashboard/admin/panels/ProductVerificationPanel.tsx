@@ -25,6 +25,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { Badge } from "@/components/ui/badge";
 
@@ -55,17 +65,24 @@ function VerificationBadge({ status }: { status: VerificationStatus }) {
 function AiReviewBadge({
   aiReviewed,
   aiReviewNote,
+  verificationStatus,
 }: {
   aiReviewed: boolean;
   aiReviewNote?: string | null;
+  verificationStatus?: string;
 }) {
   if (!aiReviewed) return <span className="text-muted-foreground text-xs">—</span>;
+  const isApproved = verificationStatus === 'APPROVED';
   return (
     <span
       title={aiReviewNote ?? undefined}
-      className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 cursor-help"
+      className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
+        isApproved
+          ? 'text-green-700 bg-green-50 border-green-200'
+          : 'text-amber-700 bg-amber-50 border-amber-200'
+      }`}
     >
-      ⚠ AI Flagged
+      {isApproved ? '✓ AI Approved' : '⚠ AI Flagged'}
     </span>
   );
 }
@@ -81,6 +98,7 @@ export default function ProductVerificationPanel() {
   const [rejectDialogItem, setRejectDialogItem] =
     useState<ProductSummary | null>(null);
   const [rejectNote, setRejectNote] = useState("");
+  const [deleteItem, setDeleteItem] = useState<ProductSummary | null>(null);
 
   const { data, isLoading } = useAdminProducts(page, search, filter);
   const items = data?.data ?? [];
@@ -120,6 +138,18 @@ export default function ProductVerificationPanel() {
       invalidate();
     } catch (e: any) {
       toast.error(e?.response?.data?.message ?? "Failed to reject product");
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteItem) return;
+    try {
+      await productApi.remove(deleteItem.id);
+      toast.success(`"${deleteItem.name}" deleted`);
+      setDeleteItem(null);
+      invalidate();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to delete product");
     }
   };
 
@@ -204,6 +234,7 @@ export default function ProductVerificationPanel() {
                   <AiReviewBadge
                     aiReviewed={item.aiReviewed}
                     aiReviewNote={item.aiReviewNote}
+                    verificationStatus={item.verificationStatus}
                   />
                 </TableCell>
                 <TableCell className="max-w-[160px] truncate text-muted-foreground text-xs">
@@ -235,6 +266,19 @@ export default function ProductVerificationPanel() {
                       }}
                     >
                       Reject
+                    </Button>
+                  )}
+                  {item.verificationStatus === "REJECTED" && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-destructive border-destructive hover:bg-destructive/10"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDeleteItem(item);
+                      }}
+                    >
+                      Delete
                     </Button>
                   )}
                 </TableCell>
@@ -427,6 +471,33 @@ export default function ProductVerificationPanel() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Delete confirmation */}
+      <AlertDialog
+        open={!!deleteItem}
+        onOpenChange={(open) => {
+          if (!open) setDeleteItem(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete product?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete &ldquo;{deleteItem?.name}&rdquo; and
+              all its data. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive hover:bg-destructive/90"
+              onClick={handleDelete}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

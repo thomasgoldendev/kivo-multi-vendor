@@ -96,6 +96,31 @@ const changeStatusSchema = z.object({
 
 type ChangeStatusValues = z.infer<typeof changeStatusSchema>;
 
+function AiReviewBadge({
+  aiReviewed,
+  aiReviewNote,
+  currentStatus,
+}: {
+  aiReviewed: boolean;
+  aiReviewNote?: string | null;
+  currentStatus?: string;
+}) {
+  if (!aiReviewed) return <span className="text-muted-foreground text-xs">—</span>;
+  const isApproved = currentStatus === 'ACTIVE';
+  return (
+    <span
+      title={aiReviewNote ?? undefined}
+      className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
+        isApproved
+          ? 'text-green-700 bg-green-50 border-green-200'
+          : 'text-amber-700 bg-amber-50 border-amber-200'
+      }`}
+    >
+      {isApproved ? '✓ AI Approved' : '⚠ AI Flagged'}
+    </span>
+  );
+}
+
 export default function StoresPanel() {
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
@@ -632,6 +657,7 @@ export default function StoresPanel() {
               <TableHead>Thumbnail</TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Status</TableHead>
+              <TableHead>AI Review</TableHead>
               <TableHead>Owner</TableHead>
               <TableHead>Created</TableHead>
               <TableHead className="text-right">Actions</TableHead>
@@ -676,6 +702,13 @@ export default function StoresPanel() {
                           {item.currentStatus}
                         </Badge>
                       </TableCell>
+                      <TableCell>
+                        <AiReviewBadge
+                          aiReviewed={item.aiReviewed}
+                          aiReviewNote={item.aiReviewNote}
+                          currentStatus={item.currentStatus}
+                        />
+                      </TableCell>
                       <TableCell className="text-xs text-muted-foreground">
                         {users.find((u) => u.id === item.userId)?.name ??
                           "Unknown"}{" "}
@@ -705,6 +738,36 @@ export default function StoresPanel() {
                           >
                             Edit
                           </Button>
+                        )}
+                        {!isAdmin && (
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button variant="destructive" size="sm">
+                                Delete
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>
+                                  Delete store?
+                                </AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  This will permanently delete &ldquo;
+                                  {item.name}
+                                  &rdquo; and all its products. This action
+                                  cannot be undone.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction
+                                  onClick={() => handleDelete(item.id)}
+                                >
+                                  Delete
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
                         )}
                         {isAdmin && (
                           <AlertDialog>
