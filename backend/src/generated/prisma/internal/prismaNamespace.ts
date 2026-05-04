@@ -1731,6 +1731,8 @@ export const ProductScalarFieldEnum = {
   isBanned: 'isBanned',
   verificationStatus: 'verificationStatus',
   verificationNote: 'verificationNote',
+  aiReviewed: 'aiReviewed',
+  aiReviewNote: 'aiReviewNote',
   subcategoryId: 'subcategoryId',
   thumbnailId: 'thumbnailId',
   createdAt: 'createdAt',
@@ -1772,6 +1774,8 @@ export const StoreScalarFieldEnum = {
   thumbnailUrl: 'thumbnailUrl',
   currentStatus: 'currentStatus',
   template: 'template',
+  aiReviewed: 'aiReviewed',
+  aiReviewNote: 'aiReviewNote',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   userId: 'userId'
@@ -1933,7 +1937,8 @@ export type ProductTagOrderByRelevanceFieldEnum = (typeof ProductTagOrderByRelev
 export const ProductOrderByRelevanceFieldEnum = {
   name: 'name',
   description: 'description',
-  verificationNote: 'verificationNote'
+  verificationNote: 'verificationNote',
+  aiReviewNote: 'aiReviewNote'
 } as const
 
 export type ProductOrderByRelevanceFieldEnum = (typeof ProductOrderByRelevanceFieldEnum)[keyof typeof ProductOrderByRelevanceFieldEnum]
@@ -1960,6 +1965,7 @@ export const StoreOrderByRelevanceFieldEnum = {
   description: 'description',
   logoUrl: 'logoUrl',
   thumbnailUrl: 'thumbnailUrl',
+  aiReviewNote: 'aiReviewNote',
   userId: 'userId'
 } as const
 
