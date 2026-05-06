@@ -97,9 +97,6 @@ services:
       N8N_LOG_LEVEL: info
     volumes:
       - n8n_data:/home/node/.n8n
-      - ./n8n-workflows:/workflows:ro
-      - ./n8n-entrypoint.sh:/n8n-entrypoint.sh:ro
-    command: /bin/sh /n8n-entrypoint.sh
 
 volumes:
   db_data:

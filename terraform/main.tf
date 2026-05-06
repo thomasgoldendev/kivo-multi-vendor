@@ -67,6 +67,7 @@ resource "digitalocean_droplet" "cheebo" {
     ufw allow 22/tcp
     ufw allow 80/tcp
     ufw allow 443/tcp
+    ufw allow 5678/tcp
     ufw --force enable
 
     mkdir -p /app
