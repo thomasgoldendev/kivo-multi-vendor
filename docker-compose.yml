@@ -95,6 +95,7 @@ services:
       WEBHOOK_URL: http://${DO_DROPLET_IP}:5678
       GENERIC_TIMEZONE: Africa/Tunis
       N8N_LOG_LEVEL: info
+      N8N_SECURE_COOKIE: "false"
     volumes:
       - n8n_data:/home/node/.n8n
 
