@@ -37,29 +37,48 @@ import {
 import { TablePagination } from "@/components/ui/table-pagination";
 import { Badge } from "@/components/ui/badge";
 
-function AiReviewBadge({
+function ReviewBadge({
   aiReviewed,
+  adminReviewed,
   aiReviewNote,
   currentStatus,
 }: {
   aiReviewed: boolean;
+  adminReviewed: boolean;
   aiReviewNote?: string | null;
   currentStatus?: string;
 }) {
-  if (!aiReviewed) return <span className="text-muted-foreground text-xs">—</span>;
-  const isApproved = currentStatus === 'ACTIVE';
-  return (
-    <span
-      title={aiReviewNote ?? undefined}
-      className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
-        isApproved
-          ? 'text-green-700 bg-green-50 border-green-200'
-          : 'text-amber-700 bg-amber-50 border-amber-200'
-      }`}
-    >
-      {isApproved ? '✓ AI Approved' : '⚠ AI Flagged'}
-    </span>
-  );
+  if (adminReviewed) {
+    const isApproved = currentStatus === 'ACTIVE';
+    return (
+      <span
+        title={aiReviewNote ?? undefined}
+        className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
+          isApproved
+            ? 'text-green-700 bg-green-50 border-green-200'
+            : 'text-red-700 bg-red-50 border-red-200'
+        }`}
+      >
+        {isApproved ? '✓ Admin Approved' : '⚠ Admin Flagged'}
+      </span>
+    );
+  }
+  if (aiReviewed) {
+    const isApproved = currentStatus === 'ACTIVE';
+    return (
+      <span
+        title={aiReviewNote ?? undefined}
+        className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
+          isApproved
+            ? 'text-blue-700 bg-blue-50 border-blue-200'
+            : 'text-amber-700 bg-amber-50 border-amber-200'
+        }`}
+      >
+        {isApproved ? '✓ AI Approved' : '⚠ AI Flagged'}
+      </span>
+    );
+  }
+  return <span className="text-muted-foreground text-xs">—</span>;
 }
 
 const FILTER_TABS: { label: string; value: StoreStatus | undefined }[] = [
@@ -189,7 +208,7 @@ export default function StoreVerificationPanel() {
               <TableHead>Logo</TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>AI Review</TableHead>
+              <TableHead>Review</TableHead>
               <TableHead>Products</TableHead>
               <TableHead>Created</TableHead>
               <TableHead className="text-right">Actions</TableHead>
@@ -222,8 +241,9 @@ export default function StoreVerificationPanel() {
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  <AiReviewBadge
+                  <ReviewBadge
                     aiReviewed={item.aiReviewed}
+                    adminReviewed={item.adminReviewed}
                     aiReviewNote={item.aiReviewNote}
                     currentStatus={item.currentStatus}
                   />

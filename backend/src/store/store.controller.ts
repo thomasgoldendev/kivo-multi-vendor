@@ -121,7 +121,7 @@ export class StoreController {
     @CurrentUser() user: { id: string; role: string },
   ) {
     if (user.role !== 'ADMIN') throw new ForbiddenException();
-    return this.storeService.changeStatus(+id, changeStoreStatusDto);
+    return this.storeService.changeStatus(+id, changeStoreStatusDto, true);
   }
 
   @Patch(':id/ai-review')

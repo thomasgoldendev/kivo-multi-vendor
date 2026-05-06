@@ -188,6 +188,7 @@ export class ProductService {
       verificationNote: true,
       aiReviewed: true,
       aiReviewNote: true,
+      adminReviewed: true,
       storeId: true,
       subcategoryId: true,
       store: { select: { id: true, name: true } },
@@ -580,13 +581,14 @@ export class ProductService {
     return product;
   }
 
-  async verify(id: number, dto: VerifyProductDto): Promise<Product> {
+  async verify(id: number, dto: VerifyProductDto, adminAction = false): Promise<Product> {
     const existing = await this.findOne(id);
     const product = await this.prismaService.product.update({
       where: { id },
       data: {
         verificationStatus: dto.status,
         verificationNote: dto.verificationNote ?? null,
+        ...(adminAction ? { adminReviewed: true, aiReviewed: false } : {}),
       },
       include: this.includeRelations,
     });

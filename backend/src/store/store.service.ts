@@ -139,13 +139,17 @@ export class StoreService {
       title: string;
       description?: string;
     },
+    adminAction = false,
   ) {
     const storeBeforeUpdate = await this.findOne(id);
 
     const result = await this.prismaService.$transaction(async (tx) => {
       await tx.store.update({
         where: { id },
-        data: { currentStatus: data.status },
+        data: {
+          currentStatus: data.status,
+          ...(adminAction ? { adminReviewed: true, aiReviewed: false } : {}),
+        },
       });
 
       await tx.storeStatusLog.create({
@@ -297,6 +301,7 @@ export class StoreService {
       createdAt: true,
       aiReviewed: true,
       aiReviewNote: true,
+      adminReviewed: true,
       _count: { select: { products: true } },
       statusLogs: {
         select: {

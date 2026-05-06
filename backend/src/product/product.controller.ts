@@ -295,7 +295,7 @@ export class ProductController {
   @ApiOperation({ summary: 'Approve or reject a product (Admin only)' })
   @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
   verify(@Param('id') id: string, @Body() dto: VerifyProductDto) {
-    return this.productService.verify(+id, dto);
+    return this.productService.verify(+id, dto, true);
   }
 
   @Patch(':id/ai-review')

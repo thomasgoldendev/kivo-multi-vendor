@@ -19,6 +19,7 @@ export type ProductSummary = {
   verificationNote?: string | null;
   aiReviewed: boolean;
   aiReviewNote?: string | null;
+  adminReviewed: boolean;
   storeId: number;
   subcategoryId: number;
   store: { id: number; name: string } | null;

@@ -62,29 +62,48 @@ function VerificationBadge({ status }: { status: VerificationStatus }) {
   );
 }
 
-function AiReviewBadge({
+function ReviewBadge({
   aiReviewed,
+  adminReviewed,
   aiReviewNote,
   verificationStatus,
 }: {
   aiReviewed: boolean;
+  adminReviewed: boolean;
   aiReviewNote?: string | null;
   verificationStatus?: string;
 }) {
-  if (!aiReviewed) return <span className="text-muted-foreground text-xs">—</span>;
-  const isApproved = verificationStatus === 'APPROVED';
-  return (
-    <span
-      title={aiReviewNote ?? undefined}
-      className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
-        isApproved
-          ? 'text-green-700 bg-green-50 border-green-200'
-          : 'text-amber-700 bg-amber-50 border-amber-200'
-      }`}
-    >
-      {isApproved ? '✓ AI Approved' : '⚠ AI Flagged'}
-    </span>
-  );
+  if (adminReviewed) {
+    const isApproved = verificationStatus === 'APPROVED';
+    return (
+      <span
+        title={aiReviewNote ?? undefined}
+        className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
+          isApproved
+            ? 'text-green-700 bg-green-50 border-green-200'
+            : 'text-red-700 bg-red-50 border-red-200'
+        }`}
+      >
+        {isApproved ? '✓ Admin Approved' : '⚠ Admin Flagged'}
+      </span>
+    );
+  }
+  if (aiReviewed) {
+    const isApproved = verificationStatus === 'APPROVED';
+    return (
+      <span
+        title={aiReviewNote ?? undefined}
+        className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
+          isApproved
+            ? 'text-blue-700 bg-blue-50 border-blue-200'
+            : 'text-amber-700 bg-amber-50 border-amber-200'
+        }`}
+      >
+        {isApproved ? '✓ AI Approved' : '⚠ AI Flagged'}
+      </span>
+    );
+  }
+  return <span className="text-muted-foreground text-xs">—</span>;
 }
 
 export default function ProductVerificationPanel() {
@@ -194,7 +213,7 @@ export default function ProductVerificationPanel() {
               <TableHead>Price</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Verification</TableHead>
-              <TableHead>AI Review</TableHead>
+              <TableHead>Review</TableHead>
               <TableHead>Note</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -231,8 +250,9 @@ export default function ProductVerificationPanel() {
                   <VerificationBadge status={item.verificationStatus} />
                 </TableCell>
                 <TableCell>
-                  <AiReviewBadge
+                  <ReviewBadge
                     aiReviewed={item.aiReviewed}
+                    adminReviewed={item.adminReviewed}
                     aiReviewNote={item.aiReviewNote}
                     verificationStatus={item.verificationStatus}
                   />
