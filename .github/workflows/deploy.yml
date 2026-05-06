@@ -163,6 +163,18 @@ jobs:
           source: docker-compose.yml
           target: /app
 
+      - name: Prepare n8n workflows for upload
+        run: cp -r "n8n workflows" n8n-workflows
+
+      - name: Copy n8n workflows and entrypoint to droplet
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ needs.provision.outputs.droplet_ip }}
+          username: root
+          key: ${{ secrets.DO_SSH_PRIVATE_KEY }}
+          source: "n8n-workflows,n8n-entrypoint.sh"
+          target: /app
+
       - name: Write .env, shut down & redeploy
         uses: appleboy/ssh-action@v1.0.3
         env:
