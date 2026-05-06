@@ -1733,6 +1733,7 @@ export const ProductScalarFieldEnum = {
   verificationNote: 'verificationNote',
   aiReviewed: 'aiReviewed',
   aiReviewNote: 'aiReviewNote',
+  adminReviewed: 'adminReviewed',
   subcategoryId: 'subcategoryId',
   thumbnailId: 'thumbnailId',
   createdAt: 'createdAt',
@@ -1776,6 +1777,7 @@ export const StoreScalarFieldEnum = {
   template: 'template',
   aiReviewed: 'aiReviewed',
   aiReviewNote: 'aiReviewNote',
+  adminReviewed: 'adminReviewed',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   userId: 'userId'

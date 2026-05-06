@@ -44,6 +44,7 @@ export type StoreMinAggregateOutputType = {
   template: $Enums.StoreTemplate | null
   aiReviewed: boolean | null
   aiReviewNote: string | null
+  adminReviewed: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
   userId: string | null
@@ -59,6 +60,7 @@ export type StoreMaxAggregateOutputType = {
   template: $Enums.StoreTemplate | null
   aiReviewed: boolean | null
   aiReviewNote: string | null
+  adminReviewed: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
   userId: string | null
@@ -74,6 +76,7 @@ export type StoreCountAggregateOutputType = {
   template: number
   aiReviewed: number
   aiReviewNote: number
+  adminReviewed: number
   createdAt: number
   updatedAt: number
   userId: number
@@ -99,6 +102,7 @@ export type StoreMinAggregateInputType = {
   template?: true
   aiReviewed?: true
   aiReviewNote?: true
+  adminReviewed?: true
   createdAt?: true
   updatedAt?: true
   userId?: true
@@ -114,6 +118,7 @@ export type StoreMaxAggregateInputType = {
   template?: true
   aiReviewed?: true
   aiReviewNote?: true
+  adminReviewed?: true
   createdAt?: true
   updatedAt?: true
   userId?: true
@@ -129,6 +134,7 @@ export type StoreCountAggregateInputType = {
   template?: true
   aiReviewed?: true
   aiReviewNote?: true
+  adminReviewed?: true
   createdAt?: true
   updatedAt?: true
   userId?: true
@@ -231,6 +237,7 @@ export type StoreGroupByOutputType = {
   template: $Enums.StoreTemplate
   aiReviewed: boolean
   aiReviewNote: string | null
+  adminReviewed: boolean
   createdAt: Date
   updatedAt: Date
   userId: string
@@ -269,6 +276,7 @@ export type StoreWhereInput = {
   template?: Prisma.EnumStoreTemplateFilter<"Store"> | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFilter<"Store"> | boolean
   aiReviewNote?: Prisma.StringNullableFilter<"Store"> | string | null
+  adminReviewed?: Prisma.BoolFilter<"Store"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Store"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Store"> | Date | string
   userId?: Prisma.StringFilter<"Store"> | string
@@ -289,6 +297,7 @@ export type StoreOrderByWithRelationInput = {
   template?: Prisma.SortOrder
   aiReviewed?: Prisma.SortOrder
   aiReviewNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  adminReviewed?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
@@ -313,6 +322,7 @@ export type StoreWhereUniqueInput = Prisma.AtLeast<{
   template?: Prisma.EnumStoreTemplateFilter<"Store"> | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFilter<"Store"> | boolean
   aiReviewNote?: Prisma.StringNullableFilter<"Store"> | string | null
+  adminReviewed?: Prisma.BoolFilter<"Store"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Store"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Store"> | Date | string
   userId?: Prisma.StringFilter<"Store"> | string
@@ -333,6 +343,7 @@ export type StoreOrderByWithAggregationInput = {
   template?: Prisma.SortOrder
   aiReviewed?: Prisma.SortOrder
   aiReviewNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  adminReviewed?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
@@ -356,6 +367,7 @@ export type StoreScalarWhereWithAggregatesInput = {
   template?: Prisma.EnumStoreTemplateWithAggregatesFilter<"Store"> | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolWithAggregatesFilter<"Store"> | boolean
   aiReviewNote?: Prisma.StringNullableWithAggregatesFilter<"Store"> | string | null
+  adminReviewed?: Prisma.BoolWithAggregatesFilter<"Store"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Store"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Store"> | Date | string
   userId?: Prisma.StringWithAggregatesFilter<"Store"> | string
@@ -370,6 +382,7 @@ export type StoreCreateInput = {
   template?: $Enums.StoreTemplate
   aiReviewed?: boolean
   aiReviewNote?: string | null
+  adminReviewed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.ProductCreateNestedManyWithoutStoreInput
@@ -389,6 +402,7 @@ export type StoreUncheckedCreateInput = {
   template?: $Enums.StoreTemplate
   aiReviewed?: boolean
   aiReviewNote?: string | null
+  adminReviewed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   userId: string
@@ -407,6 +421,7 @@ export type StoreUpdateInput = {
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.ProductUpdateManyWithoutStoreNestedInput
@@ -426,6 +441,7 @@ export type StoreUncheckedUpdateInput = {
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -445,6 +461,7 @@ export type StoreCreateManyInput = {
   template?: $Enums.StoreTemplate
   aiReviewed?: boolean
   aiReviewNote?: string | null
+  adminReviewed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   userId: string
@@ -459,6 +476,7 @@ export type StoreUpdateManyMutationInput = {
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -473,6 +491,7 @@ export type StoreUncheckedUpdateManyInput = {
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -499,6 +518,7 @@ export type StoreCountOrderByAggregateInput = {
   template?: Prisma.SortOrder
   aiReviewed?: Prisma.SortOrder
   aiReviewNote?: Prisma.SortOrder
+  adminReviewed?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
@@ -518,6 +538,7 @@ export type StoreMaxOrderByAggregateInput = {
   template?: Prisma.SortOrder
   aiReviewed?: Prisma.SortOrder
   aiReviewNote?: Prisma.SortOrder
+  adminReviewed?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
@@ -533,6 +554,7 @@ export type StoreMinOrderByAggregateInput = {
   template?: Prisma.SortOrder
   aiReviewed?: Prisma.SortOrder
   aiReviewNote?: Prisma.SortOrder
+  adminReviewed?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
@@ -663,6 +685,7 @@ export type StoreCreateWithoutFeaturedStoreInput = {
   template?: $Enums.StoreTemplate
   aiReviewed?: boolean
   aiReviewNote?: string | null
+  adminReviewed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.ProductCreateNestedManyWithoutStoreInput
@@ -681,6 +704,7 @@ export type StoreUncheckedCreateWithoutFeaturedStoreInput = {
   template?: $Enums.StoreTemplate
   aiReviewed?: boolean
   aiReviewNote?: string | null
+  adminReviewed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   userId: string
@@ -714,6 +738,7 @@ export type StoreUpdateWithoutFeaturedStoreInput = {
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.ProductUpdateManyWithoutStoreNestedInput
@@ -732,6 +757,7 @@ export type StoreUncheckedUpdateWithoutFeaturedStoreInput = {
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -749,6 +775,7 @@ export type StoreCreateWithoutOrdersInput = {
   template?: $Enums.StoreTemplate
   aiReviewed?: boolean
   aiReviewNote?: string | null
+  adminReviewed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.ProductCreateNestedManyWithoutStoreInput
@@ -767,6 +794,7 @@ export type StoreUncheckedCreateWithoutOrdersInput = {
   template?: $Enums.StoreTemplate
   aiReviewed?: boolean
   aiReviewNote?: string | null
+  adminReviewed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   userId: string
@@ -800,6 +828,7 @@ export type StoreUpdateWithoutOrdersInput = {
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.ProductUpdateManyWithoutStoreNestedInput
@@ -818,6 +847,7 @@ export type StoreUncheckedUpdateWithoutOrdersInput = {
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -835,6 +865,7 @@ export type StoreCreateWithoutProductsInput = {
   template?: $Enums.StoreTemplate
   aiReviewed?: boolean
   aiReviewNote?: string | null
+  adminReviewed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutStoreInput
@@ -853,6 +884,7 @@ export type StoreUncheckedCreateWithoutProductsInput = {
   template?: $Enums.StoreTemplate
   aiReviewed?: boolean
   aiReviewNote?: string | null
+  adminReviewed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   userId: string
@@ -886,6 +918,7 @@ export type StoreUpdateWithoutProductsInput = {
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutStoreNestedInput
@@ -904,6 +937,7 @@ export type StoreUncheckedUpdateWithoutProductsInput = {
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -921,6 +955,7 @@ export type StoreCreateWithoutStatusLogsInput = {
   template?: $Enums.StoreTemplate
   aiReviewed?: boolean
   aiReviewNote?: string | null
+  adminReviewed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.ProductCreateNestedManyWithoutStoreInput
@@ -939,6 +974,7 @@ export type StoreUncheckedCreateWithoutStatusLogsInput = {
   template?: $Enums.StoreTemplate
   aiReviewed?: boolean
   aiReviewNote?: string | null
+  adminReviewed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   userId: string
@@ -972,6 +1008,7 @@ export type StoreUpdateWithoutStatusLogsInput = {
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.ProductUpdateManyWithoutStoreNestedInput
@@ -990,6 +1027,7 @@ export type StoreUncheckedUpdateWithoutStatusLogsInput = {
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1007,6 +1045,7 @@ export type StoreCreateWithoutUserInput = {
   template?: $Enums.StoreTemplate
   aiReviewed?: boolean
   aiReviewNote?: string | null
+  adminReviewed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.ProductCreateNestedManyWithoutStoreInput
@@ -1025,6 +1064,7 @@ export type StoreUncheckedCreateWithoutUserInput = {
   template?: $Enums.StoreTemplate
   aiReviewed?: boolean
   aiReviewNote?: string | null
+  adminReviewed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutStoreInput
@@ -1072,6 +1112,7 @@ export type StoreScalarWhereInput = {
   template?: Prisma.EnumStoreTemplateFilter<"Store"> | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFilter<"Store"> | boolean
   aiReviewNote?: Prisma.StringNullableFilter<"Store"> | string | null
+  adminReviewed?: Prisma.BoolFilter<"Store"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Store"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Store"> | Date | string
   userId?: Prisma.StringFilter<"Store"> | string
@@ -1087,6 +1128,7 @@ export type StoreCreateManyUserInput = {
   template?: $Enums.StoreTemplate
   aiReviewed?: boolean
   aiReviewNote?: string | null
+  adminReviewed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1100,6 +1142,7 @@ export type StoreUpdateWithoutUserInput = {
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.ProductUpdateManyWithoutStoreNestedInput
@@ -1118,6 +1161,7 @@ export type StoreUncheckedUpdateWithoutUserInput = {
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.ProductUncheckedUpdateManyWithoutStoreNestedInput
@@ -1136,6 +1180,7 @@ export type StoreUncheckedUpdateManyWithoutUserInput = {
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1199,6 +1244,7 @@ export type StoreSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   template?: boolean
   aiReviewed?: boolean
   aiReviewNote?: boolean
+  adminReviewed?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   userId?: boolean
@@ -1222,12 +1268,13 @@ export type StoreSelectScalar = {
   template?: boolean
   aiReviewed?: boolean
   aiReviewNote?: boolean
+  adminReviewed?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   userId?: boolean
 }
 
-export type StoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "logoUrl" | "thumbnailUrl" | "currentStatus" | "template" | "aiReviewed" | "aiReviewNote" | "createdAt" | "updatedAt" | "userId", ExtArgs["result"]["store"]>
+export type StoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "logoUrl" | "thumbnailUrl" | "currentStatus" | "template" | "aiReviewed" | "aiReviewNote" | "adminReviewed" | "createdAt" | "updatedAt" | "userId", ExtArgs["result"]["store"]>
 export type StoreInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   products?: boolean | Prisma.Store$productsArgs<ExtArgs>
   orders?: boolean | Prisma.Store$ordersArgs<ExtArgs>
@@ -1256,6 +1303,7 @@ export type $StorePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     template: $Enums.StoreTemplate
     aiReviewed: boolean
     aiReviewNote: string | null
+    adminReviewed: boolean
     createdAt: Date
     updatedAt: Date
     userId: string
@@ -1642,6 +1690,7 @@ export interface StoreFieldRefs {
   readonly template: Prisma.FieldRef<"Store", 'StoreTemplate'>
   readonly aiReviewed: Prisma.FieldRef<"Store", 'Boolean'>
   readonly aiReviewNote: Prisma.FieldRef<"Store", 'String'>
+  readonly adminReviewed: Prisma.FieldRef<"Store", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Store", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Store", 'DateTime'>
   readonly userId: Prisma.FieldRef<"Store", 'String'>
