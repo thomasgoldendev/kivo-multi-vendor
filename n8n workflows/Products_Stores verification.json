@@ -4,18 +4,18 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Type: {{ $json.body.type }}\nName: {{ $json.body.name }}\nDescription: {{ $json.body.description }}\nCategory: {{ $json.body.categoryName }}\nImages: {{ $json.body.images.join(', ') }}",
+        "text": "=Type: {{ $json.body.type }}\nName: {{ $json.body.name }}\nDescription: {{ $json.body.description }}\nImages: {{ $json.body.images.join(', ') }}",
         "options": {
           "systemMessage": "You are a marketplace content moderator. Given a product or store submission, decide if it is appropriate for a general e-commerce platform. Reply ONLY with valid JSON: {\"decision\":\"approved\"|\"flagged\",\"reason\":\"short explanation\"}"
         }
       },
-      "id": "8e5e92f3-beb7-4d2f-93a8-bdf0066d9e6f",
-      "name": "AI Agent",
+      "id": "5c57f56b-aae1-485a-ac21-c359591dfc23",
+      "name": "AI Agent1",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 1.7,
       "position": [
-        112,
-        -112
+        0,
+        144
       ]
     },
     {
@@ -25,39 +25,15 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.1,
       "position": [
-        -16,
-        96
+        -144,
+        352
       ],
-      "id": "65a3ce0d-87ab-4ea2-8748-07002cbfc848",
-      "name": "Google Gemini Chat Model",
+      "id": "fbfda46b-af43-45f3-9382-7e1fb0114023",
+      "name": "Google Gemini Chat Model1",
       "credentials": {
         "googlePalmApi": {
           "id": "Lgn8GBOiIQdPIrUF",
           "name": "Google Gemini(PaLM) Api account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "cheebo-ai-verify",
-        "authentication": "headerAuth",
-        "responseMode": "responseNode",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2.1,
-      "position": [
-        -176,
-        -112
-      ],
-      "id": "da0e1b1e-2aa8-40f0-9fd9-89596d1e4428",
-      "name": "Webhook",
-      "webhookId": "39dde4c0-bac9-4541-ba35-4ce07eddeff8",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "m0gIyhphvAjucASz",
-          "name": "Header Auth account"
         }
       }
     },
@@ -70,11 +46,11 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        848,
-        -112
+        736,
+        144
       ],
-      "id": "296492fa-9e35-46f9-988d-f2ee62a78813",
-      "name": "Respond to Webhook"
+      "id": "71c95f21-32f0-4073-80dc-5a8b1d0c364e",
+      "name": "Respond to Webhook1"
     },
     {
       "parameters": {
@@ -84,11 +60,11 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
       "typeVersion": 1,
       "position": [
-        112,
-        128
+        0,
+        384
       ],
-      "id": "54a8d0df-0b22-4f34-8033-b1a1840eda50",
-      "name": "Groq Chat Model",
+      "id": "fe8a3d8f-675e-492b-b850-4b70b121649f",
+      "name": "Groq Chat Model1",
       "credentials": {
         "groqApi": {
           "id": "djIv99vepslhXXeQ",
@@ -103,16 +79,16 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        464,
-        -112
+        320,
+        144
       ],
-      "id": "e31cd5d0-d846-473a-a29c-cff385155218",
-      "name": "Code in JavaScript"
+      "id": "1e7b8874-d3e9-4055-a9d2-9abf6a08e074",
+      "name": "Code in JavaScript1"
     },
     {
       "parameters": {
         "method": "PATCH",
-        "url": "=http://localhost:3000/{{ $('Webhook').item.json.body.type }}/{{ $('Webhook').item.json.body.id }}/ai-review",
+        "url": "=http://backend:3000/{{ $('Webhook').item.json.body.type }}/{{ $('Webhook').item.json.body.id }}/ai-review",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -130,75 +106,94 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        656,
-        -112
+        544,
+        144
       ],
-      "id": "9ce5302b-cb4c-4640-aa7e-f23785a57bf5",
-      "name": "HTTP Request"
+      "id": "8d787d86-9f59-4e9a-a88b-572da11087e4",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cheebo-ai-verify",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -288,
+        144
+      ],
+      "id": "0ed38928-c624-4cbc-95dd-47789c76a264",
+      "name": "Webhook",
+      "webhookId": "39dde4c0-bac9-4541-ba35-4ce07eddeff8",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "m0gIyhphvAjucASz",
+          "name": "Header Auth account"
+        }
+      }
     }
   ],
   "pinData": {},
   "connections": {
-    "AI Agent": {
+    "AI Agent1": {
       "main": [
         [
           {
-            "node": "Code in JavaScript",
+            "node": "Code in JavaScript1",
             "type": "main",
             "index": 0
           }
         ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        []
       ]
     },
     "Webhook": {
       "main": [
         [
           {
-            "node": "AI Agent",
+            "node": "AI Agent1",
             "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Groq Chat Model": {
-      "ai_languageModel": [
-        []
-      ]
-    },
-    "Respond to Webhook": {
-      "main": [
-        []
-      ]
-    },
-    "Code in JavaScript": {
-      "main": [
-        [
-          {
-            "node": "HTTP Request",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "HTTP Request": {
-      "main": [
-        [
-          {
-            "node": "Respond to Webhook",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Google Gemini Chat Model": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "AI Agent",
-            "type": "ai_languageModel",
             "index": 0
           }
         ]
@@ -208,10 +203,14 @@
   "active": true,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
-  "versionId": "691d245e-319b-46fd-9e9e-91baeb1fae22",
+  "versionId": "6a40a963-0657-4280-aced-681dd26c2b18",
   "meta": {
+    "templateCredsSetupCompleted": true,
     "instanceId": "0e6bfd841957965bed16e456aa118e2933bc95f3cbf7916a02862ee9c4c58cd1"
   },
   "id": "ecbBP3nJYa4YPf6S",
