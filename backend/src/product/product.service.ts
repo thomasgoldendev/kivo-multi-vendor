@@ -581,7 +581,11 @@ export class ProductService {
     return product;
   }
 
-  async verify(id: number, dto: VerifyProductDto, adminAction = false): Promise<Product> {
+  async verify(
+    id: number,
+    dto: VerifyProductDto,
+    adminAction = false,
+  ): Promise<Product> {
     const existing = await this.findOne(id);
     const product = await this.prismaService.product.update({
       where: { id },

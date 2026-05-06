@@ -66,10 +66,10 @@ services:
       MAX_FEATURED_PRODUCTS: ${MAX_FEATURED_PRODUCTS}
       MAX_FEATURED_STORES: ${MAX_FEATURED_STORES}
       # AI Chat (n8n webhook)
-      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL}
+      N8N_WEBHOOK_URL: http://n8n:5678/webhook/cheebo-ai-chat
       N8N_WEBHOOK_SECRET: ${N8N_WEBHOOK_SECRET}
       # AI Verification (n8n verify webhook)
-      N8N_VERIFY_WEBHOOK_URL: ${N8N_VERIFY_WEBHOOK_URL}
+      N8N_VERIFY_WEBHOOK_URL: http://n8n:5678/webhook/cheebo-ai-verify
     volumes:
       - uploads:/app/uploads
 
@@ -85,6 +85,20 @@ services:
     ports:
       - "80:80"
 
+  n8n:
+    image: n8nio/n8n:latest
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      WEBHOOK_URL: http://${DO_DROPLET_IP}:5678
+      GENERIC_TIMEZONE: Africa/Tunis
+      N8N_LOG_LEVEL: info
+    volumes:
+      - n8n_data:/home/node/.n8n
+
 volumes:
   db_data:
   uploads:
+  n8n_data:
