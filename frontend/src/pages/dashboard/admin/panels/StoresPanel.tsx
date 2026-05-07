@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { getApiError } from "@/lib/api-error";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -258,8 +259,8 @@ export default function StoresPanel() {
     try {
       await storeApi.remove(id);
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to delete store");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to delete store");
     }
   };
 
@@ -285,8 +286,8 @@ export default function StoresPanel() {
       setStatusStore(null);
       statusForm.reset();
       invalidate();
-    } catch (e: any) {
-      const msg = e?.response?.data?.message ?? "Failed to change status";
+    } catch (e) {
+      const msg = getApiError(e) ?? "Failed to change status";
       statusForm.setError("root", { message: msg });
     }
   };

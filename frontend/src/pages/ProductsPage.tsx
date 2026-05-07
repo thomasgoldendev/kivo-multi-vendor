@@ -41,6 +41,7 @@ export default function ProductsPage() {
 
   useEffect(() => {
     loadCategories();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -68,7 +69,7 @@ export default function ProductsPage() {
         : [...prev.categoryIds, catId];
       // Remove subcategories that belong to deselected category
       const cat = categories.find((c) => c.id === catId);
-      const subIdsOfCat = cat ? cat.subcategories.map((s: any) => s.id) : [];
+      const subIdsOfCat = cat ? cat.subcategories.map((s: { id: number }) => s.id) : [];
       const newSubIds = already
         ? prev.subcategoryIds.filter((id) => !subIdsOfCat.includes(id))
         : prev.subcategoryIds;
@@ -156,7 +157,7 @@ export default function ProductsPage() {
                   {/* Subcategories */}
                   {cat.subcategories.length > 0 && (
                     <ul className="ml-5 space-y-1.5 mb-2">
-                      {cat.subcategories.map((sub: any) => (
+                      {cat.subcategories.map((sub: { id: number; name: string }) => (
                         <li key={sub.id} className="flex items-center gap-2">
                           <Checkbox
                             id={`sub-${sub.id}`}

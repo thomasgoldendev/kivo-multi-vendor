@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { getApiError } from "@/lib/api-error";
 import { useDebouncedCallback } from "use-debounce";
 import { GripVerticalIcon, PlusIcon, Trash2Icon, SaveIcon } from "lucide-react";
 import { placeholderProduct, placeholderStore } from "@/constants/placeholders";
@@ -296,8 +297,8 @@ export default function HomePagePanel() {
               id: p.id,
               name: p.name,
               displayPrice: p.displayPrice,
-              thumbnailUrl: (p as any).thumbnail?.url ?? null,
-              storeName: (p as any).store?.name ?? null,
+              thumbnailUrl: p.thumbnail?.url ?? null,
+              storeName: p.store?.name ?? null,
             })),
           ),
       );
@@ -383,9 +384,9 @@ export default function HomePagePanel() {
         products.map((p, i) => ({ productId: p.id, position: i })),
       );
       setProductsDirty(false);
-    } catch (e: any) {
+    } catch (e) {
       toast.error(
-        e?.response?.data?.message ?? "Failed to save featured products",
+        getApiError(e) ?? "Failed to save featured products",
       );
     } finally {
       setSavingProducts(false);
@@ -419,9 +420,9 @@ export default function HomePagePanel() {
         stores.map((s, i) => ({ storeId: s.id, position: i })),
       );
       setStoresDirty(false);
-    } catch (e: any) {
+    } catch (e) {
       toast.error(
-        e?.response?.data?.message ?? "Failed to save featured stores",
+        getApiError(e) ?? "Failed to save featured stores",
       );
     } finally {
       setSavingStores(false);

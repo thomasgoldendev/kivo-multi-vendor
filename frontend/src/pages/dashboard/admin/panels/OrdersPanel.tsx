@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { getApiError } from "@/lib/api-error";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -132,8 +133,8 @@ export default function OrdersPanel() {
       setStatusOrder(null);
       statusForm.reset();
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to update status");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to update status");
     }
   };
 
@@ -141,8 +142,8 @@ export default function OrdersPanel() {
     try {
       await orderApi.remove(id);
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to delete order");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to delete order");
     }
   };
 

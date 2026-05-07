@@ -1,5 +1,6 @@
-import { type SortOption } from "@/api/product.api";
+import { type SortOption, type StoreCategory, type StoreCard } from "@/api/product.api";
 import type { StorePageData } from "@/api/store.api";
+import type { PaginatedResult } from "@/types";
 import ProductCard from "@/components/ProductCard";
 import { placeholderStore } from "@/constants/placeholders";
 import { Button } from "@/components/ui/button";
@@ -20,9 +21,9 @@ const SORT_OPTIONS = [
 
 interface TemplateProps {
   store: StorePageData | undefined;
-  categories: any[];
-  products: any[];
-  result: any;
+  categories: StoreCategory[];
+  products: StoreCard[];
+  result: PaginatedResult<StoreCard> | undefined;
   loading: boolean;
   page: number;
   sort: SortOption;

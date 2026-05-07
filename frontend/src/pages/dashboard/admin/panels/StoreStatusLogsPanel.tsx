@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { getApiError } from "@/lib/api-error";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -127,8 +128,8 @@ export default function StoreStatusLogsPanel() {
     try {
       await storeStatusLogApi.remove(id);
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to delete status log");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to delete status log");
     }
   };
 

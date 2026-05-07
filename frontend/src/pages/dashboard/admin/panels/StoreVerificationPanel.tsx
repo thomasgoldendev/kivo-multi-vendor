@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { getApiError } from "@/lib/api-error";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDebouncedCallback } from "use-debounce";
 import { storeApi, type StoreSummary } from "@/api/store.api";
@@ -137,8 +138,8 @@ export default function StoreVerificationPanel() {
       });
       toast.success(`"${item.name}" approved`);
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to approve store");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to approve store");
     }
   };
 
@@ -155,8 +156,8 @@ export default function StoreVerificationPanel() {
       setRejectDialogItem(null);
       setRejectNote("");
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to reject store");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to reject store");
     }
   };
 
@@ -173,8 +174,8 @@ export default function StoreVerificationPanel() {
       setSuspendDialogItem(null);
       setSuspendNote("");
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to suspend store");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to suspend store");
     }
   };
 
@@ -185,8 +186,8 @@ export default function StoreVerificationPanel() {
       toast.success(`"${deleteItem.name}" deleted`);
       setDeleteItem(null);
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to delete store");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to delete store");
     }
   };
 

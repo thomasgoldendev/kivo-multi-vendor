@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { getApiError } from "@/lib/api-error";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -141,8 +142,8 @@ export default function UsersPanel() {
       setDialogOpen(false);
       form.reset(defaultValues);
       invalidate();
-    } catch (e: any) {
-      const msg = e?.response?.data?.message ?? "Failed to save user";
+    } catch (e) {
+      const msg = getApiError(e) ?? "Failed to save user";
       form.setError("root", { message: msg });
     }
   };
@@ -151,8 +152,8 @@ export default function UsersPanel() {
     try {
       await userApi.remove(id);
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to delete user");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to delete user");
     }
   };
 
@@ -161,8 +162,8 @@ export default function UsersPanel() {
       if (ban) await userApi.ban(id);
       else await userApi.unban(id);
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to update user");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to update user");
     }
   };
 
@@ -170,8 +171,8 @@ export default function UsersPanel() {
     try {
       await userApi.update(id, { role });
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to update role");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to update role");
     }
   };
 
@@ -179,9 +180,9 @@ export default function UsersPanel() {
     try {
       await userApi.update(id, { isPremium });
       invalidate();
-    } catch (e: any) {
+    } catch (e) {
       toast.error(
-        e?.response?.data?.message ?? "Failed to update premium status",
+        getApiError(e) ?? "Failed to update premium status",
       );
     }
   };

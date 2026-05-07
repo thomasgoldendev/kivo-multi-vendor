@@ -91,6 +91,8 @@ export interface Product {
   thumbnailId?: number;
   tags?: ProductTag[];
   images?: ProductImage[];
+  thumbnail?: { url: string } | null;
+  subcategory?: { name: string } | null;
   createdAt: string;
   updatedAt: string;
 }

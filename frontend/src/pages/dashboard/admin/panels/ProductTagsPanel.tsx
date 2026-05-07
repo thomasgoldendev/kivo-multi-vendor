@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { getApiError } from "@/lib/api-error";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -107,8 +108,8 @@ export default function ProductTagsPanel() {
       setDialogOpen(false);
       form.reset(defaultValues);
       invalidate();
-    } catch (e: any) {
-      const msg = e?.response?.data?.message ?? "Failed to save tag";
+    } catch (e) {
+      const msg = getApiError(e) ?? "Failed to save tag";
       form.setError("root", { message: msg });
     }
   };
@@ -117,8 +118,8 @@ export default function ProductTagsPanel() {
     try {
       await productTagApi.remove(id);
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to delete tag");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to delete tag");
     }
   };
 

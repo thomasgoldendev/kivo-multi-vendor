@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { getApiError } from "@/lib/api-error";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -136,8 +137,8 @@ export default function SubCategoriesPanel() {
       setDialogOpen(false);
       form.reset(defaultValues);
       invalidate();
-    } catch (e: any) {
-      const msg = e?.response?.data?.message ?? "Failed to save subcategory";
+    } catch (e) {
+      const msg = getApiError(e) ?? "Failed to save subcategory";
       form.setError("root", { message: msg });
     }
   };
@@ -146,8 +147,8 @@ export default function SubCategoriesPanel() {
     try {
       await subCategoryApi.remove(id);
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to delete subcategory");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to delete subcategory");
     }
   };
 

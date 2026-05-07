@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { getApiError } from "@/lib/api-error";
 import { CrownIcon, CheckIcon } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
@@ -72,9 +73,9 @@ export default function UpgradePage() {
       await userApi.upgradePremium();
       setUser({ ...user, isPremium: true });
       navigate("/upgrade-success");
-    } catch (e: any) {
+    } catch (e) {
       toast.error(
-        e?.response?.data?.message ?? "Failed to upgrade. Please try again.",
+        getApiError(e) ?? "Failed to upgrade. Please try again.",
       );
     } finally {
       setLoading(false);

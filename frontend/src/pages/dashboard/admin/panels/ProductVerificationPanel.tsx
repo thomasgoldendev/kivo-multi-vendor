@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { getApiError } from "@/lib/api-error";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDebouncedCallback } from "use-debounce";
 import { productApi, type ProductSummary } from "@/api/product.api";
@@ -138,8 +139,8 @@ export default function ProductVerificationPanel() {
       await productApi.verify(item.id, "APPROVED");
       toast.success(`"${item.name}" approved`);
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to approve product");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to approve product");
     }
   };
 
@@ -155,8 +156,8 @@ export default function ProductVerificationPanel() {
       setRejectDialogItem(null);
       setRejectNote("");
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to reject product");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to reject product");
     }
   };
 
@@ -167,8 +168,8 @@ export default function ProductVerificationPanel() {
       toast.success(`"${deleteItem.name}" deleted`);
       setDeleteItem(null);
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to delete product");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to delete product");
     }
   };
 

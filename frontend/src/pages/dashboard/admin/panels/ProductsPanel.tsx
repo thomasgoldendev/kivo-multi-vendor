@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { getApiError } from "@/lib/api-error";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -252,9 +253,9 @@ export default function ProductsPanel() {
       setDialogOpen(false);
       form.reset(defaultValues);
       invalidate();
-    } catch (e: any) {
+    } catch (e) {
       const msg: string =
-        e?.response?.data?.message ?? e?.message ?? "Failed to save product";
+        getApiError(e) ?? (e instanceof Error ? e.message : undefined) ?? "Failed to save product";
       form.setError("root", { message: msg });
     }
   };
@@ -263,8 +264,8 @@ export default function ProductsPanel() {
     try {
       await productApi.remove(id);
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to delete product");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to delete product");
     }
   };
 
@@ -273,8 +274,8 @@ export default function ProductsPanel() {
       if (item.isBanned) await productApi.unban(item.id);
       else await productApi.ban(item.id);
       invalidate();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to update product");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to update product");
     }
   };
 
@@ -515,6 +516,7 @@ export default function ProductsPanel() {
                               {allTags.map((tag) => {
                                 const toggled = selectedTagIds.includes(tag.id);
                                 const toggle = () => {
+                                  // eslint-disable-next-line react-hooks/incompatible-library
                                   const current = form.watch("tagIds") ?? [];
                                   const next = toggled
                                     ? current.filter((id) => id !== tag.id)

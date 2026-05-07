@@ -30,7 +30,7 @@ export default function ProductPage() {
   if (!product) return <NotFound />;
 
   const allImages: string[] = [];
-  const thumb = (product as any).thumbnail?.url;
+  const thumb = product.thumbnail?.url;
   if (thumb) allImages.push(thumb);
   product.images?.forEach((img) => {
     if (img.url !== thumb) allImages.push(img.url);
@@ -187,10 +187,10 @@ export default function ProductPage() {
                     name: product.name,
                     displayPrice: product.displayPrice,
                     stock: product.stock,
-                    thumbnailUrl: (product as any).thumbnail?.url ?? null,
+                    thumbnailUrl: product.thumbnail?.url ?? null,
                     storeId: product.store?.id ?? null,
                     storeName: product.store?.name ?? null,
-                    subcategoryName: (product as any).subcategory?.name ?? null,
+                    subcategoryName: product.subcategory?.name ?? null,
                   })
                 }
               >

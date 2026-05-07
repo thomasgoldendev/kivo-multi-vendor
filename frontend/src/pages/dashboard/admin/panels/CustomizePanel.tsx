@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { getApiError } from "@/lib/api-error";
 import { useQueryClient } from "@tanstack/react-query";
 import { storeApi, type StoreSummary } from "@/api/store.api";
 import type { StoreTemplate } from "@/types";
@@ -183,8 +184,8 @@ function StoreTemplateSelector({
       queryClient.invalidateQueries({ queryKey: adminKeys.stores(1, "") });
       toast.success("Template updated successfully");
       onBack();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message ?? "Failed to update template");
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to update template");
     } finally {
       setSaving(false);
     }
