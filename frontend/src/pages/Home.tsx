@@ -6,8 +6,11 @@ import {
   ChevronRightIcon,
   GlobeIcon,
   MailIcon,
+  SparklesIcon,
 } from "lucide-react";
 import { useFeatured } from "@/hooks/useFeatured";
+import { useRecommendedProducts } from "@/hooks/useRecommendedProducts";
+import { useAuthStore } from "@/stores/auth.store";
 import Navbar from "@/components/Navbar";
 import ProductCard from "@/components/ProductCard";
 import StoreCard from "@/components/StoreCard";
@@ -16,6 +19,8 @@ import StoreCard from "@/components/StoreCard";
 
 export default function Home() {
   const { data } = useFeatured();
+  const { data: recommended } = useRecommendedProducts();
+  const hasOrderHistory = useAuthStore((s) => s.user !== null);
   const products = data?.products ?? [];
   const stores = data?.stores ?? [];
 
@@ -96,9 +101,49 @@ export default function Home() {
           )}
         </section>
 
+        {/* ── Recommended For You ── */}
+        {recommended && recommended.length > 0 && (
+          <section className="py-14 bg-muted/20">
+            <div className="mx-auto max-w-7xl px-6">
+              <div className="mb-8 flex items-end justify-between">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <SparklesIcon className="h-5 w-5 text-primary" />
+                    <h2 className="text-2xl font-bold">
+                      {hasOrderHistory
+                        ? "Recommended For You"
+                        : "Best Sellers"}
+                    </h2>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {hasOrderHistory
+                      ? "Products picked based on your order history."
+                      : "The most popular products in our marketplace."}
+                  </p>
+                </div>
+                <Link
+                  to="/products"
+                  className="text-sm font-medium text-primary hover:underline underline-offset-4 flex items-center gap-1"
+                >
+                  Browse All →
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+                {recommended.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    storeName={product.store?.name ?? "Unknown Store"}
+                  />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* ── Explore Stores ── */}
-        <section className="py-14 bg-muted/30">
-          <div className="mx-auto max-w-7xl px-6">
+        <section className="py-14 bg-muted/30">          <div className="mx-auto max-w-7xl px-6">
             <div className="mb-8 flex items-end justify-between">
               <div>
                 <h2 className="text-2xl font-bold">Explore Stores</h2>

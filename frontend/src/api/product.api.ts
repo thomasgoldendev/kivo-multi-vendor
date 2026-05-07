@@ -170,6 +170,20 @@ export const productApi = {
       .then((r) => r.data),
   getById: (id: number) =>
     api.get<Product>(`/product/${id}`).then((r) => r.data),
+  getRecommended: (limit = 8) =>
+    api
+      .get<
+        {
+          id: number;
+          name: string;
+          displayPrice: number;
+          stock: number;
+          store: { id: number; name: string } | null;
+          thumbnail: { url: string } | null;
+          tags: { id: number; name: string }[];
+        }[]
+      >("/product/recommended", { params: { limit } })
+      .then((r) => r.data),
   search: (q: string, limit = 5) =>
     api
       .get<
