@@ -119,8 +119,8 @@ export default function ProductsPage() {
       {/* Main: sidebar + grid */}
       <div className="flex">
         {/* Filter Sidebar */}
-        <aside className="hidden lg:block w-56 shrink-0">
-          <div className="fixed top-54 left-0 w-56 h-[calc(100vh-13.5rem)] overflow-y-auto scrollbar-hide border-r bg-background px-4 py-6 space-y-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <aside className="hidden lg:block w-56 shrink-0 border-r bg-background">
+          <div className="px-4 py-6 space-y-6">
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-sm">Category</h3>
               {hasFilter && (

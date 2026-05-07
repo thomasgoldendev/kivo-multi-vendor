@@ -109,6 +109,8 @@ export default function StoreVerificationPanel() {
     null,
   );
   const [rejectNote, setRejectNote] = useState("");
+  const [suspendDialogItem, setSuspendDialogItem] = useState<StoreSummary | null>(null);
+  const [suspendNote, setSuspendNote] = useState("");
   const [deleteItem, setDeleteItem] = useState<StoreSummary | null>(null);
 
   const { data, isLoading } = useAdminStores(page, search, filter);
@@ -155,6 +157,24 @@ export default function StoreVerificationPanel() {
       invalidate();
     } catch (e: any) {
       toast.error(e?.response?.data?.message ?? "Failed to reject store");
+    }
+  };
+
+  const handleSuspend = async () => {
+    if (!suspendDialogItem) return;
+    try {
+      await storeApi.changeStatus(suspendDialogItem.id, {
+        status: "SUSPENDED",
+        title: "Store suspended",
+        description: suspendNote || "Your store has been suspended by an administrator.",
+        reason: "VIOLATION_OF_TERMS",
+      });
+      toast.success(`"${suspendDialogItem.name}" suspended`);
+      setSuspendDialogItem(null);
+      setSuspendNote("");
+      invalidate();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Failed to suspend store");
     }
   };
 
@@ -264,6 +284,20 @@ export default function StoreVerificationPanel() {
                       }}
                     >
                       Approve
+                    </Button>
+                  )}
+                  {item.currentStatus === "ACTIVE" && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-orange-600 border-orange-400 hover:bg-orange-50"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSuspendNote("");
+                        setSuspendDialogItem(item);
+                      }}
+                    >
+                      Suspend
                     </Button>
                   )}
                   {item.currentStatus !== "REJECTED" && (
@@ -395,6 +429,19 @@ export default function StoreVerificationPanel() {
                     Approve
                   </Button>
                 )}
+                {detailItem.currentStatus === "ACTIVE" && (
+                  <Button
+                    size="sm"
+                    className="bg-orange-500 hover:bg-orange-600 text-white"
+                    onClick={() => {
+                      setSuspendNote("");
+                      setSuspendDialogItem(detailItem);
+                      setDetailItem(null);
+                    }}
+                  >
+                    Suspend
+                  </Button>
+                )}
                 {detailItem.currentStatus !== "REJECTED" && (
                   <Button
                     variant="destructive"
@@ -453,6 +500,53 @@ export default function StoreVerificationPanel() {
             </Button>
             <Button variant="destructive" onClick={handleReject}>
               Reject
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Suspend dialog */}
+      <Dialog
+        open={!!suspendDialogItem}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSuspendDialogItem(null);
+            setSuspendNote("");
+          }
+        }}
+      >
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Suspend store</DialogTitle>
+            <DialogDescription>
+              Optionally provide a reason for suspending &ldquo;
+              {suspendDialogItem?.name}&rdquo;. The owner will see this note.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="store-suspend-note">Suspension note (optional)</Label>
+            <Input
+              id="store-suspend-note"
+              placeholder="e.g. Reported for fraudulent activity"
+              value={suspendNote}
+              onChange={(e) => setSuspendNote(e.target.value)}
+            />
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setSuspendDialogItem(null);
+                setSuspendNote("");
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              className="bg-orange-500 hover:bg-orange-600 text-white"
+              onClick={handleSuspend}
+            >
+              Suspend
             </Button>
           </DialogFooter>
         </DialogContent>
