@@ -244,6 +244,27 @@ export class ProductController {
     return this.productService.search(q ?? '', limit ? +limit : 5);
   }
 
+  @Get('recommended')
+  @ApiOperation({
+    summary: 'Get recommended products',
+    description:
+      'Returns tag-based recommendations from order history; falls back to best sellers for guests or new users',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    description: 'Max results (default 8)',
+  })
+  getRecommended(
+    @Query('limit') limit: string | undefined,
+    @CurrentUser() user?: { id: string; role: string },
+  ) {
+    return this.productService.getRecommended(
+      user?.id,
+      limit ? +limit : 8,
+    );
+  }
+
   @Get(':id')
   @ApiOperation({
     summary: 'Get a product by ID',

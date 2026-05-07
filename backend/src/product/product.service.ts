@@ -671,4 +671,95 @@ export class ProductService {
 
     return { ok: true };
   }
+
+  /**
+   * Returns recommended products for a user.
+   * - If the user has order history: find the tags on their ordered products,
+   *   then return other approved products that share those tags (excluding
+   *   already-ordered products), ordered by order popularity.
+   * - If no order history (or no userId): return the best-selling approved
+   *   products (most times ordered).
+   */
+  async getRecommended(
+    userId: string | undefined,
+    limit = 8,
+  ): Promise<
+    {
+      id: number;
+      name: string;
+      displayPrice: number;
+      stock: number;
+      store: { id: number; name: string } | null;
+      thumbnail: { url: string } | null;
+      tags: { id: number; name: string }[];
+    }[]
+  > {
+    const baseWhere: Prisma.ProductWhereInput = {
+      isBanned: false,
+      verificationStatus: VerificationStatus.APPROVED,
+      stock: { gt: 0 },
+    };
+
+    const select = {
+      id: true,
+      name: true,
+      displayPrice: true,
+      stock: true,
+      store: { select: { id: true, name: true } },
+      thumbnail: { select: { url: true } },
+      tags: { select: { id: true, name: true } },
+    };
+
+    if (userId) {
+      // Get all product IDs and their tags from this user's orders
+      const orderedItems = await this.prismaService.orderItems.findMany({
+        where: { order: { userId } },
+        select: {
+          productId: true,
+          product: { select: { tags: { select: { id: true } } } },
+        },
+      });
+
+      if (orderedItems.length > 0) {
+        const orderedProductIds = [
+          ...new Set(orderedItems.map((i) => i.productId)),
+        ];
+        const tagIds = [
+          ...new Set(
+            orderedItems.flatMap((i) => i.product.tags.map((t) => t.id)),
+          ),
+        ];
+
+        if (tagIds.length > 0) {
+          // Find products with overlapping tags, excluding already-ordered ones
+          return this.prismaService.product.findMany({
+            where: {
+              ...baseWhere,
+              id: { notIn: orderedProductIds },
+              tags: { some: { id: { in: tagIds } } },
+            },
+            select,
+            take: limit,
+            orderBy: { orderItems: { _count: 'desc' } },
+          });
+        }
+
+        // User has orders but no tagged products — return best sellers excluding already ordered
+        return this.prismaService.product.findMany({
+          where: { ...baseWhere, id: { notIn: orderedProductIds } },
+          select,
+          take: limit,
+          orderBy: { orderItems: { _count: 'desc' } },
+        });
+      }
+    }
+
+    // No order history — return global best sellers
+    return this.prismaService.product.findMany({
+      where: baseWhere,
+      select,
+      take: limit,
+      orderBy: { orderItems: { _count: 'desc' } },
+    });
+  }
 }
