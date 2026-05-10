@@ -259,10 +259,7 @@ export class ProductController {
     @Query('limit') limit: string | undefined,
     @CurrentUser() user?: { id: string; role: string },
   ) {
-    return this.productService.getRecommended(
-      user?.id,
-      limit ? +limit : 8,
-    );
+    return this.productService.getRecommended(user?.id, limit ? +limit : 8);
   }
 
   @Get(':id')

@@ -71,6 +71,16 @@ export const VerificationStatus = {
 export type VerificationStatus = (typeof VerificationStatus)[keyof typeof VerificationStatus]
 
 
+export const SellerApplicationStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  MORE_INFO_REQUESTED: 'MORE_INFO_REQUESTED'
+} as const
+
+export type SellerApplicationStatus = (typeof SellerApplicationStatus)[keyof typeof SellerApplicationStatus]
+
+
 export const StoreTemplate = {
   DEFAULT: 'DEFAULT',
   MINIMAL: 'MINIMAL',

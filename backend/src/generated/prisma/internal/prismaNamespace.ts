@@ -396,6 +396,7 @@ export const ModelName = {
   ProductImage: 'ProductImage',
   ProductTag: 'ProductTag',
   Product: 'Product',
+  SellerApplication: 'SellerApplication',
   Setting: 'Setting',
   StoreStatusLog: 'StoreStatusLog',
   Store: 'Store',
@@ -416,7 +417,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "session" | "account" | "verification" | "category" | "featuredProduct" | "featuredStore" | "notification" | "orderItems" | "order" | "productImage" | "productTag" | "product" | "setting" | "storeStatusLog" | "store" | "subcategory" | "user"
+    modelProps: "session" | "account" | "verification" | "category" | "featuredProduct" | "featuredStore" | "notification" | "orderItems" | "order" | "productImage" | "productTag" | "product" | "sellerApplication" | "setting" | "storeStatusLog" | "store" | "subcategory" | "user"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1212,6 +1213,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SellerApplication: {
+      payload: Prisma.$SellerApplicationPayload<ExtArgs>
+      fields: Prisma.SellerApplicationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SellerApplicationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SellerApplicationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SellerApplicationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SellerApplicationPayload>
+        }
+        findFirst: {
+          args: Prisma.SellerApplicationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SellerApplicationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SellerApplicationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SellerApplicationPayload>
+        }
+        findMany: {
+          args: Prisma.SellerApplicationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SellerApplicationPayload>[]
+        }
+        create: {
+          args: Prisma.SellerApplicationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SellerApplicationPayload>
+        }
+        createMany: {
+          args: Prisma.SellerApplicationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.SellerApplicationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SellerApplicationPayload>
+        }
+        update: {
+          args: Prisma.SellerApplicationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SellerApplicationPayload>
+        }
+        deleteMany: {
+          args: Prisma.SellerApplicationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SellerApplicationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.SellerApplicationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SellerApplicationPayload>
+        }
+        aggregate: {
+          args: Prisma.SellerApplicationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSellerApplication>
+        }
+        groupBy: {
+          args: Prisma.SellerApplicationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SellerApplicationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SellerApplicationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SellerApplicationCountAggregateOutputType> | number
+        }
+      }
+    }
     Setting: {
       payload: Prisma.$SettingPayload<ExtArgs>
       fields: Prisma.SettingFieldRefs
@@ -1744,6 +1811,25 @@ export const ProductScalarFieldEnum = {
 export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeof ProductScalarFieldEnum]
 
 
+export const SellerApplicationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  status: 'status',
+  fullName: 'fullName',
+  phoneNumber: 'phoneNumber',
+  homeAddress: 'homeAddress',
+  businessDescription: 'businessDescription',
+  websiteUrl: 'websiteUrl',
+  idDocumentUrl: 'idDocumentUrl',
+  businessLicenseUrl: 'businessLicenseUrl',
+  adminNote: 'adminNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SellerApplicationScalarFieldEnum = (typeof SellerApplicationScalarFieldEnum)[keyof typeof SellerApplicationScalarFieldEnum]
+
+
 export const SettingScalarFieldEnum = {
   key: 'key',
   value: 'value'
@@ -1946,6 +2032,21 @@ export const ProductOrderByRelevanceFieldEnum = {
 export type ProductOrderByRelevanceFieldEnum = (typeof ProductOrderByRelevanceFieldEnum)[keyof typeof ProductOrderByRelevanceFieldEnum]
 
 
+export const SellerApplicationOrderByRelevanceFieldEnum = {
+  userId: 'userId',
+  fullName: 'fullName',
+  phoneNumber: 'phoneNumber',
+  homeAddress: 'homeAddress',
+  businessDescription: 'businessDescription',
+  websiteUrl: 'websiteUrl',
+  idDocumentUrl: 'idDocumentUrl',
+  businessLicenseUrl: 'businessLicenseUrl',
+  adminNote: 'adminNote'
+} as const
+
+export type SellerApplicationOrderByRelevanceFieldEnum = (typeof SellerApplicationOrderByRelevanceFieldEnum)[keyof typeof SellerApplicationOrderByRelevanceFieldEnum]
+
+
 export const SettingOrderByRelevanceFieldEnum = {
   key: 'key',
   value: 'value'
@@ -2065,6 +2166,13 @@ export type EnumProductStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
  * Reference to a field of type 'VerificationStatus'
  */
 export type EnumVerificationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'SellerApplicationStatus'
+ */
+export type EnumSellerApplicationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SellerApplicationStatus'>
     
 
 
@@ -2202,6 +2310,7 @@ export type GlobalOmitConfig = {
   productImage?: Prisma.ProductImageOmit
   productTag?: Prisma.ProductTagOmit
   product?: Prisma.ProductOmit
+  sellerApplication?: Prisma.SellerApplicationOmit
   setting?: Prisma.SettingOmit
   storeStatusLog?: Prisma.StoreStatusLogOmit
   store?: Prisma.StoreOmit

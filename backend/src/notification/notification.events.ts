@@ -18,4 +18,8 @@ export const NOTIFICATION_EVENTS = {
   STORE_VERIFIED: 'notification.store_verified',
   STORE_REJECTED: 'notification.store_rejected',
   STORE_STATUS_CHANGED: 'notification.store_status_changed',
+  NEW_SELLER_APPLICATION: 'notification.new_seller_application',
+  SELLER_APPLICATION_APPROVED: 'notification.seller_application_approved',
+  SELLER_APPLICATION_REJECTED: 'notification.seller_application_rejected',
+  SELLER_APPLICATION_MORE_INFO: 'notification.seller_application_more_info',
 } as const;

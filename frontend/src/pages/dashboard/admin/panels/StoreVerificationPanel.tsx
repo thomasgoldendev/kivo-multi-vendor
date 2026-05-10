@@ -9,6 +9,7 @@ import { useAdminStores, adminKeys } from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Table,
   TableBody,
@@ -26,17 +27,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { Badge } from "@/components/ui/badge";
+import { EyeIcon } from "lucide-react";
 
 function ReviewBadge({
   aiReviewed,
@@ -106,13 +105,9 @@ export default function StoreVerificationPanel() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<StoreStatus | undefined>("PENDING");
   const [detailItem, setDetailItem] = useState<StoreSummary | null>(null);
-  const [rejectDialogItem, setRejectDialogItem] = useState<StoreSummary | null>(
-    null,
-  );
-  const [rejectNote, setRejectNote] = useState("");
-  const [suspendDialogItem, setSuspendDialogItem] = useState<StoreSummary | null>(null);
-  const [suspendNote, setSuspendNote] = useState("");
-  const [deleteItem, setDeleteItem] = useState<StoreSummary | null>(null);
+  const [actionStatus, setActionStatus] = useState<StoreStatus | "">("");
+  const [actionNote, setActionNote] = useState("");
+  const [acting, setActing] = useState(false);
 
   const { data, isLoading } = useAdminStores(page, search, filter);
   const items = data?.data ?? [];
@@ -128,66 +123,49 @@ export default function StoreVerificationPanel() {
       queryKey: adminKeys.stores(page, search, filter),
     });
 
-  const handleApprove = async (item: StoreSummary) => {
-    try {
-      await storeApi.changeStatus(item.id, {
-        status: "ACTIVE",
-        title: "Store approved",
-        description: "Your store has been reviewed and approved.",
-        reason: "STORE_ACTIVATION",
-      });
-      toast.success(`"${item.name}" approved`);
-      invalidate();
-    } catch (e) {
-      toast.error(getApiError(e) ?? "Failed to approve store");
-    }
+  const openDetail = (item: StoreSummary) => {
+    setDetailItem(item);
+    setActionStatus(item.currentStatus);
+    setActionNote("");
   };
 
-  const handleReject = async () => {
-    if (!rejectDialogItem) return;
+  const handleAction = async () => {
+    if (!detailItem || !actionStatus) return;
+    setActing(true);
     try {
-      await storeApi.changeStatus(rejectDialogItem.id, {
-        status: "REJECTED",
-        title: "Store rejected",
-        description: rejectNote || "Your store did not meet our requirements.",
-        reason: "VIOLATION_OF_TERMS",
+      const statusLabel: Record<StoreStatus, string> = {
+        ACTIVE: "Store approved",
+        REJECTED: "Store rejected",
+        SUSPENDED: "Store suspended",
+        PENDING: "Store set to pending",
+      };
+      const descriptionLabel: Record<StoreStatus, string> = {
+        ACTIVE: "Your store has been reviewed and approved.",
+        REJECTED: actionNote || "Your store did not meet our requirements.",
+        SUSPENDED: actionNote || "Your store has been suspended by an administrator.",
+        PENDING: "Your store is under review.",
+      };
+      const reasonMap: Record<StoreStatus, string> = {
+        ACTIVE: "STORE_ACTIVATION",
+        REJECTED: "VIOLATION_OF_TERMS",
+        SUSPENDED: "VIOLATION_OF_TERMS",
+        PENDING: "STORE_ACTIVATION",
+      };
+      await storeApi.changeStatus(detailItem.id, {
+        status: actionStatus as StoreStatus,
+        title: statusLabel[actionStatus as StoreStatus],
+        description: descriptionLabel[actionStatus as StoreStatus],
+        reason: reasonMap[actionStatus as StoreStatus],
       });
-      toast.success(`"${rejectDialogItem.name}" rejected`);
-      setRejectDialogItem(null);
-      setRejectNote("");
-      invalidate();
+      toast.success(`"${detailItem.name}" updated`);
+      await invalidate();
+      setDetailItem(null);
+      setActionStatus("");
+      setActionNote("");
     } catch (e) {
-      toast.error(getApiError(e) ?? "Failed to reject store");
-    }
-  };
-
-  const handleSuspend = async () => {
-    if (!suspendDialogItem) return;
-    try {
-      await storeApi.changeStatus(suspendDialogItem.id, {
-        status: "SUSPENDED",
-        title: "Store suspended",
-        description: suspendNote || "Your store has been suspended by an administrator.",
-        reason: "VIOLATION_OF_TERMS",
-      });
-      toast.success(`"${suspendDialogItem.name}" suspended`);
-      setSuspendDialogItem(null);
-      setSuspendNote("");
-      invalidate();
-    } catch (e) {
-      toast.error(getApiError(e) ?? "Failed to suspend store");
-    }
-  };
-
-  const handleDelete = async () => {
-    if (!deleteItem) return;
-    try {
-      await storeApi.remove(deleteItem.id);
-      toast.success(`"${deleteItem.name}" deleted`);
-      setDeleteItem(null);
-      invalidate();
-    } catch (e) {
-      toast.error(getApiError(e) ?? "Failed to delete store");
+      toast.error(getApiError(e) ?? "Failed to update store");
+    } finally {
+      setActing(false);
     }
   };
 
@@ -239,8 +217,7 @@ export default function StoreVerificationPanel() {
             {items.map((item) => (
               <TableRow
                 key={item.id}
-                className="cursor-pointer hover:bg-muted/50"
-                onClick={() => setDetailItem(item)}
+                className="hover:bg-muted/50"
               >
                 <TableCell>
                   {item.logoUrl ? (
@@ -273,61 +250,15 @@ export default function StoreVerificationPanel() {
                 <TableCell className="text-muted-foreground text-sm">
                   {new Date(item.createdAt).toLocaleDateString()}
                 </TableCell>
-                <TableCell className="text-right space-x-2">
-                  {item.currentStatus !== "ACTIVE" && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-green-600 border-green-600 hover:bg-green-50"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleApprove(item);
-                      }}
-                    >
-                      Approve
-                    </Button>
-                  )}
-                  {item.currentStatus === "ACTIVE" && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-orange-600 border-orange-400 hover:bg-orange-50"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSuspendNote("");
-                        setSuspendDialogItem(item);
-                      }}
-                    >
-                      Suspend
-                    </Button>
-                  )}
-                  {item.currentStatus !== "REJECTED" && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-destructive border-destructive hover:bg-destructive/10"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setRejectNote("");
-                        setRejectDialogItem(item);
-                      }}
-                    >
-                      Reject
-                    </Button>
-                  )}
-                  {item.currentStatus === "REJECTED" && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-destructive border-destructive hover:bg-destructive/10"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setDeleteItem(item);
-                      }}
-                    >
-                      Delete
-                    </Button>
-                  )}
+                <TableCell className="text-right">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => openDetail(item)}
+                  >
+                    <EyeIcon className="h-4 w-4 mr-1" />
+                    Review
+                  </Button>
                 </TableCell>
               </TableRow>
             ))}
@@ -354,13 +285,17 @@ export default function StoreVerificationPanel() {
       <Dialog
         open={!!detailItem}
         onOpenChange={(open) => {
-          if (!open) setDetailItem(null);
+          if (!open) {
+            setDetailItem(null);
+            setActionStatus("");
+            setActionNote("");
+          }
         }}
       >
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Store Details</DialogTitle>
-            <DialogDescription>Read-only view of the store.</DialogDescription>
+            <DialogTitle>Store Review</DialogTitle>
+            <DialogDescription>Review the store and set a decision.</DialogDescription>
           </DialogHeader>
           {detailItem && (
             <div className="space-y-3 text-sm">
@@ -417,168 +352,53 @@ export default function StoreVerificationPanel() {
                   </p>
                 </div>
               </div>
-              <div className="flex gap-2 pt-2">
-                {detailItem.currentStatus !== "ACTIVE" && (
-                  <Button
-                    size="sm"
-                    className="bg-green-600 hover:bg-green-700 text-white"
-                    onClick={() => {
-                      handleApprove(detailItem);
-                      setDetailItem(null);
-                    }}
+              <div className="space-y-3 pt-2 border-t">
+                <div className="space-y-1">
+                  <Label>Decision</Label>
+                  <Select
+                    value={actionStatus}
+                    onValueChange={(v) => setActionStatus(v as StoreStatus)}
                   >
-                    Approve
-                  </Button>
-                )}
-                {detailItem.currentStatus === "ACTIVE" && (
-                  <Button
-                    size="sm"
-                    className="bg-orange-500 hover:bg-orange-600 text-white"
-                    onClick={() => {
-                      setSuspendNote("");
-                      setSuspendDialogItem(detailItem);
-                      setDetailItem(null);
-                    }}
-                  >
-                    Suspend
-                  </Button>
-                )}
-                {detailItem.currentStatus !== "REJECTED" && (
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => {
-                      setRejectNote("");
-                      setRejectDialogItem(detailItem);
-                      setDetailItem(null);
-                    }}
-                  >
-                    Reject
-                  </Button>
-                )}
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select decision" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ACTIVE">Approve</SelectItem>
+                      <SelectItem value="REJECTED">Reject</SelectItem>
+                      <SelectItem value="SUSPENDED">Suspend</SelectItem>
+                      <SelectItem value="PENDING">Set Pending</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1">
+                  <Label>Note (optional)</Label>
+                  <Textarea
+                    placeholder="e.g. Incomplete store information"
+                    value={actionNote}
+                    onChange={(e) => setActionNote(e.target.value)}
+                    rows={3}
+                  />
+                </div>
               </div>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Reject dialog */}
-      <Dialog
-        open={!!rejectDialogItem}
-        onOpenChange={(open) => {
-          if (!open) {
-            setRejectDialogItem(null);
-            setRejectNote("");
-          }
-        }}
-      >
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Reject store</DialogTitle>
-            <DialogDescription>
-              Optionally provide a reason for rejecting &ldquo;
-              {rejectDialogItem?.name}&rdquo;. The owner will see this note.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-2">
-            <Label htmlFor="store-reject-note">Rejection note (optional)</Label>
-            <Input
-              id="store-reject-note"
-              placeholder="e.g. Incomplete store information"
-              value={rejectNote}
-              onChange={(e) => setRejectNote(e.target.value)}
-            />
-          </div>
           <DialogFooter>
             <Button
               variant="outline"
               onClick={() => {
-                setRejectDialogItem(null);
-                setRejectNote("");
+                setDetailItem(null);
+                setActionStatus("");
+                setActionNote("");
               }}
             >
               Cancel
             </Button>
-            <Button variant="destructive" onClick={handleReject}>
-              Reject
+            <Button onClick={handleAction} disabled={!actionStatus || acting}>
+              {acting ? "Saving..." : "Save Decision"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      {/* Suspend dialog */}
-      <Dialog
-        open={!!suspendDialogItem}
-        onOpenChange={(open) => {
-          if (!open) {
-            setSuspendDialogItem(null);
-            setSuspendNote("");
-          }
-        }}
-      >
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Suspend store</DialogTitle>
-            <DialogDescription>
-              Optionally provide a reason for suspending &ldquo;
-              {suspendDialogItem?.name}&rdquo;. The owner will see this note.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-2">
-            <Label htmlFor="store-suspend-note">Suspension note (optional)</Label>
-            <Input
-              id="store-suspend-note"
-              placeholder="e.g. Reported for fraudulent activity"
-              value={suspendNote}
-              onChange={(e) => setSuspendNote(e.target.value)}
-            />
-          </div>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setSuspendDialogItem(null);
-                setSuspendNote("");
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              className="bg-orange-500 hover:bg-orange-600 text-white"
-              onClick={handleSuspend}
-            >
-              Suspend
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Delete confirmation */}
-      <AlertDialog
-        open={!!deleteItem}
-        onOpenChange={(open) => {
-          if (!open) setDeleteItem(null);
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete store?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete &ldquo;{deleteItem?.name}&rdquo; and
-              all its data. This cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive hover:bg-destructive/90"
-              onClick={handleDelete}
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

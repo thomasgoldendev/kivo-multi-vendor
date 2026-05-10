@@ -133,6 +133,16 @@ export default function Navbar() {
                   </Link>
                 </Button>
               )}
+              {user.role === "CUSTOMER" && (
+                <>
+                  <Button variant="outline" size="sm" asChild>
+                    <Link to="/my-account">My Account</Link>
+                  </Button>
+                  <Button size="sm" asChild>
+                    <Link to="/become-a-seller/rules">Become a Seller</Link>
+                  </Button>
+                </>
+              )}
               <Button
                 variant="ghost"
                 size="icon"

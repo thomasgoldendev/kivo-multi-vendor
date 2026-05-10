@@ -29,18 +29,48 @@ export class OrderService {
     userId?: string,
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
-    const where: any = {};
+    const where: Record<string, unknown> = {};
     if (search) {
-      where.OR = [
+      where['OR'] = [
         { user: { name: { contains: search } } },
         { store: { name: { contains: search } } },
       ];
     }
-    if (userId) where.store = { ...where.store, userId };
+    if (userId) {
+      where['store'] = {
+        ...((where['store'] as Record<string, unknown>) ?? {}),
+        userId,
+      };
+    }
     const [data, total] = await Promise.all([
       this.prismaService.order.findMany({
         where,
         include: { orderItems: true, user: true, store: true },
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prismaService.order.count({ where }),
+    ]);
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
+  async findMyOrders(
+    userId: string,
+    { page = 1, limit = 5 }: PaginationDto,
+  ): Promise<PaginatedResult<any>> {
+    const skip = (page - 1) * limit;
+    const where = { userId };
+    const [data, total] = await Promise.all([
+      this.prismaService.order.findMany({
+        where,
+        include: {
+          orderItems: { include: { product: true } },
+          store: { select: { id: true, name: true } },
+        },
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
@@ -86,19 +116,26 @@ export class OrderService {
     // Send email notification when status changes
     if (
       updateOrderDto.status &&
-      updateOrderDto.status !== existing['status'] &&
-      updated['user']?.email
+      updateOrderDto.status !==
+        (existing as unknown as Record<string, unknown>)['status'] &&
+      (updated as unknown as Record<string, Record<string, string> | null>)[
+        'user'
+      ] !== null
     ) {
-      const user = updated['user'] as any;
-      const store = updated['store'] as any;
+      const user = (
+        updated as unknown as Record<string, Record<string, string>>
+      )['user'];
+      const store = (
+        updated as unknown as Record<string, Record<string, string> | null>
+      )['store'];
       const status = updateOrderDto.status;
 
       this.sendOrderStatusEmail(
-        user.email,
-        user.name ?? 'Customer',
+        user['email'],
+        user['name'] ?? 'Customer',
         id,
         status,
-        store?.name ?? 'Unknown Store',
+        store?.['name'] ?? 'Unknown Store',
       ).catch((err) =>
         console.error(
           `[order] Failed to send status email for order #${id}:`,

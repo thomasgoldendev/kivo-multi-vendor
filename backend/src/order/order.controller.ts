@@ -34,6 +34,16 @@ export class OrderController {
     return this.orderService.findAllPaginated(pagination);
   }
 
+  @Get('my')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Get orders for the current authenticated user' })
+  findMy(
+    @Query() pagination: PaginationDto,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.orderService.findMyOrders(user.id, pagination);
+  }
+
   @Get('dashboard')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Get orders for dashboard (scoped to seller)' })

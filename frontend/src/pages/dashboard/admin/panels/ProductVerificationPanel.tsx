@@ -10,6 +10,7 @@ import { useAdminProducts, adminKeys } from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Table,
   TableBody,
@@ -27,17 +28,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { Badge } from "@/components/ui/badge";
+import { EyeIcon } from "lucide-react";
 
 const FILTER_TABS: { label: string; value: VerificationStatus | undefined }[] =
   [
@@ -115,10 +114,9 @@ export default function ProductVerificationPanel() {
     "PENDING",
   );
   const [detailItem, setDetailItem] = useState<ProductSummary | null>(null);
-  const [rejectDialogItem, setRejectDialogItem] =
-    useState<ProductSummary | null>(null);
-  const [rejectNote, setRejectNote] = useState("");
-  const [deleteItem, setDeleteItem] = useState<ProductSummary | null>(null);
+  const [actionStatus, setActionStatus] = useState<VerificationStatus | "">("");
+  const [actionNote, setActionNote] = useState("");
+  const [acting, setActing] = useState(false);
 
   const { data, isLoading } = useAdminProducts(page, search, filter);
   const items = data?.data ?? [];
@@ -134,42 +132,30 @@ export default function ProductVerificationPanel() {
       queryKey: adminKeys.products(page, search, filter),
     });
 
-  const handleApprove = async (item: ProductSummary) => {
-    try {
-      await productApi.verify(item.id, "APPROVED");
-      toast.success(`"${item.name}" approved`);
-      invalidate();
-    } catch (e) {
-      toast.error(getApiError(e) ?? "Failed to approve product");
-    }
+  const openDetail = (item: ProductSummary) => {
+    setDetailItem(item);
+    setActionStatus(item.verificationStatus);
+    setActionNote(item.verificationNote ?? "");
   };
 
-  const handleReject = async () => {
-    if (!rejectDialogItem) return;
+  const handleAction = async () => {
+    if (!detailItem || !actionStatus) return;
+    setActing(true);
     try {
       await productApi.verify(
-        rejectDialogItem.id,
-        "REJECTED",
-        rejectNote || undefined,
+        detailItem.id,
+        actionStatus as VerificationStatus,
+        actionNote || undefined,
       );
-      toast.success(`"${rejectDialogItem.name}" rejected`);
-      setRejectDialogItem(null);
-      setRejectNote("");
-      invalidate();
+      toast.success(`"${detailItem.name}" updated`);
+      await invalidate();
+      setDetailItem(null);
+      setActionStatus("");
+      setActionNote("");
     } catch (e) {
-      toast.error(getApiError(e) ?? "Failed to reject product");
-    }
-  };
-
-  const handleDelete = async () => {
-    if (!deleteItem) return;
-    try {
-      await productApi.remove(deleteItem.id);
-      toast.success(`"${deleteItem.name}" deleted`);
-      setDeleteItem(null);
-      invalidate();
-    } catch (e) {
-      toast.error(getApiError(e) ?? "Failed to delete product");
+      toast.error(getApiError(e) ?? "Failed to update product");
+    } finally {
+      setActing(false);
     }
   };
 
@@ -213,9 +199,7 @@ export default function ProductVerificationPanel() {
               <TableHead>Store</TableHead>
               <TableHead>Price</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Verification</TableHead>
               <TableHead>Review</TableHead>
-              <TableHead>Note</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -223,8 +207,7 @@ export default function ProductVerificationPanel() {
             {items.map((item) => (
               <TableRow
                 key={item.id}
-                className="cursor-pointer hover:bg-muted/50"
-                onClick={() => setDetailItem(item)}
+                className="hover:bg-muted/50"
               >
                 <TableCell>
                   <img
@@ -239,15 +222,6 @@ export default function ProductVerificationPanel() {
                 </TableCell>
                 <TableCell>{item.price.toFixed(2)} TND</TableCell>
                 <TableCell>
-                  <Badge
-                    variant={
-                      item.status === "AVAILABLE" ? "default" : "secondary"
-                    }
-                  >
-                    {item.status}
-                  </Badge>
-                </TableCell>
-                <TableCell>
                   <VerificationBadge status={item.verificationStatus} />
                 </TableCell>
                 <TableCell>
@@ -258,57 +232,22 @@ export default function ProductVerificationPanel() {
                     verificationStatus={item.verificationStatus}
                   />
                 </TableCell>
-                <TableCell className="max-w-[160px] truncate text-muted-foreground text-xs">
-                  {item.verificationNote ?? "—"}
-                </TableCell>
-                <TableCell className="text-right space-x-2">
-                  {item.verificationStatus !== "APPROVED" && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-green-600 border-green-600 hover:bg-green-50"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleApprove(item);
-                      }}
-                    >
-                      Approve
-                    </Button>
-                  )}
-                  {item.verificationStatus !== "REJECTED" && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-destructive border-destructive hover:bg-destructive/10"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setRejectNote("");
-                        setRejectDialogItem(item);
-                      }}
-                    >
-                      Reject
-                    </Button>
-                  )}
-                  {item.verificationStatus === "REJECTED" && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-destructive border-destructive hover:bg-destructive/10"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setDeleteItem(item);
-                      }}
-                    >
-                      Delete
-                    </Button>
-                  )}
+                <TableCell className="text-right">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => openDetail(item)}
+                  >
+                    <EyeIcon className="h-4 w-4 mr-1" />
+                    Review
+                  </Button>
                 </TableCell>
               </TableRow>
             ))}
             {items.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={8}
+                  colSpan={7}
                   className="text-center text-muted-foreground"
                 >
                   No products
@@ -328,13 +267,17 @@ export default function ProductVerificationPanel() {
       <Dialog
         open={!!detailItem}
         onOpenChange={(open) => {
-          if (!open) setDetailItem(null);
+          if (!open) {
+            setDetailItem(null);
+            setActionStatus("");
+            setActionNote("");
+          }
         }}
       >
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Product Details</DialogTitle>
-            <DialogDescription>Read-only view of the product.</DialogDescription>
+            <DialogTitle>Product Review</DialogTitle>
+            <DialogDescription>Review the product and set a decision.</DialogDescription>
           </DialogHeader>
           {detailItem && (
             <div className="space-y-3 text-sm">
@@ -417,108 +360,52 @@ export default function ProductVerificationPanel() {
                   </div>
                 ) : null}
               </div>
-              <div className="flex gap-2 pt-2">
-                {detailItem.verificationStatus !== "APPROVED" && (
-                  <Button
-                    size="sm"
-                    className="bg-green-600 hover:bg-green-700 text-white"
-                    onClick={() => {
-                      handleApprove(detailItem);
-                      setDetailItem(null);
-                    }}
+              <div className="space-y-3 pt-2 border-t">
+                <div className="space-y-1">
+                  <Label>Decision</Label>
+                  <Select
+                    value={actionStatus}
+                    onValueChange={(v) => setActionStatus(v as VerificationStatus)}
                   >
-                    Approve
-                  </Button>
-                )}
-                {detailItem.verificationStatus !== "REJECTED" && (
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => {
-                      setRejectNote("");
-                      setRejectDialogItem(detailItem);
-                      setDetailItem(null);
-                    }}
-                  >
-                    Reject
-                  </Button>
-                )}
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select decision" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="APPROVED">Approve</SelectItem>
+                      <SelectItem value="REJECTED">Reject</SelectItem>
+                      <SelectItem value="PENDING">Set Pending</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1">
+                  <Label>Note (optional)</Label>
+                  <Textarea
+                    placeholder="e.g. Images are too low quality"
+                    value={actionNote}
+                    onChange={(e) => setActionNote(e.target.value)}
+                    rows={3}
+                  />
+                </div>
               </div>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Reject dialog */}
-      <Dialog
-        open={!!rejectDialogItem}
-        onOpenChange={(open) => {
-          if (!open) {
-            setRejectDialogItem(null);
-            setRejectNote("");
-          }
-        }}
-      >
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Reject product</DialogTitle>
-            <DialogDescription>
-              Optionally provide a reason for rejecting &ldquo;
-              {rejectDialogItem?.name}&rdquo;. The seller will see this note.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-2">
-            <Label htmlFor="reject-note">Rejection note (optional)</Label>
-            <Input
-              id="reject-note"
-              placeholder="e.g. Images are too low quality"
-              value={rejectNote}
-              onChange={(e) => setRejectNote(e.target.value)}
-            />
-          </div>
           <DialogFooter>
             <Button
               variant="outline"
               onClick={() => {
-                setRejectDialogItem(null);
-                setRejectNote("");
+                setDetailItem(null);
+                setActionStatus("");
+                setActionNote("");
               }}
             >
               Cancel
             </Button>
-            <Button variant="destructive" onClick={handleReject}>
-              Reject
+            <Button onClick={handleAction} disabled={!actionStatus || acting}>
+              {acting ? "Saving..." : "Save Decision"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      {/* Delete confirmation */}
-      <AlertDialog
-        open={!!deleteItem}
-        onOpenChange={(open) => {
-          if (!open) setDeleteItem(null);
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete product?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete &ldquo;{deleteItem?.name}&rdquo; and
-              all its data. This cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive hover:bg-destructive/90"
-              onClick={handleDelete}
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

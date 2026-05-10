@@ -17,4 +17,5 @@ model User{
     accounts      Account[]
     sessions      Session[]
     notifications Notification[]
+    sellerApplication SellerApplication?
 }

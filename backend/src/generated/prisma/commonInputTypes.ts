@@ -331,6 +331,23 @@ export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
 }
 
+export type EnumSellerApplicationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SellerApplicationStatus | Prisma.EnumSellerApplicationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SellerApplicationStatus[]
+  notIn?: $Enums.SellerApplicationStatus[]
+  not?: Prisma.NestedEnumSellerApplicationStatusFilter<$PrismaModel> | $Enums.SellerApplicationStatus
+}
+
+export type EnumSellerApplicationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SellerApplicationStatus | Prisma.EnumSellerApplicationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SellerApplicationStatus[]
+  notIn?: $Enums.SellerApplicationStatus[]
+  not?: Prisma.NestedEnumSellerApplicationStatusWithAggregatesFilter<$PrismaModel> | $Enums.SellerApplicationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSellerApplicationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSellerApplicationStatusFilter<$PrismaModel>
+}
+
 export type EnumStoreStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.StoreStatus | Prisma.EnumStoreStatusFieldRefInput<$PrismaModel>
   in?: $Enums.StoreStatus[]
@@ -693,6 +710,23 @@ export type NestedFloatNullableFilter<$PrismaModel = never> = {
   gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
+}
+
+export type NestedEnumSellerApplicationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SellerApplicationStatus | Prisma.EnumSellerApplicationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SellerApplicationStatus[]
+  notIn?: $Enums.SellerApplicationStatus[]
+  not?: Prisma.NestedEnumSellerApplicationStatusFilter<$PrismaModel> | $Enums.SellerApplicationStatus
+}
+
+export type NestedEnumSellerApplicationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SellerApplicationStatus | Prisma.EnumSellerApplicationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SellerApplicationStatus[]
+  notIn?: $Enums.SellerApplicationStatus[]
+  not?: Prisma.NestedEnumSellerApplicationStatusWithAggregatesFilter<$PrismaModel> | $Enums.SellerApplicationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSellerApplicationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSellerApplicationStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumStoreStatusFilter<$PrismaModel = never> = {

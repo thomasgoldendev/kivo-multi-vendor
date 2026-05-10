@@ -19,6 +19,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { ChatModule } from './chat/chat.module';
 import { SettingsModule } from './settings/settings.module';
 import { NotificationModule } from './notification/notification.module';
+import { SellerApplicationModule } from './seller-application/seller-application.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { NotificationModule } from './notification/notification.module';
     ChatModule,
     SettingsModule,
     NotificationModule,
+    SellerApplicationModule,
   ],
   controllers: [AppController],
   providers: [AppService],

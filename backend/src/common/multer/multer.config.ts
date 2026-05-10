@@ -42,3 +42,34 @@ export function multerStorage(destination: string) {
     limits: { fileSize: MAX_FILE_SIZE },
   };
 }
+
+const ALLOWED_DOCUMENT_MIME = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'application/pdf',
+];
+
+function documentFilter(
+  _req: Request,
+  file: Express.Multer.File,
+  cb: (error: Error | null, accept: boolean) => void,
+) {
+  if (!ALLOWED_DOCUMENT_MIME.includes(file.mimetype)) {
+    return cb(
+      new BadRequestException(
+        'Only jpeg, png, webp or pdf files are allowed for documents',
+      ),
+      false,
+    );
+  }
+  cb(null, true);
+}
+
+export function multerDocumentStorage(destination: string) {
+  return {
+    storage: diskStorage({ destination, filename }),
+    fileFilter: documentFilter,
+    limits: { fileSize: MAX_FILE_SIZE },
+  };
+}

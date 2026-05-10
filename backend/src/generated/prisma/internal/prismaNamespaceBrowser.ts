@@ -63,6 +63,7 @@ export const ModelName = {
   ProductImage: 'ProductImage',
   ProductTag: 'ProductTag',
   Product: 'Product',
+  SellerApplication: 'SellerApplication',
   Setting: 'Setting',
   StoreStatusLog: 'StoreStatusLog',
   Store: 'Store',
@@ -247,6 +248,25 @@ export const ProductScalarFieldEnum = {
 } as const
 
 export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeof ProductScalarFieldEnum]
+
+
+export const SellerApplicationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  status: 'status',
+  fullName: 'fullName',
+  phoneNumber: 'phoneNumber',
+  homeAddress: 'homeAddress',
+  businessDescription: 'businessDescription',
+  websiteUrl: 'websiteUrl',
+  idDocumentUrl: 'idDocumentUrl',
+  businessLicenseUrl: 'businessLicenseUrl',
+  adminNote: 'adminNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SellerApplicationScalarFieldEnum = (typeof SellerApplicationScalarFieldEnum)[keyof typeof SellerApplicationScalarFieldEnum]
 
 
 export const SettingScalarFieldEnum = {
@@ -449,6 +469,21 @@ export const ProductOrderByRelevanceFieldEnum = {
 } as const
 
 export type ProductOrderByRelevanceFieldEnum = (typeof ProductOrderByRelevanceFieldEnum)[keyof typeof ProductOrderByRelevanceFieldEnum]
+
+
+export const SellerApplicationOrderByRelevanceFieldEnum = {
+  userId: 'userId',
+  fullName: 'fullName',
+  phoneNumber: 'phoneNumber',
+  homeAddress: 'homeAddress',
+  businessDescription: 'businessDescription',
+  websiteUrl: 'websiteUrl',
+  idDocumentUrl: 'idDocumentUrl',
+  businessLicenseUrl: 'businessLicenseUrl',
+  adminNote: 'adminNote'
+} as const
+
+export type SellerApplicationOrderByRelevanceFieldEnum = (typeof SellerApplicationOrderByRelevanceFieldEnum)[keyof typeof SellerApplicationOrderByRelevanceFieldEnum]
 
 
 export const SettingOrderByRelevanceFieldEnum = {

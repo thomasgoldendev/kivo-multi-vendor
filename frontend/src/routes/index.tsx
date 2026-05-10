@@ -17,6 +17,9 @@ import RoleRoute from "./RoleRoute";
 import { ADMIN_AND_SELLER } from "@/constants/enums";
 import { useAuthStoreSync } from "@/hooks/useAuthStoreSync";
 import Dashboard from "../pages/dashboard/admin/Dashboard";
+import CustomerDashboard from "../pages/dashboard/CustomerDashboard";
+import SellerRulesPage from "../pages/SellerRulesPage";
+import SellerApplicationPage from "../pages/SellerApplicationPage";
 
 function App() {
   useAuthStoreSync();
@@ -42,6 +45,13 @@ function App() {
           element={<RoleRoute allowedRoles={ADMIN_AND_SELLER} redirectTo="/" />}
         >
           <Route path="/dashboard" element={<Dashboard />} />
+        </Route>
+        <Route
+          element={<RoleRoute allowedRoles={["CUSTOMER"]} redirectTo="/" />}
+        >
+          <Route path="/my-account" element={<CustomerDashboard />} />
+          <Route path="/become-a-seller/rules" element={<SellerRulesPage />} />
+          <Route path="/become-a-seller/apply" element={<SellerApplicationPage />} />
         </Route>
       </Routes>
     </>

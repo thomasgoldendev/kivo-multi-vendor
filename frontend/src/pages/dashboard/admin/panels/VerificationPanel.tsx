@@ -1,10 +1,12 @@
 import { useState } from "react";
 import ProductVerificationPanel from "./ProductVerificationPanel";
 import StoreVerificationPanel from "./StoreVerificationPanel";
+import SellerApplicationsPanel from "./SellerApplicationsPanel";
 
 const TABS = [
   { key: "products", label: "Products" },
   { key: "stores", label: "Stores" },
+  { key: "seller-applications", label: "Seller Applications" },
 ] as const;
 
 type VerifyTab = (typeof TABS)[number]["key"];
@@ -36,8 +38,10 @@ export default function VerificationPanel() {
 
       {tab === "products" ? (
         <ProductVerificationPanel />
-      ) : (
+      ) : tab === "stores" ? (
         <StoreVerificationPanel />
+      ) : (
+        <SellerApplicationsPanel />
       )}
     </div>
   );

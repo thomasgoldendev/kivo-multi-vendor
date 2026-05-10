@@ -98,6 +98,11 @@ export type ProductTag = Prisma.ProductTagModel
  */
 export type Product = Prisma.ProductModel
 /**
+ * Model SellerApplication
+ * 
+ */
+export type SellerApplication = Prisma.SellerApplicationModel
+/**
  * Model Setting
  * 
  */
