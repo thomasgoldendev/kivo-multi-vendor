@@ -219,7 +219,7 @@ export default function SellerApplicationsPanel() {
 
           {data.meta.totalPages > 1 && (
             <TablePagination
-              currentPage={page}
+              page={page}
               totalPages={data.meta.totalPages}
               onPageChange={setPage}
             />

@@ -236,7 +236,7 @@ export default function CustomerDashboard() {
               {ordersResult.meta.totalPages > 1 && (
                 <div className="px-4 py-3 border-t bg-muted/20">
                   <TablePagination
-                    currentPage={ordersPage}
+                    page={ordersPage}
                     totalPages={ordersResult.meta.totalPages}
                     onPageChange={setOrdersPage}
                   />

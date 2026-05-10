@@ -4,7 +4,7 @@ import { getApiError } from "@/lib/api-error";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDebouncedCallback } from "use-debounce";
 import { storeApi, type StoreSummary } from "@/api/store.api";
-import type { StoreStatus } from "@/types";
+import type { StoreStatus, StoreStatusReason } from "@/types";
 import { useAdminStores, adminKeys } from "@/hooks/useAdminDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -145,7 +145,7 @@ export default function StoreVerificationPanel() {
         SUSPENDED: actionNote || "Your store has been suspended by an administrator.",
         PENDING: "Your store is under review.",
       };
-      const reasonMap: Record<StoreStatus, string> = {
+      const reasonMap: Record<StoreStatus, StoreStatusReason> = {
         ACTIVE: "STORE_ACTIVATION",
         REJECTED: "VIOLATION_OF_TERMS",
         SUSPENDED: "VIOLATION_OF_TERMS",
