@@ -59,6 +59,30 @@ export class StoreService {
         createStoreDto.userId,
         createStoreDto.template,
       );
+
+      // Enforce free-tier store limit
+      const freeTierMaxStores = parseInt(
+        process.env.FREE_TIER_MAX_STORES ?? '1',
+        10,
+      );
+      const user = await this.prismaService.user.findUnique({
+        where: { id: createStoreDto.userId },
+        select: { isPremium: true, premiumExpiresAt: true },
+      });
+      const isPremiumActive =
+        user?.isPremium &&
+        (!user.premiumExpiresAt ||
+          new Date(user.premiumExpiresAt).getTime() > Date.now());
+      if (!isPremiumActive) {
+        const storeCount = await this.prismaService.store.count({
+          where: { userId: createStoreDto.userId },
+        });
+        if (storeCount >= freeTierMaxStores) {
+          throw new BadRequestException(
+            `Free accounts can only have up to ${freeTierMaxStores} store${freeTierMaxStores === 1 ? '' : 's'}. Upgrade to premium for unlimited stores.`,
+          );
+        }
+      }
     }
 
     const existing = await this.prismaService.store.findFirst({
