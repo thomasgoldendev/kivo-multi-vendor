@@ -39,7 +39,7 @@ export type StoreCard = {
 export type StoreCategory = {
   id: number;
   name: string;
-  subcategories: { id: number; name: string }[];
+  subcategories: { id: number; name: string; count: number }[];
 };
 
 export type SortOption = "newest" | "price-asc" | "price-desc";
@@ -71,6 +71,8 @@ export const productApi = {
     limit = 20,
     subcategoryIds?: number[],
     sort: SortOption = "newest",
+    minPrice?: number,
+    maxPrice?: number,
   ) => {
     const params = new URLSearchParams();
     params.set("page", String(page));
@@ -79,6 +81,8 @@ export const productApi = {
     (subcategoryIds ?? []).forEach((id) =>
       params.append("subcategoryIds", String(id)),
     );
+    if (minPrice !== undefined) params.set("minPrice", String(minPrice));
+    if (maxPrice !== undefined) params.set("maxPrice", String(maxPrice));
     return api
       .get<
         PaginatedResult<StoreCard>

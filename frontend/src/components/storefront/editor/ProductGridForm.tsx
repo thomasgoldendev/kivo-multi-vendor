@@ -8,6 +8,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useCustomizationEditor } from "@/stores/customization.editor.store";
+import { useCustomizationUnlocked } from "@/hooks/useCustomizationUnlocked";
+import { FREE_ASPECT_RATIOS } from "@/lib/customization/limits";
 import type {
   AspectRatio,
   CardStyle,
@@ -37,6 +39,8 @@ const ASPECTS: { value: AspectRatio; label: string }[] = [
 export default function ProductGridForm() {
   const grid = useCustomizationEditor((s) => s.present?.productGrid);
   const setSection = useCustomizationEditor((s) => s.setSection);
+  const isPremium = useCustomizationUnlocked();
+  const premiumGated = !isPremium;
 
   if (!grid) return null;
 
@@ -45,16 +49,20 @@ export default function ProductGridForm() {
 
   return (
     <div className="space-y-4">
-      <SectionField label="Transparent background" hint="Let the page background show through behind the cards">
+      <SectionField
+        label="Transparent background"
+        hint="Let the page background show through behind the cards"
+      >
         <Switch
           checked={grid.background === "transparent"}
           onCheckedChange={(v) =>
             update({ background: v ? "transparent" : "#FFFFFF" })
           }
+          disabled={premiumGated}
         />
       </SectionField>
 
-      <SectionField label="Background color">
+      <SectionField label="Background color" premium={premiumGated}>
         <div
           className={`flex items-center gap-2 ${
             grid.background === "transparent" ? "opacity-50" : ""
@@ -66,13 +74,13 @@ export default function ProductGridForm() {
               grid.background === "transparent" ? "#FFFFFF" : grid.background
             }
             onChange={(e) => update({ background: e.target.value })}
-            disabled={grid.background === "transparent"}
+            disabled={premiumGated || grid.background === "transparent"}
             className="h-9 w-12 p-0.5"
           />
           <Input
             value={grid.background}
             onChange={(e) => update({ background: e.target.value })}
-            disabled={grid.background === "transparent"}
+            disabled={premiumGated || grid.background === "transparent"}
             className="h-9 font-mono text-sm"
             placeholder="#FFFFFF"
           />
@@ -117,20 +125,35 @@ export default function ProductGridForm() {
         </Select>
       </SectionField>
 
-      <SectionField label="Image aspect ratio">
+      <SectionField
+        label="Image aspect ratio"
+        hint={
+          premiumGated ? "Portrait and landscape unlock with premium" : undefined
+        }
+      >
         <Select
           value={grid.aspectRatio}
           onValueChange={(v) => update({ aspectRatio: v as AspectRatio })}
+          disabled={premiumGated}
         >
           <SelectTrigger className="h-9">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {ASPECTS.map((a) => (
-              <SelectItem key={a.value} value={a.value}>
-                {a.label}
-              </SelectItem>
-            ))}
+            {ASPECTS.map((a) => {
+              const locked = premiumGated && !FREE_ASPECT_RATIOS.includes(a.value);
+              return (
+                <SelectItem
+                  key={a.value}
+                  value={a.value}
+                  disabled={locked}
+                  className={locked ? "opacity-50" : ""}
+                >
+                  {a.label}
+                  {locked && " 🔒"}
+                </SelectItem>
+              );
+            })}
           </SelectContent>
         </Select>
       </SectionField>

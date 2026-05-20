@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/select";
 import { Trash2, Plus } from "lucide-react";
 import { useCustomizationEditor } from "@/stores/customization.editor.store";
+import { useCustomizationUnlocked } from "@/hooks/useCustomizationUnlocked";
 import type {
   FooterConfig,
   SocialLink,
@@ -29,6 +30,8 @@ const PLATFORMS: { value: SocialPlatform; label: string }[] = [
 export default function FooterForm() {
   const footer = useCustomizationEditor((s) => s.present?.footer);
   const setSection = useCustomizationEditor((s) => s.setSection);
+  const isPremium = useCustomizationUnlocked();
+  const premiumGated = !isPremium;
 
   if (!footer) return null;
 
@@ -112,7 +115,7 @@ export default function FooterForm() {
           />
         </SectionField>
 
-        <SectionField label="Social links" hint="Up to 8">
+        <SectionField label="Social links" hint="Up to 8" premium={premiumGated}>
           <div className="space-y-2">
             {footer.socialLinks.map((link, i) => (
               <div key={i} className="flex items-center gap-2">
@@ -121,6 +124,7 @@ export default function FooterForm() {
                   onValueChange={(v) =>
                     updateLink(i, { platform: v as SocialPlatform })
                   }
+                  disabled={premiumGated}
                 >
                   <SelectTrigger className="h-9 w-32">
                     <SelectValue />
@@ -138,6 +142,7 @@ export default function FooterForm() {
                   onChange={(e) => updateLink(i, { url: e.target.value })}
                   placeholder="https://…"
                   className="h-9 text-sm"
+                  disabled={premiumGated}
                 />
                 <Button
                   type="button"
@@ -145,6 +150,7 @@ export default function FooterForm() {
                   variant="ghost"
                   onClick={() => removeLink(i)}
                   className="h-9 w-9 shrink-0"
+                  disabled={premiumGated}
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
@@ -156,6 +162,7 @@ export default function FooterForm() {
                 variant="outline"
                 size="sm"
                 onClick={addLink}
+                disabled={premiumGated}
                 className="gap-1"
               >
                 <Plus className="h-3.5 w-3.5" />

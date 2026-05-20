@@ -17,6 +17,8 @@ import { NOTIFICATION_EVENTS } from 'src/notification/notification.events';
 import { AiReviewDto, AiDecision } from 'src/common/dto/ai-review.dto';
 import { StoreCustomizationDto } from 'src/common/customization/customization.dto';
 import { getPreset } from 'src/common/customization/presets';
+import { findViolation } from 'src/common/customization/limits';
+import type { StoreCustomization } from 'src/common/customization/customization.types';
 import slugify from 'slugify';
 
 @Injectable()
@@ -496,8 +498,31 @@ export class StoreService {
       );
     }
 
-    // M5 (smart-diff + n8n re-verification) will hook in here.
-    // For now, just persist the new customization.
+    // Premium gating — non-admin, non-premium accounts may only change
+    // fields that are free-tier or that already match the current value
+    // (so existing premium customizations are preserved on downgrade).
+    if (user.role !== 'ADMIN') {
+      const owner = await this.prismaService.user.findUnique({
+        where: { id: store.userId },
+        select: { isPremium: true, premiumExpiresAt: true },
+      });
+      const isPremiumActive =
+        owner?.isPremium &&
+        (!owner.premiumExpiresAt ||
+          new Date(owner.premiumExpiresAt).getTime() > Date.now());
+      if (!isPremiumActive) {
+        const violation = findViolation(
+          store.customization as unknown as StoreCustomization,
+          dto as unknown as StoreCustomization,
+        );
+        if (violation) {
+          throw new BadRequestException(
+            `Premium feature: ${violation.reason}. Upgrade to unlock.`,
+          );
+        }
+      }
+    }
+
     await this.prismaService.store.update({
       where: { id },
       data: { customization: dto as unknown as Prisma.InputJsonValue },

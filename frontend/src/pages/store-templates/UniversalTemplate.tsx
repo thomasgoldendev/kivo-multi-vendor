@@ -47,6 +47,9 @@ interface TemplateProps {
   onSortChange: (sort: SortOption) => void;
   onSubcategoryChange: (subId: number | null) => void;
   onClearFilters: () => void;
+  priceBounds?: { min: number; max: number };
+  priceRange?: [number, number];
+  onPriceRangeChange?: (range: [number, number]) => void;
 }
 
 export default function UniversalTemplate({
@@ -62,6 +65,9 @@ export default function UniversalTemplate({
   onSortChange,
   onSubcategoryChange,
   onClearFilters,
+  priceBounds,
+  priceRange,
+  onPriceRangeChange,
 }: TemplateProps) {
   const customization = useCustomization();
   const { banner, header, sidebar, productGrid, footer } = customization;
@@ -198,6 +204,11 @@ export default function UniversalTemplate({
               onClearFilters={onClearFilters}
               filterMode={sidebar.filterMode}
               innerBackground={sidebar.innerBackground}
+              showCategoryCounts={sidebar.showCategoryCounts}
+              showPriceRange={sidebar.showPriceRange}
+              priceBounds={priceBounds}
+              priceRange={priceRange}
+              onPriceRangeChange={onPriceRangeChange}
             />
           </div>
         )}

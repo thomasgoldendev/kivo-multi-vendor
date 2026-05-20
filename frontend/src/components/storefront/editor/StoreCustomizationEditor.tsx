@@ -6,6 +6,8 @@ import { storeApi, type StoreSummary } from "@/api/store.api";
 import { useCustomizationEditor } from "@/stores/customization.editor.store";
 import { PRESETS, type PresetName } from "@/lib/customization/presets";
 import { hydrateCustomization } from "@/lib/customization/hydrate";
+import { FREE_PRESETS } from "@/lib/customization/limits";
+import { useCustomizationUnlocked } from "@/hooks/useCustomizationUnlocked";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -74,6 +76,7 @@ export default function StoreCustomizationEditor({ store, onBack }: Props) {
 
   const [section, setSection] = useState<SectionKey>("theme");
   const [saving, setSaving] = useState(false);
+  const isPremium = useCustomizationUnlocked();
 
   // Initialise the editor when fresh customization arrives.
   // Hydrate so any missing fields (e.g. stores predating a migration) are
@@ -156,11 +159,20 @@ export default function StoreCustomizationEditor({ store, onBack }: Props) {
               <SelectValue placeholder="Apply preset…" />
             </SelectTrigger>
             <SelectContent>
-              {Object.keys(PRESETS).map((name) => (
-                <SelectItem key={name} value={name} className="text-xs">
-                  {name.charAt(0) + name.slice(1).toLowerCase()}
-                </SelectItem>
-              ))}
+              {Object.keys(PRESETS).map((name) => {
+                const locked = !isPremium && !FREE_PRESETS.includes(name);
+                return (
+                  <SelectItem
+                    key={name}
+                    value={name}
+                    disabled={locked}
+                    className={`text-xs ${locked ? "opacity-50" : ""}`}
+                  >
+                    {name.charAt(0) + name.slice(1).toLowerCase()}
+                    {locked && " 🔒"}
+                  </SelectItem>
+                );
+              })}
             </SelectContent>
           </Select>
 

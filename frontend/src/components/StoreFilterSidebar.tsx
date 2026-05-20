@@ -1,12 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
+import { Slider } from "@/components/ui/slider";
 import type { FilterMode } from "@/lib/customization/types";
 
 interface Category {
   id: number;
   name: string;
-  subcategories: { id: number; name: string }[];
+  subcategories: { id: number; name: string; count?: number }[];
 }
 
 interface StoreFilterSidebarProps {
@@ -20,6 +21,15 @@ interface StoreFilterSidebarProps {
   filterMode?: FilterMode;
   /** Inner panel background. When omitted, the parent's bg shows through. */
   innerBackground?: string;
+  /** Whether to render the per-subcategory product count badge. */
+  showCategoryCounts?: boolean;
+  /** Whether to render the price range slider. */
+  showPriceRange?: boolean;
+  /** Bounds of the price range slider. */
+  priceBounds?: { min: number; max: number };
+  /** Currently-applied price range. */
+  priceRange?: [number, number];
+  onPriceRangeChange?: (range: [number, number]) => void;
   className?: string;
 }
 
@@ -100,6 +110,11 @@ export default function StoreFilterSidebar({
   variant = "default",
   filterMode = "checkbox",
   innerBackground,
+  showCategoryCounts = false,
+  showPriceRange = false,
+  priceBounds,
+  priceRange,
+  onPriceRangeChange,
   className,
 }: StoreFilterSidebarProps) {
   const isSelected = (subId: number) =>
@@ -188,28 +203,56 @@ export default function StoreFilterSidebar({
                     : "space-y-1.5"
                 }
               >
-                {cat.subcategories.map((sub) => (
-                  <li
-                    key={sub.id}
-                    className={
-                      filterMode === "pills"
-                        ? "inline-flex"
-                        : "flex items-center gap-2"
-                    }
-                  >
-                    <FilterControl
-                      id={sub.id}
-                      name={sub.name}
-                      selected={isSelected(sub.id)}
-                      onToggle={() => onSubcategoryChange(sub.id)}
-                      mode={filterMode}
-                    />
-                  </li>
-                ))}
+                {cat.subcategories.map((sub) => {
+                  const label =
+                    showCategoryCounts && sub.count !== undefined
+                      ? `${sub.name} (${sub.count})`
+                      : sub.name;
+                  return (
+                    <li
+                      key={sub.id}
+                      className={
+                        filterMode === "pills"
+                          ? "inline-flex"
+                          : "flex items-center gap-2"
+                      }
+                    >
+                      <FilterControl
+                        id={sub.id}
+                        name={label}
+                        selected={isSelected(sub.id)}
+                        onToggle={() => onSubcategoryChange(sub.id)}
+                        mode={filterMode}
+                      />
+                    </li>
+                  );
+                })}
               </ul>
               <Separator className="mt-4" />
             </div>
           ))
+        )}
+
+        {showPriceRange && priceBounds && priceRange && onPriceRangeChange && (
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Price
+            </p>
+            <Slider
+              min={priceBounds.min}
+              max={priceBounds.max}
+              step={1}
+              value={priceRange}
+              onValueChange={(v) =>
+                onPriceRangeChange([v[0], v[1]] as [number, number])
+              }
+              className="mt-2"
+            />
+            <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
+              <span>${priceRange[0]}</span>
+              <span>${priceRange[1]}</span>
+            </div>
+          </div>
         )}
       </div>
     );

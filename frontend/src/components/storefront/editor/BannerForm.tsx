@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useCustomizationEditor } from "@/stores/customization.editor.store";
+import { useCustomizationUnlocked } from "@/hooks/useCustomizationUnlocked";
 import { storeApi } from "@/api/store.api";
 import { getApiError } from "@/lib/api-error";
 import type {
@@ -55,6 +56,8 @@ export default function BannerForm() {
   const setSection = useCustomizationEditor((s) => s.setSection);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const isPremium = useCustomizationUnlocked();
+  const premiumGated = !isPremium;
 
   if (!banner) return null;
 
@@ -94,7 +97,12 @@ export default function BannerForm() {
       >
         <SectionField
           label="Banner image"
-          hint="Upload an image, or leave empty to fall back to the store thumbnail/logo"
+          hint={
+            premiumGated
+              ? "Upload locked. Premium accounts can set a custom banner."
+              : "Upload an image, or leave empty to fall back to the store thumbnail/logo"
+          }
+          premium={premiumGated}
         >
           <input
             ref={fileInputRef}
@@ -116,16 +124,18 @@ export default function BannerForm() {
                   alt="Banner preview"
                   className="h-24 w-full object-cover"
                 />
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="secondary"
-                  className="absolute right-1 top-1 h-6 w-6"
-                  onClick={() => update({ imageUrl: null })}
-                  title="Remove banner image"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </Button>
+                {!premiumGated && (
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="secondary"
+                    className="absolute right-1 top-1 h-6 w-6"
+                    onClick={() => update({ imageUrl: null })}
+                    title="Remove banner image"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </Button>
+                )}
               </div>
               <div className="flex gap-2">
                 <Button
@@ -133,7 +143,7 @@ export default function BannerForm() {
                   variant="outline"
                   size="sm"
                   onClick={() => fileInputRef.current?.click()}
-                  disabled={uploading}
+                  disabled={uploading || premiumGated}
                   className="gap-1"
                 >
                   <Upload className="h-3.5 w-3.5" />
@@ -148,7 +158,7 @@ export default function BannerForm() {
                 variant="outline"
                 size="sm"
                 onClick={() => fileInputRef.current?.click()}
-                disabled={uploading}
+                disabled={uploading || premiumGated}
                 className="w-full justify-center gap-1"
               >
                 <Upload className="h-3.5 w-3.5" />
@@ -164,6 +174,7 @@ export default function BannerForm() {
                 }
                 placeholder="https://…"
                 className="h-9 text-sm"
+                disabled={premiumGated}
               />
             </div>
           )}
@@ -187,10 +198,11 @@ export default function BannerForm() {
           </Select>
         </SectionField>
 
-        <SectionField label="Image overlay">
+        <SectionField label="Image overlay" premium={premiumGated}>
           <Select
             value={banner.overlay}
             onValueChange={(v) => update({ overlay: v as BannerOverlay })}
+            disabled={premiumGated}
           >
             <SelectTrigger className="h-9">
               <SelectValue />
@@ -205,19 +217,21 @@ export default function BannerForm() {
           </Select>
         </SectionField>
 
-        <SectionField label="Heading text">
+        <SectionField label="Heading text" premium={premiumGated}>
           <Input
             value={banner.heading}
             onChange={(e) => update({ heading: e.target.value })}
             className="h-9 text-sm"
             maxLength={120}
+            disabled={premiumGated}
           />
         </SectionField>
 
-        <SectionField label="Heading font">
+        <SectionField label="Heading font" premium={premiumGated}>
           <Select
             value={banner.headingFont}
             onValueChange={(v) => update({ headingFont: v as FontFamily })}
+            disabled={premiumGated}
           >
             <SelectTrigger className="h-9">
               <SelectValue />
@@ -232,26 +246,29 @@ export default function BannerForm() {
           </Select>
         </SectionField>
 
-        <SectionField label="Heading color">
+        <SectionField label="Heading color" premium={premiumGated}>
           <div className="flex items-center gap-2">
             <Input
               type="color"
               value={banner.headingColor}
               onChange={(e) => update({ headingColor: e.target.value })}
               className="h-9 w-12 p-0.5"
+              disabled={premiumGated}
             />
             <Input
               value={banner.headingColor}
               onChange={(e) => update({ headingColor: e.target.value })}
               className="h-9 font-mono text-sm"
+              disabled={premiumGated}
             />
           </div>
         </SectionField>
 
-        <SectionField label="Heading alignment">
+        <SectionField label="Heading alignment" premium={premiumGated}>
           <Select
             value={banner.align}
             onValueChange={(v) => update({ align: v as TextAlign })}
+            disabled={premiumGated}
           >
             <SelectTrigger className="h-9">
               <SelectValue />

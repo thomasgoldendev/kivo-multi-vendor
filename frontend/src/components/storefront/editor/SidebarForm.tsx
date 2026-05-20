@@ -8,6 +8,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useCustomizationEditor } from "@/stores/customization.editor.store";
+import { useCustomizationUnlocked } from "@/hooks/useCustomizationUnlocked";
+import { FREE_FILTER_MODES } from "@/lib/customization/limits";
 import type {
   FilterMode,
   SidebarConfig,
@@ -30,6 +32,8 @@ const MODES: { value: FilterMode; label: string }[] = [
 export default function SidebarForm() {
   const sidebar = useCustomizationEditor((s) => s.present?.sidebar);
   const setSection = useCustomizationEditor((s) => s.setSection);
+  const isPremium = useCustomizationUnlocked();
+  const premiumGated = !isPremium;
 
   if (!sidebar) return null;
 
@@ -83,6 +87,7 @@ export default function SidebarForm() {
         <SectionField
           label="Inner panel color"
           hint="The area immediately around the filter controls"
+          premium={premiumGated}
         >
           <div className="flex items-center gap-2">
             <Input
@@ -90,45 +95,64 @@ export default function SidebarForm() {
               value={sidebar.innerBackground}
               onChange={(e) => update({ innerBackground: e.target.value })}
               className="h-9 w-12 p-0.5"
+              disabled={premiumGated}
             />
             <Input
               value={sidebar.innerBackground}
               onChange={(e) => update({ innerBackground: e.target.value })}
               className="h-9 font-mono text-sm"
+              disabled={premiumGated}
             />
           </div>
         </SectionField>
 
-        <SectionField label="Text color">
+        <SectionField label="Text color" premium={premiumGated}>
           <div className="flex items-center gap-2">
             <Input
               type="color"
               value={sidebar.textColor}
               onChange={(e) => update({ textColor: e.target.value })}
               className="h-9 w-12 p-0.5"
+              disabled={premiumGated}
             />
             <Input
               value={sidebar.textColor}
               onChange={(e) => update({ textColor: e.target.value })}
               className="h-9 font-mono text-sm"
+              disabled={premiumGated}
             />
           </div>
         </SectionField>
 
-        <SectionField label="Filter style">
+        <SectionField
+          label="Filter style"
+          hint={
+            premiumGated ? "Radio and pills unlock with premium" : undefined
+          }
+        >
           <Select
             value={sidebar.filterMode}
             onValueChange={(v) => update({ filterMode: v as FilterMode })}
+            disabled={premiumGated}
           >
             <SelectTrigger className="h-9">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {MODES.map((m) => (
-                <SelectItem key={m.value} value={m.value}>
-                  {m.label}
-                </SelectItem>
-              ))}
+              {MODES.map((m) => {
+                const locked = premiumGated && !FREE_FILTER_MODES.includes(m.value);
+                return (
+                  <SelectItem
+                    key={m.value}
+                    value={m.value}
+                    disabled={locked}
+                    className={locked ? "opacity-50" : ""}
+                  >
+                    {m.label}
+                    {locked && " 🔒"}
+                  </SelectItem>
+                );
+              })}
             </SelectContent>
           </Select>
         </SectionField>

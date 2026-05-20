@@ -21,6 +21,13 @@ export default function StorePage() {
   const [selectedSubcategoryIds, setSelectedSubcategoryIds] = useState<
     number[]
   >([]);
+  // Hardcoded bounds — fine for the PFE; future iteration can compute these
+  // from a backend min/max aggregate over the store's products.
+  const PRICE_BOUNDS = { min: 0, max: 500 };
+  const [priceRange, setPriceRange] = useState<[number, number]>([
+    PRICE_BOUNDS.min,
+    PRICE_BOUNDS.max,
+  ]);
 
   const { data: store } = useStorePageDataBySlug(slug);
   const id = store?.id ?? 0;
@@ -30,6 +37,10 @@ export default function StorePage() {
     page,
     subcategoryIds: selectedSubcategoryIds,
     sort,
+    minPrice:
+      priceRange[0] === PRICE_BOUNDS.min ? undefined : priceRange[0],
+    maxPrice:
+      priceRange[1] === PRICE_BOUNDS.max ? undefined : priceRange[1],
   });
   const { data: customization } = useStoreCustomization(slug);
 
@@ -81,6 +92,12 @@ export default function StorePage() {
           onSortChange={handleSortChange}
           onSubcategoryChange={handleSubcategoryChange}
           onClearFilters={handleClearFilters}
+          priceBounds={PRICE_BOUNDS}
+          priceRange={priceRange}
+          onPriceRangeChange={(r) => {
+            setPriceRange(r);
+            setPage(1);
+          }}
         />
       </StoreThemeProvider>
     </div>

@@ -169,6 +169,8 @@ export class ProductController {
     @Query('page') page: string | undefined,
     @Query('limit') limit: string | undefined,
     @Query('sort') sort: string | undefined,
+    @Query('minPrice') minPrice: string | undefined,
+    @Query('maxPrice') maxPrice: string | undefined,
   ) {
     const subIds = (
       Array.isArray(subcategoryIds)
@@ -184,7 +186,13 @@ export class ProductController {
       limit: limit ? Number(limit) : 20,
       sort: (sort as PaginationDto['sort']) ?? 'newest',
     };
-    return this.productService.findByStoreCards(+storeId, pagination, subIds);
+    return this.productService.findByStoreCards(
+      +storeId,
+      pagination,
+      subIds,
+      minPrice !== undefined ? Number(minPrice) : undefined,
+      maxPrice !== undefined ? Number(maxPrice) : undefined,
+    );
   }
 
   @Get('by-store/:storeId')

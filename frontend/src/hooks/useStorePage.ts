@@ -39,6 +39,8 @@ type StoreProductsParams = {
   page: number;
   subcategoryIds?: number[];
   sort: SortOption;
+  minPrice?: number;
+  maxPrice?: number;
 };
 
 export function useStoreProducts({
@@ -46,11 +48,26 @@ export function useStoreProducts({
   page,
   subcategoryIds,
   sort,
+  minPrice,
+  maxPrice,
 }: StoreProductsParams) {
   return useQuery({
-    queryKey: ["store", storeId, "products", { page, subcategoryIds, sort }],
+    queryKey: [
+      "store",
+      storeId,
+      "products",
+      { page, subcategoryIds, sort, minPrice, maxPrice },
+    ],
     queryFn: () =>
-      productApi.getByStoreCards(storeId, page, 20, subcategoryIds, sort),
+      productApi.getByStoreCards(
+        storeId,
+        page,
+        20,
+        subcategoryIds,
+        sort,
+        minPrice,
+        maxPrice,
+      ),
     enabled: Number.isFinite(storeId) && storeId > 0,
   });
 }

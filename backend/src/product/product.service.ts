@@ -446,7 +446,7 @@ export class ProductService {
     {
       id: number;
       name: string;
-      subcategories: { id: number; name: string }[];
+      subcategories: { id: number; name: string; count: number }[];
     }[]
   > {
     const subcategories = await this.prismaService.subcategory.findMany({
@@ -457,6 +457,11 @@ export class ProductService {
         id: true,
         name: true,
         category: { select: { id: true, name: true } },
+        _count: {
+          select: {
+            products: { where: { storeId } },
+          },
+        },
       },
     });
 
@@ -465,7 +470,7 @@ export class ProductService {
       {
         id: number;
         name: string;
-        subcategories: { id: number; name: string }[];
+        subcategories: { id: number; name: string; count: number }[];
       }
     >();
     for (const sub of subcategories) {
@@ -477,9 +482,11 @@ export class ProductService {
           subcategories: [],
         });
       }
-      categoryMap
-        .get(cat.id)!
-        .subcategories.push({ id: sub.id, name: sub.name });
+      categoryMap.get(cat.id)!.subcategories.push({
+        id: sub.id,
+        name: sub.name,
+        count: sub._count.products,
+      });
     }
 
     return Array.from(categoryMap.values());
@@ -489,6 +496,8 @@ export class ProductService {
     storeId: number,
     { page = 1, limit = 20, sort }: PaginationDto,
     subcategoryIds?: number[],
+    minPrice?: number,
+    maxPrice?: number,
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const orderBy = this.buildOrderBy(sort);
@@ -497,10 +506,22 @@ export class ProductService {
       verificationStatus: VerificationStatus.APPROVED,
       storeId,
     };
-    const where: Prisma.ProductWhereInput =
-      subcategoryIds && subcategoryIds.length > 0
-        ? { ...baseWhere, subcategoryId: { in: subcategoryIds } }
-        : baseWhere;
+    const priceFilter: Prisma.ProductWhereInput =
+      minPrice !== undefined || maxPrice !== undefined
+        ? {
+            displayPrice: {
+              ...(minPrice !== undefined ? { gte: minPrice } : {}),
+              ...(maxPrice !== undefined ? { lte: maxPrice } : {}),
+            },
+          }
+        : {};
+    const where: Prisma.ProductWhereInput = {
+      ...baseWhere,
+      ...(subcategoryIds && subcategoryIds.length > 0
+        ? { subcategoryId: { in: subcategoryIds } }
+        : {}),
+      ...priceFilter,
+    };
     const select = {
       id: true,
       name: true,
