@@ -7,6 +7,7 @@ model Store{
     thumbnailUrl  String?
     currentStatus StoreStatus   @default(PENDING)
     template      StoreTemplate @default(CLASSIC)
+    customization Json          @default("{}")
     aiReviewed    Boolean       @default(false)
     aiReviewNote  String?
     adminReviewed Boolean       @default(false)

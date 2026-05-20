@@ -1,0 +1,144 @@
+// Mirror of backend src/common/customization/customization.types.ts
+// Keep in sync manually until/unless we share a package.
+
+export const CUSTOMIZATION_VERSION = 1;
+
+export type LogoSize = "sm" | "md" | "lg";
+export type Radius = "sharp" | "soft" | "round";
+export type FontFamily =
+  | "inter"
+  | "playfair"
+  | "lora"
+  | "space-grotesk"
+  | "system";
+export type BannerOverlay = "none" | "dark" | "light";
+export type BannerHeight = "short" | "medium" | "tall";
+export type TextAlign = "left" | "center" | "right";
+export type SidebarWidth = "narrow" | "medium" | "wide";
+export type FilterMode = "checkbox" | "radio" | "pills";
+export type GridColumns = 2 | 3 | 4;
+export type CardStyle = "flat" | "shadow" | "border";
+export type AspectRatio = "1:1" | "4:5" | "16:9";
+export type SocialPlatform =
+  | "instagram"
+  | "facebook"
+  | "tiktok"
+  | "twitter"
+  | "website";
+
+export interface ThemeConfig {
+  primaryColor: string;
+  radius: Radius;
+  fontHeading: FontFamily;
+  fontBody: FontFamily;
+}
+
+export interface HeaderConfig {
+  showLogo: boolean;
+  logoSize: LogoSize;
+  sticky: boolean;
+  background: string;
+  showBreadcrumbs: boolean;
+}
+
+export interface BannerConfig {
+  enabled: boolean;
+  imageUrl: string | null;
+  overlay: BannerOverlay;
+  height: BannerHeight;
+  heading: string;
+  headingFont: FontFamily;
+  headingColor: string;
+  align: TextAlign;
+}
+
+export interface SidebarConfig {
+  enabled: boolean;
+  width: SidebarWidth;
+  /** Outer rail color */
+  background: string;
+  /** Inner panel color — the area immediately around the filter controls */
+  innerBackground: string;
+  textColor: string;
+  filterMode: FilterMode;
+  showCategoryCounts: boolean;
+  showPriceRange: boolean;
+}
+
+export interface ProductGridConfig {
+  /** Hex color OR the literal "transparent" — sits behind the product cards */
+  background: string;
+  columns: GridColumns;
+  cardStyle: CardStyle;
+  showVerifiedBadge: boolean;
+  aspectRatio: AspectRatio;
+}
+
+export interface SocialLink {
+  platform: SocialPlatform;
+  url: string;
+}
+
+export interface FooterConfig {
+  enabled: boolean;
+  /** Hex color OR the literal "transparent" */
+  background: string;
+  contentMd: string;
+  socialLinks: SocialLink[];
+}
+
+export interface StoreCustomization {
+  version: typeof CUSTOMIZATION_VERSION;
+  theme: ThemeConfig;
+  header: HeaderConfig;
+  banner: BannerConfig;
+  sidebar: SidebarConfig;
+  productGrid: ProductGridConfig;
+  footer: FooterConfig;
+}
+
+// Token mappings used by StoreThemeProvider + UniversalTemplate.
+
+export const RADIUS_PX: Record<Radius, string> = {
+  sharp: "0px",
+  soft: "10px",
+  round: "9999px",
+};
+
+export const FONT_STACK: Record<FontFamily, string> = {
+  inter: "Inter, sans-serif",
+  playfair: '"Playfair Display", serif',
+  lora: "Lora, serif",
+  "space-grotesk": '"Space Grotesk", sans-serif',
+  system: "system-ui, sans-serif",
+};
+
+export const BANNER_HEIGHT_CLASS: Record<BannerHeight, string> = {
+  short: "h-40",
+  medium: "h-72",
+  tall: "h-96",
+};
+
+export const SIDEBAR_WIDTH_CLASS: Record<SidebarWidth, string> = {
+  narrow: "w-48",
+  medium: "w-56",
+  wide: "w-72",
+};
+
+export const GRID_COLS_CLASS: Record<GridColumns, string> = {
+  2: "grid-cols-1 sm:grid-cols-2",
+  3: "grid-cols-2 sm:grid-cols-3",
+  4: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
+};
+
+export const ASPECT_CLASS: Record<AspectRatio, string> = {
+  "1:1": "aspect-square",
+  "4:5": "aspect-[4/5]",
+  "16:9": "aspect-video",
+};
+
+export const LOGO_SIZE_PX: Record<LogoSize, string> = {
+  sm: "h-12 w-12",
+  md: "h-20 w-20",
+  lg: "h-28 w-28",
+};

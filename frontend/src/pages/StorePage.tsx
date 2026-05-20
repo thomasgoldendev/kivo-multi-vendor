@@ -6,18 +6,12 @@ import {
   useStorePageDataBySlug,
   useStoreCategories,
   useStoreProducts,
+  useStoreCustomization,
 } from "@/hooks/useStorePage";
-import DefaultTemplate from "./store-templates/DefaultTemplate";
-import MinimalTemplate from "./store-templates/MinimalTemplate";
-import ModernTemplate from "./store-templates/ModernTemplate";
-import ClassicTemplate from "./store-templates/ClassicTemplate";
-
-const TEMPLATES = {
-  DEFAULT: DefaultTemplate,
-  MINIMAL: MinimalTemplate,
-  MODERN: ModernTemplate,
-  CLASSIC: ClassicTemplate,
-} as const;
+import UniversalTemplate from "./store-templates/UniversalTemplate";
+import StoreThemeProvider from "@/components/storefront/StoreThemeProvider";
+import { PRESETS } from "@/lib/customization/presets";
+import { hydrateCustomization } from "@/lib/customization/hydrate";
 
 export default function StorePage() {
   const { slug } = useParams<{ slug: string }>();
@@ -37,6 +31,7 @@ export default function StorePage() {
     subcategoryIds: selectedSubcategoryIds,
     sort,
   });
+  const { data: customization } = useStoreCustomization(slug);
 
   const handleSubcategoryChange = (subId: number | null) => {
     if (subId === null) {
@@ -63,27 +58,31 @@ export default function StorePage() {
 
   const products = result?.data ?? [];
 
-  // Select template component based on store.template
-  const templateType = store?.template ?? "DEFAULT";
-  const TemplateComponent = TEMPLATES[templateType] ?? DefaultTemplate;
+  // Fall back to DEFAULT preset while the query is in-flight; hydrate any
+  // legacy/partial JSON so missing fields don't break rendering.
+  const effectiveCustomization = customization
+    ? hydrateCustomization(customization)
+    : PRESETS.DEFAULT;
 
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <TemplateComponent
-        store={store}
-        categories={categories}
-        products={products}
-        result={result}
-        loading={loading}
-        page={page}
-        sort={sort}
-        selectedSubcategory={selectedSubcategoryIds}
-        onPageChange={setPage}
-        onSortChange={handleSortChange}
-        onSubcategoryChange={handleSubcategoryChange}
-        onClearFilters={handleClearFilters}
-      />
+      <StoreThemeProvider customization={effectiveCustomization}>
+        <UniversalTemplate
+          store={store}
+          categories={categories}
+          products={products}
+          result={result}
+          loading={loading}
+          page={page}
+          sort={sort}
+          selectedSubcategory={selectedSubcategoryIds}
+          onPageChange={setPage}
+          onSortChange={handleSortChange}
+          onSubcategoryChange={handleSubcategoryChange}
+          onClearFilters={handleClearFilters}
+        />
+      </StoreThemeProvider>
     </div>
   );
 }

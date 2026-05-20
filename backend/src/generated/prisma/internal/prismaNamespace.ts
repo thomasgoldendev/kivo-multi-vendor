@@ -1862,6 +1862,7 @@ export const StoreScalarFieldEnum = {
   thumbnailUrl: 'thumbnailUrl',
   currentStatus: 'currentStatus',
   template: 'template',
+  customization: 'customization',
   aiReviewed: 'aiReviewed',
   aiReviewNote: 'aiReviewNote',
   adminReviewed: 'adminReviewed',
@@ -1916,6 +1917,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const NullsOrder = {

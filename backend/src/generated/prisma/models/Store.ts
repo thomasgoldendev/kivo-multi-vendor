@@ -77,6 +77,7 @@ export type StoreCountAggregateOutputType = {
   thumbnailUrl: number
   currentStatus: number
   template: number
+  customization: number
   aiReviewed: number
   aiReviewNote: number
   adminReviewed: number
@@ -138,6 +139,7 @@ export type StoreCountAggregateInputType = {
   thumbnailUrl?: true
   currentStatus?: true
   template?: true
+  customization?: true
   aiReviewed?: true
   aiReviewNote?: true
   adminReviewed?: true
@@ -242,6 +244,7 @@ export type StoreGroupByOutputType = {
   thumbnailUrl: string | null
   currentStatus: $Enums.StoreStatus
   template: $Enums.StoreTemplate
+  customization: runtime.JsonValue
   aiReviewed: boolean
   aiReviewNote: string | null
   adminReviewed: boolean
@@ -282,6 +285,7 @@ export type StoreWhereInput = {
   thumbnailUrl?: Prisma.StringNullableFilter<"Store"> | string | null
   currentStatus?: Prisma.EnumStoreStatusFilter<"Store"> | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFilter<"Store"> | $Enums.StoreTemplate
+  customization?: Prisma.JsonFilter<"Store">
   aiReviewed?: Prisma.BoolFilter<"Store"> | boolean
   aiReviewNote?: Prisma.StringNullableFilter<"Store"> | string | null
   adminReviewed?: Prisma.BoolFilter<"Store"> | boolean
@@ -304,6 +308,7 @@ export type StoreOrderByWithRelationInput = {
   thumbnailUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   currentStatus?: Prisma.SortOrder
   template?: Prisma.SortOrder
+  customization?: Prisma.SortOrder
   aiReviewed?: Prisma.SortOrder
   aiReviewNote?: Prisma.SortOrderInput | Prisma.SortOrder
   adminReviewed?: Prisma.SortOrder
@@ -330,6 +335,7 @@ export type StoreWhereUniqueInput = Prisma.AtLeast<{
   thumbnailUrl?: Prisma.StringNullableFilter<"Store"> | string | null
   currentStatus?: Prisma.EnumStoreStatusFilter<"Store"> | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFilter<"Store"> | $Enums.StoreTemplate
+  customization?: Prisma.JsonFilter<"Store">
   aiReviewed?: Prisma.BoolFilter<"Store"> | boolean
   aiReviewNote?: Prisma.StringNullableFilter<"Store"> | string | null
   adminReviewed?: Prisma.BoolFilter<"Store"> | boolean
@@ -352,6 +358,7 @@ export type StoreOrderByWithAggregationInput = {
   thumbnailUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   currentStatus?: Prisma.SortOrder
   template?: Prisma.SortOrder
+  customization?: Prisma.SortOrder
   aiReviewed?: Prisma.SortOrder
   aiReviewNote?: Prisma.SortOrderInput | Prisma.SortOrder
   adminReviewed?: Prisma.SortOrder
@@ -377,6 +384,7 @@ export type StoreScalarWhereWithAggregatesInput = {
   thumbnailUrl?: Prisma.StringNullableWithAggregatesFilter<"Store"> | string | null
   currentStatus?: Prisma.EnumStoreStatusWithAggregatesFilter<"Store"> | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateWithAggregatesFilter<"Store"> | $Enums.StoreTemplate
+  customization?: Prisma.JsonWithAggregatesFilter<"Store">
   aiReviewed?: Prisma.BoolWithAggregatesFilter<"Store"> | boolean
   aiReviewNote?: Prisma.StringNullableWithAggregatesFilter<"Store"> | string | null
   adminReviewed?: Prisma.BoolWithAggregatesFilter<"Store"> | boolean
@@ -393,6 +401,7 @@ export type StoreCreateInput = {
   thumbnailUrl?: string | null
   currentStatus?: $Enums.StoreStatus
   template?: $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
@@ -414,6 +423,7 @@ export type StoreUncheckedCreateInput = {
   thumbnailUrl?: string | null
   currentStatus?: $Enums.StoreStatus
   template?: $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
@@ -434,6 +444,7 @@ export type StoreUpdateInput = {
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -455,6 +466,7 @@ export type StoreUncheckedUpdateInput = {
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -476,6 +488,7 @@ export type StoreCreateManyInput = {
   thumbnailUrl?: string | null
   currentStatus?: $Enums.StoreStatus
   template?: $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
@@ -492,6 +505,7 @@ export type StoreUpdateManyMutationInput = {
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -508,6 +522,7 @@ export type StoreUncheckedUpdateManyInput = {
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -536,6 +551,7 @@ export type StoreCountOrderByAggregateInput = {
   thumbnailUrl?: Prisma.SortOrder
   currentStatus?: Prisma.SortOrder
   template?: Prisma.SortOrder
+  customization?: Prisma.SortOrder
   aiReviewed?: Prisma.SortOrder
   aiReviewNote?: Prisma.SortOrder
   adminReviewed?: Prisma.SortOrder
@@ -706,6 +722,7 @@ export type StoreCreateWithoutFeaturedStoreInput = {
   thumbnailUrl?: string | null
   currentStatus?: $Enums.StoreStatus
   template?: $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
@@ -726,6 +743,7 @@ export type StoreUncheckedCreateWithoutFeaturedStoreInput = {
   thumbnailUrl?: string | null
   currentStatus?: $Enums.StoreStatus
   template?: $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
@@ -761,6 +779,7 @@ export type StoreUpdateWithoutFeaturedStoreInput = {
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -781,6 +800,7 @@ export type StoreUncheckedUpdateWithoutFeaturedStoreInput = {
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -800,6 +820,7 @@ export type StoreCreateWithoutOrdersInput = {
   thumbnailUrl?: string | null
   currentStatus?: $Enums.StoreStatus
   template?: $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
@@ -820,6 +841,7 @@ export type StoreUncheckedCreateWithoutOrdersInput = {
   thumbnailUrl?: string | null
   currentStatus?: $Enums.StoreStatus
   template?: $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
@@ -855,6 +877,7 @@ export type StoreUpdateWithoutOrdersInput = {
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -875,6 +898,7 @@ export type StoreUncheckedUpdateWithoutOrdersInput = {
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -894,6 +918,7 @@ export type StoreCreateWithoutProductsInput = {
   thumbnailUrl?: string | null
   currentStatus?: $Enums.StoreStatus
   template?: $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
@@ -914,6 +939,7 @@ export type StoreUncheckedCreateWithoutProductsInput = {
   thumbnailUrl?: string | null
   currentStatus?: $Enums.StoreStatus
   template?: $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
@@ -949,6 +975,7 @@ export type StoreUpdateWithoutProductsInput = {
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -969,6 +996,7 @@ export type StoreUncheckedUpdateWithoutProductsInput = {
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -988,6 +1016,7 @@ export type StoreCreateWithoutStatusLogsInput = {
   thumbnailUrl?: string | null
   currentStatus?: $Enums.StoreStatus
   template?: $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
@@ -1008,6 +1037,7 @@ export type StoreUncheckedCreateWithoutStatusLogsInput = {
   thumbnailUrl?: string | null
   currentStatus?: $Enums.StoreStatus
   template?: $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
@@ -1043,6 +1073,7 @@ export type StoreUpdateWithoutStatusLogsInput = {
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1063,6 +1094,7 @@ export type StoreUncheckedUpdateWithoutStatusLogsInput = {
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1082,6 +1114,7 @@ export type StoreCreateWithoutUserInput = {
   thumbnailUrl?: string | null
   currentStatus?: $Enums.StoreStatus
   template?: $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
@@ -1102,6 +1135,7 @@ export type StoreUncheckedCreateWithoutUserInput = {
   thumbnailUrl?: string | null
   currentStatus?: $Enums.StoreStatus
   template?: $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
@@ -1151,6 +1185,7 @@ export type StoreScalarWhereInput = {
   thumbnailUrl?: Prisma.StringNullableFilter<"Store"> | string | null
   currentStatus?: Prisma.EnumStoreStatusFilter<"Store"> | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFilter<"Store"> | $Enums.StoreTemplate
+  customization?: Prisma.JsonFilter<"Store">
   aiReviewed?: Prisma.BoolFilter<"Store"> | boolean
   aiReviewNote?: Prisma.StringNullableFilter<"Store"> | string | null
   adminReviewed?: Prisma.BoolFilter<"Store"> | boolean
@@ -1168,6 +1203,7 @@ export type StoreCreateManyUserInput = {
   thumbnailUrl?: string | null
   currentStatus?: $Enums.StoreStatus
   template?: $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
@@ -1183,6 +1219,7 @@ export type StoreUpdateWithoutUserInput = {
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1203,6 +1240,7 @@ export type StoreUncheckedUpdateWithoutUserInput = {
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1223,6 +1261,7 @@ export type StoreUncheckedUpdateManyWithoutUserInput = {
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentStatus?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
   template?: Prisma.EnumStoreTemplateFieldUpdateOperationsInput | $Enums.StoreTemplate
+  customization?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1288,6 +1327,7 @@ export type StoreSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   thumbnailUrl?: boolean
   currentStatus?: boolean
   template?: boolean
+  customization?: boolean
   aiReviewed?: boolean
   aiReviewNote?: boolean
   adminReviewed?: boolean
@@ -1313,6 +1353,7 @@ export type StoreSelectScalar = {
   thumbnailUrl?: boolean
   currentStatus?: boolean
   template?: boolean
+  customization?: boolean
   aiReviewed?: boolean
   aiReviewNote?: boolean
   adminReviewed?: boolean
@@ -1321,7 +1362,7 @@ export type StoreSelectScalar = {
   userId?: boolean
 }
 
-export type StoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "description" | "logoUrl" | "thumbnailUrl" | "currentStatus" | "template" | "aiReviewed" | "aiReviewNote" | "adminReviewed" | "createdAt" | "updatedAt" | "userId", ExtArgs["result"]["store"]>
+export type StoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "description" | "logoUrl" | "thumbnailUrl" | "currentStatus" | "template" | "customization" | "aiReviewed" | "aiReviewNote" | "adminReviewed" | "createdAt" | "updatedAt" | "userId", ExtArgs["result"]["store"]>
 export type StoreInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   products?: boolean | Prisma.Store$productsArgs<ExtArgs>
   orders?: boolean | Prisma.Store$ordersArgs<ExtArgs>
@@ -1349,6 +1390,7 @@ export type $StorePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     thumbnailUrl: string | null
     currentStatus: $Enums.StoreStatus
     template: $Enums.StoreTemplate
+    customization: runtime.JsonValue
     aiReviewed: boolean
     aiReviewNote: string | null
     adminReviewed: boolean
@@ -1737,6 +1779,7 @@ export interface StoreFieldRefs {
   readonly thumbnailUrl: Prisma.FieldRef<"Store", 'String'>
   readonly currentStatus: Prisma.FieldRef<"Store", 'StoreStatus'>
   readonly template: Prisma.FieldRef<"Store", 'StoreTemplate'>
+  readonly customization: Prisma.FieldRef<"Store", 'Json'>
   readonly aiReviewed: Prisma.FieldRef<"Store", 'Boolean'>
   readonly aiReviewNote: Prisma.FieldRef<"Store", 'String'>
   readonly adminReviewed: Prisma.FieldRef<"Store", 'Boolean'>

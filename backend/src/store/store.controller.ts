@@ -25,6 +25,7 @@ import { CreateStoreDto } from './dto/create-store.dto';
 import { UpdateStoreDto } from './dto/update-store.dto';
 import { ChangeStoreStatusDto } from './dto/change-store-status.dto';
 import { StoreQueryDto, StoreDashboardQueryDto } from './dto/store-query.dto';
+import { StoreCustomizationDto } from 'src/common/customization/customization.dto';
 import { multerStorage } from 'src/common/multer/multer.config';
 import { AuthGuard } from 'src/auth/auth.guard';
 import { CurrentUser } from 'src/auth/current-user.decorator';
@@ -90,6 +91,25 @@ export class StoreController {
   @ApiParam({ name: 'slug', type: String })
   findPageDataBySlug(@Param('slug') slug: string) {
     return this.storeService.findPageDataBySlug(slug);
+  }
+
+  @Get('by-slug/:slug/customization')
+  @ApiOperation({ summary: 'Get the customization JSON for a store' })
+  @ApiParam({ name: 'slug', type: String })
+  getCustomizationBySlug(@Param('slug') slug: string) {
+    return this.storeService.getCustomizationBySlug(slug);
+  }
+
+  @Patch(':id/customization')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Update the customization JSON of a store' })
+  @ApiParam({ name: 'id', type: Number })
+  updateCustomization(
+    @Param('id') id: string,
+    @Body() dto: StoreCustomizationDto,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.storeService.updateCustomization(+id, dto, user);
   }
 
   @Get('by-slug/:slug')
@@ -201,5 +221,33 @@ export class StoreController {
     @UploadedFile() file: Express.Multer.File,
   ) {
     return this.storeService.uploadThumbnail(+id, file);
+  }
+
+  @Post(':id/banner')
+  @UseGuards(AuthGuard)
+  @ApiOperation({
+    summary:
+      'Upload a banner image for the storefront customization. Returns the URL only — the seller writes it into customization.banner.imageUrl on save.',
+  })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  @UseInterceptors(
+    FileInterceptor(
+      'file',
+      multerStorage(`${process.env.UPLOAD_DIR ?? './uploads'}/stores`),
+    ),
+  )
+  uploadBanner(
+    @Param('id') id: string,
+    @UploadedFile() file: Express.Multer.File,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.storeService.uploadBanner(+id, file, user);
   }
 }

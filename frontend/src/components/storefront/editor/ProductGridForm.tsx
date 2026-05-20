@@ -1,0 +1,146 @@
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useCustomizationEditor } from "@/stores/customization.editor.store";
+import type {
+  AspectRatio,
+  CardStyle,
+  GridColumns,
+  ProductGridConfig,
+} from "@/lib/customization/types";
+import SectionField from "./SectionField";
+
+const COLUMNS: { value: GridColumns; label: string }[] = [
+  { value: 2, label: "2 columns" },
+  { value: 3, label: "3 columns" },
+  { value: 4, label: "4 columns" },
+];
+
+const STYLES: { value: CardStyle; label: string }[] = [
+  { value: "flat", label: "Flat" },
+  { value: "shadow", label: "Shadow" },
+  { value: "border", label: "Border" },
+];
+
+const ASPECTS: { value: AspectRatio; label: string }[] = [
+  { value: "1:1", label: "Square (1:1)" },
+  { value: "4:5", label: "Portrait (4:5)" },
+  { value: "16:9", label: "Landscape (16:9)" },
+];
+
+export default function ProductGridForm() {
+  const grid = useCustomizationEditor((s) => s.present?.productGrid);
+  const setSection = useCustomizationEditor((s) => s.setSection);
+
+  if (!grid) return null;
+
+  const update = (patch: Partial<ProductGridConfig>) =>
+    setSection("productGrid", { ...grid, ...patch });
+
+  return (
+    <div className="space-y-4">
+      <SectionField label="Transparent background" hint="Let the page background show through behind the cards">
+        <Switch
+          checked={grid.background === "transparent"}
+          onCheckedChange={(v) =>
+            update({ background: v ? "transparent" : "#FFFFFF" })
+          }
+        />
+      </SectionField>
+
+      <SectionField label="Background color">
+        <div
+          className={`flex items-center gap-2 ${
+            grid.background === "transparent" ? "opacity-50" : ""
+          }`}
+        >
+          <Input
+            type="color"
+            value={
+              grid.background === "transparent" ? "#FFFFFF" : grid.background
+            }
+            onChange={(e) => update({ background: e.target.value })}
+            disabled={grid.background === "transparent"}
+            className="h-9 w-12 p-0.5"
+          />
+          <Input
+            value={grid.background}
+            onChange={(e) => update({ background: e.target.value })}
+            disabled={grid.background === "transparent"}
+            className="h-9 font-mono text-sm"
+            placeholder="#FFFFFF"
+          />
+        </div>
+      </SectionField>
+
+      <SectionField label="Columns">
+        <Select
+          value={String(grid.columns)}
+          onValueChange={(v) =>
+            update({ columns: Number(v) as GridColumns })
+          }
+        >
+          <SelectTrigger className="h-9">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {COLUMNS.map((c) => (
+              <SelectItem key={c.value} value={String(c.value)}>
+                {c.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </SectionField>
+
+      <SectionField label="Card style">
+        <Select
+          value={grid.cardStyle}
+          onValueChange={(v) => update({ cardStyle: v as CardStyle })}
+        >
+          <SelectTrigger className="h-9">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {STYLES.map((s) => (
+              <SelectItem key={s.value} value={s.value}>
+                {s.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </SectionField>
+
+      <SectionField label="Image aspect ratio">
+        <Select
+          value={grid.aspectRatio}
+          onValueChange={(v) => update({ aspectRatio: v as AspectRatio })}
+        >
+          <SelectTrigger className="h-9">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {ASPECTS.map((a) => (
+              <SelectItem key={a.value} value={a.value}>
+                {a.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </SectionField>
+
+      <SectionField label="Show AI-verified badge">
+        <Switch
+          checked={grid.showVerifiedBadge}
+          onCheckedChange={(v) => update({ showVerifiedBadge: v })}
+        />
+      </SectionField>
+    </div>
+  );
+}

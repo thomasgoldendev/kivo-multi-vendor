@@ -6,6 +6,7 @@ import type {
   StoreTemplate,
   PaginatedResult,
 } from "@/types";
+import type { StoreCustomization } from "@/lib/customization/types";
 
 export type StoreSummary = {
   id: number;
@@ -75,6 +76,14 @@ export const storeApi = {
     api.get<StorePageData>(`/store/${id}/page`).then((r) => r.data),
   getPageDataBySlug: (slug: string) =>
     api.get<StorePageData>(`/store/by-slug/${slug}/page`).then((r) => r.data),
+  getCustomizationBySlug: (slug: string) =>
+    api
+      .get<StoreCustomization>(`/store/by-slug/${slug}/customization`)
+      .then((r) => r.data),
+  updateCustomization: (id: number, dto: StoreCustomization) =>
+    api
+      .patch<{ ok: true }>(`/store/${id}/customization`, dto)
+      .then((r) => r.data),
   create: (
     data: Pick<Store, "name" | "description" | "logoUrl"> & {
       userId: string;
@@ -110,6 +119,15 @@ export const storeApi = {
     form.append("file", file);
     return api
       .post(`/store/${id}/thumbnail`, form, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+      .then((r) => r.data);
+  },
+  uploadBanner: (id: number, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return api
+      .post<{ url: string }>(`/store/${id}/banner`, form, {
         headers: { "Content-Type": "multipart/form-data" },
       })
       .then((r) => r.data);

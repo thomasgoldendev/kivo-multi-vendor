@@ -15,6 +15,8 @@ import { PaginatedResult } from 'src/common/interfaces/paginated-result.interfac
 import { NotificationService } from 'src/notification/notification.service';
 import { NOTIFICATION_EVENTS } from 'src/notification/notification.events';
 import { AiReviewDto, AiDecision } from 'src/common/dto/ai-review.dto';
+import { StoreCustomizationDto } from 'src/common/customization/customization.dto';
+import { getPreset } from 'src/common/customization/presets';
 import slugify from 'slugify';
 
 @Injectable()
@@ -25,7 +27,10 @@ export class StoreService {
   ) {}
 
   /** Generate a URL-safe slug guaranteed unique across the Store table. */
-  private async generateUniqueSlug(name: string, excludeId?: number): Promise<string> {
+  private async generateUniqueSlug(
+    name: string,
+    excludeId?: number,
+  ): Promise<string> {
     const base =
       slugify(name, { lower: true, strict: true, trim: true }) || 'store';
     let candidate = base;
@@ -33,7 +38,10 @@ export class StoreService {
     // Probe until we find a free slot — appends -2, -3, ...
     while (
       await this.prismaService.store.findFirst({
-        where: { slug: candidate, ...(excludeId ? { NOT: { id: excludeId } } : {}) },
+        where: {
+          slug: candidate,
+          ...(excludeId ? { NOT: { id: excludeId } } : {}),
+        },
         select: { id: true },
       })
     ) {
@@ -114,12 +122,16 @@ export class StoreService {
     }
 
     const slug = await this.generateUniqueSlug(createStoreDto.name);
+    const customization = getPreset(
+      createStoreDto.template ?? 'DEFAULT',
+    ) as unknown as Prisma.InputJsonValue;
 
     const store = await this.prismaService.$transaction(async (tx) => {
       const createdStore = await tx.store.create({
         data: {
           ...createStoreDto,
           slug,
+          customization,
           currentStatus: 'PENDING',
         },
       });
@@ -461,6 +473,39 @@ export class StoreService {
     return store;
   }
 
+  async getCustomizationBySlug(slug: string): Promise<unknown> {
+    const store = await this.prismaService.store.findUnique({
+      where: { slug },
+      select: { customization: true },
+    });
+    if (!store) {
+      throw new NotFoundException(`Store "${slug}" not found`);
+    }
+    return store.customization;
+  }
+
+  async updateCustomization(
+    id: number,
+    dto: StoreCustomizationDto,
+    user: { id: string; role: string },
+  ): Promise<{ ok: true }> {
+    const store = await this.findOne(id);
+    if (user.role !== 'ADMIN' && store.userId !== user.id) {
+      throw new ForbiddenException(
+        'You do not have permission to customise this store',
+      );
+    }
+
+    // M5 (smart-diff + n8n re-verification) will hook in here.
+    // For now, just persist the new customization.
+    await this.prismaService.store.update({
+      where: { id },
+      data: { customization: dto as unknown as Prisma.InputJsonValue },
+    });
+
+    return { ok: true };
+  }
+
   async findPageDataBySlug(slug: string): Promise<{
     id: number;
     slug: string;
@@ -537,6 +582,25 @@ export class StoreService {
       where: { id },
       data: { thumbnailUrl },
     });
+  }
+
+  /**
+   * Save a banner image and return its URL. The URL is written into
+   * `customization.banner.imageUrl` by the editor on save — this endpoint
+   * does not mutate the Store row.
+   */
+  async uploadBanner(
+    id: number,
+    file: Express.Multer.File,
+    user: { id: string; role: string },
+  ): Promise<{ url: string }> {
+    const store = await this.findOne(id);
+    if (user.role !== 'ADMIN' && store.userId !== user.id) {
+      throw new ForbiddenException(
+        'You do not have permission to upload a banner for this store',
+      );
+    }
+    return { url: `/uploads/stores/${file.filename}` };
   }
 
   async aiReview(id: number, dto: AiReviewDto): Promise<{ ok: boolean }> {

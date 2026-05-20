@@ -1,0 +1,216 @@
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsHexColor,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUrl,
+  Matches,
+  MaxLength,
+  ValidateNested,
+} from 'class-validator';
+import { CUSTOMIZATION_VERSION } from './customization.types';
+import type {
+  AspectRatio,
+  BannerHeight,
+  BannerOverlay,
+  CardStyle,
+  FilterMode,
+  FontFamily,
+  GridColumns,
+  LogoSize,
+  Radius,
+  SidebarWidth,
+  SocialPlatform,
+  TextAlign,
+} from './customization.types';
+
+/**
+ * Hex color OR the literal "transparent". Used by header background.
+ */
+const HEX_OR_TRANSPARENT = /^(#[0-9A-Fa-f]{3,8}|transparent)$/;
+
+const FONTS: FontFamily[] = [
+  'inter',
+  'playfair',
+  'lora',
+  'space-grotesk',
+  'system',
+];
+
+export class ThemeConfigDto {
+  @IsHexColor()
+  primaryColor!: string;
+
+  @IsIn(['sharp', 'soft', 'round'] as Radius[])
+  radius!: Radius;
+
+  @IsIn(FONTS)
+  fontHeading!: FontFamily;
+
+  @IsIn(FONTS)
+  fontBody!: FontFamily;
+}
+
+export class HeaderConfigDto {
+  @IsBoolean()
+  showLogo!: boolean;
+
+  @IsIn(['sm', 'md', 'lg'] as LogoSize[])
+  logoSize!: LogoSize;
+
+  @IsBoolean()
+  sticky!: boolean;
+
+  @Matches(HEX_OR_TRANSPARENT, {
+    message: 'background must be a hex color or "transparent"',
+  })
+  background!: string;
+
+  @IsBoolean()
+  showBreadcrumbs!: boolean;
+}
+
+export class BannerConfigDto {
+  @IsBoolean()
+  enabled!: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  imageUrl!: string | null;
+
+  @IsIn(['none', 'dark', 'light'] as BannerOverlay[])
+  overlay!: BannerOverlay;
+
+  @IsIn(['short', 'medium', 'tall'] as BannerHeight[])
+  height!: BannerHeight;
+
+  @IsString()
+  @MaxLength(120)
+  heading!: string;
+
+  @IsIn(FONTS)
+  headingFont!: FontFamily;
+
+  @IsHexColor()
+  headingColor!: string;
+
+  @IsIn(['left', 'center', 'right'] as TextAlign[])
+  align!: TextAlign;
+}
+
+export class SidebarConfigDto {
+  @IsBoolean()
+  enabled!: boolean;
+
+  @IsIn(['narrow', 'medium', 'wide'] as SidebarWidth[])
+  width!: SidebarWidth;
+
+  @IsHexColor()
+  background!: string;
+
+  @IsHexColor()
+  innerBackground!: string;
+
+  @IsHexColor()
+  textColor!: string;
+
+  @IsIn(['checkbox', 'radio', 'pills'] as FilterMode[])
+  filterMode!: FilterMode;
+
+  @IsBoolean()
+  showCategoryCounts!: boolean;
+
+  @IsBoolean()
+  showPriceRange!: boolean;
+}
+
+export class ProductGridConfigDto {
+  @Matches(HEX_OR_TRANSPARENT, {
+    message: 'background must be a hex color or "transparent"',
+  })
+  background!: string;
+
+  @IsInt()
+  @IsIn([2, 3, 4] as GridColumns[])
+  columns!: GridColumns;
+
+  @IsIn(['flat', 'shadow', 'border'] as CardStyle[])
+  cardStyle!: CardStyle;
+
+  @IsBoolean()
+  showVerifiedBadge!: boolean;
+
+  @IsIn(['1:1', '4:5', '16:9'] as AspectRatio[])
+  aspectRatio!: AspectRatio;
+}
+
+export class SocialLinkDto {
+  @IsIn([
+    'instagram',
+    'facebook',
+    'tiktok',
+    'twitter',
+    'website',
+  ] as SocialPlatform[])
+  platform!: SocialPlatform;
+
+  @IsUrl({ require_protocol: true })
+  @MaxLength(500)
+  url!: string;
+}
+
+export class FooterConfigDto {
+  @IsBoolean()
+  enabled!: boolean;
+
+  @Matches(HEX_OR_TRANSPARENT, {
+    message: 'background must be a hex color or "transparent"',
+  })
+  background!: string;
+
+  @IsString()
+  @MaxLength(2000)
+  contentMd!: string;
+
+  @IsArray()
+  @ArrayMaxSize(8)
+  @ValidateNested({ each: true })
+  @Type(() => SocialLinkDto)
+  socialLinks!: SocialLinkDto[];
+}
+
+export class StoreCustomizationDto {
+  @IsInt()
+  @IsIn([CUSTOMIZATION_VERSION])
+  version!: typeof CUSTOMIZATION_VERSION;
+
+  @ValidateNested()
+  @Type(() => ThemeConfigDto)
+  theme!: ThemeConfigDto;
+
+  @ValidateNested()
+  @Type(() => HeaderConfigDto)
+  header!: HeaderConfigDto;
+
+  @ValidateNested()
+  @Type(() => BannerConfigDto)
+  banner!: BannerConfigDto;
+
+  @ValidateNested()
+  @Type(() => SidebarConfigDto)
+  sidebar!: SidebarConfigDto;
+
+  @ValidateNested()
+  @Type(() => ProductGridConfigDto)
+  productGrid!: ProductGridConfigDto;
+
+  @ValidateNested()
+  @Type(() => FooterConfigDto)
+  footer!: FooterConfigDto;
+}

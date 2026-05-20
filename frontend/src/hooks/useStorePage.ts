@@ -18,6 +18,14 @@ export function useStorePageDataBySlug(slug: string | undefined) {
   });
 }
 
+export function useStoreCustomization(slug: string | undefined) {
+  return useQuery({
+    queryKey: ["store", "by-slug", slug, "customization"],
+    queryFn: () => storeApi.getCustomizationBySlug(slug as string),
+    enabled: !!slug,
+  });
+}
+
 export function useStoreCategories(storeId: number) {
   return useQuery({
     queryKey: ["store", storeId, "categories"],
