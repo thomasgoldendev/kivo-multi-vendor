@@ -9,6 +9,7 @@ import type {
 
 export type StoreSummary = {
   id: number;
+  slug: string;
   name: string;
   description: string;
   logoUrl?: string | null;
@@ -38,6 +39,7 @@ export type StoreName = { id: number; name: string };
 
 export type StorePageData = {
   id: number;
+  slug: string;
   name: string;
   description: string;
   logoUrl?: string | null;
@@ -67,8 +69,12 @@ export const storeApi = {
   getNames: () =>
     api.get<StoreName[]>("/store/store-names").then((r) => r.data),
   getById: (id: number) => api.get<Store>(`/store/${id}`).then((r) => r.data),
+  getBySlug: (slug: string) =>
+    api.get<Store>(`/store/by-slug/${slug}`).then((r) => r.data),
   getPageData: (id: number) =>
     api.get<StorePageData>(`/store/${id}/page`).then((r) => r.data),
+  getPageDataBySlug: (slug: string) =>
+    api.get<StorePageData>(`/store/by-slug/${slug}/page`).then((r) => r.data),
   create: (
     data: Pick<Store, "name" | "description" | "logoUrl"> & {
       userId: string;

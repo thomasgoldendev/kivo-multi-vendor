@@ -176,7 +176,7 @@ export default function SearchBar() {
                   <CommandItem
                     key={`store-${store.id}`}
                     value={`store-${store.id}-${store.name}`}
-                    onSelect={() => go(`/stores/${store.id}`)}
+                    onSelect={() => go(`/stores/${store.slug}`)}
                     className="flex items-center gap-3 cursor-pointer"
                   >
                     {logoSrc ? (

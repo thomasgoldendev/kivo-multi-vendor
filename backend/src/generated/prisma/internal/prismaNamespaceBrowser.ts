@@ -295,6 +295,7 @@ export type StoreStatusLogScalarFieldEnum = (typeof StoreStatusLogScalarFieldEnu
 export const StoreScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  slug: 'slug',
   description: 'description',
   logoUrl: 'logoUrl',
   thumbnailUrl: 'thumbnailUrl',
@@ -504,6 +505,7 @@ export type StoreStatusLogOrderByRelevanceFieldEnum = (typeof StoreStatusLogOrde
 
 export const StoreOrderByRelevanceFieldEnum = {
   name: 'name',
+  slug: 'slug',
   description: 'description',
   logoUrl: 'logoUrl',
   thumbnailUrl: 'thumbnailUrl',

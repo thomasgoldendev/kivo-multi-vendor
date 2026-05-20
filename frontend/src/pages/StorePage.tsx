@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import { type SortOption } from "@/api/product.api";
 import {
-  useStorePageData,
+  useStorePageDataBySlug,
   useStoreCategories,
   useStoreProducts,
 } from "@/hooks/useStorePage";
@@ -20,8 +20,7 @@ const TEMPLATES = {
 } as const;
 
 export default function StorePage() {
-  const { storeId } = useParams<{ storeId: string }>();
-  const id = Number(storeId);
+  const { slug } = useParams<{ slug: string }>();
 
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<SortOption>("newest");
@@ -29,7 +28,8 @@ export default function StorePage() {
     number[]
   >([]);
 
-  const { data: store } = useStorePageData(id);
+  const { data: store } = useStorePageDataBySlug(slug);
+  const id = store?.id ?? 0;
   const { data: categories = [] } = useStoreCategories(id);
   const { data: result, isLoading: loading } = useStoreProducts({
     storeId: id,

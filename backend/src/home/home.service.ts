@@ -11,12 +11,13 @@ const productSelect = {
   stock: true,
   status: true,
   thumbnail: { select: { url: true } },
-  store: { select: { id: true, name: true } },
+  store: { select: { id: true, slug: true, name: true } },
   images: { select: { id: true, url: true } },
 } as const;
 
 const storeSelect = {
   id: true,
+  slug: true,
   name: true,
   description: true,
   logoUrl: true,

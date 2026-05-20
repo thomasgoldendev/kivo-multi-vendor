@@ -124,6 +124,7 @@ async function main() {
     prisma.store.create({
       data: {
         name: 'Pawsome Pet Foods',
+        slug: 'pawsome-pet-foods',
         description:
           'Premium nutrition for your furry companions. We offer hand-picked, organic, and vet-approved meals for dogs and cats of all breeds and ages.',
         currentStatus: 'ACTIVE',
@@ -135,6 +136,7 @@ async function main() {
     prisma.store.create({
       data: {
         name: 'Whiskers & Wags',
+        slug: 'whiskers-and-wags',
         description:
           'Stylish accessories and cozy essentials for cats and dogs. From designer collars to plush beds, we make pets look and feel their best.',
         currentStatus: 'ACTIVE',
@@ -144,6 +146,7 @@ async function main() {
     prisma.store.create({
       data: {
         name: 'Aqua World',
+        slug: 'aqua-world',
         description:
           'Everything for the aquatic pet enthusiast. Tropical fish supplies, premium aquariums, live plants, and water care products.',
         currentStatus: 'ACTIVE',
@@ -154,6 +157,7 @@ async function main() {
     prisma.store.create({
       data: {
         name: 'Feathered Friends',
+        slug: 'feathered-friends',
         description:
           'Your one-stop shop for bird care. Quality seeds, spacious cages, enrichment toys, and health supplements for parrots, canaries, and more.',
         currentStatus: 'ACTIVE',
@@ -164,6 +168,7 @@ async function main() {
     prisma.store.create({
       data: {
         name: 'Happy Tails Toys',
+        slug: 'happy-tails-toys',
         description:
           'Fun, durable, and safe toys to keep your pets entertained for hours. Interactive puzzles, chew toys, feather wands, and more.',
         currentStatus: 'ACTIVE',
@@ -173,6 +178,7 @@ async function main() {
     prisma.store.create({
       data: {
         name: 'Pocket Pets Paradise',
+        slug: 'pocket-pets-paradise',
         description:
           'Specialized care supplies for hamsters, guinea pigs, rabbits, and ferrets. Cozy habitats, balanced diets, and enrichment essentials.',
         currentStatus: 'PENDING',
@@ -183,6 +189,7 @@ async function main() {
     prisma.store.create({
       data: {
         name: 'The Grooming Den',
+        slug: 'the-grooming-den',
         description:
           'Professional-grade grooming tools and products for dogs, cats, and small animals. Shampoos, brushes, nail kits, and spa treatments.',
         currentStatus: 'ACTIVE',

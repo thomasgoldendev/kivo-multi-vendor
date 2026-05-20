@@ -22,7 +22,7 @@ export type ProductSummary = {
   adminReviewed: boolean;
   storeId: number;
   subcategoryId: number;
-  store: { id: number; name: string } | null;
+  store: { id: number; slug: string; name: string } | null;
   tags: { id: number; name: string }[];
   thumbnail?: { url: string } | null;
   images?: { id: number; url: string }[];
@@ -178,7 +178,7 @@ export const productApi = {
           name: string;
           displayPrice: number;
           stock: number;
-          store: { id: number; name: string } | null;
+          store: { id: number; slug: string; name: string } | null;
           thumbnail: { url: string } | null;
           tags: { id: number; name: string }[];
         }[]
@@ -192,7 +192,7 @@ export const productApi = {
           name: string;
           displayPrice: number;
           thumbnail: { url: string } | null;
-          store: { id: number; name: string } | null;
+          store: { id: number; slug: string; name: string } | null;
         }[]
       >("/product/search", { params: { q, limit } })
       .then((r) => r.data),

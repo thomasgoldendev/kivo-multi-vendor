@@ -29,7 +29,7 @@ export default function StoreCard({ store, variant = "full" }: StoreCardProps) {
   if (variant === "compact") {
     return (
       <Link
-        to={`/stores/${store.id}`}
+        to={`/stores/${store.slug}`}
         className="rounded-xl border bg-card overflow-hidden hover:shadow-md transition-shadow block"
       >
         <div className="relative h-32 bg-muted">
@@ -73,7 +73,7 @@ export default function StoreCard({ store, variant = "full" }: StoreCardProps) {
 
   return (
     <Link
-      to={`/stores/${store.id}`}
+      to={`/stores/${store.slug}`}
       className="rounded-2xl border bg-card overflow-hidden hover:shadow-lg transition-shadow flex flex-col"
     >
       <div className="relative h-48 bg-linear-to-br from-muted to-muted/50">

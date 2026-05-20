@@ -15,6 +15,7 @@ import { PaginatedResult } from 'src/common/interfaces/paginated-result.interfac
 import { NotificationService } from 'src/notification/notification.service';
 import { NOTIFICATION_EVENTS } from 'src/notification/notification.events';
 import { AiReviewDto, AiDecision } from 'src/common/dto/ai-review.dto';
+import slugify from 'slugify';
 
 @Injectable()
 export class StoreService {
@@ -22,6 +23,25 @@ export class StoreService {
     private readonly prismaService: PrismaService,
     private readonly notificationService: NotificationService,
   ) {}
+
+  /** Generate a URL-safe slug guaranteed unique across the Store table. */
+  private async generateUniqueSlug(name: string, excludeId?: number): Promise<string> {
+    const base =
+      slugify(name, { lower: true, strict: true, trim: true }) || 'store';
+    let candidate = base;
+    let suffix = 1;
+    // Probe until we find a free slot — appends -2, -3, ...
+    while (
+      await this.prismaService.store.findFirst({
+        where: { slug: candidate, ...(excludeId ? { NOT: { id: excludeId } } : {}) },
+        select: { id: true },
+      })
+    ) {
+      suffix += 1;
+      candidate = `${base}-${suffix}`;
+    }
+    return candidate;
+  }
 
   /** Templates locked behind premium accounts (comma-separated env var) */
   private get premiumTemplates(): string[] {
@@ -93,10 +113,13 @@ export class StoreService {
       throw new ConflictException('You already have a store with this name');
     }
 
+    const slug = await this.generateUniqueSlug(createStoreDto.name);
+
     const store = await this.prismaService.$transaction(async (tx) => {
       const createdStore = await tx.store.create({
         data: {
           ...createStoreDto,
+          slug,
           currentStatus: 'PENDING',
         },
       });
@@ -274,6 +297,7 @@ export class StoreService {
     if (search) where.name = { contains: search };
     const select = {
       id: true,
+      slug: true,
       name: true,
       description: true,
       logoUrl: true,
@@ -315,6 +339,7 @@ export class StoreService {
     }
     const select = {
       id: true,
+      slug: true,
       name: true,
       description: true,
       logoUrl: true,
@@ -372,6 +397,7 @@ export class StoreService {
 
   async findPageData(id: number): Promise<{
     id: number;
+    slug: string;
     name: string;
     description: string;
     logoUrl: string | null;
@@ -382,6 +408,7 @@ export class StoreService {
       where: { id },
       select: {
         id: true,
+        slug: true,
         name: true,
         description: true,
         logoUrl: true,
@@ -410,11 +437,55 @@ export class StoreService {
       );
     }
 
+    // Regenerate slug when the store name changes.
+    const data: Prisma.StoreUpdateInput = { ...updateStoreDto };
+    if (updateStoreDto.name && updateStoreDto.name !== existing.name) {
+      data.slug = await this.generateUniqueSlug(updateStoreDto.name, id);
+    }
+
     return this.prismaService.store.update({
       where: { id },
-      data: updateStoreDto,
+      data,
       include: { user: true, statusLogs: true },
     });
+  }
+
+  async findBySlug(slug: string): Promise<Store> {
+    const store = await this.prismaService.store.findUnique({
+      where: { slug },
+      include: { user: true, statusLogs: true, products: true },
+    });
+    if (!store) {
+      throw new NotFoundException(`Store "${slug}" not found`);
+    }
+    return store;
+  }
+
+  async findPageDataBySlug(slug: string): Promise<{
+    id: number;
+    slug: string;
+    name: string;
+    description: string;
+    logoUrl: string | null;
+    thumbnailUrl: string | null;
+    template: string | null;
+  }> {
+    const store = await this.prismaService.store.findUnique({
+      where: { slug },
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        description: true,
+        logoUrl: true,
+        thumbnailUrl: true,
+        template: true,
+      },
+    });
+    if (!store) {
+      throw new NotFoundException(`Store "${slug}" not found`);
+    }
+    return store;
   }
 
   async remove(

@@ -52,6 +52,7 @@ export interface User {
 
 export interface Store {
   id: number;
+  slug: string;
   name: string;
   description: string;
   logoUrl?: string;

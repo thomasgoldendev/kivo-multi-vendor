@@ -88,8 +88,14 @@ export class SellerApplicationController {
     @Query('page') page?: string,
     @Query('limit') limit?: string,
     @Query('status') status?: SellerApplicationStatus,
+    @Query('search') search?: string,
   ) {
-    return this.service.findAll(page ? +page : 1, limit ? +limit : 20, status);
+    return this.service.findAll(
+      page ? +page : 1,
+      limit ? +limit : 20,
+      status,
+      search,
+    );
   }
 
   /**

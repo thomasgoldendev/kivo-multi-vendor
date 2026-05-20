@@ -64,7 +64,7 @@ export default function ProductPage() {
             product.store && (
               <>
                 <Link
-                  to={`/stores/${product.store.id}`}
+                  to={`/stores/${product.store.slug}`}
                   className="hover:text-foreground transition-colors"
                 >
                   {product.store.name}
@@ -205,7 +205,7 @@ export default function ProductPage() {
             {/* Store card */}
             {product.store && (
               <Link
-                to={`/stores/${product.store.id}`}
+                to={`/stores/${product.store.slug}`}
                 className="mt-2 flex items-center gap-3 rounded-xl border p-4 hover:bg-muted/50 transition-colors"
               >
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted shrink-0">

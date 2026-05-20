@@ -37,6 +37,7 @@ export type StoreSumAggregateOutputType = {
 export type StoreMinAggregateOutputType = {
   id: number | null
   name: string | null
+  slug: string | null
   description: string | null
   logoUrl: string | null
   thumbnailUrl: string | null
@@ -53,6 +54,7 @@ export type StoreMinAggregateOutputType = {
 export type StoreMaxAggregateOutputType = {
   id: number | null
   name: string | null
+  slug: string | null
   description: string | null
   logoUrl: string | null
   thumbnailUrl: string | null
@@ -69,6 +71,7 @@ export type StoreMaxAggregateOutputType = {
 export type StoreCountAggregateOutputType = {
   id: number
   name: number
+  slug: number
   description: number
   logoUrl: number
   thumbnailUrl: number
@@ -95,6 +98,7 @@ export type StoreSumAggregateInputType = {
 export type StoreMinAggregateInputType = {
   id?: true
   name?: true
+  slug?: true
   description?: true
   logoUrl?: true
   thumbnailUrl?: true
@@ -111,6 +115,7 @@ export type StoreMinAggregateInputType = {
 export type StoreMaxAggregateInputType = {
   id?: true
   name?: true
+  slug?: true
   description?: true
   logoUrl?: true
   thumbnailUrl?: true
@@ -127,6 +132,7 @@ export type StoreMaxAggregateInputType = {
 export type StoreCountAggregateInputType = {
   id?: true
   name?: true
+  slug?: true
   description?: true
   logoUrl?: true
   thumbnailUrl?: true
@@ -230,6 +236,7 @@ export type StoreGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 export type StoreGroupByOutputType = {
   id: number
   name: string
+  slug: string
   description: string
   logoUrl: string | null
   thumbnailUrl: string | null
@@ -269,6 +276,7 @@ export type StoreWhereInput = {
   NOT?: Prisma.StoreWhereInput | Prisma.StoreWhereInput[]
   id?: Prisma.IntFilter<"Store"> | number
   name?: Prisma.StringFilter<"Store"> | string
+  slug?: Prisma.StringFilter<"Store"> | string
   description?: Prisma.StringFilter<"Store"> | string
   logoUrl?: Prisma.StringNullableFilter<"Store"> | string | null
   thumbnailUrl?: Prisma.StringNullableFilter<"Store"> | string | null
@@ -290,6 +298,7 @@ export type StoreWhereInput = {
 export type StoreOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   thumbnailUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -311,6 +320,7 @@ export type StoreOrderByWithRelationInput = {
 
 export type StoreWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  slug?: string
   AND?: Prisma.StoreWhereInput | Prisma.StoreWhereInput[]
   OR?: Prisma.StoreWhereInput[]
   NOT?: Prisma.StoreWhereInput | Prisma.StoreWhereInput[]
@@ -331,11 +341,12 @@ export type StoreWhereUniqueInput = Prisma.AtLeast<{
   statusLogs?: Prisma.StoreStatusLogListRelationFilter
   featuredStore?: Prisma.XOR<Prisma.FeaturedStoreNullableScalarRelationFilter, Prisma.FeaturedStoreWhereInput> | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-}, "id">
+}, "id" | "slug">
 
 export type StoreOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   thumbnailUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -360,6 +371,7 @@ export type StoreScalarWhereWithAggregatesInput = {
   NOT?: Prisma.StoreScalarWhereWithAggregatesInput | Prisma.StoreScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Store"> | number
   name?: Prisma.StringWithAggregatesFilter<"Store"> | string
+  slug?: Prisma.StringWithAggregatesFilter<"Store"> | string
   description?: Prisma.StringWithAggregatesFilter<"Store"> | string
   logoUrl?: Prisma.StringNullableWithAggregatesFilter<"Store"> | string | null
   thumbnailUrl?: Prisma.StringNullableWithAggregatesFilter<"Store"> | string | null
@@ -375,6 +387,7 @@ export type StoreScalarWhereWithAggregatesInput = {
 
 export type StoreCreateInput = {
   name: string
+  slug: string
   description: string
   logoUrl?: string | null
   thumbnailUrl?: string | null
@@ -395,6 +408,7 @@ export type StoreCreateInput = {
 export type StoreUncheckedCreateInput = {
   id?: number
   name: string
+  slug: string
   description: string
   logoUrl?: string | null
   thumbnailUrl?: string | null
@@ -414,6 +428,7 @@ export type StoreUncheckedCreateInput = {
 
 export type StoreUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -434,6 +449,7 @@ export type StoreUpdateInput = {
 export type StoreUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -454,6 +470,7 @@ export type StoreUncheckedUpdateInput = {
 export type StoreCreateManyInput = {
   id?: number
   name: string
+  slug: string
   description: string
   logoUrl?: string | null
   thumbnailUrl?: string | null
@@ -469,6 +486,7 @@ export type StoreCreateManyInput = {
 
 export type StoreUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -484,6 +502,7 @@ export type StoreUpdateManyMutationInput = {
 export type StoreUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -511,6 +530,7 @@ export type StoreOrderByRelevanceInput = {
 export type StoreCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
   thumbnailUrl?: Prisma.SortOrder
@@ -531,6 +551,7 @@ export type StoreAvgOrderByAggregateInput = {
 export type StoreMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
   thumbnailUrl?: Prisma.SortOrder
@@ -547,6 +568,7 @@ export type StoreMaxOrderByAggregateInput = {
 export type StoreMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
   thumbnailUrl?: Prisma.SortOrder
@@ -678,6 +700,7 @@ export type StoreUncheckedUpdateManyWithoutUserNestedInput = {
 
 export type StoreCreateWithoutFeaturedStoreInput = {
   name: string
+  slug: string
   description: string
   logoUrl?: string | null
   thumbnailUrl?: string | null
@@ -697,6 +720,7 @@ export type StoreCreateWithoutFeaturedStoreInput = {
 export type StoreUncheckedCreateWithoutFeaturedStoreInput = {
   id?: number
   name: string
+  slug: string
   description: string
   logoUrl?: string | null
   thumbnailUrl?: string | null
@@ -731,6 +755,7 @@ export type StoreUpdateToOneWithWhereWithoutFeaturedStoreInput = {
 
 export type StoreUpdateWithoutFeaturedStoreInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -750,6 +775,7 @@ export type StoreUpdateWithoutFeaturedStoreInput = {
 export type StoreUncheckedUpdateWithoutFeaturedStoreInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -768,6 +794,7 @@ export type StoreUncheckedUpdateWithoutFeaturedStoreInput = {
 
 export type StoreCreateWithoutOrdersInput = {
   name: string
+  slug: string
   description: string
   logoUrl?: string | null
   thumbnailUrl?: string | null
@@ -787,6 +814,7 @@ export type StoreCreateWithoutOrdersInput = {
 export type StoreUncheckedCreateWithoutOrdersInput = {
   id?: number
   name: string
+  slug: string
   description: string
   logoUrl?: string | null
   thumbnailUrl?: string | null
@@ -821,6 +849,7 @@ export type StoreUpdateToOneWithWhereWithoutOrdersInput = {
 
 export type StoreUpdateWithoutOrdersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -840,6 +869,7 @@ export type StoreUpdateWithoutOrdersInput = {
 export type StoreUncheckedUpdateWithoutOrdersInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -858,6 +888,7 @@ export type StoreUncheckedUpdateWithoutOrdersInput = {
 
 export type StoreCreateWithoutProductsInput = {
   name: string
+  slug: string
   description: string
   logoUrl?: string | null
   thumbnailUrl?: string | null
@@ -877,6 +908,7 @@ export type StoreCreateWithoutProductsInput = {
 export type StoreUncheckedCreateWithoutProductsInput = {
   id?: number
   name: string
+  slug: string
   description: string
   logoUrl?: string | null
   thumbnailUrl?: string | null
@@ -911,6 +943,7 @@ export type StoreUpdateToOneWithWhereWithoutProductsInput = {
 
 export type StoreUpdateWithoutProductsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -930,6 +963,7 @@ export type StoreUpdateWithoutProductsInput = {
 export type StoreUncheckedUpdateWithoutProductsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -948,6 +982,7 @@ export type StoreUncheckedUpdateWithoutProductsInput = {
 
 export type StoreCreateWithoutStatusLogsInput = {
   name: string
+  slug: string
   description: string
   logoUrl?: string | null
   thumbnailUrl?: string | null
@@ -967,6 +1002,7 @@ export type StoreCreateWithoutStatusLogsInput = {
 export type StoreUncheckedCreateWithoutStatusLogsInput = {
   id?: number
   name: string
+  slug: string
   description: string
   logoUrl?: string | null
   thumbnailUrl?: string | null
@@ -1001,6 +1037,7 @@ export type StoreUpdateToOneWithWhereWithoutStatusLogsInput = {
 
 export type StoreUpdateWithoutStatusLogsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1020,6 +1057,7 @@ export type StoreUpdateWithoutStatusLogsInput = {
 export type StoreUncheckedUpdateWithoutStatusLogsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1038,6 +1076,7 @@ export type StoreUncheckedUpdateWithoutStatusLogsInput = {
 
 export type StoreCreateWithoutUserInput = {
   name: string
+  slug: string
   description: string
   logoUrl?: string | null
   thumbnailUrl?: string | null
@@ -1057,6 +1096,7 @@ export type StoreCreateWithoutUserInput = {
 export type StoreUncheckedCreateWithoutUserInput = {
   id?: number
   name: string
+  slug: string
   description: string
   logoUrl?: string | null
   thumbnailUrl?: string | null
@@ -1105,6 +1145,7 @@ export type StoreScalarWhereInput = {
   NOT?: Prisma.StoreScalarWhereInput | Prisma.StoreScalarWhereInput[]
   id?: Prisma.IntFilter<"Store"> | number
   name?: Prisma.StringFilter<"Store"> | string
+  slug?: Prisma.StringFilter<"Store"> | string
   description?: Prisma.StringFilter<"Store"> | string
   logoUrl?: Prisma.StringNullableFilter<"Store"> | string | null
   thumbnailUrl?: Prisma.StringNullableFilter<"Store"> | string | null
@@ -1121,6 +1162,7 @@ export type StoreScalarWhereInput = {
 export type StoreCreateManyUserInput = {
   id?: number
   name: string
+  slug: string
   description: string
   logoUrl?: string | null
   thumbnailUrl?: string | null
@@ -1135,6 +1177,7 @@ export type StoreCreateManyUserInput = {
 
 export type StoreUpdateWithoutUserInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1154,6 +1197,7 @@ export type StoreUpdateWithoutUserInput = {
 export type StoreUncheckedUpdateWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1173,6 +1217,7 @@ export type StoreUncheckedUpdateWithoutUserInput = {
 export type StoreUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1237,6 +1282,7 @@ export type StoreCountOutputTypeCountStatusLogsArgs<ExtArgs extends runtime.Type
 export type StoreSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
+  slug?: boolean
   description?: boolean
   logoUrl?: boolean
   thumbnailUrl?: boolean
@@ -1261,6 +1307,7 @@ export type StoreSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type StoreSelectScalar = {
   id?: boolean
   name?: boolean
+  slug?: boolean
   description?: boolean
   logoUrl?: boolean
   thumbnailUrl?: boolean
@@ -1274,7 +1321,7 @@ export type StoreSelectScalar = {
   userId?: boolean
 }
 
-export type StoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "logoUrl" | "thumbnailUrl" | "currentStatus" | "template" | "aiReviewed" | "aiReviewNote" | "adminReviewed" | "createdAt" | "updatedAt" | "userId", ExtArgs["result"]["store"]>
+export type StoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "description" | "logoUrl" | "thumbnailUrl" | "currentStatus" | "template" | "aiReviewed" | "aiReviewNote" | "adminReviewed" | "createdAt" | "updatedAt" | "userId", ExtArgs["result"]["store"]>
 export type StoreInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   products?: boolean | Prisma.Store$productsArgs<ExtArgs>
   orders?: boolean | Prisma.Store$ordersArgs<ExtArgs>
@@ -1296,6 +1343,7 @@ export type $StorePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     name: string
+    slug: string
     description: string
     logoUrl: string | null
     thumbnailUrl: string | null
@@ -1683,6 +1731,7 @@ export interface Prisma__StoreClient<T, Null = never, ExtArgs extends runtime.Ty
 export interface StoreFieldRefs {
   readonly id: Prisma.FieldRef<"Store", 'Int'>
   readonly name: Prisma.FieldRef<"Store", 'String'>
+  readonly slug: Prisma.FieldRef<"Store", 'String'>
   readonly description: Prisma.FieldRef<"Store", 'String'>
   readonly logoUrl: Prisma.FieldRef<"Store", 'String'>
   readonly thumbnailUrl: Prisma.FieldRef<"Store", 'String'>

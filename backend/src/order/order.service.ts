@@ -69,7 +69,7 @@ export class OrderService {
         where,
         include: {
           orderItems: { include: { product: true } },
-          store: { select: { id: true, name: true } },
+          store: { select: { id: true, slug: true, name: true } },
         },
         skip,
         take: limit,

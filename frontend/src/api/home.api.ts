@@ -10,7 +10,7 @@ export type FeaturedProduct = {
   status: ProductStatus;
   thumbnail?: { url: string } | null;
   images?: { id: number; url: string }[];
-  store: { id: number; name: string } | null;
+  store: { id: number; slug: string; name: string } | null;
 };
 
 export type FeaturedData = {

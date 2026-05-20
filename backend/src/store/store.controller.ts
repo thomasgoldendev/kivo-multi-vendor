@@ -85,6 +85,20 @@ export class StoreController {
     return this.storeService.findAllNames(userId);
   }
 
+  @Get('by-slug/:slug/page')
+  @ApiOperation({ summary: 'Get lean store data for the store page by slug' })
+  @ApiParam({ name: 'slug', type: String })
+  findPageDataBySlug(@Param('slug') slug: string) {
+    return this.storeService.findPageDataBySlug(slug);
+  }
+
+  @Get('by-slug/:slug')
+  @ApiOperation({ summary: 'Get a store by slug' })
+  @ApiParam({ name: 'slug', type: String })
+  findOneBySlug(@Param('slug') slug: string) {
+    return this.storeService.findBySlug(slug);
+  }
+
   @Get(':id/page')
   @ApiOperation({ summary: 'Get lean store data for the store page' })
   @ApiParam({ name: 'id', type: Number })
