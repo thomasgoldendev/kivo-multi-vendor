@@ -38,7 +38,7 @@ jobs:
     name: Provision Droplet (Terraform)
     runs-on: ubuntu-latest
     outputs:
-      droplet_ip: ${{ steps.ip.outputs.ip }}
+      reserved_ip: ${{ steps.ip.outputs.ip }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -75,6 +75,11 @@ jobs:
             | python3 -c "import sys,json; d=[x['id'] for x in json.load(sys.stdin).get('droplets',[]) if x['name']=='$DROPLET_NAME']; print(d[0] if d else '')")
           [ -n "$DROPLET_ID" ] && terraform import -input=false digitalocean_droplet.cheebo "$DROPLET_ID" || true
 
+          RESERVED_IP=$(query "https://api.digitalocean.com/v2/reserved_ips?per_page=200" \
+            | python3 -c "import sys,json; ips=[x['ip'] for x in json.load(sys.stdin).get('reserved_ips',[]) if x.get('droplet') and x['droplet']['name']=='$DROPLET_NAME']; print(ips[0] if ips else '')")
+          [ -n "$RESERVED_IP" ] && terraform import -input=false digitalocean_reserved_ip.cheebo "$RESERVED_IP" || true
+          [ -n "$RESERVED_IP" ] && [ -n "$DROPLET_ID" ] && terraform import -input=false digitalocean_reserved_ip_assignment.cheebo "$RESERVED_IP" || true
+
       - name: Terraform Apply
         working-directory: terraform
         env:
@@ -93,7 +98,7 @@ jobs:
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.DO_SPACES_SECRET_KEY }}
-        run: echo "ip=$(terraform output -raw droplet_ip)" >> $GITHUB_OUTPUT
+        run: echo "ip=$(terraform output -raw reserved_ip)" >> $GITHUB_OUTPUT
 
   build-backend:
     name: Build & Push Backend
@@ -157,7 +162,7 @@ jobs:
       - name: Copy docker-compose.yml to droplet
         uses: appleboy/scp-action@v0.1.7
         with:
-          host: ${{ needs.provision.outputs.droplet_ip }}
+          host: ${{ needs.provision.outputs.reserved_ip }}
           username: root
           key: ${{ secrets.DO_SSH_PRIVATE_KEY }}
           source: docker-compose.yml
@@ -166,7 +171,7 @@ jobs:
       - name: Write .env, shut down & redeploy
         uses: appleboy/ssh-action@v1.0.3
         env:
-          DO_DROPLET_IP: ${{ needs.provision.outputs.droplet_ip }}
+          DO_DROPLET_IP: ${{ needs.provision.outputs.reserved_ip }}
           DB_NAME: ${{ vars.DB_NAME }}
           PORT: ${{ vars.PORT }}
           ADMIN_NAME: ${{ vars.ADMIN_NAME }}
@@ -198,7 +203,7 @@ jobs:
           N8N_WEBHOOK_SECRET: ${{ secrets.N8N_WEBHOOK_SECRET }}
           N8N_ENCRYPTION_KEY: ${{ secrets.N8N_ENCRYPTION_KEY }}
         with:
-          host: ${{ needs.provision.outputs.droplet_ip }}
+          host: ${{ needs.provision.outputs.reserved_ip }}
           username: root
           key: ${{ secrets.DO_SSH_PRIVATE_KEY }}
           envs: DO_DROPLET_IP,DB_NAME,PORT,ADMIN_NAME,ADMIN_EMAIL,MAX_UPLOAD_FILE_SIZE_MB,ALLOWED_UPLOAD_MIME_TYPES,SESSION_EXPIRES_IN,SESSION_UPDATE_AGE,MIN_PASSWORD_LENGTH,EMAIL_VERIFICATION_EXPIRES_IN,SWAGGER_PATH,SMTP_HOST,SMTP_USER,SMTP_PORT,SMTP_SECURE,SMTP_FROM,FREE_TIER_MAX_PRODUCTS,FREE_TIER_MAX_STORES,PREMIUM_TEMPLATES,PREMIUM_PRICE_TND,PREMIUM_DURATION_DAYS,MAX_FEATURED_PRODUCTS,MAX_FEATURED_STORES,DB_PASSWORD,BETTER_AUTH_SECRET,ADMIN_PASSWORD,SMTP_PASS,N8N_WEBHOOK_SECRET,N8N_ENCRYPTION_KEY

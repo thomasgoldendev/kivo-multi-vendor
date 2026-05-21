@@ -32,6 +32,15 @@ resource "digitalocean_vpc" "cheebo" {
   ip_range = "192.168.1.0/24"
 }
 
+resource "digitalocean_reserved_ip" "cheebo" {
+  region = var.region
+}
+
+resource "digitalocean_reserved_ip_assignment" "cheebo" {
+  ip_address = digitalocean_reserved_ip.cheebo.ip_address
+  droplet_id = digitalocean_droplet.cheebo.id
+}
+
 resource "digitalocean_droplet" "cheebo" {
   name      = var.droplet_name
   region    = var.region
