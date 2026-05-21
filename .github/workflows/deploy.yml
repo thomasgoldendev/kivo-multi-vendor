@@ -105,21 +105,21 @@ jobs:
           DOMAIN_NAME: ${{ vars.DOMAIN_NAME }}
           DROPLET_IP: ${{ steps.ip.outputs.ip }}
         run: |
+          API="https://api.name.com/v4"
+          AUTH="$NAMECOM_USERNAME:$NAMECOM_API_TOKEN"
           update_record() {
             local host=$1
-            local records
-            records=$(curl -sf -u "$NAMECOM_USERNAME:$NAMECOM_API_TOKEN" \
-              "https://api.name.com/v4/domains/$DOMAIN_NAME/records")
-            local record_id
+            local records record_id
+            records=$(curl -sf -u "$AUTH" "$API/domains/$DOMAIN_NAME/records")
             record_id=$(echo "$records" | python3 -c "import sys,json; recs=json.load(sys.stdin).get('records',[]); m=[str(r['id']) for r in recs if r['type']=='A' and r.get('host','')==sys.argv[1]]; print(m[0] if m else '')" "$host")
             local payload="{\"host\":\"$host\",\"type\":\"A\",\"answer\":\"$DROPLET_IP\",\"ttl\":300}"
             if [ -n "$record_id" ]; then
-              curl -sf -u "$NAMECOM_USERNAME:$NAMECOM_API_TOKEN" \
-                -X PUT "https://api.name.com/v4/domains/$DOMAIN_NAME/records/$record_id" \
+              echo "Updating existing A record (id=$record_id) for host='$host' → $DROPLET_IP"
+              curl -f -u "$AUTH" -X PUT "$API/domains/$DOMAIN_NAME/records/$record_id" \
                 -H "Content-Type: application/json" -d "$payload"
             else
-              curl -sf -u "$NAMECOM_USERNAME:$NAMECOM_API_TOKEN" \
-                -X POST "https://api.name.com/v4/domains/$DOMAIN_NAME/records" \
+              echo "Creating new A record for host='$host' → $DROPLET_IP"
+              curl -f -u "$AUTH" -X POST "$API/domains/$DOMAIN_NAME/records" \
                 -H "Content-Type: application/json" -d "$payload"
             fi
           }
