@@ -107,10 +107,12 @@ jobs:
         run: |
           API="https://api.name.com/v4"
           AUTH="$NAMECOM_USERNAME:$NAMECOM_API_TOKEN"
+          echo "Fetching records for $DOMAIN_NAME..."
+          records=$(curl -f -u "$AUTH" "$API/domains/$DOMAIN_NAME/records")
+          echo "Response: $records"
           update_record() {
             local host=$1
-            local records record_id
-            records=$(curl -sf -u "$AUTH" "$API/domains/$DOMAIN_NAME/records")
+            local record_id
             record_id=$(echo "$records" | python3 -c "import sys,json; recs=json.load(sys.stdin).get('records',[]); m=[str(r['id']) for r in recs if r['type']=='A' and r.get('host','')==sys.argv[1]]; print(m[0] if m else '')" "$host")
             local payload="{\"host\":\"$host\",\"type\":\"A\",\"answer\":\"$DROPLET_IP\",\"ttl\":300}"
             if [ -n "$record_id" ]; then
