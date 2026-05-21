@@ -3,6 +3,7 @@ import { type StoreSummary } from "@/api/store.api";
 import type { StoreTemplate } from "@/types";
 import { placeholderStore } from "@/constants/placeholders";
 import { useAdminStores } from "@/hooks/useAdminDashboard";
+import { useAuthStore } from "@/stores/auth.store";
 import { Badge } from "@/components/ui/badge";
 import StoreCustomizationEditor from "@/components/storefront/editor/StoreCustomizationEditor";
 
@@ -15,8 +16,22 @@ const TEMPLATE_LABELS: Record<StoreTemplate, string> = {
 
 export default function CustomizePanel() {
   const [selectedStore, setSelectedStore] = useState<StoreSummary | null>(null);
+  const role = useAuthStore((s) => s.user?.role);
   const { data, isLoading } = useAdminStores(1, "");
   const stores = data?.data ?? [];
+
+  // Hard guard — this feature is seller-only by design. Admins land here
+  // only via direct state manipulation; reject them with a clear message.
+  if (role !== "SELLER") {
+    return (
+      <div className="rounded-lg border bg-card p-6">
+        <h2 className="text-lg font-semibold">Customize</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          The customize panel is available to sellers only.
+        </p>
+      </div>
+    );
+  }
 
   if (selectedStore) {
     return (

@@ -1,19 +1,20 @@
 import { useAuthStore } from "@/stores/auth.store";
+import { useIsPremium } from "./useIsPremium";
 
 /**
  * True when the current user has access to all premium customization
- * controls — either via an active premium subscription or by being an
- * admin (admins bypass premium checks on the backend too, so the UI
- * should match).
+ * controls — i.e., they have an active premium subscription.
  *
- * Reads straight from the auth store so there's no API-loading flash
- * where badges appear briefly before the premium status is known.
+ * The customize panel is seller-only by design, so admin role does not
+ * unlock premium controls (admins shouldn't be using this panel anyway;
+ * a role guard in the panel itself prevents that).
+ *
+ * Reads from both the auth-store session (instant, no flash) AND the
+ * `/user/premium-status` API hook (covers older sessions minted before
+ * isPremium was wired into Better-Auth's additionalFields).
  */
 export function useCustomizationUnlocked(): boolean {
   const user = useAuthStore((s) => s.user);
-  if (!user) return false;
-  if (user.role === "ADMIN") return true;
-  return user.isPremium === true;
-  // Note: server-side expiry is enforced by the PATCH endpoint, so we don't
-  // re-check it client-side (avoids a non-pure Date.now() call in the hook).
+  const { isPremium } = useIsPremium();
+  return user?.isPremium === true || isPremium === true;
 }

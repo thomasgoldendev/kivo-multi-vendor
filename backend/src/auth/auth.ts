@@ -34,6 +34,19 @@ export const auth = betterAuth({
         input: false,
         defaultValue: false,
       },
+      // Exposed in the session so the frontend editor can lock premium
+      // customization features without an extra API roundtrip.
+      isPremium: {
+        type: 'boolean',
+        required: false,
+        input: false,
+        defaultValue: false,
+      },
+      premiumExpiresAt: {
+        type: 'date',
+        required: false,
+        input: false,
+      },
     },
   },
   hooks: {
