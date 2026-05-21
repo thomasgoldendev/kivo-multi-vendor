@@ -1,11 +1,6 @@
 output "droplet_ip" {
-  description = "Ephemeral public IPv4 of the droplet (changes on recreate — prefer reserved_ip for DNS)"
+  description = "Public IPv4 of the droplet — automatically pointed at by the deploy workflow via name.com DNS API"
   value       = digitalocean_droplet.cheebo.ipv4_address
-}
-
-output "reserved_ip" {
-  description = "Static Reserved IP — point your DNS A records here, never changes even if droplet is replaced"
-  value       = digitalocean_reserved_ip.cheebo.ip_address
 }
 
 output "vpc_id" {
