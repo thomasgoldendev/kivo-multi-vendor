@@ -107,6 +107,8 @@ jobs:
         run: |
           API="https://api.name.com/v4"
           AUTH="$NAMECOM_USERNAME:$NAMECOM_API_TOKEN"
+          echo "Checking domain list..."
+          curl -f -u "$AUTH" "$API/domains" | python3 -c "import sys,json; domains=[d['domainName'] for d in json.load(sys.stdin).get('domains',[])]; print('Domains in account:', domains)"
           echo "Fetching records for $DOMAIN_NAME..."
           records=$(curl -f -u "$AUTH" "$API/domains/$DOMAIN_NAME/records")
           echo "Response: $records"
