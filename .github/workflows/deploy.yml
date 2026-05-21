@@ -12,7 +12,6 @@ name: Build, Push & Deploy
 #   SMTP_PASS                   — SMTP app password
 #   N8N_WEBHOOK_SECRET          — Secret key for n8n webhook header auth
 #   N8N_ENCRYPTION_KEY           — n8n data encryption key (generate with: openssl rand -hex 32)
-#   NAMECOM_API_TOKEN           — name.com API token (account settings → API tokens)
 #
 # ── Variables (Settings > Secrets and variables > Actions > Variables) ──────
 #   DOCKERHUB_USERNAME          — Docker Hub username
@@ -27,8 +26,7 @@ name: Build, Push & Deploy
 #   SMTP_HOST / SMTP_USER / SMTP_PORT / SMTP_SECURE / SMTP_FROM
 #   FREE_TIER_MAX_PRODUCTS / PREMIUM_TEMPLATES / PREMIUM_PRICE_TND / PREMIUM_DURATION_DAYS
 #   MAX_FEATURED_PRODUCTS / MAX_FEATURED_STORES
-#   NAMECOM_USERNAME            — name.com account username
-#   DOMAIN_NAME                 — your domain (e.g. cheebo.tn)
+#   DOMAIN_NAME                 — your domain (e.g. nadimjebali.engineer) — DNS managed via DigitalOcean
 
 on:
   push:
@@ -78,6 +76,9 @@ jobs:
             | python3 -c "import sys,json; d=[x['id'] for x in json.load(sys.stdin).get('droplets',[]) if x['name']=='$DROPLET_NAME']; print(d[0] if d else '')")
           [ -n "$DROPLET_ID" ] && terraform import -input=false digitalocean_droplet.cheebo "$DROPLET_ID" || true
 
+          DOMAIN_NAME="${{ vars.DOMAIN_NAME }}"
+          terraform import -input=false digitalocean_domain.cheebo "$DOMAIN_NAME" 2>/dev/null || true
+
       - name: Terraform Apply
         working-directory: terraform
         env:
@@ -86,6 +87,7 @@ jobs:
           TF_VAR_droplet_name: ${{ vars.DROPLET_NAME || 'cheebo' }}
           TF_VAR_region: ${{ vars.DO_REGION || 'fra1' }}
           TF_VAR_droplet_size: ${{ vars.DROPLET_SIZE || 's-2vcpu-2gb' }}
+          TF_VAR_domain_name: ${{ vars.DOMAIN_NAME }}
           AWS_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.DO_SPACES_SECRET_KEY }}
         run: terraform apply -auto-approve
@@ -97,38 +99,6 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.DO_SPACES_SECRET_KEY }}
         run: echo "ip=$(terraform output -raw droplet_ip)" >> $GITHUB_OUTPUT
-
-      - name: Update name.com DNS
-        env:
-          NAMECOM_USERNAME: ${{ vars.NAMECOM_USERNAME }}
-          NAMECOM_API_TOKEN: ${{ secrets.NAMECOM_API_TOKEN }}
-          DOMAIN_NAME: ${{ vars.DOMAIN_NAME }}
-          DROPLET_IP: ${{ steps.ip.outputs.ip }}
-        run: |
-          API="https://api.name.com/v4"
-          AUTH="$NAMECOM_USERNAME:$NAMECOM_API_TOKEN"
-          echo "Checking domain list..."
-          curl -f -u "$AUTH" "$API/domains" | python3 -c "import sys,json; domains=[d['domainName'] for d in json.load(sys.stdin).get('domains',[])]; print('Domains in account:', domains)"
-          echo "Fetching records for $DOMAIN_NAME..."
-          records=$(curl -f -u "$AUTH" "$API/domains/$DOMAIN_NAME/records")
-          echo "Response: $records"
-          update_record() {
-            local host=$1
-            local record_id
-            record_id=$(echo "$records" | python3 -c "import sys,json; recs=json.load(sys.stdin).get('records',[]); m=[str(r['id']) for r in recs if r['type']=='A' and r.get('host','')==sys.argv[1]]; print(m[0] if m else '')" "$host")
-            local payload="{\"host\":\"$host\",\"type\":\"A\",\"answer\":\"$DROPLET_IP\",\"ttl\":300}"
-            if [ -n "$record_id" ]; then
-              echo "Updating existing A record (id=$record_id) for host='$host' → $DROPLET_IP"
-              curl -f -u "$AUTH" -X PUT "$API/domains/$DOMAIN_NAME/records/$record_id" \
-                -H "Content-Type: application/json" -d "$payload"
-            else
-              echo "Creating new A record for host='$host' → $DROPLET_IP"
-              curl -f -u "$AUTH" -X POST "$API/domains/$DOMAIN_NAME/records" \
-                -H "Content-Type: application/json" -d "$payload"
-            fi
-          }
-          update_record ""
-          update_record "www"
 
   build-backend:
     name: Build & Push Backend

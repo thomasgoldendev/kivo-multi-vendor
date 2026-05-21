@@ -23,3 +23,8 @@ variable "droplet_size" {
   description = "Droplet size slug (see: https://slugs.do-api.dev)"
   type        = string
 }
+
+variable "domain_name" {
+  description = "Domain name to point at the droplet (e.g. nadimjebali.engineer)"
+  type        = string
+}

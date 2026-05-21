@@ -26,6 +26,19 @@ provider "digitalocean" {
   token = var.do_token
 }
 
+resource "digitalocean_domain" "cheebo" {
+  name       = var.domain_name
+  ip_address = digitalocean_droplet.cheebo.ipv4_address
+}
+
+resource "digitalocean_record" "www" {
+  domain = digitalocean_domain.cheebo.id
+  type   = "A"
+  name   = "www"
+  value  = digitalocean_droplet.cheebo.ipv4_address
+  ttl    = 300
+}
+
 resource "digitalocean_vpc" "cheebo" {
   name     = "cheebo-vpc"
   region   = var.region
