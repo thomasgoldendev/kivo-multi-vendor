@@ -15,6 +15,7 @@ import UpgradePage from "../pages/UpgradePage";
 import UpgradeSuccessPage from "../pages/UpgradeSuccessPage";
 import RoleRoute from "./RoleRoute";
 import { ADMIN_AND_SELLER } from "@/constants/enums";
+import CraftEditorPage from "../pages/dashboard/seller/CraftEditorPage";
 import { useAuthStoreSync } from "@/hooks/useAuthStoreSync";
 import Dashboard from "../pages/dashboard/admin/Dashboard";
 import CustomerDashboard from "../pages/dashboard/CustomerDashboard";
@@ -45,6 +46,7 @@ function App() {
           element={<RoleRoute allowedRoles={ADMIN_AND_SELLER} redirectTo="/" />}
         >
           <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/craft-editor/:slug" element={<CraftEditorPage />} />
         </Route>
         <Route
           element={<RoleRoute allowedRoles={["CUSTOMER"]} redirectTo="/" />}

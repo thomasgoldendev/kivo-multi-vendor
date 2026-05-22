@@ -24,10 +24,13 @@ export function hydrateCustomization(
     header: { ...defaults.header, ...(partial.header ?? {}) },
     banner: { ...defaults.banner, ...(partial.banner ?? {}) },
     sidebar: { ...defaults.sidebar, ...(partial.sidebar ?? {}) },
-    productGrid: {
-      ...defaults.productGrid,
-      ...(partial.productGrid ?? {}),
-    },
+    productGrid: (() => {
+      // Destructure out any fields that have been removed from the schema so
+      // they are not sent back to the backend (forbidNonWhitelisted: true).
+      const { showVerifiedBadge: _removed, ...rest } =
+        (partial.productGrid ?? {}) as Record<string, unknown>;
+      return { ...defaults.productGrid, ...rest };
+    })(),
     footer: { ...defaults.footer, ...(partial.footer ?? {}) },
   };
 }

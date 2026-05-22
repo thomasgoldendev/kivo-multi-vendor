@@ -16,6 +16,7 @@ import {
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuthStore } from "@/stores/auth.store";
 
 const PIE_COLORS = [
   "#6366f1",
@@ -63,7 +64,7 @@ function SectionCard({
   );
 }
 
-export default function StoreAnalyticsPanel() {
+function StoreAnalyticsPanelContent() {
   const { data, isLoading, isError } = useSellerAnalytics();
 
   if (isLoading) {
@@ -274,4 +275,19 @@ export default function StoreAnalyticsPanel() {
       </Tabs>
     </div>
   );
+}
+
+export default function StoreAnalyticsPanel() {
+  const role = useAuthStore((s) => s.user?.role);
+  if (role !== "SELLER") {
+    return (
+      <div className="rounded-lg border bg-card p-6">
+        <h2 className="text-lg font-semibold">Store Analytics</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          You don't have permission to access this panel.
+        </p>
+      </div>
+    );
+  }
+  return <StoreAnalyticsPanelContent />;
 }

@@ -47,6 +47,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { TablePagination } from "@/components/ui/table-pagination";
+import { useAuthStore } from "@/stores/auth.store";
 
 const categoryFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -54,7 +55,7 @@ const categoryFormSchema = z.object({
 
 type CategoryFormValues = z.infer<typeof categoryFormSchema>;
 
-export default function CategoriesPanel() {
+function CategoriesPanelContent() {
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<CategorySummary | null>(null);
@@ -260,4 +261,19 @@ export default function CategoriesPanel() {
       />
     </div>
   );
+}
+
+export default function CategoriesPanel() {
+  const role = useAuthStore((s) => s.user?.role);
+  if (role !== "ADMIN") {
+    return (
+      <div className="rounded-lg border bg-card p-6">
+        <h2 className="text-lg font-semibold">Categories</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          You don't have permission to access this panel.
+        </p>
+      </div>
+    );
+  }
+  return <CategoriesPanelContent />;
 }

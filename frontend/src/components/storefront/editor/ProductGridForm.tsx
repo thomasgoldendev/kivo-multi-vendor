@@ -157,13 +157,6 @@ export default function ProductGridForm() {
           </SelectContent>
         </Select>
       </SectionField>
-
-      <SectionField label="Show AI-verified badge">
-        <Switch
-          checked={grid.showVerifiedBadge}
-          onCheckedChange={(v) => update({ showVerifiedBadge: v })}
-        />
-      </SectionField>
     </div>
   );
 }

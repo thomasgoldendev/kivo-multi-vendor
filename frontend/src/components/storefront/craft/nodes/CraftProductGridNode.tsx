@@ -1,0 +1,99 @@
+import { useNode } from "@craftjs/core";
+import { useCustomizationEditor } from "@/stores/customization.editor.store";
+import { GRID_COLS_CLASS, SIDEBAR_WIDTH_CLASS } from "@/lib/customization/types";
+import ProductCard from "@/components/ProductCard";
+import StoreFilterSidebar from "@/components/StoreFilterSidebar";
+import { useCraftEditorCtx } from "../CraftEditorContext";
+import ProductGridForm from "../../editor/ProductGridForm";
+
+const MOCK_PRICE_BOUNDS = { min: 0, max: 500 };
+const MOCK_PRICE_RANGE: [number, number] = [0, 500];
+
+export function CraftProductGridNode() {
+  const {
+    connectors: { connect },
+    isSelected,
+  } = useNode((state) => ({ isSelected: state.events.selected }));
+
+  const productGrid = useCustomizationEditor((s) => s.present?.productGrid);
+  const sidebar = useCustomizationEditor((s) => s.present?.sidebar);
+  const { products, categories } = useCraftEditorCtx();
+
+  if (!productGrid) return null;
+
+  const cardClass =
+    productGrid.cardStyle === "flat"
+      ? "group flex flex-col bg-card overflow-hidden hover:opacity-90 transition"
+      : productGrid.cardStyle === "border"
+        ? "group flex flex-col border bg-card overflow-hidden hover:shadow-sm transition"
+        : "group flex flex-col rounded-[var(--store-radius)] border bg-card overflow-hidden hover:shadow-md transition-shadow";
+
+  return (
+    <div
+      ref={(el) => { if (el) connect(el); }}
+      data-section="Product Grid"
+      className={`relative flex cursor-pointer transition-all ${
+        isSelected ? "ring-2 ring-blue-500 ring-offset-1" : "hover:ring-1 hover:ring-blue-300"
+      }`}
+      title="Click to edit Product Grid"
+    >
+      {/* Real sidebar — respects all sidebar config options */}
+      {sidebar?.enabled && (
+        <div
+          className={`${SIDEBAR_WIDTH_CLASS[sidebar.width]} shrink-0`}
+          style={{ background: sidebar.background, color: sidebar.textColor }}
+        >
+          <StoreFilterSidebar
+            categories={categories}
+            selectedSubcategory={[]}
+            onSubcategoryChange={() => undefined}
+            onClearFilters={() => undefined}
+            filterMode={sidebar.filterMode}
+            innerBackground={sidebar.innerBackground}
+            showCategoryCounts={sidebar.showCategoryCounts}
+            showPriceRange={sidebar.showPriceRange}
+            priceBounds={MOCK_PRICE_BOUNDS}
+            priceRange={MOCK_PRICE_RANGE}
+            onPriceRangeChange={() => undefined}
+          />
+        </div>
+      )}
+
+      {/* Product grid */}
+      <div
+        className="flex-1 min-w-0 px-6 py-8"
+        style={
+          productGrid.background === "transparent" ? undefined : { background: productGrid.background }
+        }
+      >
+        <div className="mb-4 flex items-center justify-between">
+          <p className="text-sm text-muted-foreground">
+            {products.length > 0 ? `${products.length} products` : "No products yet"}
+          </p>
+        </div>
+        {products.length === 0 ? (
+          <div className="py-16 text-center text-sm text-muted-foreground border border-dashed rounded-lg">
+            Products will appear here
+          </div>
+        ) : (
+          <div className={`grid gap-5 ${GRID_COLS_CLASS[productGrid.columns]}`}>
+            {products.slice(0, productGrid.columns * 2).map((p) => (
+              <ProductCard key={p.id} product={p} className={cardClass} />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {isSelected && (
+        <div className="absolute top-1 left-1 rounded bg-blue-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+          Product Grid
+        </div>
+      )}
+    </div>
+  );
+}
+
+CraftProductGridNode.craft = {
+  displayName: "Product Grid",
+  related: { settings: ProductGridForm },
+};

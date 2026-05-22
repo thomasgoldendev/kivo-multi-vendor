@@ -61,6 +61,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { TablePagination } from "@/components/ui/table-pagination";
+import { useAuthStore } from "@/stores/auth.store";
 
 const subCategoryFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -69,7 +70,7 @@ const subCategoryFormSchema = z.object({
 
 type SubCategoryFormValues = z.infer<typeof subCategoryFormSchema>;
 
-export default function SubCategoriesPanel() {
+function SubCategoriesPanelContent() {
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<SubCategorySummary | null>(null);
@@ -321,4 +322,19 @@ export default function SubCategoriesPanel() {
       />
     </div>
   );
+}
+
+export default function SubCategoriesPanel() {
+  const role = useAuthStore((s) => s.user?.role);
+  if (role !== "ADMIN") {
+    return (
+      <div className="rounded-lg border bg-card p-6">
+        <h2 className="text-lg font-semibold">Sub-Categories</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          You don't have permission to access this panel.
+        </p>
+      </div>
+    );
+  }
+  return <SubCategoriesPanelContent />;
 }

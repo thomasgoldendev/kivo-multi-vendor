@@ -1,4 +1,4 @@
-// Mirror of backend src/common/customization/limits.ts
+ // Mirror of backend src/common/customization/limits.ts
 // Keep the two files in sync manually.
 
 import type {

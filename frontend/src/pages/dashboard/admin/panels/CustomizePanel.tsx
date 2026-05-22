@@ -1,11 +1,10 @@
-import { useState } from "react";
-import { type StoreSummary } from "@/api/store.api";
+import { useNavigate } from "react-router-dom";
 import type { StoreTemplate } from "@/types";
 import { placeholderStore } from "@/constants/placeholders";
 import { useAdminStores } from "@/hooks/useAdminDashboard";
 import { useAuthStore } from "@/stores/auth.store";
 import { Badge } from "@/components/ui/badge";
-import StoreCustomizationEditor from "@/components/storefront/editor/StoreCustomizationEditor";
+import { Paintbrush } from "lucide-react";
 
 const TEMPLATE_LABELS: Record<StoreTemplate, string> = {
   DEFAULT: "Professional",
@@ -15,13 +14,11 @@ const TEMPLATE_LABELS: Record<StoreTemplate, string> = {
 };
 
 export default function CustomizePanel() {
-  const [selectedStore, setSelectedStore] = useState<StoreSummary | null>(null);
+  const navigate = useNavigate();
   const role = useAuthStore((s) => s.user?.role);
   const { data, isLoading } = useAdminStores(1, "");
   const stores = data?.data ?? [];
 
-  // Hard guard — this feature is seller-only by design. Admins land here
-  // only via direct state manipulation; reject them with a clear message.
   if (role !== "SELLER") {
     return (
       <div className="rounded-lg border bg-card p-6">
@@ -33,21 +30,12 @@ export default function CustomizePanel() {
     );
   }
 
-  if (selectedStore) {
-    return (
-      <StoreCustomizationEditor
-        store={selectedStore}
-        onBack={() => setSelectedStore(null)}
-      />
-    );
-  }
-
   return (
     <div className="space-y-4">
       <div>
         <h2 className="text-xl font-semibold">Customize</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Select a store to customize its layout, theme and content.
+          Select a store to open the visual editor.
         </p>
       </div>
 
@@ -66,7 +54,7 @@ export default function CustomizePanel() {
           <button
             key={store.id}
             type="button"
-            onClick={() => setSelectedStore(store)}
+            onClick={() => navigate(`/craft-editor/${store.slug}`)}
             className="flex items-center gap-4 rounded-xl border bg-card p-4 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <img
@@ -85,6 +73,7 @@ export default function CustomizePanel() {
                 </span>
               </div>
             </div>
+            <Paintbrush className="h-4 w-4 shrink-0 text-muted-foreground" />
           </button>
         ))}
       </div>

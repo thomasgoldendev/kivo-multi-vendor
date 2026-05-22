@@ -143,9 +143,6 @@ export class ProductGridConfigDto {
   @IsIn(['flat', 'shadow', 'border'] as CardStyle[])
   cardStyle!: CardStyle;
 
-  @IsBoolean()
-  showVerifiedBadge!: boolean;
-
   @IsIn(['1:1', '4:5', '16:9'] as AspectRatio[])
   aspectRatio!: AspectRatio;
 }

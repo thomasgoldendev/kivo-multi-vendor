@@ -19,6 +19,8 @@ import {
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSanitize from "rehype-sanitize";
+import { Link } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
 import { useCustomization } from "@/components/storefront/customizationContext";
 import {
   BANNER_HEIGHT_CLASS,
@@ -130,6 +132,36 @@ export default function UniversalTemplate({
             </div>
           )}
         </div>
+      )}
+
+      {/* Breadcrumbs */}
+      {header.showBreadcrumbs && store && (
+        <nav
+          aria-label="Breadcrumb"
+          className="mx-auto max-w-6xl px-6 pt-3 pb-0"
+        >
+          <ol className="flex items-center gap-1 text-xs text-muted-foreground">
+            <li>
+              <Link to="/" className="hover:text-foreground transition-colors">
+                Home
+              </Link>
+            </li>
+            <li><ChevronRight className="h-3 w-3" /></li>
+            <li>
+              <Link to="/stores" className="hover:text-foreground transition-colors">
+                Stores
+              </Link>
+            </li>
+            <li><ChevronRight className="h-3 w-3" /></li>
+            <li
+              className="font-medium truncate max-w-50"
+              style={{ color: "var(--store-primary)" }}
+              aria-current="page"
+            >
+              {store.name}
+            </li>
+          </ol>
+        </nav>
       )}
 
       {/* Store identity */}

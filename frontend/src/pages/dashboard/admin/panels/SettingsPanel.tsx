@@ -4,13 +4,14 @@ import { UploadIcon, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAuthStore } from "@/stores/auth.store";
 import {
   usePlatformSettings,
   useUploadPlatformLogo,
   useSetPlatformName,
 } from "@/hooks/usePlatformLogo";
 
-export default function SettingsPanel() {
+function SettingsPanelContent() {
   const { logoUrl, platformName, isLoading } = usePlatformSettings();
   const { mutate: uploadLogo, isPending: uploadPending } =
     useUploadPlatformLogo();
@@ -167,4 +168,19 @@ export default function SettingsPanel() {
       </div>
     </div>
   );
+}
+
+export default function SettingsPanel() {
+  const role = useAuthStore((s) => s.user?.role);
+  if (role !== "ADMIN") {
+    return (
+      <div className="rounded-lg border bg-card p-6">
+        <h2 className="text-lg font-semibold">Settings</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          You don't have permission to access this panel.
+        </p>
+      </div>
+    );
+  }
+  return <SettingsPanelContent />;
 }

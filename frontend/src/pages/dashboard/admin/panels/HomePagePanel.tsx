@@ -29,6 +29,7 @@ import { useQuery } from "@tanstack/react-query";
 import { homeApi } from "@/api/home.api";
 import { productApi } from "@/api/product.api";
 import { storeApi, type StoreSummary } from "@/api/store.api";
+import { useAuthStore } from "@/stores/auth.store";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -266,7 +267,7 @@ function Section<T extends { id: number }>({
 
 // ─── Main panel ──────────────────────────────────────────────────────────────
 
-export default function HomePagePanel() {
+function HomePagePanelContent() {
   const [products, setProducts] = useState<PickedProduct[]>([]);
   const [stores, setStores] = useState<PickedStore[]>([]);
   const [debouncedProductQuery, setDebouncedProductQuery] = useState("");
@@ -525,4 +526,19 @@ export default function HomePagePanel() {
         />
     </div>
   );
+}
+
+export default function HomePagePanel() {
+  const role = useAuthStore((s) => s.user?.role);
+  if (role !== "ADMIN") {
+    return (
+      <div className="rounded-lg border bg-card p-6">
+        <h2 className="text-lg font-semibold">Home Page</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          You don't have permission to access this panel.
+        </p>
+      </div>
+    );
+  }
+  return <HomePagePanelContent />;
 }

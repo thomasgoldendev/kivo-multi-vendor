@@ -1,0 +1,188 @@
+import { useState } from "react";
+import { Editor, Frame, Element } from "@craftjs/core";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { ChevronLeft, Undo2, Redo2, RotateCcw } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useCustomizationEditor } from "@/stores/customization.editor.store";
+import { storeApi, type StoreSummary } from "@/api/store.api";
+import { getApiError } from "@/lib/api-error";
+import { PRESETS, type PresetName } from "@/lib/customization/presets";
+import { FREE_PRESETS } from "@/lib/customization/limits";
+import { useCustomizationUnlocked } from "@/hooks/useCustomizationUnlocked";
+import StoreThemeProvider from "@/components/storefront/StoreThemeProvider";
+import { CraftEditorContext } from "./CraftEditorContext";
+import { CraftRootContainer } from "./nodes/CraftRootContainer";
+import { CraftThemeNode } from "./nodes/CraftThemeNode";
+import { CraftBannerNode } from "./nodes/CraftBannerNode";
+import { CraftHeaderNode } from "./nodes/CraftHeaderNode";
+import { CraftProductGridNode } from "./nodes/CraftProductGridNode";
+import { CraftSidebarNode } from "./nodes/CraftSidebarNode";
+import { CraftFooterNode } from "./nodes/CraftFooterNode";
+import { SectionsPanel } from "./panels/SectionsPanel";
+import { SettingsPanel } from "./panels/SettingsPanel";
+import { MOCK_PRODUCTS, MOCK_CATEGORIES } from "./mockEditorData";
+import type { StorePageData } from "@/api/store.api";
+
+const RESOLVER = {
+  CraftRootContainer,
+  CraftThemeNode,
+  CraftBannerNode,
+  CraftHeaderNode,
+  CraftProductGridNode,
+  CraftSidebarNode,
+  CraftFooterNode,
+};
+
+interface Props {
+  store: StoreSummary;
+  pageData: StorePageData;
+}
+
+export default function CraftEditorShell({ store, pageData }: Props) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const present = useCustomizationEditor((s) => s.present);
+  const isDirty = useCustomizationEditor((s) => s.isDirty());
+  const canUndo = useCustomizationEditor((s) => s.canUndo());
+  const canRedo = useCustomizationEditor((s) => s.canRedo());
+  const undo = useCustomizationEditor((s) => s.undo);
+  const redo = useCustomizationEditor((s) => s.redo);
+  const reset = useCustomizationEditor((s) => s.reset);
+  const init = useCustomizationEditor((s) => s.init);
+  const applyPreset = useCustomizationEditor((s) => s.applyPreset);
+  const isPremium = useCustomizationUnlocked();
+
+  const [saving, setSaving] = useState(false);
+
+  const handleSave = async () => {
+    if (!present) return;
+    setSaving(true);
+    try {
+      await storeApi.updateCustomization(store.id, present);
+      queryClient.invalidateQueries({ queryKey: ["store", "by-slug", store.slug, "customization"] });
+      toast.success("Customization saved");
+      init(store.id, present);
+    } catch (e) {
+      toast.error(getApiError(e) ?? "Failed to save");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleLeave = () => {
+    if (isDirty && !window.confirm("You have unsaved changes. Discard them?")) return;
+    navigate("/dashboard");
+  };
+
+  if (!present) return null;
+
+  return (
+    <CraftEditorContext.Provider value={{ store: pageData, categories: MOCK_CATEGORIES, products: MOCK_PRODUCTS }}>
+      <StoreThemeProvider customization={present} className="contents">
+        <Editor resolver={RESOLVER}>
+          <div className="flex h-screen flex-col bg-background">
+
+            {/* ── Toolbar ─────────────────────────────────────────────── */}
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b bg-card px-4 py-2 shadow-sm">
+              <div className="flex items-center gap-2">
+                <Button variant="ghost" size="sm" onClick={handleLeave} className="gap-1">
+                  <ChevronLeft className="h-4 w-4" />
+                  Dashboard
+                </Button>
+                <div className="h-4 w-px bg-border" />
+                <div className="text-sm">
+                  <span className="font-semibold">{store.name}</span>
+                  <span className="text-muted-foreground"> — Customize</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Select onValueChange={(v) => applyPreset(v as PresetName)} value="">
+                  <SelectTrigger className="h-8 w-36 text-xs">
+                    <SelectValue placeholder="Apply preset…" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.keys(PRESETS).map((name) => {
+                      const locked = !isPremium && !FREE_PRESETS.includes(name);
+                      return (
+                        <SelectItem
+                          key={name}
+                          value={name}
+                          disabled={locked}
+                          className={`text-xs ${locked ? "opacity-50" : ""}`}
+                        >
+                          {name.charAt(0) + name.slice(1).toLowerCase()}
+                          {locked && " 🔒"}
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+
+                <Button variant="outline" size="icon" onClick={undo} disabled={!canUndo} className="h-8 w-8" title="Undo">
+                  <Undo2 className="h-3.5 w-3.5" />
+                </Button>
+                <Button variant="outline" size="icon" onClick={redo} disabled={!canRedo} className="h-8 w-8" title="Redo">
+                  <Redo2 className="h-3.5 w-3.5" />
+                </Button>
+                <Button variant="outline" size="icon" onClick={reset} disabled={!isDirty} className="h-8 w-8" title="Discard changes">
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </Button>
+                <Button size="sm" disabled={!isDirty || saving} onClick={handleSave} className="h-8">
+                  {saving ? "Saving…" : "Save"}
+                </Button>
+              </div>
+            </div>
+
+            {/* ── Three-column layout ──────────────────────────────────── */}
+            <div className="flex flex-1 overflow-hidden">
+
+              {/* Left: Sections list */}
+              <div className="w-44 shrink-0 border-r bg-card">
+                <SectionsPanel />
+              </div>
+
+              {/* Centre: Canvas */}
+              <div className="flex-1 overflow-y-auto bg-muted/30 p-6">
+                <div className="mx-auto max-w-4xl overflow-hidden rounded-xl border bg-card shadow-sm">
+                  <Frame>
+                    <Element is={CraftRootContainer} canvas>
+                      <Element is={CraftBannerNode} />
+                      <Element is={CraftHeaderNode} />
+                      <div className="border-t" />
+                      <Element is={CraftProductGridNode} />
+                      <Element is={CraftFooterNode} />
+                      {/* Theme + Sidebar are invisible canvas nodes — selectable via Sections panel */}
+                      <div className="hidden">
+                        <Element is={CraftThemeNode} />
+                        <Element is={CraftSidebarNode} />
+                      </div>
+                    </Element>
+                  </Frame>
+                </div>
+                <p className="mt-3 text-center text-xs text-muted-foreground">
+                  Click a section on the canvas or in the left panel to edit it
+                </p>
+              </div>
+
+              {/* Right: Settings */}
+              <div className="w-80 shrink-0 border-l bg-card">
+                <SettingsPanel />
+              </div>
+
+            </div>
+          </div>
+        </Editor>
+      </StoreThemeProvider>
+    </CraftEditorContext.Provider>
+  );
+}

@@ -10,6 +10,7 @@ import { userApi, type UserDisplay } from "@/api/user.api";
 import type { UserRole } from "@/types";
 import { USER_ROLES } from "@/constants/enums";
 import { useAdminUsers, adminKeys } from "@/hooks/useAdminDashboard";
+import { useAuthStore } from "@/stores/auth.store";
 import { placeholderUser } from "@/constants/placeholders";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,6 +72,23 @@ const userFormSchema = z.object({
 type UserFormValues = z.infer<typeof userFormSchema>;
 
 export default function UsersPanel() {
+  const role = useAuthStore((s) => s.user?.role);
+
+  if (role !== "ADMIN") {
+    return (
+      <div className="rounded-lg border bg-card p-6">
+        <h2 className="text-lg font-semibold">Users</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          You don't have permission to access this panel.
+        </p>
+      </div>
+    );
+  }
+
+  return <UsersPanelContent />;
+}
+
+function UsersPanelContent() {
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<UserDisplay | null>(null);

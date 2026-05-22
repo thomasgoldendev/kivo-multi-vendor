@@ -48,6 +48,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { TablePagination } from "@/components/ui/table-pagination";
+import { useAuthStore } from "@/stores/auth.store";
 
 const productTagFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -55,7 +56,7 @@ const productTagFormSchema = z.object({
 
 type ProductTagFormValues = z.infer<typeof productTagFormSchema>;
 
-export default function ProductTagsPanel() {
+function ProductTagsPanelContent() {
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<ProductTag | null>(null);
@@ -255,4 +256,19 @@ export default function ProductTagsPanel() {
       />
     </div>
   );
+}
+
+export default function ProductTagsPanel() {
+  const role = useAuthStore((s) => s.user?.role);
+  if (role !== "ADMIN") {
+    return (
+      <div className="rounded-lg border bg-card p-6">
+        <h2 className="text-lg font-semibold">Product Tags</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          You don't have permission to access this panel.
+        </p>
+      </div>
+    );
+  }
+  return <ProductTagsPanelContent />;
 }

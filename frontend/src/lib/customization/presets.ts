@@ -42,7 +42,6 @@ export const PRESETS = {
       background: "transparent",
       columns: 3,
       cardStyle: "shadow",
-      showVerifiedBadge: true,
       aspectRatio: "1:1",
     },
     footer: {
@@ -92,7 +91,6 @@ export const PRESETS = {
       background: "transparent",
       columns: 4,
       cardStyle: "flat",
-      showVerifiedBadge: true,
       aspectRatio: "1:1",
     },
     footer: {
@@ -142,7 +140,6 @@ export const PRESETS = {
       background: "transparent",
       columns: 3,
       cardStyle: "shadow",
-      showVerifiedBadge: true,
       aspectRatio: "4:5",
     },
     footer: {
@@ -192,7 +189,6 @@ export const PRESETS = {
       background: "#FBF7F0",
       columns: 3,
       cardStyle: "border",
-      showVerifiedBadge: true,
       aspectRatio: "4:5",
     },
     footer: {

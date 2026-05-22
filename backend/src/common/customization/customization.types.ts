@@ -67,7 +67,6 @@ export interface ProductGridConfig {
   background: string;
   columns: GridColumns;
   cardStyle: CardStyle;
-  showVerifiedBadge: boolean;
   aspectRatio: AspectRatio;
 }
 
