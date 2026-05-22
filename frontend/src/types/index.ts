@@ -84,6 +84,7 @@ export interface Product {
   description: string;
   price: number;
   displayPrice: number;
+  salePrice?: number | null;
   stock: number;
   status: ProductStatus;
   storeId: number;

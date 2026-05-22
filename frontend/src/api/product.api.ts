@@ -12,6 +12,7 @@ export type ProductSummary = {
   description: string;
   price: number;
   displayPrice: number;
+  salePrice: number | null;
   stock: number;
   status: ProductStatus;
   isBanned: boolean;
@@ -32,6 +33,7 @@ export type StoreCard = {
   id: number;
   name: string;
   displayPrice: number;
+  salePrice: number | null;
   stock: number;
   thumbnail?: { url: string } | null;
 };
@@ -195,6 +197,7 @@ export const productApi = {
           id: number;
           name: string;
           displayPrice: number;
+          salePrice: number | null;
           thumbnail: { url: string } | null;
           store: { id: number; slug: string; name: string } | null;
         }[]

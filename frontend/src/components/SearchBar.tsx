@@ -152,9 +152,22 @@ export default function SearchBar() {
                       </p>
                     )}
                   </div>
-                  <span className="ml-auto shrink-0 text-sm font-semibold text-primary">
-                    {product.displayPrice.toFixed(2)} TND
-                  </span>
+                  <div className="ml-auto shrink-0 flex items-center gap-1.5">
+                    {product.salePrice != null && product.salePrice < product.displayPrice ? (
+                      <>
+                        <span className="text-xs font-bold text-red-500">
+                          {product.salePrice.toFixed(2)} TND
+                        </span>
+                        <span className="text-xs text-muted-foreground line-through">
+                          {product.displayPrice.toFixed(2)} TND
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-sm font-semibold text-primary">
+                        {product.displayPrice.toFixed(2)} TND
+                      </span>
+                    )}
+                  </div>
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -193,7 +206,16 @@ export default function SearchBar() {
                         <StoreIcon className="h-4 w-4 text-muted-foreground" />
                       </div>
                     )}
-                    <p className="truncate text-sm font-medium">{store.name}</p>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <p className="truncate text-sm font-medium">{store.name}</p>
+                      {store.saleEnabled &&
+                        (store.saleDiscountPercent ?? 0) > 0 &&
+                        (!store.saleEndsAt || new Date(store.saleEndsAt) > new Date()) && (
+                          <span className="shrink-0 rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                            -{store.saleDiscountPercent}%
+                          </span>
+                        )}
+                    </div>
                   </CommandItem>
                 );
               })}

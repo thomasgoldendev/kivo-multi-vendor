@@ -12,6 +12,13 @@ import {
 export const PRESETS = {
   DEFAULT: {
     version: CUSTOMIZATION_VERSION,
+    announcementBar: {
+      enabled: false,
+      text: '',
+      background: '#1E40AF',
+      textColor: '#FFFFFF',
+      link: null,
+    },
     theme: {
       primaryColor: '#1E40AF',
       radius: 'soft',
@@ -61,6 +68,13 @@ export const PRESETS = {
 
   MINIMAL: {
     version: CUSTOMIZATION_VERSION,
+    announcementBar: {
+      enabled: false,
+      text: '',
+      background: '#1E40AF',
+      textColor: '#FFFFFF',
+      link: null,
+    },
     theme: {
       primaryColor: '#111111',
       radius: 'sharp',
@@ -110,6 +124,13 @@ export const PRESETS = {
 
   MODERN: {
     version: CUSTOMIZATION_VERSION,
+    announcementBar: {
+      enabled: false,
+      text: '',
+      background: '#1E40AF',
+      textColor: '#FFFFFF',
+      link: null,
+    },
     theme: {
       primaryColor: '#7C3AED',
       radius: 'round',
@@ -159,6 +180,13 @@ export const PRESETS = {
 
   CLASSIC: {
     version: CUSTOMIZATION_VERSION,
+    announcementBar: {
+      enabled: false,
+      text: '',
+      background: '#1E40AF',
+      textColor: '#FFFFFF',
+      link: null,
+    },
     theme: {
       primaryColor: '#7F1D1D',
       radius: 'soft',

@@ -24,6 +24,7 @@ import AnalyticsPanel from "./panels/AnalyticsPanel";
 import StoreAnalyticsPanel from "./panels/StoreAnalyticsPanel";
 import SettingsPanel from "./panels/SettingsPanel";
 import CustomizePanel from "./panels/CustomizePanel";
+import SalePanel from "./panels/SalePanel";
 
 import { type AdminTab } from "@/stores/admin.store";
 
@@ -42,6 +43,7 @@ const PANELS: Record<AdminTab, React.ElementType> = {
   "store-analytics": StoreAnalyticsPanel,
   settings: SettingsPanel,
   customize: CustomizePanel,
+  sale: SalePanel,
 };
 
 export default function AdminDashboard() {

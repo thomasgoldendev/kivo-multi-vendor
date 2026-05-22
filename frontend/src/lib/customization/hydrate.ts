@@ -20,6 +20,7 @@ export function hydrateCustomization(
 
   return {
     version: defaults.version,
+    announcementBar: { ...defaults.announcementBar, ...(partial.announcementBar ?? {}) },
     theme: { ...defaults.theme, ...(partial.theme ?? {}) },
     header: { ...defaults.header, ...(partial.header ?? {}) },
     banner: { ...defaults.banner, ...(partial.banner ?? {}) },

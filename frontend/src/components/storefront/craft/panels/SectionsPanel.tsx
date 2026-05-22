@@ -1,6 +1,7 @@
 import { useEditor } from "@craftjs/core";
 import {
   Palette,
+  Megaphone,
   Image,
   Store,
   LayoutGrid,
@@ -9,8 +10,9 @@ import {
 } from "lucide-react";
 
 const SECTIONS = [
-  { displayName: "Theme",        icon: Palette,      label: "Theme" },
-  { displayName: "Banner",       icon: Image,        label: "Banner" },
+  { displayName: "Theme",             icon: Palette,      label: "Theme" },
+  { displayName: "Announcement Bar",  icon: Megaphone,    label: "Announcement" },
+  { displayName: "Banner",            icon: Image,        label: "Banner" },
   { displayName: "Header",       icon: Store,        label: "Header" },
   { displayName: "Product Grid", icon: LayoutGrid,   label: "Product Grid" },
   { displayName: "Sidebar",      icon: PanelLeft,    label: "Sidebar" },

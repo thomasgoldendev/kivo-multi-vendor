@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Editor, Frame, Element } from "@craftjs/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ChevronLeft, Undo2, Redo2, RotateCcw } from "lucide-react";
+import { ChevronLeft, Undo2, Redo2, RotateCcw, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +21,7 @@ import { useCustomizationUnlocked } from "@/hooks/useCustomizationUnlocked";
 import StoreThemeProvider from "@/components/storefront/StoreThemeProvider";
 import { CraftEditorContext } from "./CraftEditorContext";
 import { CraftRootContainer } from "./nodes/CraftRootContainer";
+import { CraftAnnouncementBarNode } from "./nodes/CraftAnnouncementBarNode";
 import { CraftThemeNode } from "./nodes/CraftThemeNode";
 import { CraftBannerNode } from "./nodes/CraftBannerNode";
 import { CraftHeaderNode } from "./nodes/CraftHeaderNode";
@@ -30,10 +31,12 @@ import { CraftFooterNode } from "./nodes/CraftFooterNode";
 import { SectionsPanel } from "./panels/SectionsPanel";
 import { SettingsPanel } from "./panels/SettingsPanel";
 import { MOCK_PRODUCTS, MOCK_CATEGORIES } from "./mockEditorData";
+import AiRedesignDialog from "./AiRedesignDialog";
 import type { StorePageData } from "@/api/store.api";
 
 const RESOLVER = {
   CraftRootContainer,
+  CraftAnnouncementBarNode,
   CraftThemeNode,
   CraftBannerNode,
   CraftHeaderNode,
@@ -62,6 +65,7 @@ export default function CraftEditorShell({ store, pageData }: Props) {
   const isPremium = useCustomizationUnlocked();
 
   const [saving, setSaving] = useState(false);
+  const [redesignOpen, setRedesignOpen] = useState(false);
 
   const handleSave = async () => {
     if (!present) return;
@@ -128,6 +132,17 @@ export default function CraftEditorShell({ store, pageData }: Props) {
                   </SelectContent>
                 </Select>
 
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 gap-1.5 border-violet-300 text-violet-700 hover:bg-violet-50"
+                  onClick={() => setRedesignOpen(true)}
+                  title="Let AI redesign your store"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  AI Redesign
+                </Button>
+
                 <Button variant="outline" size="icon" onClick={undo} disabled={!canUndo} className="h-8 w-8" title="Undo">
                   <Undo2 className="h-3.5 w-3.5" />
                 </Button>
@@ -156,7 +171,8 @@ export default function CraftEditorShell({ store, pageData }: Props) {
                 <div className="mx-auto max-w-4xl overflow-hidden rounded-xl border bg-card shadow-sm">
                   <Frame>
                     <Element is={CraftRootContainer} canvas>
-                      <Element is={CraftBannerNode} />
+                      <Element is={CraftAnnouncementBarNode} />
+                    <Element is={CraftBannerNode} />
                       <Element is={CraftHeaderNode} />
                       <div className="border-t" />
                       <Element is={CraftProductGridNode} />
@@ -181,6 +197,12 @@ export default function CraftEditorShell({ store, pageData }: Props) {
 
             </div>
           </div>
+          <AiRedesignDialog
+            open={redesignOpen}
+            onOpenChange={setRedesignOpen}
+            storeId={store.id}
+            pageData={pageData}
+          />
         </Editor>
       </StoreThemeProvider>
     </CraftEditorContext.Provider>

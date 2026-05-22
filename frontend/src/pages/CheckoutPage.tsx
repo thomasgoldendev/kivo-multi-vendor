@@ -123,7 +123,7 @@ export default function CheckoutPage() {
       for (const storeId of storeIds) {
         const storeItems = items.filter((item) => item.storeId === storeId);
         const storeSubtotal = storeItems.reduce(
-          (s, i) => s + i.displayPrice * i.quantity,
+          (s, i) => s + (i.salePrice ?? i.displayPrice) * i.quantity,
           0,
         );
         const storeTax = storeSubtotal * TAX_RATE;
@@ -142,9 +142,9 @@ export default function CheckoutPage() {
               orderId: order.id,
               productId: item.id,
               quantity: item.quantity,
-              unitPrice: item.displayPrice,
+              unitPrice: item.salePrice ?? item.displayPrice,
               subtotal: parseFloat(
-                (item.displayPrice * item.quantity).toFixed(2),
+                ((item.salePrice ?? item.displayPrice) * item.quantity).toFixed(2),
               ),
             }),
           ),

@@ -22,6 +22,10 @@ export type StoreSummary = {
   aiReviewNote?: string | null;
   adminReviewed: boolean;
   createdAt: string;
+  saleEnabled?: boolean;
+  saleDiscountPercent?: number;
+  saleLabel?: string;
+  saleEndsAt?: string | null;
   _count?: { products: number };
   statusLogs: {
     id: number;
@@ -46,6 +50,10 @@ export type StorePageData = {
   logoUrl?: string | null;
   thumbnailUrl?: string | null;
   template?: StoreTemplate;
+  saleEnabled: boolean;
+  saleDiscountPercent: number;
+  saleLabel: string;
+  saleEndsAt: string | null;
 };
 
 export const storeApi = {
@@ -83,6 +91,23 @@ export const storeApi = {
   updateCustomization: (id: number, dto: StoreCustomization) =>
     api
       .patch<{ ok: true }>(`/store/${id}/customization`, dto)
+      .then((r) => r.data),
+  updateSale: (
+    id: number,
+    payload: {
+      saleEnabled: boolean;
+      saleDiscountPercent: number;
+      saleLabel: string;
+      saleEndsAt: string | null;
+    },
+  ) =>
+    api.patch<{ ok: true }>(`/store/${id}/sale`, payload).then((r) => r.data),
+  aiRedesign: (
+    id: number,
+    payload: { prompt: string; storeName?: string; storeDescription?: string },
+  ) =>
+    api
+      .post<StoreCustomization>(`/store/${id}/ai-redesign`, payload)
       .then((r) => r.data),
   create: (
     data: Pick<Store, "name" | "description" | "logoUrl"> & {

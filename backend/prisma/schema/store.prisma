@@ -11,6 +11,10 @@ model Store{
     aiReviewed    Boolean       @default(false)
     aiReviewNote  String?
     adminReviewed Boolean       @default(false)
+    saleEnabled           Boolean   @default(false)
+    saleDiscountPercent   Int       @default(0)
+    saleLabel             String    @default("")
+    saleEndsAt            DateTime?
     createdAt     DateTime      @default(now())
     updatedAt     DateTime      @updatedAt
     userId        String

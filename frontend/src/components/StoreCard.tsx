@@ -5,6 +5,14 @@ import { MapPinIcon } from "lucide-react";
 import type { StoreSummary } from "@/api/store.api";
 import { placeholderStore } from "@/constants/placeholders";
 
+function isSaleActive(store: Pick<StoreSummary, "saleEnabled" | "saleDiscountPercent" | "saleEndsAt">): boolean {
+  return (
+    !!store.saleEnabled &&
+    (store.saleDiscountPercent ?? 0) > 0 &&
+    (!store.saleEndsAt || new Date(store.saleEndsAt) > new Date())
+  );
+}
+
 interface StoreCardProps {
   store: StoreSummary;
   /**
@@ -25,6 +33,14 @@ export default function StoreCard({ store, variant = "full" }: StoreCardProps) {
   const thumbnail = resolveUrl(store.thumbnailUrl);
   const bannerSrc = thumbnail ?? logo ?? placeholderStore;
   const logoSrc = logo ?? placeholderStore;
+  const onSale = isSaleActive({
+    saleEnabled: store.saleEnabled ?? false,
+    saleDiscountPercent: store.saleDiscountPercent ?? 0,
+    saleEndsAt: store.saleEndsAt ?? null,
+  });
+  const saleText = store.saleLabel?.trim()
+    ? `${store.saleLabel} −${store.saleDiscountPercent ?? 0}%`
+    : `Sale −${store.saleDiscountPercent ?? 0}%`;
 
   if (variant === "compact") {
     return (
@@ -38,6 +54,13 @@ export default function StoreCard({ store, variant = "full" }: StoreCardProps) {
             alt={store.name}
             className="h-full w-full object-cover"
           />
+          {onSale && (
+            <div className="absolute top-2 right-2 z-10">
+              <span className="rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-bold text-white shadow">
+                {saleText}
+              </span>
+            </div>
+          )}
           <div className="absolute -bottom-5 left-4 z-10">
             <Avatar className="h-11 w-11 border-2 border-background shadow">
               <AvatarImage src={logoSrc} />
@@ -82,6 +105,13 @@ export default function StoreCard({ store, variant = "full" }: StoreCardProps) {
           alt={store.name}
           className="h-full w-full object-cover"
         />
+        {onSale && (
+          <div className="absolute top-3 right-3 z-10">
+            <span className="rounded-full bg-red-500 px-2.5 py-1 text-xs font-bold text-white shadow">
+              {saleText}
+            </span>
+          </div>
+        )}
         <div className="absolute -bottom-5 left-5 z-10">
           <Avatar className="h-14 w-14 border-4 border-card shadow-md">
             <AvatarImage src={logoSrc} />

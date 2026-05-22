@@ -72,7 +72,7 @@ export default function UniversalTemplate({
   onPriceRangeChange,
 }: TemplateProps) {
   const customization = useCustomization();
-  const { banner, header, sidebar, productGrid, footer } = customization;
+  const { announcementBar, banner, header, sidebar, productGrid, footer } = customization;
 
   const bannerImg =
     banner.imageUrl ?? store?.thumbnailUrl ?? store?.logoUrl ?? placeholderStore;
@@ -94,6 +94,27 @@ export default function UniversalTemplate({
 
   return (
     <>
+      {/* Announcement Bar */}
+      {announcementBar.enabled && announcementBar.text && (
+        announcementBar.link ? (
+          <a
+            href={announcementBar.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block w-full py-2 px-4 text-center text-sm font-medium transition-opacity hover:opacity-90"
+            style={{ background: announcementBar.background, color: announcementBar.textColor }}
+          >
+            {announcementBar.text}
+          </a>
+        ) : (
+          <div
+            className="w-full py-2 px-4 text-center text-sm font-medium"
+            style={{ background: announcementBar.background, color: announcementBar.textColor }}
+          >
+            {announcementBar.text}
+          </div>
+        )
+      )}
       {/* Banner */}
       {banner.enabled && (
         <div

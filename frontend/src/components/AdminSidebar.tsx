@@ -16,6 +16,7 @@ import {
   ShieldCheckIcon,
   UsersIcon,
   CrownIcon,
+  BadgePercentIcon,
 } from "lucide-react";
 import {
   Sidebar,
@@ -87,6 +88,12 @@ const NAV_GROUPS: {
         tab: "customize",
         label: "Customize",
         icon: PaintbrushIcon,
+        roles: SELLER_ONLY,
+      },
+      {
+        tab: "sale",
+        label: "Sale",
+        icon: BadgePercentIcon,
         roles: SELLER_ONLY,
       },
     ],

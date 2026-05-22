@@ -305,6 +305,10 @@ export const StoreScalarFieldEnum = {
   aiReviewed: 'aiReviewed',
   aiReviewNote: 'aiReviewNote',
   adminReviewed: 'adminReviewed',
+  saleEnabled: 'saleEnabled',
+  saleDiscountPercent: 'saleDiscountPercent',
+  saleLabel: 'saleLabel',
+  saleEndsAt: 'saleEndsAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   userId: 'userId'
@@ -518,6 +522,7 @@ export const StoreOrderByRelevanceFieldEnum = {
   logoUrl: 'logoUrl',
   thumbnailUrl: 'thumbnailUrl',
   aiReviewNote: 'aiReviewNote',
+  saleLabel: 'saleLabel',
   userId: 'userId'
 } as const
 

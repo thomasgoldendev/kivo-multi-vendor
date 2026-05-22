@@ -16,6 +16,8 @@ import { NotificationService } from 'src/notification/notification.service';
 import { NOTIFICATION_EVENTS } from 'src/notification/notification.events';
 import { AiReviewDto, AiDecision } from 'src/common/dto/ai-review.dto';
 import { StoreCustomizationDto } from 'src/common/customization/customization.dto';
+import { AiRedesignDto } from './dto/ai-redesign.dto';
+import { UpdateSaleDto } from './dto/update-sale.dto';
 import { getPreset } from 'src/common/customization/presets';
 import { findViolation } from 'src/common/customization/limits';
 import type { StoreCustomization } from 'src/common/customization/customization.types';
@@ -318,6 +320,10 @@ export class StoreService {
       thumbnailUrl: true,
       currentStatus: true,
       template: true,
+      saleEnabled: true,
+      saleDiscountPercent: true,
+      saleLabel: true,
+      saleEndsAt: true,
       _count: { select: { products: true } },
     };
     const [data, total] = await Promise.all([
@@ -365,6 +371,10 @@ export class StoreService {
       aiReviewed: true,
       aiReviewNote: true,
       adminReviewed: true,
+      saleEnabled: true,
+      saleDiscountPercent: true,
+      saleLabel: true,
+      saleEndsAt: true,
       _count: { select: { products: true } },
       statusLogs: {
         select: {
@@ -531,6 +541,53 @@ export class StoreService {
     return { ok: true };
   }
 
+  async aiRedesign(
+    id: number,
+    dto: AiRedesignDto,
+    user: { id: string; role: string },
+  ): Promise<StoreCustomization> {
+    const store = await this.findOne(id);
+    if (user.role !== 'ADMIN' && store.userId !== user.id) {
+      throw new ForbiddenException('You do not own this store.');
+    }
+
+    const webhookUrl = process.env.N8N_REDESIGN_WEBHOOK_URL;
+    if (!webhookUrl) {
+      throw new BadRequestException('AI redesign service is not configured.');
+    }
+
+    const res = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        prompt: dto.prompt,
+        storeName: dto.storeName ?? store.name,
+        storeDescription: dto.storeDescription ?? store.description ?? '',
+      }),
+    });
+
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new BadRequestException(`AI service error (${res.status}): ${body}`);
+    }
+
+    let design: StoreCustomization;
+    try {
+      design = (await res.json()) as StoreCustomization;
+    } catch {
+      throw new BadRequestException('AI service returned invalid JSON.');
+    }
+
+    // Hard-enforce safe values regardless of what the LLM returned
+    design.version = 1;
+    design.banner.imageUrl = null;
+    design.footer.socialLinks = [];
+
+    return design;
+  }
+
   async findPageDataBySlug(slug: string): Promise<{
     id: number;
     slug: string;
@@ -539,6 +596,10 @@ export class StoreService {
     logoUrl: string | null;
     thumbnailUrl: string | null;
     template: string | null;
+    saleEnabled: boolean;
+    saleDiscountPercent: number;
+    saleLabel: string;
+    saleEndsAt: Date | null;
   }> {
     const store = await this.prismaService.store.findUnique({
       where: { slug },
@@ -550,12 +611,37 @@ export class StoreService {
         logoUrl: true,
         thumbnailUrl: true,
         template: true,
+        saleEnabled: true,
+        saleDiscountPercent: true,
+        saleLabel: true,
+        saleEndsAt: true,
       },
     });
     if (!store) {
       throw new NotFoundException(`Store "${slug}" not found`);
     }
     return store;
+  }
+
+  async updateSale(
+    id: number,
+    dto: UpdateSaleDto,
+    user: { id: string; role: string },
+  ): Promise<{ ok: true }> {
+    const store = await this.findOne(id);
+    if (user.role !== 'ADMIN' && store.userId !== user.id) {
+      throw new ForbiddenException('You do not own this store.');
+    }
+    await this.prismaService.store.update({
+      where: { id },
+      data: {
+        saleEnabled: dto.saleEnabled,
+        saleDiscountPercent: dto.saleDiscountPercent,
+        saleLabel: dto.saleLabel,
+        saleEndsAt: dto.saleEndsAt ? new Date(dto.saleEndsAt) : null,
+      },
+    });
+    return { ok: true };
   }
 
   async remove(

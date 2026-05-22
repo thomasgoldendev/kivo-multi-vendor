@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE `Store` ADD COLUMN `saleDiscountPercent` INTEGER NOT NULL DEFAULT 0,
+    ADD COLUMN `saleEnabled` BOOLEAN NOT NULL DEFAULT false,
+    ADD COLUMN `saleEndsAt` DATETIME(3) NULL,
+    ADD COLUMN `saleLabel` VARCHAR(191) NOT NULL DEFAULT '';

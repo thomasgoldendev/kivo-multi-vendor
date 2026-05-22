@@ -26,6 +26,8 @@ import { UpdateStoreDto } from './dto/update-store.dto';
 import { ChangeStoreStatusDto } from './dto/change-store-status.dto';
 import { StoreQueryDto, StoreDashboardQueryDto } from './dto/store-query.dto';
 import { StoreCustomizationDto } from 'src/common/customization/customization.dto';
+import { AiRedesignDto } from './dto/ai-redesign.dto';
+import { UpdateSaleDto } from './dto/update-sale.dto';
 import { multerStorage } from 'src/common/multer/multer.config';
 import { AuthGuard } from 'src/auth/auth.guard';
 import { CurrentUser } from 'src/auth/current-user.decorator';
@@ -98,6 +100,30 @@ export class StoreController {
   @ApiParam({ name: 'slug', type: String })
   getCustomizationBySlug(@Param('slug') slug: string) {
     return this.storeService.getCustomizationBySlug(slug);
+  }
+
+  @Patch(':id/sale')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Enable or update the store-wide sale' })
+  @ApiParam({ name: 'id', type: Number })
+  updateSale(
+    @Param('id') id: string,
+    @Body() dto: UpdateSaleDto,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.storeService.updateSale(+id, dto, user);
+  }
+
+  @Post(':id/ai-redesign')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Generate a full store redesign using AI' })
+  @ApiParam({ name: 'id', type: Number })
+  aiRedesign(
+    @Param('id') id: string,
+    @Body() dto: AiRedesignDto,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.storeService.aiRedesign(+id, dto, user);
   }
 
   @Patch(':id/customization')

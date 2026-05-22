@@ -86,8 +86,17 @@ export interface FooterConfig {
   socialLinks: SocialLink[];
 }
 
+export interface AnnouncementBarConfig {
+  enabled: boolean;
+  text: string;
+  background: string;
+  textColor: string;
+  link: string | null;
+}
+
 export interface StoreCustomization {
   version: typeof CUSTOMIZATION_VERSION;
+  announcementBar: AnnouncementBarConfig;
   theme: ThemeConfig;
   header: HeaderConfig;
   banner: BannerConfig;

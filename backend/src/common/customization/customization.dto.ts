@@ -182,10 +182,34 @@ export class FooterConfigDto {
   socialLinks!: SocialLinkDto[];
 }
 
+export class AnnouncementBarConfigDto {
+  @IsBoolean()
+  enabled!: boolean;
+
+  @IsString()
+  @MaxLength(160)
+  text!: string;
+
+  @IsHexColor()
+  background!: string;
+
+  @IsHexColor()
+  textColor!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  link!: string | null;
+}
+
 export class StoreCustomizationDto {
   @IsInt()
   @IsIn([CUSTOMIZATION_VERSION])
   version!: typeof CUSTOMIZATION_VERSION;
+
+  @ValidateNested()
+  @Type(() => AnnouncementBarConfigDto)
+  announcementBar!: AnnouncementBarConfigDto;
 
   @ValidateNested()
   @Type(() => ThemeConfigDto)
