@@ -27,12 +27,14 @@ provider "digitalocean" {
 }
 
 resource "digitalocean_domain" "cheebo" {
+  count      = var.domain_name != "" ? 1 : 0
   name       = var.domain_name
   ip_address = digitalocean_droplet.cheebo.ipv4_address
 }
 
 resource "digitalocean_record" "www" {
-  domain = digitalocean_domain.cheebo.id
+  count  = var.domain_name != "" ? 1 : 0
+  domain = digitalocean_domain.cheebo[0].id
   type   = "A"
   name   = "www"
   value  = digitalocean_droplet.cheebo.ipv4_address

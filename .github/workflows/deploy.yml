@@ -77,7 +77,7 @@ jobs:
           [ -n "$DROPLET_ID" ] && terraform import -input=false digitalocean_droplet.cheebo "$DROPLET_ID" || true
 
           DOMAIN_NAME="${{ vars.DOMAIN_NAME }}"
-          terraform import -input=false digitalocean_domain.cheebo "$DOMAIN_NAME" 2>/dev/null || true
+          [ -n "$DOMAIN_NAME" ] && terraform import -input=false 'digitalocean_domain.cheebo[0]' "$DOMAIN_NAME" 2>/dev/null || true
 
       - name: Terraform Apply
         working-directory: terraform

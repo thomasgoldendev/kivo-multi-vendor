@@ -25,6 +25,7 @@ variable "droplet_size" {
 }
 
 variable "domain_name" {
-  description = "Domain name to point at the droplet (e.g. nadimjebali.engineer)"
+  description = "Domain name to point at the droplet (e.g. nadimjebali.engineer). Leave empty to skip DNS management."
   type        = string
+  default     = ""
 }
