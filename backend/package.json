@@ -83,6 +83,11 @@
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
+    "moduleNameMapper": {
+      "^src/(.*)$": "<rootDir>/$1",
+      "^(\\.{1,2}/.*)\\.js$": "$1",
+      "^better-auth/crypto$": "<rootDir>/../test/__mocks__/better-auth-crypto.ts"
+    },
     "collectCoverageFrom": [
       "**/*.(t|j)s"
     ],

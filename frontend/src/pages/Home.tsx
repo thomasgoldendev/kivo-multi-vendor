@@ -108,7 +108,6 @@ export default function Home() {
               <div className="mb-8 flex items-end justify-between">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <SparklesIcon className="h-5 w-5 text-primary" />
                     <h2 className="text-2xl font-bold">
                       {hasOrderHistory
                         ? "Recommended For You"

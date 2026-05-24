@@ -1,0 +1,208 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { ProductService } from './product.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { NotificationService } from '../notification/notification.service';
+
+/**
+ * Unit tests for the read-path sale logic. The Prisma client is replaced with
+ * an in-memory mock so we exercise the formula and the sale-active rules
+ * (saleEnabled, saleDiscountPercent > 0, saleEndsAt unset or in the future)
+ * without touching MariaDB.
+ */
+describe('ProductService — sale price application', () => {
+  let service: ProductService;
+  let storeFindMany: jest.Mock;
+  let productFindMany: jest.Mock;
+
+  beforeEach(async () => {
+    storeFindMany = jest.fn();
+    productFindMany = jest.fn();
+
+    const prismaMock = {
+      store: { findMany: storeFindMany },
+      product: { findMany: productFindMany },
+    };
+
+    const moduleRef: TestingModule = await Test.createTestingModule({
+      providers: [
+        ProductService,
+        { provide: PrismaService, useValue: prismaMock },
+        {
+          provide: NotificationService,
+          useValue: {
+            notifyAdmins: jest.fn(),
+            notifyUser: jest.fn(),
+          },
+        },
+      ],
+    }).compile();
+
+    service = moduleRef.get<ProductService>(ProductService);
+  });
+
+  it('returns an empty array for an empty/blank query without touching the DB', async () => {
+    const result = await service.search('   ');
+    expect(result).toEqual([]);
+    expect(productFindMany).not.toHaveBeenCalled();
+  });
+
+  it('returns salePrice = null when the store has no active sale', async () => {
+    productFindMany.mockResolvedValueOnce([
+      {
+        id: 1,
+        name: 'T-shirt',
+        displayPrice: 100,
+        storeId: 10,
+        thumbnail: null,
+        store: { id: 10, slug: 'shop', name: 'Shop' },
+      },
+    ]);
+    storeFindMany.mockResolvedValueOnce([
+      { id: 10, saleEnabled: false, saleDiscountPercent: 0, saleEndsAt: null },
+    ]);
+
+    const result = await service.search('shirt');
+    expect(result).toHaveLength(1);
+    expect(result[0].salePrice).toBeNull();
+  });
+
+  it('computes salePrice with 2-decimal rounding when sale is active', async () => {
+    productFindMany.mockResolvedValueOnce([
+      {
+        id: 1,
+        name: 'Mug',
+        displayPrice: 19.99,
+        storeId: 10,
+        thumbnail: null,
+        store: { id: 10, slug: 'shop', name: 'Shop' },
+      },
+    ]);
+    storeFindMany.mockResolvedValueOnce([
+      { id: 10, saleEnabled: true, saleDiscountPercent: 20, saleEndsAt: null },
+    ]);
+
+    const result = await service.search('mug');
+    // 19.99 * 0.8 = 15.992 → rounded to 15.99
+    expect(result[0].salePrice).toBe(15.99);
+  });
+
+  it('ignores saleEnabled when saleDiscountPercent is 0', async () => {
+    productFindMany.mockResolvedValueOnce([
+      {
+        id: 1,
+        name: 'Hat',
+        displayPrice: 50,
+        storeId: 10,
+        thumbnail: null,
+        store: null,
+      },
+    ]);
+    storeFindMany.mockResolvedValueOnce([
+      { id: 10, saleEnabled: true, saleDiscountPercent: 0, saleEndsAt: null },
+    ]);
+
+    const result = await service.search('hat');
+    expect(result[0].salePrice).toBeNull();
+  });
+
+  it('honours saleEndsAt in the past (treats sale as inactive)', async () => {
+    productFindMany.mockResolvedValueOnce([
+      {
+        id: 1,
+        name: 'Lamp',
+        displayPrice: 80,
+        storeId: 10,
+        thumbnail: null,
+        store: null,
+      },
+    ]);
+    storeFindMany.mockResolvedValueOnce([
+      {
+        id: 10,
+        saleEnabled: true,
+        saleDiscountPercent: 25,
+        saleEndsAt: new Date(Date.now() - 86_400_000), // yesterday
+      },
+    ]);
+
+    const result = await service.search('lamp');
+    expect(result[0].salePrice).toBeNull();
+  });
+
+  it('applies the per-store discount when multiple stores are returned in one query', async () => {
+    productFindMany.mockResolvedValueOnce([
+      {
+        id: 1,
+        name: 'A',
+        displayPrice: 100,
+        storeId: 10,
+        thumbnail: null,
+        store: null,
+      },
+      {
+        id: 2,
+        name: 'B',
+        displayPrice: 200,
+        storeId: 20,
+        thumbnail: null,
+        store: null,
+      },
+      {
+        id: 3,
+        name: 'C',
+        displayPrice: 50,
+        storeId: 10,
+        thumbnail: null,
+        store: null,
+      },
+    ]);
+    storeFindMany.mockResolvedValueOnce([
+      { id: 10, saleEnabled: true, saleDiscountPercent: 10, saleEndsAt: null },
+      { id: 20, saleEnabled: false, saleDiscountPercent: 0, saleEndsAt: null },
+    ]);
+
+    const result = await service.search('foo');
+    expect(result[0].salePrice).toBe(90); // 100 * 0.9
+    expect(result[1].salePrice).toBeNull(); // store 20 inactive
+    expect(result[2].salePrice).toBe(45); // 50 * 0.9
+  });
+
+  it('deduplicates store IDs into a single findMany call', async () => {
+    productFindMany.mockResolvedValueOnce([
+      {
+        id: 1,
+        name: 'A',
+        displayPrice: 10,
+        storeId: 10,
+        thumbnail: null,
+        store: null,
+      },
+      {
+        id: 2,
+        name: 'B',
+        displayPrice: 20,
+        storeId: 10,
+        thumbnail: null,
+        store: null,
+      },
+      {
+        id: 3,
+        name: 'C',
+        displayPrice: 30,
+        storeId: 10,
+        thumbnail: null,
+        store: null,
+      },
+    ]);
+    storeFindMany.mockResolvedValueOnce([
+      { id: 10, saleEnabled: true, saleDiscountPercent: 50, saleEndsAt: null },
+    ]);
+
+    await service.search('foo');
+    expect(storeFindMany).toHaveBeenCalledTimes(1);
+    const calls = storeFindMany.mock.calls as Array<
+      [{ where: { id: { in: number[] } } }]
+    >;
+    expect(calls[0][0].where.id.in).toEqual([10]);
+  });
+});
