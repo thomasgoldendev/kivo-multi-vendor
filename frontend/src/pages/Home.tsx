@@ -6,7 +6,6 @@ import {
   ChevronRightIcon,
   GlobeIcon,
   MailIcon,
-  SparklesIcon,
 } from "lucide-react";
 import { useFeatured } from "@/hooks/useFeatured";
 import { useRecommendedProducts } from "@/hooks/useRecommendedProducts";
