@@ -1,0 +1,276 @@
+/**
+ * Controller-level integration tests for the Stores HTTP layer.
+ *
+ * Same approach as ProductController.spec — boots a real Nest app,
+ * mocks `StoreService` and the AuthGuard. Focuses on:
+ *   – the @Post() create flow + DTO validation
+ *   – the seller-vs-admin branching baked into the controller for
+ *     /dashboard and /store-names
+ *   – the @Patch(':id/sale') guard wiring + 400s from UpdateSaleDto
+ */
+import {
+  ExecutionContext,
+  ForbiddenException,
+  INestApplication,
+  NotFoundException,
+  ValidationPipe,
+} from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import type { Server } from 'http';
+import request from 'supertest';
+
+jest.mock('../auth/auth.guard', () => ({
+  AuthGuard: class {
+    canActivate(ctx: ExecutionContext) {
+      const req = ctx.switchToHttp().getRequest<{
+        headers: Record<string, string | undefined>;
+        user?: { id: string; role: string };
+      }>();
+      const role = req.headers['x-test-role'];
+      const userId = req.headers['x-test-user-id'];
+      if (!role || !userId) return false;
+      req.user = { id: userId, role };
+      return true;
+    }
+  },
+}));
+
+/* eslint-disable @typescript-eslint/no-require-imports */
+const { StoreController } =
+  require('./store.controller') as typeof import('./store.controller');
+const { StoreService } =
+  require('./store.service') as typeof import('./store.service');
+/* eslint-enable @typescript-eslint/no-require-imports */
+
+interface ServiceMock {
+  create: jest.Mock;
+  findAllPaginated: jest.Mock;
+  findAllNames: jest.Mock;
+  findOne: jest.Mock;
+  findBySlug: jest.Mock;
+  updateSale: jest.Mock;
+}
+
+describe('StoreController (integration, mocked Prisma)', () => {
+  let app: INestApplication;
+  let svc: ServiceMock;
+  const http = (): Server => app.getHttpServer() as Server;
+
+  beforeAll(async () => {
+    svc = {
+      create: jest.fn(),
+      findAllPaginated: jest.fn(),
+      findAllNames: jest.fn(),
+      findOne: jest.fn(),
+      findBySlug: jest.fn(),
+      updateSale: jest.fn(),
+    };
+
+    const moduleRef: TestingModule = await Test.createTestingModule({
+      controllers: [StoreController],
+      providers: [{ provide: StoreService, useValue: svc }],
+    }).compile();
+
+    app = moduleRef.createNestApplication();
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    );
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  beforeEach(() => {
+    (Object.values(svc) as jest.Mock[]).forEach((fn) => fn.mockReset());
+  });
+
+  describe('POST /store', () => {
+    const validBody = {
+      name: 'Paws & Claws',
+      description: 'Pet supplies',
+      userId: 'u1',
+    };
+
+    it('rejects unauthenticated requests with 403', async () => {
+      await request(http()).post('/store').send(validBody).expect(403);
+    });
+
+    it('rejects an empty body with 400', async () => {
+      await request(http())
+        .post('/store')
+        .set('x-test-user-id', 'u1')
+        .set('x-test-role', 'SELLER')
+        .send({})
+        .expect(400);
+    });
+
+    it('rejects a malformed logoUrl with 400', async () => {
+      await request(http())
+        .post('/store')
+        .set('x-test-user-id', 'u1')
+        .set('x-test-role', 'SELLER')
+        .send({ ...validBody, logoUrl: 'not-a-url' })
+        .expect(400);
+    });
+
+    it('passes isAdmin=false for SELLER role', async () => {
+      svc.create.mockResolvedValueOnce({ id: 1 });
+
+      await request(http())
+        .post('/store')
+        .set('x-test-user-id', 'u1')
+        .set('x-test-role', 'SELLER')
+        .send(validBody)
+        .expect(201);
+
+      const calls = svc.create.mock.calls as Array<[typeof validBody, boolean]>;
+      expect(calls[0][1]).toBe(false);
+    });
+
+    it('passes isAdmin=true for ADMIN role', async () => {
+      svc.create.mockResolvedValueOnce({ id: 1 });
+
+      await request(http())
+        .post('/store')
+        .set('x-test-user-id', 'admin-1')
+        .set('x-test-role', 'ADMIN')
+        .send(validBody)
+        .expect(201);
+
+      const calls = svc.create.mock.calls as Array<[typeof validBody, boolean]>;
+      expect(calls[0][1]).toBe(true);
+    });
+  });
+
+  describe('GET /store/dashboard', () => {
+    it('scopes SELLER queries to userId, drops scope for ADMIN', async () => {
+      svc.findAllPaginated.mockResolvedValue({
+        data: [],
+        meta: { total: 0, page: 1, limit: 10, totalPages: 0 },
+      });
+
+      await request(http())
+        .get('/store/dashboard?page=1&limit=10')
+        .set('x-test-user-id', 'u-seller')
+        .set('x-test-role', 'SELLER')
+        .expect(200);
+
+      await request(http())
+        .get('/store/dashboard?page=1&limit=10')
+        .set('x-test-user-id', 'u-admin')
+        .set('x-test-role', 'ADMIN')
+        .expect(200);
+
+      const calls = svc.findAllPaginated.mock.calls as Array<
+        [unknown, string | undefined, boolean]
+      >;
+      expect(calls[0][1]).toBe('u-seller');
+      expect(calls[1][1]).toBeUndefined();
+    });
+  });
+
+  describe('GET /store/store-names', () => {
+    it('passes the seller userId; passes undefined for ADMIN', async () => {
+      svc.findAllNames.mockResolvedValue([]);
+
+      await request(http())
+        .get('/store/store-names')
+        .set('x-test-user-id', 'u-seller')
+        .set('x-test-role', 'SELLER')
+        .expect(200);
+      await request(http())
+        .get('/store/store-names')
+        .set('x-test-user-id', 'u-admin')
+        .set('x-test-role', 'ADMIN')
+        .expect(200);
+
+      const calls = svc.findAllNames.mock.calls as Array<[string | undefined]>;
+      expect(calls[0][0]).toBe('u-seller');
+      expect(calls[1][0]).toBeUndefined();
+    });
+  });
+
+  describe('GET /store/:id', () => {
+    it('propagates a NotFoundException as 404', async () => {
+      svc.findOne.mockRejectedValueOnce(new NotFoundException('nope'));
+      await request(http()).get('/store/999').expect(404);
+    });
+  });
+
+  describe('PATCH /store/:id/sale', () => {
+    const validSale = {
+      saleEnabled: true,
+      saleDiscountPercent: 20,
+      saleLabel: 'Spring',
+      saleEndsAt: null,
+    };
+
+    it('rejects unauthenticated callers with 403', async () => {
+      await request(http()).patch('/store/1/sale').send(validSale).expect(403);
+    });
+
+    it('rejects saleDiscountPercent > 90 with 400', async () => {
+      await request(http())
+        .patch('/store/1/sale')
+        .set('x-test-user-id', 'u1')
+        .set('x-test-role', 'SELLER')
+        .send({ ...validSale, saleDiscountPercent: 95 })
+        .expect(400);
+    });
+
+    it('rejects saleDiscountPercent < 1 with 400', async () => {
+      await request(http())
+        .patch('/store/1/sale')
+        .set('x-test-user-id', 'u1')
+        .set('x-test-role', 'SELLER')
+        .send({ ...validSale, saleDiscountPercent: 0 })
+        .expect(400);
+    });
+
+    it('rejects saleLabel longer than 60 chars with 400', async () => {
+      await request(http())
+        .patch('/store/1/sale')
+        .set('x-test-user-id', 'u1')
+        .set('x-test-role', 'SELLER')
+        .send({ ...validSale, saleLabel: 'x'.repeat(61) })
+        .expect(400);
+    });
+
+    it('propagates a ForbiddenException from the service as 403', async () => {
+      svc.updateSale.mockRejectedValueOnce(
+        new ForbiddenException('not your store'),
+      );
+
+      await request(http())
+        .patch('/store/1/sale')
+        .set('x-test-user-id', 'u1')
+        .set('x-test-role', 'SELLER')
+        .send(validSale)
+        .expect(403);
+    });
+
+    it('forwards the dto + user to the service on the happy path', async () => {
+      svc.updateSale.mockResolvedValueOnce({ ok: true });
+
+      await request(http())
+        .patch('/store/1/sale')
+        .set('x-test-user-id', 'u1')
+        .set('x-test-role', 'SELLER')
+        .send(validSale)
+        .expect(200);
+
+      const calls = svc.updateSale.mock.calls as Array<
+        [number, typeof validSale, { id: string; role: string }]
+      >;
+      expect(calls[0][0]).toBe(1);
+      expect(calls[0][1]).toMatchObject(validSale);
+      expect(calls[0][2]).toEqual({ id: 'u1', role: 'SELLER' });
+    });
+  });
+});
