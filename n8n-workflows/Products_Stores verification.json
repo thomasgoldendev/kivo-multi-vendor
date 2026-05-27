@@ -3,20 +3,73 @@
   "nodes": [
     {
       "parameters": {
-        "promptType": "define",
-        "text": "=Type: {{ $json.body.type }}\nName: {{ $json.body.name }}\nDescription: {{ $json.body.description }}\nImages: {{ $json.body.images.join(', ') }}",
+        "httpMethod": "POST",
+        "path": "cheebo-ai-verify",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -320,
+        144
+      ],
+      "id": "0ed38928-c624-4cbc-95dd-47789c76a264",
+      "name": "Webhook",
+      "webhookId": "39dde4c0-bac9-4541-ba35-4ce07eddeff8",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "m0gIyhphvAjucASz",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=http://backend:3000{{ $json.body.images[0] }}",
         "options": {
-          "systemMessage": "You are a marketplace content moderator. Given a product or store submission, decide if it is appropriate for a general e-commerce platform. Reply ONLY with valid JSON: {\"decision\":\"approved\"|\"flagged\",\"reason\":\"short explanation\"}"
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
         }
       },
-      "id": "5c57f56b-aae1-485a-ac21-c359591dfc23",
-      "name": "AI Agent1",
-      "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 1.7,
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
       "position": [
-        0,
+        -96,
         144
-      ]
+      ],
+      "id": "b1a2c3d4-1111-2222-3333-444455556666",
+      "name": "Download Image"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Decide whether this marketplace submission is appropriate for a general-audience e-commerce platform. Judge BOTH the attached image and the text below.\nType: {{ $('Webhook').item.json.body.type }}\nName: {{ $('Webhook').item.json.body.name }}\nDescription: {{ $('Webhook').item.json.body.description }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a strict marketplace content moderator. Flag the submission if the IMAGE or the text shows nudity or sexual content, weapons, illegal drugs, hate symbols, graphic violence, or anything else inappropriate for a general-audience e-commerce marketplace — even when the name and description look innocent. Base your decision primarily on what the image actually shows. Reply ONLY with valid minified JSON in exactly this shape: {\"decision\":\"approved\"|\"flagged\",\"reason\":\"short explanation\"}. No markdown, no code fences, no extra text."
+            },
+            {
+              "type": "HumanMessagePromptTemplate",
+              "messageType": "imageBinary"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.6,
+      "position": [
+        144,
+        144
+      ],
+      "id": "c2b3d4e5-2222-3333-4444-555566667777",
+      "name": "Moderate"
     },
     {
       "parameters": {
@@ -25,7 +78,7 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.1,
       "position": [
-        -144,
+        144,
         352
       ],
       "id": "fbfda46b-af43-45f3-9382-7e1fb0114023",
@@ -39,47 +92,12 @@
     },
     {
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={ \"ok\": true }",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [
-        736,
-        144
-      ],
-      "id": "71c95f21-32f0-4073-80dc-5a8b1d0c364e",
-      "name": "Respond to Webhook1"
-    },
-    {
-      "parameters": {
-        "model": "openai/gpt-oss-20b",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
-      "typeVersion": 1,
-      "position": [
-        0,
-        384
-      ],
-      "id": "fe8a3d8f-675e-492b-b850-4b70b121649f",
-      "name": "Groq Chat Model1",
-      "credentials": {
-        "groqApi": {
-          "id": "djIv99vepslhXXeQ",
-          "name": "Groq account"
-        }
-      }
-    },
-    {
-      "parameters": {
         "jsCode": "const raw = $input.first().json.output ?? $input.first().json.text ?? \"\";\n\nlet parsed;\ntry {\n  // Strip markdown code fences if present\n  const cleaned = raw.replace(/```json?|```/g, \"\").trim();\n  parsed = JSON.parse(cleaned);\n} catch {\n  // If AI didn't return valid JSON, default to flagged\n  parsed = { decision: \"flagged\", reason: \"AI response could not be parsed.\" };\n}\n\n// Validate decision value\nif (![\"approved\", \"flagged\"].includes(parsed.decision)) {\n  parsed.decision = \"flagged\";\n  parsed.reason = parsed.reason ?? \"Unexpected AI response.\";\n}\n\nreturn [{ json: { decision: parsed.decision, reason: parsed.reason } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        320,
+        368,
         144
       ],
       "id": "1e7b8874-d3e9-4055-a9d2-9abf6a08e074",
@@ -106,7 +124,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        544,
+        592,
         144
       ],
       "id": "8d787d86-9f59-4e9a-a88b-572da11087e4",
@@ -114,36 +132,38 @@
     },
     {
       "parameters": {
-        "httpMethod": "POST",
-        "path": "cheebo-ai-verify",
-        "authentication": "headerAuth",
-        "responseMode": "responseNode",
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": true }",
         "options": {}
       },
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2.1,
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
       "position": [
-        -288,
+        816,
         144
       ],
-      "id": "0ed38928-c624-4cbc-95dd-47789c76a264",
-      "name": "Webhook",
-      "webhookId": "39dde4c0-bac9-4541-ba35-4ce07eddeff8",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "m0gIyhphvAjucASz",
-          "name": "Header Auth account"
-        }
-      }
+      "id": "71c95f21-32f0-4073-80dc-5a8b1d0c364e",
+      "name": "Respond to Webhook1"
     }
   ],
   "pinData": {},
   "connections": {
-    "AI Agent1": {
+    "Webhook": {
       "main": [
         [
           {
-            "node": "Code in JavaScript1",
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Moderate",
             "type": "main",
             "index": 0
           }
@@ -154,8 +174,19 @@
       "ai_languageModel": [
         [
           {
-            "node": "AI Agent1",
+            "node": "Moderate",
             "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Moderate": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
             "index": 0
           }
         ]
@@ -177,22 +208,6 @@
         [
           {
             "node": "Respond to Webhook1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Groq Chat Model1": {
-      "ai_languageModel": [
-        []
-      ]
-    },
-    "Webhook": {
-      "main": [
-        [
-          {
-            "node": "AI Agent1",
             "type": "main",
             "index": 0
           }
