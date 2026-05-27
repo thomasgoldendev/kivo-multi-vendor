@@ -97,7 +97,7 @@ export default function CustomerDashboard() {
             <div className="rounded-lg border p-6 text-sm text-muted-foreground">
               Loading…
             </div>
-          ) : application ? (
+          ) : application && STATUS_CONFIG[application.status] ? (
             (() => {
               const config = STATUS_CONFIG[application.status];
               const Icon = config.icon;
