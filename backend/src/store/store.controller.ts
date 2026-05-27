@@ -276,4 +276,16 @@ export class StoreController {
   ) {
     return this.storeService.uploadBanner(+id, file, user);
   }
+
+  @Post(':id/submit-verification')
+  @UseGuards(AuthGuard)
+  @ApiOperation({
+    summary: 'Submit a store for AI verification',
+    description:
+      'Fires the AI verification webhook. Call this after the logo/thumbnail have been uploaded so the screening sees the images.',
+  })
+  @ApiParam({ name: 'id', type: Number })
+  submitForVerification(@Param('id') id: string) {
+    return this.storeService.submitForVerification(+id);
+  }
 }

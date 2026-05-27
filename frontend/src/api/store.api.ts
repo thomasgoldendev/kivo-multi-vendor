@@ -148,6 +148,10 @@ export const storeApi = {
       })
       .then((r) => r.data);
   },
+  submitForVerification: (id: number) =>
+    api
+      .post<{ ok: boolean }>(`/store/${id}/submit-verification`)
+      .then((r) => r.data),
   uploadBanner: (id: number, file: File) => {
     const form = new FormData();
     form.append("file", file);

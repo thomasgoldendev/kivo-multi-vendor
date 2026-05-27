@@ -12,8 +12,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -320,
-        144
+        -400,
+        200
       ],
       "id": "0ed38928-c624-4cbc-95dd-47789c76a264",
       "name": "Webhook",
@@ -27,7 +27,20 @@
     },
     {
       "parameters": {
-        "url": "=http://backend:3000{{ $json.body.images[0] }}",
+        "jsCode": "// Turn the images array into one item per image so each is screened.\nconst b = $json.body ?? {};\nconst images = Array.isArray(b.images) ? b.images : [];\nreturn images.map((path) => ({ json: { imagePath: path }, pairedItem: { item: 0 } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -180,
+        200
+      ],
+      "id": "a0000000-1111-2222-3333-444455556666",
+      "name": "Split Images"
+    },
+    {
+      "parameters": {
+        "url": "=http://backend:3000{{ $json.imagePath }}",
         "options": {
           "response": {
             "response": {
@@ -40,8 +53,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        -96,
-        144
+        40,
+        200
       ],
       "id": "b1a2c3d4-1111-2222-3333-444455556666",
       "name": "Download Image"
@@ -65,8 +78,8 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.6,
       "position": [
-        144,
-        144
+        260,
+        200
       ],
       "id": "c2b3d4e5-2222-3333-4444-555566667777",
       "name": "Moderate"
@@ -78,8 +91,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.1,
       "position": [
-        144,
-        352
+        260,
+        420
       ],
       "id": "fbfda46b-af43-45f3-9382-7e1fb0114023",
       "name": "Google Gemini Chat Model1",
@@ -92,16 +105,16 @@
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.first().json.output ?? $input.first().json.text ?? \"\";\n\nlet parsed;\ntry {\n  // Strip markdown code fences if present\n  const cleaned = raw.replace(/```json?|```/g, \"\").trim();\n  parsed = JSON.parse(cleaned);\n} catch {\n  // If AI didn't return valid JSON, default to flagged\n  parsed = { decision: \"flagged\", reason: \"AI response could not be parsed.\" };\n}\n\n// Validate decision value\nif (![\"approved\", \"flagged\"].includes(parsed.decision)) {\n  parsed.decision = \"flagged\";\n  parsed.reason = parsed.reason ?? \"Unexpected AI response.\";\n}\n\nreturn [{ json: { decision: parsed.decision, reason: parsed.reason } }];"
+        "jsCode": "// Aggregate the per-image decisions: flag the submission if ANY image is flagged.\nconst items = $input.all();\nlet decision = \"approved\";\nconst reasons = [];\nfor (const it of items) {\n  const raw = it.json.output ?? it.json.text ?? \"\";\n  let parsed;\n  try {\n    const cleaned = raw.replace(/```json?|```/g, \"\").trim();\n    parsed = JSON.parse(cleaned);\n  } catch {\n    parsed = { decision: \"flagged\", reason: \"AI response could not be parsed.\" };\n  }\n  if (![\"approved\", \"flagged\"].includes(parsed.decision)) {\n    parsed.decision = \"flagged\";\n    parsed.reason = parsed.reason ?? \"Unexpected AI response.\";\n  }\n  if (parsed.decision === \"flagged\") {\n    decision = \"flagged\";\n    if (parsed.reason) reasons.push(parsed.reason);\n  }\n}\nconst reason = decision === \"flagged\" ? reasons.join(\" | \") : \"All images passed AI screening.\";\nreturn [{ json: { decision, reason }, pairedItem: { item: 0 } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        368,
-        144
+        480,
+        200
       ],
       "id": "1e7b8874-d3e9-4055-a9d2-9abf6a08e074",
-      "name": "Code in JavaScript1"
+      "name": "Combine Results"
     },
     {
       "parameters": {
@@ -124,8 +137,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        592,
-        144
+        700,
+        200
       ],
       "id": "8d787d86-9f59-4e9a-a88b-572da11087e4",
       "name": "HTTP Request1"
@@ -139,8 +152,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        816,
-        144
+        920,
+        200
       ],
       "id": "71c95f21-32f0-4073-80dc-5a8b1d0c364e",
       "name": "Respond to Webhook1"
@@ -149,6 +162,17 @@
   "pinData": {},
   "connections": {
     "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Split Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Images": {
       "main": [
         [
           {
@@ -185,14 +209,14 @@
       "main": [
         [
           {
-            "node": "Code in JavaScript1",
+            "node": "Combine Results",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code in JavaScript1": {
+    "Combine Results": {
       "main": [
         [
           {

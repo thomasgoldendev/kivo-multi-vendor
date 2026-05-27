@@ -358,4 +358,16 @@ export class ProductController {
   ) {
     return this.productService.uploadImage(+id, file);
   }
+
+  @Post(':id/submit-verification')
+  @UseGuards(AuthGuard)
+  @ApiOperation({
+    summary: 'Submit a product for AI verification',
+    description:
+      'Fires the AI verification webhook. Call this after all images have been uploaded so the screening sees the images.',
+  })
+  @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
+  submitForVerification(@Param('id') id: string) {
+    return this.productService.submitForVerification(+id);
+  }
 }

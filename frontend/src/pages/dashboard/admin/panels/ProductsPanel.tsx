@@ -249,6 +249,12 @@ export default function ProductsPanel() {
       for (const file of pendingImages) {
         await productApi.uploadImage(productId, file);
       }
+      // For new products, kick off AI verification only after images are
+      // uploaded — the screening needs the image files to exist on disk.
+      // Skip when there are no images (nothing to screen visually).
+      if (!editItem && pendingImages.length > 0) {
+        await productApi.submitForVerification(productId);
+      }
       setPendingImages([]);
       setDialogOpen(false);
       form.reset(defaultValues);

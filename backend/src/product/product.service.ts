@@ -130,14 +130,27 @@ export class ProductService {
       )
       .catch(() => undefined); // fire-and-forget, never block the response
 
-    // Fire n8n AI verification webhook asynchronously
+    // NOTE: AI verification is NOT fired here — at creation the product has no
+    // images yet (they are uploaded afterwards via POST /product/:id/image).
+    // The client calls POST /product/:id/submit-verification once uploads are
+    // done, which triggers verification with the images present on disk.
+
+    return product;
+  }
+
+  /**
+   * Fires the n8n AI verification webhook for a product. Intended to be called
+   * after the product's images have been uploaded, so the webhook payload (and
+   * the files it references) are complete.
+   */
+  async submitForVerification(id: number): Promise<{ ok: boolean }> {
+    const product = (await this.findOne(id)) as Product & {
+      subcategory: { name: string } | null;
+      images: { url: string }[];
+    };
+
     const verifyWebhookUrl = process.env.N8N_VERIFY_WEBHOOK_URL;
     if (verifyWebhookUrl) {
-      const productWithRelations = product as Product & {
-        store: { name: string } | null;
-        subcategory: { name: string } | null;
-        images: { url: string }[];
-      };
       fetch(verifyWebhookUrl, {
         method: 'POST',
         headers: {
@@ -149,13 +162,13 @@ export class ProductService {
           id: product.id,
           name: product.name,
           description: product.description,
-          categoryName: productWithRelations.subcategory?.name ?? '',
-          images: productWithRelations.images.map((i) => i.url),
+          categoryName: product.subcategory?.name ?? '',
+          images: product.images.map((i) => i.url),
         }),
       }).catch(() => undefined);
     }
 
-    return product;
+    return { ok: true };
   }
 
   findAll() {

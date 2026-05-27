@@ -234,6 +234,8 @@ export default function StoresPanel() {
         storeId = created.id;
       }
 
+      const hasImages = Boolean(logoFile || thumbnailFile);
+
       if (logoFile) {
         await storeApi.uploadLogo(storeId, logoFile);
         setLogoFile(null);
@@ -242,6 +244,12 @@ export default function StoresPanel() {
       if (thumbnailFile) {
         await storeApi.uploadThumbnail(storeId, thumbnailFile);
         setThumbnailFile(null);
+      }
+
+      // For new stores, kick off AI verification only after the logo/thumbnail
+      // are uploaded — the screening needs the image files to exist on disk.
+      if (!editItem && hasImages) {
+        await storeApi.submitForVerification(storeId);
       }
 
       setDialogOpen(false);

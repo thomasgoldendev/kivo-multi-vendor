@@ -243,4 +243,8 @@ export const productApi = {
       })
       .then((r) => r.data);
   },
+  submitForVerification: (id: number) =>
+    api
+      .post<{ ok: boolean }>(`/product/${id}/submit-verification`)
+      .then((r) => r.data),
 };

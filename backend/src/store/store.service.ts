@@ -172,7 +172,34 @@ export class StoreService {
       )
       .catch(() => undefined);
 
-    // Fire n8n AI verification webhook asynchronously
+    // NOTE: AI verification is NOT fired here — at creation the store has no
+    // logo/thumbnail yet (they are uploaded afterwards via POST /store/:id/logo
+    // and /thumbnail). The client calls POST /store/:id/submit-verification once
+    // uploads are done, which triggers verification with the images on disk.
+
+    return store;
+  }
+
+  /**
+   * Fires the n8n AI verification webhook for a store. Intended to be called
+   * after the store's logo/thumbnail have been uploaded, so the webhook payload
+   * (and the files it references) are complete.
+   */
+  async submitForVerification(id: number): Promise<{ ok: boolean }> {
+    const store = await this.prismaService.store.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        logoUrl: true,
+        thumbnailUrl: true,
+      },
+    });
+    if (!store) {
+      throw new NotFoundException(`Store with ID ${id} not found`);
+    }
+
     const verifyWebhookUrl = process.env.N8N_VERIFY_WEBHOOK_URL;
     if (verifyWebhookUrl) {
       fetch(verifyWebhookUrl, {
@@ -191,7 +218,7 @@ export class StoreService {
       }).catch(() => undefined);
     }
 
-    return store;
+    return { ok: true };
   }
 
   async changeStatus(
