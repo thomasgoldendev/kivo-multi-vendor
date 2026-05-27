@@ -134,7 +134,6 @@ export default function ProductsPanel() {
   const loadCategories = useCategoryStore((s) => s.load);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<ProductSummary | null>(null);
-  const [detailItem, setDetailItem] = useState<ProductSummary | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -674,8 +673,7 @@ export default function ProductsPanel() {
             {items.map((item) => (
               <TableRow
                 key={item.id}
-                className={`cursor-pointer hover:bg-muted/50 ${item.isBanned ? "bg-destructive/10" : ""}`}
-                onClick={() => setDetailItem(item)}
+                className={`hover:bg-muted/50 ${item.isBanned ? "bg-destructive/10" : ""}`}
               >
                 <TableCell>{item.id}</TableCell>
                 <TableCell>
@@ -818,162 +816,6 @@ export default function ProductsPanel() {
         onPageChange={setPage}
       />
 
-      {/* Product Detail Dialog */}
-      <Dialog
-        open={!!detailItem}
-        onOpenChange={(open) => {
-          if (!open) setDetailItem(null);
-        }}
-      >
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Product Details</DialogTitle>
-            <DialogDescription>
-              Read-only view of the product.
-            </DialogDescription>
-          </DialogHeader>
-          {detailItem && (
-            <div className="space-y-3 text-sm">
-              {/* Images */}
-              {detailItem.images?.length || detailItem.thumbnail?.url ? (
-                <div className="flex flex-wrap gap-2">
-                  {(detailItem.images?.length
-                    ? detailItem.images
-                    : [{ id: -1, url: detailItem.thumbnail!.url }]
-                  ).map((img) => (
-                    <img
-                      key={img.id}
-                      src={img.url}
-                      className="h-20 w-20 rounded object-cover border"
-                      alt=""
-                    />
-                  ))}
-                </div>
-              ) : (
-                <img
-                  src={placeholderProduct}
-                  className="h-20 w-20 rounded object-cover border"
-                  alt=""
-                />
-              )}
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-                <div>
-                  <span className="font-medium text-muted-foreground">ID</span>
-                  <p>{detailItem.id}</p>
-                </div>
-                <div>
-                  <span className="font-medium text-muted-foreground">
-                    Status
-                  </span>
-                  <p>
-                    <Badge
-                      variant={
-                        detailItem.status === "AVAILABLE"
-                          ? "default"
-                          : "secondary"
-                      }
-                    >
-                      {detailItem.status}
-                    </Badge>
-                  </p>
-                </div>
-                <div>
-                  <span className="font-medium text-muted-foreground">
-                    Ban Status
-                  </span>
-                  <p>
-                    {detailItem.isBanned ? (
-                      <Badge variant="destructive">Banned</Badge>
-                    ) : (
-                      <Badge variant="outline">Active</Badge>
-                    )}
-                  </p>
-                </div>
-                <div>
-                  <span className="font-medium text-muted-foreground">
-                    Verification
-                  </span>
-                  <p>
-                    <Badge
-                      variant={
-                        detailItem.verificationStatus === "APPROVED"
-                          ? "default"
-                          : detailItem.verificationStatus === "REJECTED"
-                            ? "destructive"
-                            : "secondary"
-                      }
-                    >
-                      {detailItem.verificationStatus}
-                    </Badge>
-                  </p>
-                </div>
-                {detailItem.verificationNote && (
-                  <div className="col-span-2">
-                    <span className="font-medium text-muted-foreground">
-                      Rejection Note
-                    </span>
-                    <p className="text-destructive">{detailItem.verificationNote}</p>
-                  </div>
-                )}
-                <div className="col-span-2">
-                  <span className="font-medium text-muted-foreground">
-                    Name
-                  </span>
-                  <p>{detailItem.name}</p>
-                </div>
-                {detailItem.description && (
-                  <div className="col-span-2">
-                    <span className="font-medium text-muted-foreground">
-                      Description
-                    </span>
-                    <p className="whitespace-pre-wrap">
-                      {detailItem.description}
-                    </p>
-                  </div>
-                )}
-                <div>
-                  <span className="font-medium text-muted-foreground">
-                    Price
-                  </span>
-                  <p>{detailItem.price.toFixed(2)} TND</p>
-                </div>
-                <div>
-                  <span className="font-medium text-muted-foreground">
-                    Display Price
-                  </span>
-                  <p>{detailItem.displayPrice.toFixed(2)} TND</p>
-                </div>
-                <div>
-                  <span className="font-medium text-muted-foreground">
-                    Stock
-                  </span>
-                  <p>{detailItem.stock}</p>
-                </div>
-                <div>
-                  <span className="font-medium text-muted-foreground">
-                    Store
-                  </span>
-                  <p>{detailItem.store?.name ?? `#${detailItem.storeId}`}</p>
-                </div>
-                {detailItem.tags?.length ? (
-                  <div className="col-span-2">
-                    <span className="font-medium text-muted-foreground">
-                      Tags
-                    </span>
-                    <div className="flex flex-wrap gap-1 mt-1">
-                      {detailItem.tags.map((t) => (
-                        <Badge key={t.id} variant="outline">
-                          {t.name}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
