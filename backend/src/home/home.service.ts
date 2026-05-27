@@ -48,6 +48,7 @@ export class HomeService {
   async getFeatured() {
     const [featuredProducts, featuredStores] = await Promise.all([
       this.prisma.featuredProduct.findMany({
+        where: { product: { isBanned: false, verificationStatus: 'APPROVED' } },
         orderBy: { position: 'asc' },
         include: { product: { select: productSelect } },
       }),
@@ -64,6 +65,7 @@ export class HomeService {
         : await this.prisma.product.findMany({
             take: MAX_PRODUCTS,
             orderBy: { id: 'desc' },
+            where: { isBanned: false, verificationStatus: 'APPROVED' },
             select: productSelect,
           });
 
