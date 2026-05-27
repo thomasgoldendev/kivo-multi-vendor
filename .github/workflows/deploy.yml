@@ -12,6 +12,8 @@ name: Build, Push & Deploy
 #   SMTP_PASS                   — SMTP app password
 #   N8N_WEBHOOK_SECRET          — Secret key for n8n webhook header auth
 #   N8N_ENCRYPTION_KEY           — n8n data encryption key (generate with: openssl rand -hex 32)
+#   GEMINI_API_KEY              — Google Gemini (PaLM) API key for n8n AI nodes
+#   GROQ_API_KEY                — Groq API key for n8n AI nodes
 #
 # ── Variables (Settings > Secrets and variables > Actions > Variables) ──────
 #   DOCKERHUB_USERNAME          — Docker Hub username
@@ -297,7 +299,7 @@ jobs:
           host: ${{ needs.provision.outputs.droplet_ip }}
           username: root
           key: ${{ secrets.DO_SSH_PRIVATE_KEY }}
-          source: "docker-compose.yml,Caddyfile"
+          source: "docker-compose.yml,Caddyfile,n8n-workflows,n8n-credentials"
           target: /app
 
       - name: Write .env, shut down & redeploy
@@ -335,11 +337,13 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           N8N_WEBHOOK_SECRET: ${{ secrets.N8N_WEBHOOK_SECRET }}
           N8N_ENCRYPTION_KEY: ${{ secrets.N8N_ENCRYPTION_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         with:
           host: ${{ needs.provision.outputs.droplet_ip }}
           username: root
           key: ${{ secrets.DO_SSH_PRIVATE_KEY }}
-          envs: DOMAIN_NAME,DB_NAME,PORT,ADMIN_NAME,ADMIN_EMAIL,MAX_UPLOAD_FILE_SIZE_MB,ALLOWED_UPLOAD_MIME_TYPES,SESSION_EXPIRES_IN,SESSION_UPDATE_AGE,MIN_PASSWORD_LENGTH,EMAIL_VERIFICATION_EXPIRES_IN,SWAGGER_PATH,SMTP_HOST,SMTP_USER,SMTP_PORT,SMTP_SECURE,SMTP_FROM,FREE_TIER_MAX_PRODUCTS,FREE_TIER_MAX_STORES,PREMIUM_TEMPLATES,PREMIUM_PRICE_TND,PREMIUM_DURATION_DAYS,MAX_FEATURED_PRODUCTS,MAX_FEATURED_STORES,DB_PASSWORD,BETTER_AUTH_SECRET,ADMIN_PASSWORD,SMTP_PASS,N8N_WEBHOOK_SECRET,N8N_ENCRYPTION_KEY
+          envs: DOMAIN_NAME,DB_NAME,PORT,ADMIN_NAME,ADMIN_EMAIL,MAX_UPLOAD_FILE_SIZE_MB,ALLOWED_UPLOAD_MIME_TYPES,SESSION_EXPIRES_IN,SESSION_UPDATE_AGE,MIN_PASSWORD_LENGTH,EMAIL_VERIFICATION_EXPIRES_IN,SWAGGER_PATH,SMTP_HOST,SMTP_USER,SMTP_PORT,SMTP_SECURE,SMTP_FROM,FREE_TIER_MAX_PRODUCTS,FREE_TIER_MAX_STORES,PREMIUM_TEMPLATES,PREMIUM_PRICE_TND,PREMIUM_DURATION_DAYS,MAX_FEATURED_PRODUCTS,MAX_FEATURED_STORES,DB_PASSWORD,BETTER_AUTH_SECRET,ADMIN_PASSWORD,SMTP_PASS,N8N_WEBHOOK_SECRET,N8N_ENCRYPTION_KEY,GEMINI_API_KEY,GROQ_API_KEY
           script: |
             # ── Wait for cloud-init to finish (avoids apt lock on new droplets) ──
             cloud-init status --wait 2>/dev/null || true
@@ -398,6 +402,22 @@ jobs:
             N8N_ENCRYPTION_KEY=$N8N_ENCRYPTION_KEY
             DOMAIN_NAME=$DOMAIN_NAME
             EOF
+
+            # ── Render n8n credential & workflow templates ─────────────────
+            # Injects secrets into the committed templates. envsubst is given an
+            # explicit variable allow-list so n8n expressions ($json, $fromAI,
+            # $('Webhook'), …) inside the workflows are left untouched.
+            command -v envsubst >/dev/null 2>&1 || { apt-get update -y && apt-get install -y gettext-base; }
+            N8N_SUBST_VARS='${GEMINI_API_KEY} ${GROQ_API_KEY} ${DB_NAME} ${DB_PASSWORD} ${N8N_WEBHOOK_SECRET}'
+            rm -rf /app/.n8n-import
+            mkdir -p /app/.n8n-import/credentials /app/.n8n-import/workflows
+            for f in /app/n8n-credentials/*.json; do
+              envsubst "$N8N_SUBST_VARS" < "$f" > "/app/.n8n-import/credentials/$(basename "$f")"
+            done
+            for f in /app/n8n-workflows/*.json; do
+              envsubst "$N8N_SUBST_VARS" < "$f" > "/app/.n8n-import/workflows/$(basename "$f")"
+            done
+
             cd /app
             docker compose down --remove-orphans || true
             docker compose pull

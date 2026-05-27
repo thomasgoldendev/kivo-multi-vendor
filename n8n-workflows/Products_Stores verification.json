@@ -94,7 +94,7 @@
           "parameters": [
             {
               "name": "x-api-key",
-              "value": "cheebo-n8n-secret-change-me"
+              "value": "${N8N_WEBHOOK_SECRET}"
             }
           ]
         },
