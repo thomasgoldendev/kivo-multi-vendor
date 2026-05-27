@@ -1,9 +1,15 @@
 import { useState } from "react";
 import { BotIcon, XIcon } from "lucide-react";
 import AiChat from "@/components/AiChat";
+import { useAuthStore } from "@/stores/auth.store";
 
 export default function AiChatFab() {
   const [open, setOpen] = useState(false);
+  const role = useAuthStore((s) => s.user?.role);
+
+  // The dashboard is shared by admins and sellers (ADMIN_AND_SELLER route),
+  // but the AI assistant is admin-only.
+  if (role !== "ADMIN") return null;
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
