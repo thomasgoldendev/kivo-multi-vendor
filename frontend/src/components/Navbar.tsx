@@ -34,8 +34,7 @@ export default function Navbar() {
 
   useEffect(() => {
     loadCategories();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [loadCategories]);
 
   return (
     <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur">

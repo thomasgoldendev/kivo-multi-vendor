@@ -16,6 +16,7 @@ import { UpdateOrderDto } from './dto/update-order.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { AuthGuard } from 'src/auth/auth.guard';
 import { CurrentUser } from 'src/auth/current-user.decorator';
+import { Roles } from 'src/auth/roles.decorator';
 
 @ApiTags('Orders')
 @Controller('order')
@@ -29,7 +30,9 @@ export class OrderController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all orders (paginated)' })
+  @UseGuards(AuthGuard)
+  @Roles('ADMIN')
+  @ApiOperation({ summary: 'Get all orders (paginated, Admin only)' })
   findAll(@Query() pagination: PaginationDto) {
     return this.orderService.findAllPaginated(pagination);
   }
@@ -56,23 +59,36 @@ export class OrderController {
   }
 
   @Get(':id')
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Get an order by ID' })
   @ApiParam({ name: 'id', type: Number })
-  findOne(@Param('id') id: string) {
-    return this.orderService.findOne(+id);
+  findOne(
+    @Param('id') id: string,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.orderService.findOneForUser(+id, user);
   }
 
   @Patch(':id')
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Update an order' })
   @ApiParam({ name: 'id', type: Number })
-  update(@Param('id') id: string, @Body() updateOrderDto: UpdateOrderDto) {
-    return this.orderService.update(+id, updateOrderDto);
+  update(
+    @Param('id') id: string,
+    @Body() updateOrderDto: UpdateOrderDto,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.orderService.update(+id, updateOrderDto, user);
   }
 
   @Delete(':id')
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Delete an order' })
   @ApiParam({ name: 'id', type: Number })
-  remove(@Param('id') id: string) {
-    return this.orderService.remove(+id);
+  remove(
+    @Param('id') id: string,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.orderService.remove(+id, user);
   }
 }

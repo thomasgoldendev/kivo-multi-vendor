@@ -41,8 +41,7 @@ export default function ProductsPage() {
 
   useEffect(() => {
     loadCategories();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [loadCategories]);
 
   useEffect(() => {
     const catId = searchParams.get("categoryId");

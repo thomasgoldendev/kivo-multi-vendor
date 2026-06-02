@@ -204,6 +204,7 @@ export class StoreController {
   }
 
   @Post(':id/logo')
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Upload a store logo' })
   @ApiParam({ name: 'id', type: Number })
   @ApiConsumes('multipart/form-data')
@@ -222,11 +223,13 @@ export class StoreController {
   uploadLogo(
     @Param('id') id: string,
     @UploadedFile() file: Express.Multer.File,
+    @CurrentUser() user: { id: string; role: string },
   ) {
-    return this.storeService.uploadLogo(+id, file);
+    return this.storeService.uploadLogo(+id, file, user);
   }
 
   @Post(':id/thumbnail')
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Upload a store thumbnail (banner image)' })
   @ApiParam({ name: 'id', type: Number })
   @ApiConsumes('multipart/form-data')
@@ -245,8 +248,9 @@ export class StoreController {
   uploadThumbnail(
     @Param('id') id: string,
     @UploadedFile() file: Express.Multer.File,
+    @CurrentUser() user: { id: string; role: string },
   ) {
-    return this.storeService.uploadThumbnail(+id, file);
+    return this.storeService.uploadThumbnail(+id, file, user);
   }
 
   @Post(':id/banner')

@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -300,6 +301,25 @@ export class ProductService {
     }
 
     return product;
+  }
+
+  /**
+   * Ensures the requesting user is allowed to mutate this product. Admins may
+   * act on any product; everyone else must own the store the product belongs
+   * to (Product -> Store.userId).
+   */
+  private assertOwnership(
+    product: Product,
+    user: { id: string; role: string },
+  ): void {
+    if (user.role === 'ADMIN') return;
+    const storeOwnerId = (product as Product & { store?: { userId: string } })
+      .store?.userId;
+    if (storeOwnerId !== user.id) {
+      throw new ForbiddenException(
+        'You do not have permission to modify this product',
+      );
+    }
   }
 
   async findByCategory(
@@ -605,8 +625,10 @@ export class ProductService {
   async update(
     id: number,
     updateProductDto: UpdateProductDto,
+    user: { id: string; role: string },
   ): Promise<Product> {
-    await this.findOne(id);
+    const existing = await this.findOne(id);
+    this.assertOwnership(existing, user);
 
     const { tagIds, ...data } = updateProductDto;
 
@@ -620,8 +642,12 @@ export class ProductService {
     });
   }
 
-  async remove(id: number): Promise<Product> {
-    await this.findOne(id);
+  async remove(
+    id: number,
+    user: { id: string; role: string },
+  ): Promise<Product> {
+    const existing = await this.findOne(id);
+    this.assertOwnership(existing, user);
 
     return this.prismaService.product.delete({
       where: { id },
@@ -702,8 +728,13 @@ export class ProductService {
     return product;
   }
 
-  async uploadImage(id: number, file: Express.Multer.File): Promise<Product> {
-    await this.findOne(id);
+  async uploadImage(
+    id: number,
+    file: Express.Multer.File,
+    user: { id: string; role: string },
+  ): Promise<Product> {
+    const existing = await this.findOne(id);
+    this.assertOwnership(existing, user);
 
     const url = `/uploads/products/${file.filename}`;
 

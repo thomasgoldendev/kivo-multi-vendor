@@ -20,6 +20,9 @@ describe('OrderService — status change email', () => {
   let service: OrderService;
   let prismaMock: PrismaMock;
   const sendEmailMock = sendEmail as jest.MockedFunction<typeof sendEmail>;
+  // Admin bypasses the order ownership check, keeping these tests focused on
+  // the status-email behaviour rather than authorization.
+  const ADMIN = { id: 'admin-1', role: 'ADMIN' };
 
   beforeEach(async () => {
     sendEmailMock.mockClear();
@@ -43,7 +46,7 @@ describe('OrderService — status change email', () => {
   it('throws NotFoundException when updating a missing order', async () => {
     prismaMock.order.findUnique.mockResolvedValueOnce(null);
     await expect(
-      service.update(999, { status: 'SHIPPED' }),
+      service.update(999, { status: 'SHIPPED' }, ADMIN),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(prismaMock.order.update).not.toHaveBeenCalled();
   });
@@ -64,7 +67,7 @@ describe('OrderService — status change email', () => {
       orderItems: [],
     });
 
-    await service.update(1, { status: 'SHIPPED' });
+    await service.update(1, { status: 'SHIPPED' }, ADMIN);
 
     // sendEmail is fire-and-forget — wait a tick for the promise chain.
     await new Promise((r) => setImmediate(r));
@@ -93,7 +96,7 @@ describe('OrderService — status change email', () => {
       orderItems: [],
     });
 
-    await service.update(1, { status: 'SHIPPED' });
+    await service.update(1, { status: 'SHIPPED' }, ADMIN);
     await new Promise((r) => setImmediate(r));
 
     expect(sendEmailMock).not.toHaveBeenCalled();
@@ -115,7 +118,7 @@ describe('OrderService — status change email', () => {
       orderItems: [],
     });
 
-    await service.update(1, { totalAmount: 99.99 } as never);
+    await service.update(1, { totalAmount: 99.99 } as never, ADMIN);
     await new Promise((r) => setImmediate(r));
 
     expect(sendEmailMock).not.toHaveBeenCalled();
@@ -137,10 +140,81 @@ describe('OrderService — status change email', () => {
       orderItems: [],
     });
 
-    await service.update(7, { status: 'DELIVERED' });
+    await service.update(7, { status: 'DELIVERED' }, ADMIN);
     await new Promise((r) => setImmediate(r));
 
     expect(sendEmailMock).toHaveBeenCalledTimes(1);
     expect(sendEmailMock.mock.calls[0][0].html).toContain('Customer');
+  });
+});
+
+/**
+ * Authorization tests. An order belongs to a customer (Order.userId) and a
+ * store whose owner is Store.userId. Viewing is allowed for the customer, the
+ * store owner, or an admin; managing (update/delete) is allowed only for the
+ * store owner or an admin.
+ */
+describe('OrderService — authorization', () => {
+  let service: OrderService;
+  let findUnique: jest.Mock;
+  let update: jest.Mock;
+
+  const CUSTOMER = { id: 'buyer-1', role: 'CUSTOMER' };
+  const STORE_OWNER = { id: 'owner-1', role: 'SELLER' };
+  const STRANGER = { id: 'stranger-9', role: 'SELLER' };
+
+  beforeEach(async () => {
+    findUnique = jest.fn().mockResolvedValue({
+      id: 1,
+      status: 'PENDING',
+      userId: CUSTOMER.id,
+      user: { email: 'buyer@example.com', name: 'Sam' },
+      store: { name: 'Shop', userId: STORE_OWNER.id },
+      orderItems: [],
+    });
+    update = jest.fn().mockResolvedValue({ id: 1 });
+
+    const moduleRef: TestingModule = await Test.createTestingModule({
+      providers: [
+        OrderService,
+        {
+          provide: PrismaService,
+          useValue: { order: { findUnique, update } },
+        },
+      ],
+    }).compile();
+    service = moduleRef.get<OrderService>(OrderService);
+  });
+
+  it('lets the customer who placed the order view it', async () => {
+    await expect(service.findOneForUser(1, CUSTOMER)).resolves.toMatchObject({
+      id: 1,
+    });
+  });
+
+  it('lets the owning store view the order', async () => {
+    await expect(service.findOneForUser(1, STORE_OWNER)).resolves.toMatchObject(
+      { id: 1 },
+    );
+  });
+
+  it('rejects an unrelated user from viewing the order with 403', async () => {
+    await expect(service.findOneForUser(1, STRANGER)).rejects.toMatchObject({
+      status: 403,
+    });
+  });
+
+  it('rejects a non-owner from updating the order and never writes', async () => {
+    await expect(
+      service.update(1, { status: 'SHIPPED' } as never, STRANGER),
+    ).rejects.toMatchObject({ status: 403 });
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('forbids the customer from updating the order (manage is owner/admin only)', async () => {
+    await expect(
+      service.update(1, { status: 'SHIPPED' } as never, CUSTOMER),
+    ).rejects.toMatchObject({ status: 403 });
+    expect(update).not.toHaveBeenCalled();
   });
 });

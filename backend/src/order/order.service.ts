@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -100,8 +104,56 @@ export class OrderService {
     return order;
   }
 
-  async update(id: number, updateOrderDto: UpdateOrderDto): Promise<Order> {
+  /** Order shape after `findOne` — includes the customer and owning store. */
+  private storeOwnerId(order: Order): string | undefined {
+    return (order as Order & { store?: { userId: string } }).store?.userId;
+  }
+
+  private customerId(order: Order): string | undefined {
+    return (order as Order & { userId?: string }).userId;
+  }
+
+  /**
+   * Fetches an order only if the requester is allowed to see it: admins, the
+   * customer who placed it, or the owner of the store it belongs to.
+   */
+  async findOneForUser(
+    id: number,
+    user: { id: string; role: string },
+  ): Promise<Order> {
+    const order = await this.findOne(id);
+    if (
+      user.role !== 'ADMIN' &&
+      this.storeOwnerId(order) !== user.id &&
+      this.customerId(order) !== user.id
+    ) {
+      throw new ForbiddenException(
+        'You do not have permission to view this order',
+      );
+    }
+    return order;
+  }
+
+  /** Admins and the owning store's seller may manage (update/delete) an order. */
+  private assertCanManage(
+    order: Order,
+    user: { id: string; role: string },
+  ): void {
+    if (user.role === 'ADMIN') return;
+    if (this.storeOwnerId(order) !== user.id) {
+      throw new ForbiddenException(
+        'You do not have permission to modify this order',
+      );
+    }
+  }
+
+  async update(
+    id: number,
+    updateOrderDto: UpdateOrderDto,
+    user: { id: string; role: string },
+  ): Promise<Order> {
     const existing = await this.findOne(id);
+    this.assertCanManage(existing, user);
 
     const updated = await this.prismaService.order.update({
       where: { id },
@@ -202,8 +254,12 @@ export class OrderService {
     });
   }
 
-  async remove(id: number): Promise<Order> {
-    await this.findOne(id);
+  async remove(
+    id: number,
+    user: { id: string; role: string },
+  ): Promise<Order> {
+    const existing = await this.findOne(id);
+    this.assertCanManage(existing, user);
 
     return this.prismaService.$transaction(async (tx) => {
       await tx.orderItems.deleteMany({ where: { orderId: id } });

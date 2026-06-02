@@ -704,8 +704,17 @@ export class StoreService {
     return { ok: true };
   }
 
-  async uploadLogo(id: number, file: Express.Multer.File): Promise<Store> {
-    await this.findOne(id);
+  async uploadLogo(
+    id: number,
+    file: Express.Multer.File,
+    user: { id: string; role: string },
+  ): Promise<Store> {
+    const store = await this.findOne(id);
+    if (user.role !== 'ADMIN' && store.userId !== user.id) {
+      throw new ForbiddenException(
+        'You do not have permission to upload a logo for this store',
+      );
+    }
     const logoUrl = `/uploads/stores/${file.filename}`;
     return this.prismaService.store.update({
       where: { id },
@@ -713,8 +722,17 @@ export class StoreService {
     });
   }
 
-  async uploadThumbnail(id: number, file: Express.Multer.File): Promise<Store> {
-    await this.findOne(id);
+  async uploadThumbnail(
+    id: number,
+    file: Express.Multer.File,
+    user: { id: string; role: string },
+  ): Promise<Store> {
+    const store = await this.findOne(id);
+    if (user.role !== 'ADMIN' && store.userId !== user.id) {
+      throw new ForbiddenException(
+        'You do not have permission to upload a thumbnail for this store',
+      );
+    }
     const thumbnailUrl = `/uploads/stores/${file.filename}`;
     return this.prismaService.store.update({
       where: { id },
