@@ -31,6 +31,7 @@ import { AuthGuard } from 'src/auth/auth.guard';
 import { ApiKeyGuard } from 'src/common/guards/api-key.guard';
 import { AiReviewDto } from 'src/common/dto/ai-review.dto';
 import { CurrentUser } from 'src/auth/current-user.decorator';
+import { Roles } from 'src/auth/roles.decorator';
 
 @ApiTags('Products')
 @Controller('product')
@@ -281,27 +282,37 @@ export class ProductController {
   }
 
   @Patch(':id')
+  @UseGuards(AuthGuard)
   @ApiOperation({
     summary: 'Update a product',
     description: 'Updates a product and optionally replaces its tags',
   })
   @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
-  update(@Param('id') id: string, @Body() updateProductDto: UpdateProductDto) {
-    return this.productService.update(+id, updateProductDto);
+  update(
+    @Param('id') id: string,
+    @Body() updateProductDto: UpdateProductDto,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.productService.update(+id, updateProductDto, user);
   }
 
   @Delete(':id')
+  @UseGuards(AuthGuard)
   @ApiOperation({
     summary: 'Delete a product',
     description: 'Deletes a product by ID',
   })
   @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
-  remove(@Param('id') id: string) {
-    return this.productService.remove(+id);
+  remove(
+    @Param('id') id: string,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.productService.remove(+id, user);
   }
 
   @Patch(':id/ban')
   @UseGuards(AuthGuard)
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Ban a product (Admin only)' })
   @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
   ban(@Param('id') id: string) {
@@ -310,6 +321,7 @@ export class ProductController {
 
   @Patch(':id/unban')
   @UseGuards(AuthGuard)
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Unban a product (Admin only)' })
   @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
   unban(@Param('id') id: string) {
@@ -318,6 +330,7 @@ export class ProductController {
 
   @Patch(':id/verify')
   @UseGuards(AuthGuard)
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Approve or reject a product (Admin only)' })
   @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
   verify(@Param('id') id: string, @Body() dto: VerifyProductDto) {
@@ -333,6 +346,7 @@ export class ProductController {
   }
 
   @Post(':id/image')
+  @UseGuards(AuthGuard)
   @ApiOperation({
     summary: 'Upload a product image',
     description:
@@ -355,8 +369,9 @@ export class ProductController {
   uploadImage(
     @Param('id') id: string,
     @UploadedFile() file: Express.Multer.File,
+    @CurrentUser() user: { id: string; role: string },
   ) {
-    return this.productService.uploadImage(+id, file);
+    return this.productService.uploadImage(+id, file, user);
   }
 
   @Post(':id/submit-verification')

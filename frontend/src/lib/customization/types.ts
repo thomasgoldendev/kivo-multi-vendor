@@ -74,6 +74,12 @@ export interface ProductGridConfig {
 }
 
 export interface SocialLink {
+  /**
+   * Stable identity for React list keys. Optional for backward compatibility
+   * with customization data persisted before this field existed; new links
+   * created in the editor always receive one.
+   */
+  id?: string;
   platform: SocialPlatform;
   url: string;
 }

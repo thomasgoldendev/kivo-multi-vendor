@@ -45,6 +45,7 @@ interface ServiceMock {
   findAllPaginated: jest.Mock;
   findMyOrders: jest.Mock;
   findOne: jest.Mock;
+  findOneForUser: jest.Mock;
   update: jest.Mock;
   remove: jest.Mock;
 }
@@ -60,6 +61,7 @@ describe('OrderController (integration, mocked Prisma)', () => {
       findAllPaginated: jest.fn(),
       findMyOrders: jest.fn(),
       findOne: jest.fn(),
+      findOneForUser: jest.fn(),
       update: jest.fn(),
       remove: jest.fn(),
     };
@@ -184,32 +186,58 @@ describe('OrderController (integration, mocked Prisma)', () => {
   });
 
   describe('GET /order/:id', () => {
-    it('propagates NotFoundException as 404', async () => {
-      svc.findOne.mockRejectedValueOnce(new NotFoundException('nope'));
-      await request(http()).get('/order/9999').expect(404);
+    it('returns 403 when no auth headers are present', async () => {
+      await request(http()).get('/order/7').expect(403);
     });
 
-    it('parses the :id route param to a number', async () => {
-      svc.findOne.mockResolvedValueOnce({ id: 7 });
-      await request(http()).get('/order/7').expect(200);
-      expect(svc.findOne).toHaveBeenCalledWith(7);
+    it('propagates NotFoundException as 404', async () => {
+      svc.findOneForUser.mockRejectedValueOnce(new NotFoundException('nope'));
+      await request(http())
+        .get('/order/9999')
+        .set('x-test-user-id', 'u-admin')
+        .set('x-test-role', 'ADMIN')
+        .expect(404);
+    });
+
+    it('parses the :id param and forwards the authenticated user', async () => {
+      svc.findOneForUser.mockResolvedValueOnce({ id: 7 });
+      await request(http())
+        .get('/order/7')
+        .set('x-test-user-id', 'u-admin')
+        .set('x-test-role', 'ADMIN')
+        .expect(200);
+      const calls = svc.findOneForUser.mock.calls as Array<
+        [number, { id: string; role: string }]
+      >;
+      expect(calls[0][0]).toBe(7);
+      expect(calls[0][1]).toEqual({ id: 'u-admin', role: 'ADMIN' });
     });
   });
 
   describe('PATCH /order/:id', () => {
-    it('forwards the dto to update()', async () => {
+    it('returns 403 when no auth headers are present', async () => {
+      await request(http())
+        .patch('/order/1')
+        .send({ status: 'SHIPPED' })
+        .expect(403);
+    });
+
+    it('forwards the dto and authenticated user to update()', async () => {
       svc.update.mockResolvedValueOnce({ id: 1, status: 'SHIPPED' });
 
       await request(http())
         .patch('/order/1')
+        .set('x-test-user-id', 'u-seller')
+        .set('x-test-role', 'SELLER')
         .send({ status: 'SHIPPED' })
         .expect(200);
 
       const calls = svc.update.mock.calls as Array<
-        [number, { status: string }]
+        [number, { status: string }, { id: string; role: string }]
       >;
       expect(calls[0][0]).toBe(1);
       expect(calls[0][1].status).toBe('SHIPPED');
+      expect(calls[0][2]).toEqual({ id: 'u-seller', role: 'SELLER' });
     });
   });
 });

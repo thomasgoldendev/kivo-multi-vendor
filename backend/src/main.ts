@@ -5,8 +5,11 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
+import { validateEnv } from './common/validate-env';
 
 async function bootstrap() {
+  validateEnv();
+
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   const uploadDir = process.env.UPLOAD_DIR ?? './uploads';
@@ -27,14 +30,20 @@ async function bootstrap() {
     }),
   );
 
-  const config = new DocumentBuilder()
-    .setTitle('Cheebo API')
-    .setDescription('The Cheebo backend API documentation')
-    .setVersion('1.0')
-    .build();
+  // Swagger exposes the full API surface, so it is only mounted outside
+  // production. SWAGGER_PATH may still be set to an empty string to disable it
+  // in non-production environments as well.
+  const swaggerPath = process.env.SWAGGER_PATH ?? 'swagger';
+  if (process.env.NODE_ENV !== 'production' && swaggerPath) {
+    const config = new DocumentBuilder()
+      .setTitle('Cheebo API')
+      .setDescription('The Cheebo backend API documentation')
+      .setVersion('1.0')
+      .build();
 
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup(process.env.SWAGGER_PATH ?? 'swagger', app, document);
+    const document = SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup(swaggerPath, app, document);
+  }
 
   await app.listen(process.env.PORT ?? 3000);
 }

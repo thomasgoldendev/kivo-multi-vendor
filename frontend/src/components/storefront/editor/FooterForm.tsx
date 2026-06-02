@@ -53,7 +53,7 @@ export default function FooterForm() {
     update({
       socialLinks: [
         ...footer.socialLinks,
-        { platform: "website", url: "https://" },
+        { id: crypto.randomUUID(), platform: "website", url: "https://" },
       ],
     });
   };
@@ -118,7 +118,7 @@ export default function FooterForm() {
         <SectionField label="Social links" hint="Up to 8" premium={premiumGated}>
           <div className="space-y-2">
             {footer.socialLinks.map((link, i) => (
-              <div key={i} className="flex items-center gap-2">
+              <div key={link.id ?? `legacy-${i}`} className="flex items-center gap-2">
                 <Select
                   value={link.platform}
                   onValueChange={(v) =>

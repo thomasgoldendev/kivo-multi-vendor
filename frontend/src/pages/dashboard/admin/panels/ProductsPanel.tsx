@@ -579,7 +579,10 @@ export default function ProductsPanel() {
                           {pendingImages.length > 0 && (
                             <div className="mb-2 flex flex-wrap gap-2">
                               {pendingImages.map((file, idx) => (
-                                <div key={idx} className="relative">
+                                <div
+                                  key={`${file.name}-${file.lastModified}-${file.size}`}
+                                  className="relative"
+                                >
                                   <img
                                     src={URL.createObjectURL(file)}
                                     className="h-16 w-16 rounded object-cover border"

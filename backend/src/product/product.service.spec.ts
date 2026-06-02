@@ -206,3 +206,76 @@ describe('ProductService — sale price application', () => {
     expect(calls[0][0].where.id.in).toEqual([10]);
   });
 });
+
+/**
+ * Authorization tests for the mutating paths. A product belongs to a store,
+ * and the store has an owner (Store.userId). Only that owner — or an admin —
+ * may update or delete the product. Anyone else must be rejected with 403.
+ */
+describe('ProductService — ownership enforcement', () => {
+  let service: ProductService;
+  let findUnique: jest.Mock;
+  let update: jest.Mock;
+  let del: jest.Mock;
+
+  const OWNER = { id: 'owner-1', role: 'SELLER' };
+  const OTHER = { id: 'intruder-9', role: 'SELLER' };
+  const ADMIN = { id: 'admin-1', role: 'ADMIN' };
+
+  beforeEach(async () => {
+    findUnique = jest.fn().mockResolvedValue({
+      id: 1,
+      name: 'T-shirt',
+      storeId: 10,
+      store: { id: 10, userId: OWNER.id },
+    });
+    update = jest.fn().mockResolvedValue({ id: 1 });
+    del = jest.fn().mockResolvedValue({ id: 1 });
+
+    const prismaMock = {
+      product: { findUnique, update, delete: del },
+    };
+
+    const moduleRef: TestingModule = await Test.createTestingModule({
+      providers: [
+        ProductService,
+        { provide: PrismaService, useValue: prismaMock },
+        {
+          provide: NotificationService,
+          useValue: { notifyAdmins: jest.fn(), notifyUser: jest.fn() },
+        },
+      ],
+    }).compile();
+
+    service = moduleRef.get<ProductService>(ProductService);
+  });
+
+  it('rejects update from a non-owner seller with ForbiddenException', async () => {
+    await expect(service.update(1, {}, OTHER)).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('allows the owning seller to update their product', async () => {
+    await service.update(1, { name: 'New name' }, OWNER);
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows an admin to update any product', async () => {
+    await service.update(1, { name: 'New name' }, ADMIN);
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects delete from a non-owner seller with ForbiddenException', async () => {
+    await expect(service.remove(1, OTHER)).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(del).not.toHaveBeenCalled();
+  });
+
+  it('allows the owning seller to delete their product', async () => {
+    await service.remove(1, OWNER);
+    expect(del).toHaveBeenCalledTimes(1);
+  });
+});
