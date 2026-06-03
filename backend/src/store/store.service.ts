@@ -597,7 +597,9 @@ export class StoreService {
 
     if (!res.ok) {
       const body = await res.text().catch(() => '');
-      throw new BadRequestException(`AI service error (${res.status}): ${body}`);
+      throw new BadRequestException(
+        `AI service error (${res.status}): ${body}`,
+      );
     }
 
     let design: StoreCustomization;

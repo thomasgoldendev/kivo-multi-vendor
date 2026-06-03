@@ -43,14 +43,19 @@ export class ProductService {
   }
 
   /** Batch-fetch store sale settings and attach salePrice to each product. */
-  private async applySalePrices<T extends { storeId: number; displayPrice: number }>(
-    products: T[],
-  ): Promise<(T & { salePrice: number | null })[]> {
+  private async applySalePrices<
+    T extends { storeId: number; displayPrice: number },
+  >(products: T[]): Promise<(T & { salePrice: number | null })[]> {
     if (!products.length) return [];
     const storeIds = [...new Set(products.map((p) => p.storeId))];
     const stores = await this.prismaService.store.findMany({
       where: { id: { in: storeIds } },
-      select: { id: true, saleEnabled: true, saleDiscountPercent: true, saleEndsAt: true },
+      select: {
+        id: true,
+        saleEnabled: true,
+        saleDiscountPercent: true,
+        saleEndsAt: true,
+      },
     });
     const saleMap = new Map(stores.map((s) => [s.id, s]));
     const now = new Date();
@@ -63,7 +68,9 @@ export class ProductService {
       return {
         ...p,
         salePrice: active
-          ? Math.round(p.displayPrice * (1 - s!.saleDiscountPercent / 100) * 100) / 100
+          ? Math.round(
+              p.displayPrice * (1 - s.saleDiscountPercent / 100) * 100,
+            ) / 100
           : null,
       };
     });
@@ -287,7 +294,7 @@ export class ProductService {
         store: { select: { id: true, slug: true, name: true } },
       },
     });
-    return this.applySalePrices(products as any[]);
+    return this.applySalePrices(products);
   }
 
   async findOne(id: number): Promise<Product> {
@@ -594,13 +601,23 @@ export class ProductService {
       displayPrice: true,
       stock: true,
       thumbnail: { select: { url: true } },
-    };
+    } satisfies Prisma.ProductSelect;
     const [data, total, store] = await Promise.all([
-      this.prismaService.product.findMany({ where, select, skip, take: limit, orderBy }),
+      this.prismaService.product.findMany({
+        where,
+        select,
+        skip,
+        take: limit,
+        orderBy,
+      }),
       this.prismaService.product.count({ where }),
       this.prismaService.store.findUnique({
         where: { id: storeId },
-        select: { saleEnabled: true, saleDiscountPercent: true, saleEndsAt: true },
+        select: {
+          saleEnabled: true,
+          saleDiscountPercent: true,
+          saleEndsAt: true,
+        },
       }),
     ]);
 
@@ -609,10 +626,12 @@ export class ProductService {
       store.saleDiscountPercent > 0 &&
       (!store.saleEndsAt || new Date(store.saleEndsAt) > new Date());
 
-    const withSale = (data as any[]).map((p) => ({
+    const withSale = data.map((p) => ({
       ...p,
       salePrice: saleActive
-        ? Math.round(p.displayPrice * (1 - store!.saleDiscountPercent / 100) * 100) / 100
+        ? Math.round(
+            p.displayPrice * (1 - store.saleDiscountPercent / 100) * 100,
+          ) / 100
         : null,
     }));
 

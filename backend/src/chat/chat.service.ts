@@ -38,14 +38,20 @@ export class ChatService {
 
     const raw = await res.text();
     if (!raw || raw.trim() === '') {
-      throw new HttpException('AI service returned empty response', HttpStatus.BAD_GATEWAY);
+      throw new HttpException(
+        'AI service returned empty response',
+        HttpStatus.BAD_GATEWAY,
+      );
     }
 
     let data: { output?: string; text?: string };
     try {
       data = JSON.parse(raw) as { output?: string; text?: string };
     } catch {
-      throw new HttpException('AI service returned invalid response', HttpStatus.BAD_GATEWAY);
+      throw new HttpException(
+        'AI service returned invalid response',
+        HttpStatus.BAD_GATEWAY,
+      );
     }
 
     return {
@@ -54,4 +60,3 @@ export class ChatService {
     };
   }
 }
-

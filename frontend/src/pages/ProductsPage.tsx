@@ -46,6 +46,9 @@ export default function ProductsPage() {
   useEffect(() => {
     const catId = searchParams.get("categoryId");
     const subId = searchParams.get("subcategoryId");
+    // Resync the local filter from the URL query params (an external system)
+    // when the user navigates, e.g. clicking a category link elsewhere.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setFilter({
       categoryIds: catId ? [Number(catId)] : [],
       subcategoryIds: subId ? [Number(subId)] : [],

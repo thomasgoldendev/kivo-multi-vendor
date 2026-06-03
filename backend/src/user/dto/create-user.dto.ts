@@ -38,7 +38,10 @@ export class CreateUserDto {
   @IsIn(['CUSTOMER', 'SELLER', 'ADMIN'])
   role?: string;
 
-  @ApiPropertyOptional({ example: false, description: 'Grant premium account on creation' })
+  @ApiPropertyOptional({
+    example: false,
+    description: 'Grant premium account on creation',
+  })
   @IsOptional()
   @IsBoolean()
   isPremium?: boolean;

@@ -254,10 +254,7 @@ export class OrderService {
     });
   }
 
-  async remove(
-    id: number,
-    user: { id: string; role: string },
-  ): Promise<Order> {
+  async remove(id: number, user: { id: string; role: string }): Promise<Order> {
     const existing = await this.findOne(id);
     this.assertCanManage(existing, user);
 

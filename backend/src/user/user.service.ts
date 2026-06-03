@@ -7,6 +7,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { User } from 'src/generated/prisma/client';
+import { UserRole } from 'src/generated/prisma/enums';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
 import { auth } from 'src/auth/auth';
@@ -21,9 +22,10 @@ export class UserService {
     // Delegate to Better Auth so the password is hashed in the format it expects
     try {
       await auth.api.signUpEmail({ body: { name, email, password } });
-    } catch (err: any) {
-      const msg: string = err?.message ?? '';
-      if (err?.status === 422 || msg.toLowerCase().includes('already')) {
+    } catch (err: unknown) {
+      const e = err as { message?: string; status?: number };
+      const msg = e.message ?? '';
+      if (e.status === 422 || msg.toLowerCase().includes('already')) {
         throw new ConflictException('Email is already in use');
       }
       throw err;
@@ -45,7 +47,7 @@ export class UserService {
       where: { id: user.id },
       data: {
         emailVerified: true,
-        role: (role as any) ?? 'CUSTOMER',
+        role: (role as UserRole | undefined) ?? UserRole.CUSTOMER,
         phone: phone ?? null,
         ...(isPremium ? { isPremium: true, premiumExpiresAt } : {}),
       },

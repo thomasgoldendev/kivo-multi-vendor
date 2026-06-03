@@ -25,6 +25,7 @@ export function validateEnv(): void {
     throw new Error(message);
   }
 
-  // eslint-disable-next-line no-console
-  console.warn(`[env] ${message} — continuing because NODE_ENV is not production.`);
+  console.warn(
+    `[env] ${message} — continuing because NODE_ENV is not production.`,
+  );
 }

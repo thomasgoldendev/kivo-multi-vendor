@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateStoreStatusLogDto } from './dto/create-store-status-log.dto';
 import { UpdateStoreStatusLogDto } from './dto/update-store-status-log.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { StoreStatusLog } from 'src/generated/prisma/client';
+import { Prisma, StoreStatusLog } from 'src/generated/prisma/client';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
 
@@ -35,14 +35,14 @@ export class StoreStatusLogService {
     userId?: string,
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
-    const where: any = {};
+    const where: Prisma.StoreStatusLogWhereInput = {};
     if (search) {
       where.OR = [
         { title: { contains: search } },
         { store: { name: { contains: search } } },
       ];
     }
-    if (userId) where.store = { ...where.store, userId };
+    if (userId) where.store = { userId };
     const [data, total] = await Promise.all([
       this.prismaService.storeStatusLog.findMany({
         where,

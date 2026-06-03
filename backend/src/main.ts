@@ -4,6 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { validateEnv } from './common/validate-env';
 
@@ -11,6 +12,17 @@ async function bootstrap() {
   validateEnv();
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Security headers. The SPA's HTML document is served by the frontend
+  // container, so its Content-Security-Policy belongs there, not on this API.
+  // Cross-origin resource policy is relaxed so the frontend origin can embed
+  // images served from /uploads.
+  app.use(
+    helmet({
+      contentSecurityPolicy: false,
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
 
   const uploadDir = process.env.UPLOAD_DIR ?? './uploads';
   app.useStaticAssets(join(process.cwd(), uploadDir), {
@@ -47,4 +59,4 @@ async function bootstrap() {
 
   await app.listen(process.env.PORT ?? 3000);
 }
-bootstrap();
+void bootstrap();
