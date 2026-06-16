@@ -154,6 +154,36 @@ export class OrderService {
   }
 
   /**
+   * Stamps the Stripe PaymentIntent id on freshly created orders without
+   * touching their status. Called right after the intent is opened so a later
+   * reconciliation sweep can match an abandoned UNPAID order back to its intent.
+   */
+  async setPaymentIntent(
+    orderIds: number[],
+    paymentIntentId: string,
+  ): Promise<void> {
+    if (orderIds.length === 0) return;
+    await this.prismaService.order.updateMany({
+      where: { id: { in: orderIds } },
+      data: { stripePaymentIntentId: paymentIntentId },
+    });
+  }
+
+  /**
+   * Returns the still-UNPAID orders created before `olderThan`, projected to
+   * just their id and intent id. These are checkouts that were never confirmed
+   * (abandoned, or whose webhook was lost) and are candidates for reconciliation.
+   */
+  async findStaleUnpaid(
+    olderThan: Date,
+  ): Promise<{ id: number; stripePaymentIntentId: string | null }[]> {
+    return this.prismaService.order.findMany({
+      where: { paymentStatus: 'UNPAID', createdAt: { lt: olderThan } },
+      select: { id: true, stripePaymentIntentId: true },
+    });
+  }
+
+  /**
    * Validates every requested product, atomically decrements its stock, and
    * prices each line server-side (applying any active store sale). Throws if a
    * product is missing, unavailable, or out of stock — leaving the surrounding

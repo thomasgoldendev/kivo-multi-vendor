@@ -1,5 +1,8 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
@@ -25,6 +28,12 @@ import { PaymentModule } from './payment/payment.module';
 @Module({
   imports: [
     EventEmitterModule.forRoot(),
+    // Default rate limit applied to every route: 100 requests per 60s window.
+    // Sensitive routes tighten this with @Throttle; the Stripe webhook opts out
+    // with @SkipThrottle (it must never be throttled).
+    ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
+    // Drives the @Cron stale-checkout reconciliation in PaymentCleanupService.
+    ScheduleModule.forRoot(),
     PrismaModule,
     CategoryModule,
     SubCategoryModule,
@@ -46,6 +55,10 @@ import { PaymentModule } from './payment/payment.module';
     PaymentModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    // Apply ThrottlerGuard globally so the default limit covers every route.
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+  ],
 })
 export class AppModule {}

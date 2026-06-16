@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import type { RawBodyRequest } from '@nestjs/common';
 import { ApiExcludeEndpoint, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { PaymentService } from './payment.service';
 import { CreateCheckoutDto } from './dto/create-checkout.dto';
@@ -23,6 +24,9 @@ export class PaymentController {
 
   @Post('checkout')
   @UseGuards(AuthGuard)
+  // Checkout reserves stock and hits Stripe, so it is rate-limited tighter than
+  // the global default: at most 10 attempts per minute per client.
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @ApiOperation({
     summary: 'Reserve stock, create pending order(s), and open a PaymentIntent',
   })
@@ -40,6 +44,9 @@ export class PaymentController {
    */
   @Post('webhook')
   @HttpCode(200)
+  // Stripe controls the webhook's call rate, not a client — throttling it would
+  // drop legitimate payment events, so it opts out of the global rate limit.
+  @SkipThrottle()
   @ApiExcludeEndpoint()
   async webhook(
     @Req() req: RawBodyRequest<Request>,

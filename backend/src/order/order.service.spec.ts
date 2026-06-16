@@ -543,10 +543,9 @@ describe('OrderService — payment status transitions', () => {
     await service.markPaid([1, 2], 'pi_123');
 
     expect(updateMany).toHaveBeenCalledTimes(1);
-    const arg = updateMany.mock.calls[0][0] as {
-      where: Record<string, unknown>;
-      data: Record<string, unknown>;
-    };
+    const [arg] = updateMany.mock.calls[0] as [
+      { where: Record<string, unknown>; data: Record<string, unknown> },
+    ];
     expect(arg.where).toMatchObject({
       id: { in: [1, 2] },
       paymentStatus: 'UNPAID',
@@ -625,5 +624,81 @@ describe('OrderService — payment status transitions', () => {
 
     expect(tx.product.update).not.toHaveBeenCalled();
     expect(tx.order.updateMany).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * Stale-checkout reconciliation helpers. setPaymentIntent stamps the intent id
+ * on freshly created orders (no status change), and findStaleUnpaid surfaces
+ * orders still awaiting payment past a cutoff so a sweep can reconcile them
+ * against Stripe.
+ */
+describe('OrderService — setPaymentIntent', () => {
+  const build = async (updateMany: jest.Mock): Promise<OrderService> => {
+    const moduleRef: TestingModule = await Test.createTestingModule({
+      providers: [
+        OrderService,
+        { provide: PrismaService, useValue: { order: { updateMany } } },
+      ],
+    }).compile();
+    return moduleRef.get<OrderService>(OrderService);
+  };
+
+  it('stamps the intent id on the orders without changing any status', async () => {
+    const updateMany = jest.fn().mockResolvedValue({ count: 2 });
+    const service = await build(updateMany);
+
+    await service.setPaymentIntent([1, 2], 'pi_abc');
+
+    expect(updateMany).toHaveBeenCalledTimes(1);
+    const [arg] = updateMany.mock.calls[0] as [
+      { where: Record<string, unknown>; data: Record<string, unknown> },
+    ];
+    expect(arg.where).toEqual({ id: { in: [1, 2] } });
+    expect(arg.data).toEqual({ stripePaymentIntentId: 'pi_abc' });
+    expect(arg.data).not.toHaveProperty('status');
+    expect(arg.data).not.toHaveProperty('paymentStatus');
+  });
+
+  it('is a no-op for an empty id list', async () => {
+    const updateMany = jest.fn();
+    const service = await build(updateMany);
+
+    await service.setPaymentIntent([], 'pi_abc');
+
+    expect(updateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe('OrderService — findStaleUnpaid', () => {
+  it('returns id + intent for UNPAID orders created before the cutoff', async () => {
+    const cutoff = new Date('2026-06-16T12:00:00.000Z');
+    const findMany = jest.fn().mockResolvedValue([
+      { id: 1, stripePaymentIntentId: 'pi_1' },
+      { id: 2, stripePaymentIntentId: null },
+    ]);
+    const moduleRef: TestingModule = await Test.createTestingModule({
+      providers: [
+        OrderService,
+        { provide: PrismaService, useValue: { order: { findMany } } },
+      ],
+    }).compile();
+    const service = moduleRef.get<OrderService>(OrderService);
+
+    const result = await service.findStaleUnpaid(cutoff);
+
+    expect(findMany).toHaveBeenCalledTimes(1);
+    const [arg] = findMany.mock.calls[0] as [
+      { where: Record<string, unknown>; select: Record<string, unknown> },
+    ];
+    expect(arg.where).toEqual({
+      paymentStatus: 'UNPAID',
+      createdAt: { lt: cutoff },
+    });
+    expect(arg.select).toMatchObject({ id: true, stripePaymentIntentId: true });
+    expect(result).toEqual([
+      { id: 1, stripePaymentIntentId: 'pi_1' },
+      { id: 2, stripePaymentIntentId: null },
+    ]);
   });
 });

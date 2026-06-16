@@ -1,36 +1,66 @@
-import { toStripeMinorTND } from './stripe-amount';
+import { tndToStripeUsdMinor, tndToUsdRate } from './stripe-amount';
 
-describe('toStripeMinorTND', () => {
-  it('converts whole dinars to millimes', () => {
-    expect(toStripeMinorTND(120)).toBe(120000);
+describe('tndToStripeUsdMinor', () => {
+  it('charges the TND figure as USD cents at the default 1:1 rate', () => {
+    expect(tndToStripeUsdMinor(120)).toBe(12000);
   });
 
-  it('converts a three-decimal amount to its exact millime value', () => {
-    expect(toStripeMinorTND(12.34)).toBe(12340);
+  it('rounds a fractional amount to whole cents', () => {
+    // 12.345 TND * 1 * 100 = 1234.5 -> 1235 cents
+    expect(tndToStripeUsdMinor(12.345)).toBe(1235);
+    // 12.344 -> 1234.4 -> 1234
+    expect(tndToStripeUsdMinor(12.344)).toBe(1234);
   });
 
-  it('rounds to the nearest multiple of 10 millimes (Stripe TND requirement)', () => {
-    // 12.345 TND -> 12345 millimes -> rounded to 12350
-    expect(toStripeMinorTND(12.345)).toBe(12350);
-    // 12.344 TND -> 12344 millimes -> rounded to 12340
-    expect(toStripeMinorTND(12.344)).toBe(12340);
+  it('applies an explicit conversion rate', () => {
+    // 100 TND at 0.32 USD/TND = 32.00 USD = 3200 cents
+    expect(tndToStripeUsdMinor(100, 0.32)).toBe(3200);
   });
 
   it('handles floating point drift without over/undercharging', () => {
-    // 0.1 + 0.2 style drift must not leak into the integer amount
-    expect(toStripeMinorTND(0.3)).toBe(300);
+    expect(tndToStripeUsdMinor(0.3)).toBe(30);
   });
 
   it('returns 0 for a zero amount', () => {
-    expect(toStripeMinorTND(0)).toBe(0);
+    expect(tndToStripeUsdMinor(0)).toBe(0);
   });
 
   it('throws on negative amounts', () => {
-    expect(() => toStripeMinorTND(-1)).toThrow();
+    expect(() => tndToStripeUsdMinor(-1)).toThrow();
   });
 
   it('throws on non-finite amounts', () => {
-    expect(() => toStripeMinorTND(Number.NaN)).toThrow();
-    expect(() => toStripeMinorTND(Number.POSITIVE_INFINITY)).toThrow();
+    expect(() => tndToStripeUsdMinor(Number.NaN)).toThrow();
+    expect(() => tndToStripeUsdMinor(Number.POSITIVE_INFINITY)).toThrow();
+  });
+
+  it('throws on a non-positive rate', () => {
+    expect(() => tndToStripeUsdMinor(100, 0)).toThrow();
+    expect(() => tndToStripeUsdMinor(100, -1)).toThrow();
+  });
+});
+
+describe('tndToUsdRate', () => {
+  const original = process.env.TND_TO_USD_RATE;
+  afterEach(() => {
+    if (original === undefined) delete process.env.TND_TO_USD_RATE;
+    else process.env.TND_TO_USD_RATE = original;
+  });
+
+  it('defaults to 1 when the env var is unset', () => {
+    delete process.env.TND_TO_USD_RATE;
+    expect(tndToUsdRate()).toBe(1);
+  });
+
+  it('reads a valid rate from the env var', () => {
+    process.env.TND_TO_USD_RATE = '0.32';
+    expect(tndToUsdRate()).toBe(0.32);
+  });
+
+  it('falls back to 1 for an invalid or non-positive env value', () => {
+    process.env.TND_TO_USD_RATE = 'not-a-number';
+    expect(tndToUsdRate()).toBe(1);
+    process.env.TND_TO_USD_RATE = '0';
+    expect(tndToUsdRate()).toBe(1);
   });
 });
