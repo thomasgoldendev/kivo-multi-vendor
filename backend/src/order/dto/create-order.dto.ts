@@ -1,11 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
-  IsInt,
+  ArrayNotEmpty,
+  IsArray,
   IsNotEmpty,
-  IsNumber,
   IsOptional,
   IsString,
+  ValidateNested,
 } from 'class-validator';
+import { OrderItemInputDto } from './order-item-input.dto';
 
 export class CreateOrderDto {
   @ApiProperty({ example: 'Algiers' })
@@ -38,18 +41,13 @@ export class CreateOrderDto {
   @IsString()
   notes?: string;
 
-  @ApiProperty({ example: 'abc123' })
-  @IsString()
-  @IsNotEmpty()
-  userId: string;
-
-  @ApiProperty({ example: 1 })
-  @IsInt()
-  @IsNotEmpty()
-  storeId: number;
-
-  @ApiProperty({ example: 49.99 })
-  @IsNumber()
-  @IsNotEmpty()
-  totalAmount: number;
+  // userId is taken from the authenticated session, never the request body.
+  // totalAmount, storeId, and per-item pricing are derived server-side from
+  // the items below to prevent price tampering and order spoofing.
+  @ApiProperty({ type: [OrderItemInputDto] })
+  @IsArray()
+  @ArrayNotEmpty()
+  @ValidateNested({ each: true })
+  @Type(() => OrderItemInputDto)
+  items: OrderItemInputDto[];
 }

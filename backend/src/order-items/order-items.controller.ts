@@ -6,14 +6,21 @@ import {
   Patch,
   Param,
   Delete,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { OrderItemsService } from './order-items.service';
 import { CreateOrderItemDto } from './dto/create-order-item.dto';
 import { UpdateOrderItemDto } from './dto/update-order-item.dto';
+import { AuthGuard } from 'src/auth/auth.guard';
+import { Roles } from 'src/auth/roles.decorator';
 
+// Order items are created as part of the transactional checkout in
+// OrderService. These raw CRUD routes are administrative only.
 @ApiTags('Order Items')
 @Controller('order-items')
+@UseGuards(AuthGuard)
+@Roles('ADMIN')
 export class OrderItemsController {
   constructor(private readonly orderItemsService: OrderItemsService) {}
 

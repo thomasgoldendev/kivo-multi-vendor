@@ -3,11 +3,13 @@ import { useNavigate, Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod/v4";
+import { Elements } from "@stripe/react-stripe-js";
 import Navbar from "@/components/Navbar";
+import PaymentForm from "@/components/checkout/PaymentForm";
 import { useCartStore } from "@/stores/cart.store";
 import { useAuthStore } from "@/stores/auth.store";
-import { orderApi } from "@/api/order.api";
-import { orderItemApi } from "@/api/order-item.api";
+import { paymentApi } from "@/api/payment.api";
+import { stripePromise } from "@/lib/stripe";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -45,14 +47,15 @@ const checkoutSchema = z.object({
 
 type CheckoutForm = z.infer<typeof checkoutSchema>;
 
-const TAX_RATE = 0.08;
-
 export default function CheckoutPage() {
   const navigate = useNavigate();
   const { items, clearCart } = useCartStore();
   const user = useAuthStore((s) => s.user);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Once a PaymentIntent exists we switch from the shipping step to payment.
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [orderIds, setOrderIds] = useState<number[]>([]);
 
   const form = useForm<CheckoutForm>({
     resolver: zodResolver(checkoutSchema),
@@ -66,16 +69,14 @@ export default function CheckoutPage() {
     },
   });
 
-  // Group items by storeId
-  const storeIds = [
-    ...new Set(items.map((i) => i.storeId).filter(Boolean)),
-  ] as number[];
+  // Mirror the backend total: sale price when the store has an active sale,
+  // otherwise displayPrice. The server is authoritative — this is preview only.
+  const total = items.reduce(
+    (s, i) => s + (i.salePrice ?? i.displayPrice) * i.quantity,
+    0,
+  );
 
-  const subtotal = items.reduce((s, i) => s + i.displayPrice * i.quantity, 0);
-  const tax = subtotal * TAX_RATE;
-  const total = subtotal + tax;
-
-  if (items.length === 0) {
+  if (items.length === 0 && !clientSecret) {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
@@ -108,8 +109,8 @@ export default function CheckoutPage() {
   }
 
   const onSubmit = async (values: CheckoutForm) => {
-    if (storeIds.length === 0) {
-      setError("Unable to determine store for cart items.");
+    if (!stripePromise) {
+      setError("Payments are not configured. Please contact support.");
       return;
     }
 
@@ -117,44 +118,20 @@ export default function CheckoutPage() {
     setError(null);
 
     try {
-      const orderIds: number[] = [];
-
-      // Create one order per store
-      for (const storeId of storeIds) {
-        const storeItems = items.filter((item) => item.storeId === storeId);
-        const storeSubtotal = storeItems.reduce(
-          (s, i) => s + (i.salePrice ?? i.displayPrice) * i.quantity,
-          0,
-        );
-        const storeTax = storeSubtotal * TAX_RATE;
-        const storeTotal = storeSubtotal + storeTax;
-
-        const order = await orderApi.create({
+      // One call for the whole cart. The backend validates and reserves stock,
+      // creates one PENDING order per store, and opens a single PaymentIntent
+      // covering the combined total — every price computed server-side.
+      const { clientSecret: secret, orderIds: ids } =
+        await paymentApi.createCheckout({
           ...values,
-          userId: user.id,
-          storeId,
-          totalAmount: parseFloat(storeTotal.toFixed(2)),
+          items: items.map((item) => ({
+            productId: item.id,
+            quantity: item.quantity,
+          })),
         });
 
-        await Promise.all(
-          storeItems.map((item) =>
-            orderItemApi.create({
-              orderId: order.id,
-              productId: item.id,
-              quantity: item.quantity,
-              unitPrice: item.salePrice ?? item.displayPrice,
-              subtotal: parseFloat(
-                ((item.salePrice ?? item.displayPrice) * item.quantity).toFixed(2),
-              ),
-            }),
-          ),
-        );
-
-        orderIds.push(order.id);
-      }
-
-      clearCart();
-      navigate(`/order-success?orderIds=${orderIds.join(",")}`);
+      setOrderIds(ids);
+      setClientSecret(secret);
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { message?: string } } })?.response?.data
@@ -165,6 +142,11 @@ export default function CheckoutPage() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handlePaid = () => {
+    clearCart();
+    navigate(`/order-success?orderIds=${orderIds.join(",")}`);
   };
 
   return (
@@ -182,123 +164,141 @@ export default function CheckoutPage() {
         </div>
         <h1 className="text-3xl font-bold">Checkout</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Fill in your shipping details to complete your order.
+          {clientSecret
+            ? "Enter your payment details to complete your order."
+            : "Fill in your shipping details to continue to payment."}
         </p>
 
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
-          {/* ── Shipping form ── */}
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-              <h2 className="text-lg font-semibold">Shipping Address</h2>
-
-              <FormField
-                control={form.control}
-                name="streetAddress"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Street Address</FormLabel>
-                    <FormControl>
-                      <Input placeholder="123 Rue de la Liberté" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="city"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>City</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Tunis" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="state"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>State / Governorate</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Tunis" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="country"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Country</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Tunisia" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="zipCode"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>ZIP / Postal Code</FormLabel>
-                      <FormControl>
-                        <Input placeholder="1000" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <FormField
-                control={form.control}
-                name="notes"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Order Notes (optional)</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Any special instructions for your order..."
-                        rows={3}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {error && (
-                <Alert variant="destructive">
-                  <AlertCircleIcon className="h-4 w-4" />
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full"
-                disabled={isLoading}
+          {/* ── Left column: shipping form, then payment ── */}
+          {!clientSecret ? (
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-5"
               >
-                <PackageCheckIcon className="mr-2 h-4 w-4" />
-                {isLoading ? "Placing Order…" : "Place Order"}
-              </Button>
-            </form>
-          </Form>
+                <h2 className="text-lg font-semibold">Shipping Address</h2>
+
+                <FormField
+                  control={form.control}
+                  name="streetAddress"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Street Address</FormLabel>
+                      <FormControl>
+                        <Input placeholder="123 Rue de la Liberté" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="city"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>City</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Tunis" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="state"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>State / Governorate</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Tunis" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="country"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Country</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Tunisia" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="zipCode"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ZIP / Postal Code</FormLabel>
+                        <FormControl>
+                          <Input placeholder="1000" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="notes"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Order Notes (optional)</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          placeholder="Any special instructions for your order..."
+                          rows={3}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {error && (
+                  <Alert variant="destructive">
+                    <AlertCircleIcon className="h-4 w-4" />
+                    <AlertDescription>{error}</AlertDescription>
+                  </Alert>
+                )}
+
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full"
+                  disabled={isLoading}
+                >
+                  <PackageCheckIcon className="mr-2 h-4 w-4" />
+                  {isLoading ? "Preparing payment…" : "Continue to Payment"}
+                </Button>
+              </form>
+            </Form>
+          ) : (
+            <Elements
+              stripe={stripePromise}
+              options={{ clientSecret, appearance: { theme: "stripe" } }}
+            >
+              <PaymentForm
+                amountLabel={`${total.toFixed(2)} TND`}
+                returnUrl={`${window.location.origin}/order-success?orderIds=${orderIds.join(",")}`}
+                onPaid={handlePaid}
+              />
+            </Elements>
+          )}
 
           {/* ── Order summary ── */}
           <div className="h-fit rounded-xl border bg-card p-6 space-y-4 sticky top-20">
@@ -335,19 +335,6 @@ export default function CheckoutPage() {
                   </div>
                 );
               })}
-            </div>
-
-            <Separator />
-
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span>{subtotal.toFixed(2)} TND</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Tax (8%)</span>
-                <span>{tax.toFixed(2)} TND</span>
-              </div>
             </div>
 
             <Separator />

@@ -1,25 +1,252 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { CreateOrderDto } from './dto/create-order.dto';
+import { OrderItemInputDto } from './dto/order-item-input.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { Order } from 'src/generated/prisma/client';
+import { Order, Prisma } from 'src/generated/prisma/client';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
+import { computeUnitPrice } from 'src/common/pricing';
 import { sendEmail } from 'src/auth/mailer';
+
+/** A priced, stock-reserved order line plus the store it belongs to. */
+interface PricedLine {
+  productId: number;
+  quantity: number;
+  unitPrice: number;
+  subtotal: number;
+  storeId: number;
+}
 
 @Injectable()
 export class OrderService {
   constructor(private readonly prismaService: PrismaService) {}
 
-  async create(createOrderDto: CreateOrderDto): Promise<Order> {
-    return this.prismaService.order.create({
-      data: createOrderDto,
-      include: { orderItems: true, user: true, store: true },
+  /**
+   * Places an order for the authenticated user. Pricing, the owning store, and
+   * the total are all derived server-side; the client only supplies a shipping
+   * address and the items it wants. Stock is validated and decremented inside a
+   * single transaction so concurrent checkouts cannot oversell.
+   */
+  async create(
+    createOrderDto: CreateOrderDto,
+    user: { id: string },
+  ): Promise<Order> {
+    const { items, ...address } = createOrderDto;
+
+    return this.prismaService.$transaction(async (tx) => {
+      const lines = await this.reservePricedItems(tx, items);
+
+      // An Order belongs to a single store, so the whole cart must too.
+      const storeIds = [...new Set(lines.map((l) => l.storeId))];
+      if (storeIds.length !== 1) {
+        throw new BadRequestException(
+          'All items in an order must belong to the same store',
+        );
+      }
+
+      return tx.order.create({
+        data: {
+          ...address,
+          userId: user.id,
+          storeId: storeIds[0],
+          totalAmount: this.sumSubtotals(lines),
+          orderItems: { create: lines.map((l) => this.toOrderItemData(l)) },
+        },
+        include: { orderItems: true, user: true, store: true },
+      });
     });
+  }
+
+  /**
+   * Reserves stock and prices every line for a checkout, then creates one
+   * PENDING order per store (an Order belongs to a single store). Used by the
+   * payment flow: the returned orders stay UNPAID until a webhook confirms the
+   * PaymentIntent, and `grandTotal` is the single amount that intent charges.
+   *
+   * Reserving and creating happen in one transaction so a multi-store cart can
+   * never partially reserve stock.
+   */
+  async createPendingForCart(
+    dto: CreateOrderDto,
+    user: { id: string },
+  ): Promise<{ orders: Order[]; grandTotal: number }> {
+    const { items, ...address } = dto;
+
+    return this.prismaService.$transaction(async (tx) => {
+      const lines = await this.reservePricedItems(tx, items);
+
+      const byStore = new Map<number, PricedLine[]>();
+      for (const line of lines) {
+        const group = byStore.get(line.storeId) ?? [];
+        byStore.set(line.storeId, [...group, line]);
+      }
+
+      const orders: Order[] = [];
+      let grandTotal = 0;
+      for (const [storeId, group] of byStore) {
+        const totalAmount = this.sumSubtotals(group);
+        grandTotal += totalAmount;
+        const order = await tx.order.create({
+          data: {
+            ...address,
+            userId: user.id,
+            storeId,
+            totalAmount,
+            orderItems: { create: group.map((l) => this.toOrderItemData(l)) },
+          },
+          include: { orderItems: true, user: true, store: true },
+        });
+        orders.push(order);
+      }
+
+      return { orders, grandTotal: Math.round(grandTotal * 100) / 100 };
+    });
+  }
+
+  /**
+   * Marks the given orders paid and confirmed. Scoped to orders still UNPAID so
+   * a redelivered `payment_intent.succeeded` webhook is a no-op the second time.
+   */
+  async markPaid(orderIds: number[], paymentIntentId: string): Promise<void> {
+    await this.prismaService.order.updateMany({
+      where: { id: { in: orderIds }, paymentStatus: 'UNPAID' },
+      data: {
+        paymentStatus: 'PAID',
+        status: 'CONFIRMED',
+        paidAt: new Date(),
+        stripePaymentIntentId: paymentIntentId,
+      },
+    });
+  }
+
+  /**
+   * Cancels the given orders and returns their reserved stock. Scoped to orders
+   * still UNPAID so a redelivered failure webhook cannot restock twice.
+   */
+  async markFailedAndRestock(orderIds: number[]): Promise<void> {
+    await this.prismaService.$transaction(async (tx) => {
+      const orders = await tx.order.findMany({
+        where: { id: { in: orderIds }, paymentStatus: 'UNPAID' },
+        include: { orderItems: true },
+      });
+      if (orders.length === 0) return;
+
+      for (const order of orders) {
+        for (const item of order.orderItems) {
+          await tx.product.update({
+            where: { id: item.productId },
+            data: { stock: { increment: item.quantity } },
+          });
+        }
+      }
+
+      await tx.order.updateMany({
+        where: { id: { in: orders.map((o) => o.id) } },
+        data: { paymentStatus: 'FAILED', status: 'CANCELLED' },
+      });
+    });
+  }
+
+  /**
+   * Validates every requested product, atomically decrements its stock, and
+   * prices each line server-side (applying any active store sale). Throws if a
+   * product is missing, unavailable, or out of stock — leaving the surrounding
+   * transaction to roll back any earlier decrements.
+   */
+  private async reservePricedItems(
+    tx: Prisma.TransactionClient,
+    items: OrderItemInputDto[],
+  ): Promise<PricedLine[]> {
+    const productIds = [...new Set(items.map((i) => i.productId))];
+    const products = await tx.product.findMany({
+      where: { id: { in: productIds } },
+      select: {
+        id: true,
+        displayPrice: true,
+        status: true,
+        isBanned: true,
+        storeId: true,
+        store: {
+          select: {
+            saleEnabled: true,
+            saleDiscountPercent: true,
+            saleEndsAt: true,
+          },
+        },
+      },
+    });
+    const productMap = new Map(products.map((p) => [p.id, p]));
+
+    // Every requested product must exist and be purchasable.
+    for (const item of items) {
+      const product = productMap.get(item.productId);
+      if (!product) {
+        throw new NotFoundException(
+          `Product with ID ${item.productId} not found`,
+        );
+      }
+      if (product.isBanned || product.status !== 'AVAILABLE') {
+        throw new BadRequestException(
+          `Product ${item.productId} is not available for purchase`,
+        );
+      }
+    }
+
+    const now = new Date();
+    const lines: PricedLine[] = [];
+    for (const item of items) {
+      const product = productMap.get(item.productId)!;
+
+      // Conditional decrement: only succeeds while enough stock remains,
+      // guarding against oversell under concurrent checkouts.
+      const decremented = await tx.product.updateMany({
+        where: { id: item.productId, stock: { gte: item.quantity } },
+        data: { stock: { decrement: item.quantity } },
+      });
+      if (decremented.count !== 1) {
+        throw new BadRequestException(
+          `Insufficient stock for product ${item.productId}`,
+        );
+      }
+
+      const unitPrice = computeUnitPrice(
+        product.displayPrice,
+        product.store,
+        now,
+      );
+      const subtotal = Math.round(unitPrice * item.quantity * 100) / 100;
+      lines.push({
+        productId: item.productId,
+        quantity: item.quantity,
+        unitPrice,
+        subtotal,
+        storeId: product.storeId,
+      });
+    }
+    return lines;
+  }
+
+  /** Sum of line subtotals, rounded to two decimal places. */
+  private sumSubtotals(lines: PricedLine[]): number {
+    return (
+      Math.round(lines.reduce((sum, l) => sum + l.subtotal, 0) * 100) / 100
+    );
+  }
+
+  /** A priced line without the store grouping field, ready for `orderItems.create`. */
+  private toOrderItemData(line: PricedLine) {
+    return {
+      productId: line.productId,
+      quantity: line.quantity,
+      unitPrice: line.unitPrice,
+      subtotal: line.subtotal,
+    };
   }
 
   findAll(): Promise<Order[]> {

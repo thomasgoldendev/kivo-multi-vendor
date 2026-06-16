@@ -11,6 +11,7 @@ export type OrderStatus =
   | "DELIVERED"
   | "CANCELLED"
   | "REFUNDED";
+export type PaymentStatus = "UNPAID" | "PAID" | "FAILED" | "REFUNDED";
 export type ProductStatus = "AVAILABLE" | "UNAVAILABLE";
 export type VerificationStatus = "PENDING" | "APPROVED" | "REJECTED";
 export type StoreStatusReason =
@@ -123,6 +124,9 @@ export interface Order {
   userId: string;
   storeId: number;
   status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  stripePaymentIntentId?: string | null;
+  paidAt?: string | null;
   totalAmount: number;
   createdAt: string;
   updatedAt: string;

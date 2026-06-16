@@ -10,6 +10,8 @@ const REQUIRED_IN_PRODUCTION = [
   'BETTER_AUTH_SECRET',
   'DB_PASSWORD',
   'DB_NAME',
+  'STRIPE_SECRET_KEY',
+  'STRIPE_WEBHOOK_SECRET',
 ] as const;
 
 export function validateEnv(): void {

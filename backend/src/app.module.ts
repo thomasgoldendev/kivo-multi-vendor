@@ -20,6 +20,7 @@ import { ChatModule } from './chat/chat.module';
 import { SettingsModule } from './settings/settings.module';
 import { NotificationModule } from './notification/notification.module';
 import { SellerApplicationModule } from './seller-application/seller-application.module';
+import { PaymentModule } from './payment/payment.module';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { SellerApplicationModule } from './seller-application/seller-application
     SettingsModule,
     NotificationModule,
     SellerApplicationModule,
+    PaymentModule,
   ],
   controllers: [AppController],
   providers: [AppService],

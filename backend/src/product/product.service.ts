@@ -16,6 +16,7 @@ import {
 } from 'src/generated/prisma/client';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
+import { computeUnitPrice, isSaleActive } from 'src/common/pricing';
 import { NotificationService } from 'src/notification/notification.service';
 import { NOTIFICATION_EVENTS } from 'src/notification/notification.events';
 
@@ -61,16 +62,10 @@ export class ProductService {
     const now = new Date();
     return products.map((p) => {
       const s = saleMap.get(p.storeId);
-      const active =
-        s?.saleEnabled &&
-        s.saleDiscountPercent > 0 &&
-        (!s.saleEndsAt || s.saleEndsAt > now);
       return {
         ...p,
-        salePrice: active
-          ? Math.round(
-              p.displayPrice * (1 - s.saleDiscountPercent / 100) * 100,
-            ) / 100
+        salePrice: isSaleActive(s, now)
+          ? computeUnitPrice(p.displayPrice, s, now)
           : null,
       };
     });

@@ -97,42 +97,54 @@ describe('OrderController (integration, mocked Prisma)', () => {
       country: 'Tunisia',
       zipCode: '1000',
       streetAddress: '12 Avenue Habib Bourguiba',
-      userId: 'u1',
-      storeId: 1,
-      totalAmount: 49.99,
+      items: [{ productId: 1, quantity: 2 }],
     };
+
+    const authed = () =>
+      request(http())
+        .post('/order')
+        .set('x-test-user-id', 'u-buyer')
+        .set('x-test-role', 'CUSTOMER');
+
+    it('returns 403 when no auth headers are present', async () => {
+      await request(http()).post('/order').send(validBody).expect(403);
+    });
 
     it('rejects an order missing a required address field with 400', async () => {
       const { streetAddress: _omitted, ...partial } = validBody;
       void _omitted;
-      await request(http()).post('/order').send(partial).expect(400);
+      await authed().send(partial).expect(400);
     });
 
-    it('rejects a non-numeric totalAmount with 400', async () => {
-      await request(http())
-        .post('/order')
-        .send({ ...validBody, totalAmount: 'fifty' })
+    it('rejects an order with an empty items array with 400', async () => {
+      await authed()
+        .send({ ...validBody, items: [] })
         .expect(400);
     });
 
-    it('accepts a fully valid body and forwards it to the service', async () => {
-      svc.create.mockResolvedValueOnce({ id: 1, ...validBody });
+    it('rejects an item with a non-positive quantity with 400', async () => {
+      await authed()
+        .send({ ...validBody, items: [{ productId: 1, quantity: 0 }] })
+        .expect(400);
+    });
 
-      const res = await request(http())
-        .post('/order')
-        .send(validBody)
-        .expect(201);
+    it('accepts a valid body and forwards the dto and user to the service', async () => {
+      svc.create.mockResolvedValueOnce({ id: 1 });
+
+      const res = await authed().send(validBody).expect(201);
 
       const body = res.body as { id: number };
       expect(body.id).toBe(1);
-      const calls = svc.create.mock.calls as Array<[typeof validBody]>;
+      const calls = svc.create.mock.calls as Array<
+        [typeof validBody, { id: string; role: string }]
+      >;
       expect(calls[0][0]).toMatchObject(validBody);
+      expect(calls[0][1]).toEqual({ id: 'u-buyer', role: 'CUSTOMER' });
     });
 
-    it('strips an unknown field via the whitelist option (does not 400 if forbidNonWhitelisted bites first)', async () => {
-      await request(http())
-        .post('/order')
-        .send({ ...validBody, evil: 'value' })
+    it('blocks client-supplied userId/totalAmount via the whitelist (no price tampering)', async () => {
+      await authed()
+        .send({ ...validBody, totalAmount: 1, userId: 'attacker' })
         .expect(400);
     });
   });
