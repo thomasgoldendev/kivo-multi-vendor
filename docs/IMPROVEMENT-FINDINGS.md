@@ -17,10 +17,16 @@ libraries (the genuinely TDD-shaped part of the phase).
   `init`/`setSection`/`replaceAll`/`applyPreset`, the undo/redo stacks and their
   no-op guards, `reset`, the `isDirty` dirty-check, `canUndo`/`canRedo`, and the
   50-entry history cap.
-- Frontend suite 21 → 61 tests; lint + `tsc -b` clean.
+- Premium hooks: `useCustomizationUnlocked` (the unlock rule — session OR
+  `/user/premium-status` API) and `useIsPremium` (query disabled when signed
+  out, surfaces status when signed in, non-premium fallbacks). Establishes the
+  hook-testing seam: `renderHook` + a `QueryClientProvider` wrapper with mocked
+  auth store and `userApi`.
+- Frontend suite 21 → 68 tests; lint + `tsc -b` clean.
 
 Still open under #10: broader frontend consistency/quality cleanups (no
-behaviour changes) and component-level coverage (pages/components).
+behaviour changes) and component-level coverage (pages/components, remaining
+data hooks).
 
 ## Phase 3 — Tests (done)
 
