@@ -22,11 +22,18 @@ libraries (the genuinely TDD-shaped part of the phase).
   out, surfaces status when signed in, non-premium fallbacks). Establishes the
   hook-testing seam: `renderHook` + a `QueryClientProvider` wrapper with mocked
   auth store and `userApi`.
-- Frontend suite 21 → 68 tests; lint + `tsc -b` clean.
+- Data hooks with real decision logic: `useProducts` (routes to the right
+  `productApi` method across the multi-select vs legacy single-select paths),
+  `useStores` (search-vs-getAll branch + `getNextPageParam` pagination on the
+  infinite query), `useAuthStoreSync` (mirrors the better-auth session into the
+  auth store — field mapping, `isPremium` default, pending no-op, clear-on-empty),
+  and `usePlatformSettings` (the `"Cheebo"`/null fallbacks).
+- Frontend suite 21 → 84 tests; lint + `tsc -b` clean. (`tsc` caught a
+  `SortOption` literal typo the Vitest/esbuild transform did not — run both.)
 
 Still open under #10: broader frontend consistency/quality cleanups (no
-behaviour changes) and component-level coverage (pages/components, remaining
-data hooks).
+behaviour changes) and component-level coverage (pages/components; the thin
+passthrough hooks and SSE/mutation wiring in `useNotifications` are lower-value).
 
 ## Phase 3 — Tests (done)
 
