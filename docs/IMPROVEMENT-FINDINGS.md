@@ -3,6 +3,52 @@
 A running log of notable issues found and fixes made during the phased
 quality & security sweep (tracker: issue #2). Newest phase on top.
 
+## Phase 5 — Infra / deploy hardening (done)
+
+Issue #11, sliced into #12–#15. Config-level hardening of the Docker / Caddy /
+nginx / CI / Terraform deploy path. Verified at the parse / build / dry-run bar
+(no live deploy): `caddy validate` + `caddy adapt`, `hadolint`, `actionlint`,
+and — once a local Docker daemon was available — real image builds plus a
+`prisma migrate deploy` smoke test against `mariadb:11`.
+
+### Fixed
+
+- **Edge security headers (#12).** Caddy now sets HSTS
+  (`max-age=31536000; includeSubDomains`), `X-Content-Type-Options: nosniff`,
+  `X-Frame-Options: SAMEORIGIN`, and `Referrer-Policy`, and stops advertising the
+  server software. Conservative baseline (no CSP) so the SPA, `/api`, the SSE
+  stream, and Stripe checkout are unaffected.
+- **Non-root containers (#13).** Backend drops to the built-in `node` user (only
+  `uploads/` is chowned writable); frontend moves to `nginxinc/nginx-unprivileged`
+  (uid 101, listens on 8080), with `nginx.conf` and the Caddy upstream updated to
+  8080. Build-verified: backend `whoami=node`, frontend `uid=101`, SPA serves and
+  the runtime `VITE_*` placeholder swap still works as non-root. *(An uploads
+  volume created under the old root image is root-owned and needs a one-time
+  chown to uid 1000.)*
+- **CI quality gates (#14).** Both CI jobs now run lint + build before tests, so
+  the image-build / deploy jobs are gated on them (catches the class of type
+  error `tsc` finds but the test transform skips). Added a check-only backend
+  `lint:ci` script (the existing `lint` uses `--fix`). Pinned CI Node to 20 to
+  match the Docker images. Removed a dead always-true `if` on the deploy job that
+  referenced a non-existent workflow input; `actionlint` is now clean.
+- **Prod-image hygiene (#15).** Backend runtime image ships production deps only
+  (`pnpm prune --prod`); the prisma CLI moved to `dependencies` because
+  `migrate deploy` runs at container start (a real runtime need). Pinned pnpm to
+  `10.34.3` in both Dockerfiles — `pnpm@latest` had rolled to 11.x (requires
+  Node ≥ 22) and was breaking the Node 20 build. Removed the stale `order-items`
+  token from the nginx proxy regex (module deleted in Phase 2).
+
+### Out of scope by decision (owner)
+
+- **`.env.production` / `frontend/.env` tracked in git.** Surfaced as a critical
+  finding (real `BETTER_AUTH_SECRET`, DB/admin passwords, SMTP, n8n secret,
+  name.com token committed since `d7f205a`). The owner keeps these intentionally
+  as a private-repo copy of the variables, so no change was made. *(If the repo
+  ever goes public, rotate every value and scrub history.)*
+- **n8n exposed publicly on `:5678` over HTTP** (no auth, `N8N_SECURE_COOKIE`
+  off). Kept intentionally so the owner can test the workflows. The app itself
+  reaches n8n only on the internal network.
+
 ## Phase 4 — Frontend quality (done)
 
 Issue #10. Behaviour-level test coverage for the frontend's previously-untested
