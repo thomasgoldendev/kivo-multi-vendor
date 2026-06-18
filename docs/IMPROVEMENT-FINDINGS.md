@@ -11,10 +11,12 @@ libraries (the genuinely TDD-shaped part of the phase).
 - `getApiError` (error-message extraction used across the UI).
 - `customization` premium-gating `limits` (`isPaletteColor`) and `hydrate`
   (DEFAULT fill, version pinning, partial-section merge, removed-field strip).
-- Frontend suite 21 → 30 tests; lint clean.
+- Zustand stores: `auth` (setUser/clearUser), `category` (load fetch +
+  already-loaded guard + error swallow), `admin` (tab switching).
+- Frontend suite 21 → 38 tests; lint clean.
 
 Still open under #10: broader frontend consistency/quality cleanups (no
-behaviour changes) and component-level coverage.
+behaviour changes) and component-level coverage (pages/components).
 
 ## Phase 3 — Tests (done)
 
