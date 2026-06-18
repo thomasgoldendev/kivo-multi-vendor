@@ -4,6 +4,7 @@ import { HomeService } from './home.service';
 import { SetFeaturedProductsDto } from './dto/set-featured-products.dto';
 import { SetFeaturedStoresDto } from './dto/set-featured-stores.dto';
 import { Public } from 'src/auth/public.decorator';
+import { Roles } from 'src/auth/roles.decorator';
 
 @ApiTags('Home')
 @Controller('home')
@@ -33,12 +34,14 @@ export class HomeController {
   }
 
   @Put('featured/products')
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Replace the featured product list (Admin)' })
   setFeaturedProducts(@Body() dto: SetFeaturedProductsDto) {
     return this.homeService.setFeaturedProducts(dto.items);
   }
 
   @Put('featured/stores')
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Replace the featured store list (Admin)' })
   setFeaturedStores(@Body() dto: SetFeaturedStoresDto) {
     return this.homeService.setFeaturedStores(dto.items);
