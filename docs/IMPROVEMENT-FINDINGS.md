@@ -28,12 +28,19 @@ libraries (the genuinely TDD-shaped part of the phase).
   infinite query), `useAuthStoreSync` (mirrors the better-auth session into the
   auth store — field mapping, `isPremium` default, pending no-op, clear-on-empty),
   and `usePlatformSettings` (the `"Cheebo"`/null fallbacks).
-- Frontend suite 21 → 84 tests; lint + `tsc -b` clean. (`tsc` caught a
+- `StoreCard` component (props-driven, no new seam — render + `MemoryRouter`,
+  like `ProductCard`): the `isSaleActive` rule (enabled AND positive discount
+  AND not expired), `resolveUrl` (absolute http passes through vs bare/nested
+  filenames rewritten under `/uploads/stores`), the banner fallback chain
+  (thumbnail → logo → placeholder), custom-vs-default sale label, the `_count`
+  item-count badge, and the slug link.
+- Frontend suite 21 → 98 tests; lint + `tsc -b` clean. (`tsc` caught a
   `SortOption` literal typo the Vitest/esbuild transform did not — run both.)
 
 Still open under #10: broader frontend consistency/quality cleanups (no
-behaviour changes) and component-level coverage (pages/components; the thin
-passthrough hooks and SSE/mutation wiring in `useNotifications` are lower-value).
+behaviour changes) and remaining component coverage (`NotificationBell` badge
+cap / states, pages). The thin passthrough hooks and SSE/mutation wiring in
+`useNotifications` are lower-value (assert shape, not behaviour).
 
 ## Phase 3 — Tests (done)
 
