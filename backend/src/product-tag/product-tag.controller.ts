@@ -14,6 +14,7 @@ import { CreateProductTagDto } from './dto/create-product-tag.dto';
 import { UpdateProductTagDto } from './dto/update-product-tag.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { Public } from 'src/auth/public.decorator';
+import { Roles } from 'src/auth/roles.decorator';
 
 @ApiTags('Product Tags')
 @Controller('product-tag')
@@ -21,6 +22,7 @@ export class ProductTagController {
   constructor(private readonly productTagService: ProductTagService) {}
 
   @Post()
+  @Roles('ADMIN')
   @ApiOperation({
     summary: 'Create a new product tag',
     description: 'Creates a unique product tag',
@@ -51,6 +53,7 @@ export class ProductTagController {
   }
 
   @Patch(':id')
+  @Roles('ADMIN')
   @ApiOperation({
     summary: 'Update a product tag',
     description: 'Updates a product tag by ID',
@@ -64,6 +67,7 @@ export class ProductTagController {
   }
 
   @Delete(':id')
+  @Roles('ADMIN')
   @ApiOperation({
     summary: 'Delete a product tag',
     description: 'Deletes a product tag by ID',

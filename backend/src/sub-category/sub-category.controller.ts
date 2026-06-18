@@ -14,6 +14,7 @@ import { CreateSubCategoryDto } from './dto/create-sub-category.dto';
 import { UpdateSubCategoryDto } from './dto/update-sub-category.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { Public } from 'src/auth/public.decorator';
+import { Roles } from 'src/auth/roles.decorator';
 
 @ApiTags('Subcategories')
 @Controller('sub-category')
@@ -21,6 +22,7 @@ export class SubCategoryController {
   constructor(private readonly subCategoryService: SubCategoryService) {}
 
   @Post()
+  @Roles('ADMIN')
   @ApiOperation({
     summary: 'Create a new subcategory',
     description:
@@ -62,6 +64,7 @@ export class SubCategoryController {
   }
 
   @Patch(':id')
+  @Roles('ADMIN')
   @ApiOperation({
     summary: 'Update a subcategory',
     description: 'Updates a subcategory and optionally adds new products',
@@ -75,6 +78,7 @@ export class SubCategoryController {
   }
 
   @Delete(':id')
+  @Roles('ADMIN')
   @ApiOperation({
     summary: 'Delete a subcategory',
     description: 'Deletes a subcategory by ID',

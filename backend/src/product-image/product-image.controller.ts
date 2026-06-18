@@ -12,6 +12,7 @@ import { ProductImageService } from './product-image.service';
 import { CreateProductImageDto } from './dto/create-product-image.dto';
 import { UpdateProductImageDto } from './dto/update-product-image.dto';
 import { Public } from 'src/auth/public.decorator';
+import { Roles } from 'src/auth/roles.decorator';
 
 @ApiTags('Product Images')
 @Controller('product-image')
@@ -19,6 +20,7 @@ export class ProductImageController {
   constructor(private readonly productImageService: ProductImageService) {}
 
   @Post()
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Upload a product image' })
   create(@Body() createProductImageDto: CreateProductImageDto) {
     return this.productImageService.create(createProductImageDto);
@@ -40,6 +42,7 @@ export class ProductImageController {
   }
 
   @Patch(':id')
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Update a product image' })
   @ApiParam({ name: 'id', type: Number })
   update(
@@ -50,6 +53,7 @@ export class ProductImageController {
   }
 
   @Delete(':id')
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Delete a product image' })
   @ApiParam({ name: 'id', type: Number })
   remove(@Param('id') id: string) {

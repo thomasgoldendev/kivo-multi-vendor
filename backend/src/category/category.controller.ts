@@ -14,6 +14,7 @@ import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { Public } from 'src/auth/public.decorator';
+import { Roles } from 'src/auth/roles.decorator';
 
 @ApiTags('Categories')
 @Controller('category')
@@ -21,6 +22,7 @@ export class CategoryController {
   constructor(private readonly categoryService: CategoryService) {}
 
   @Post()
+  @Roles('ADMIN')
   @ApiOperation({
     summary: 'Create a new category',
     description: 'Creates a new category with optional subcategories',
@@ -72,6 +74,7 @@ export class CategoryController {
   }
 
   @Patch(':id')
+  @Roles('ADMIN')
   @ApiOperation({
     summary: 'Update a category',
     description: 'Updates a category and optionally adds new subcategories',
@@ -85,6 +88,7 @@ export class CategoryController {
   }
 
   @Delete(':id')
+  @Roles('ADMIN')
   @ApiOperation({
     summary: 'Delete a category',
     description: 'Deletes a category by ID',
