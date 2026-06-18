@@ -86,12 +86,12 @@ describe('Global AuthGuard wiring (full app)', () => {
     await request(http()).get('/order/my').expect(200);
   });
 
-  it('rejects an @Roles(ADMIN) route for a non-admin', async () => {
+  it('rejects an @Roles(ADMIN) route for a non-admin with 403', async () => {
     getSession.mockResolvedValue({
       user: { id: 'u1', role: 'CUSTOMER' },
       session: { id: 's1' },
     });
-    await request(http()).get('/order').expect(401);
+    await request(http()).get('/order').expect(403);
   });
 
   it('allows an @Roles(ADMIN) route for an admin', async () => {

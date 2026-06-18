@@ -1,6 +1,7 @@
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -56,7 +57,9 @@ export class AuthGuard implements CanActivate {
     if (requiredRoles && requiredRoles.length > 0) {
       const userRole = user.role ?? '';
       if (!requiredRoles.includes(userRole)) {
-        throw new UnauthorizedException('Insufficient permissions');
+        // Authenticated but not allowed: 403, not 401. (401 is reserved for
+        // "no valid session", which the frontend treats as "redirect to login".)
+        throw new ForbiddenException('Insufficient permissions');
       }
     }
 

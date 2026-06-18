@@ -6,7 +6,7 @@
  * the module level. We exercise the guard's decision logic directly with a
  * fake ExecutionContext and a fake Reflector.
  */
-import { ExecutionContext } from '@nestjs/common';
+import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY, Public } from './public.decorator';
 import { ROLES_KEY } from './roles.decorator';
@@ -87,15 +87,17 @@ describe('AuthGuard', () => {
     await expect(guard.canActivate(makeContext())).rejects.toThrow('banned');
   });
 
-  it('rejects an authenticated user whose role is not in @Roles', async () => {
+  it('rejects an authenticated user whose role is not in @Roles with 403', async () => {
     getSession.mockResolvedValueOnce({
       user: { id: 'u1', role: 'CUSTOMER' },
       session: { id: 's1' },
     });
     const guard = new AuthGuard(makeReflector({ [ROLES_KEY]: ['ADMIN'] }));
 
+    // Authenticated-but-not-allowed is a 403, distinct from the 401 returned
+    // when there is no session at all.
     await expect(guard.canActivate(makeContext())).rejects.toThrow(
-      'Insufficient permissions',
+      ForbiddenException,
     );
   });
 
