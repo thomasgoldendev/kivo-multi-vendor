@@ -1,0 +1,65 @@
+# Improvement Findings
+
+A running log of notable issues found and fixes made during the phased
+quality & security sweep (tracker: issue #2). Newest phase on top.
+
+## Phase 1 — Security / access control (done)
+
+Issues #3–#7. The backend moved from **opt-in** route guards to
+**deny-by-default**: `AuthGuard` is now a global guard, every route requires a
+session unless marked `@Public()`, and role-restricted routes declare
+`@Roles(...)`. Net result after the phase: 36 public routes, 42 role-locked
+routes, 0 silently-public mutations.
+
+### Fixed
+
+- **Whole `user` controller was unauthenticated** — anyone could list every
+  user *with emails*, and create/update/delete/get any account. Now admin-only.
+- **`user` ban/unban had `AuthGuard` but no role check** — any signed-in user
+  could ban anyone, despite the "Admin only" label. Now `@Roles('ADMIN')`.
+- **`category` / `sub-category` / `product-tag` mutations were fully open** —
+  anyone could create/edit/delete the catalogue taxonomy. Now admin-only.
+- **`home` featured PUTs were open** — anyone could rewrite the home page's
+  featured products/stores. Now admin-only.
+- **`store-status-log` create/update/delete + non-scoped reads were open.**
+  Now admin-only; the seller-scoped dashboard read stays for authenticated
+  sellers.
+- **`product-image` direct CRUD was open.** Reads public, mutations admin-only.
+- Removed redundant per-route `@UseGuards(AuthGuard)` across all controllers
+  (now covered by the global guard); guard usage is uniform.
+- AI-review endpoints (`product`/`store`) are `@Public` + `ApiKeyGuard`, so the
+  global session guard is skipped and the API key (n8n) governs access.
+
+### Carried forward to later phases
+
+- **Role-mismatch returns `401`, not `403`.** The guard throws
+  `UnauthorizedException` for insufficient permissions. `403 Forbidden` is the
+  correct status for an authenticated-but-not-allowed caller, and it also
+  matters for UX: the frontend axios interceptor redirects to `/login` on
+  `401`, which is wrong for a logged-in user hitting an admin route.
+  *(Phase 2 — change to `ForbiddenException`.)*
+- **`GET /product/recommended` can't personalise.** It is public, so
+  `request.user` is never populated and the handler always falls back to
+  best-sellers — even for logged-in users. This pre-dates the sweep (no guard
+  ran before either). *(Phase 2 — decide whether optional-auth personalisation
+  is wanted.)*
+- **Misspelled route** `category/categoy-names-and-subcategories-names`.
+  *(Phase 2 — rename with a backward-compatible alias + frontend update.)*
+- **Possibly-redundant endpoints** to confirm/remove: `user` `POST /`
+  (registration flows through better-auth), the `order-items` CRUD controller
+  (items are created transactionally during checkout), and `product-image`
+  direct CRUD (vs `POST /product/:id/image`). *(Phase 2.)*
+- **Pre-existing eslint warning** in `auth.ts:11` (`no-unsafe-argument` on
+  `new PrismaClient({ adapter } as any)`). *(Phase 2 cleanup.)*
+
+### Testing notes
+
+- New seam: a shared Reflector-aware `TestAuthGuard` (`backend/test/`)
+  registered as the global guard in controller specs, honouring `@Public` and
+  `@Roles`. Controller specs assert the authorization *decision* (allowed vs
+  blocked, service called or not); a blocked request surfaces as `403` via the
+  test guard.
+- New full-app HTTP smoke (`src/global-guard.spec.ts`) boots the whole
+  `AppModule` and exercises the **real** guard wiring — this is the source of
+  truth for production status codes (`401` for unauthenticated/forbidden).
+- Suite: 212 tests passing; lint clean (0 errors).
