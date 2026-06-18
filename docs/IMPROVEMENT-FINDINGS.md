@@ -3,6 +3,19 @@
 A running log of notable issues found and fixes made during the phased
 quality & security sweep (tracker: issue #2). Newest phase on top.
 
+## Phase 4 — Frontend quality (in progress)
+
+Issue #10. First slice: test coverage for the previously-untested pure frontend
+libraries (the genuinely TDD-shaped part of the phase).
+
+- `getApiError` (error-message extraction used across the UI).
+- `customization` premium-gating `limits` (`isPaletteColor`) and `hydrate`
+  (DEFAULT fill, version pinning, partial-section merge, removed-field strip).
+- Frontend suite 21 → 30 tests; lint clean.
+
+Still open under #10: broader frontend consistency/quality cleanups (no
+behaviour changes) and component-level coverage.
+
 ## Phase 3 — Tests (done)
 
 Issue #9. Raised backend coverage from **63% → 83% statements** (lines 62% →
