@@ -165,6 +165,15 @@ jobs:
         env:
           TF_VAR_do_token: ${{ secrets.DO_TOKEN }}
           TF_VAR_ssh_key_fingerprint: ${{ vars.DO_SSH_KEY_FINGERPRINT }}
+          # All required TF variables must be set or `terraform import` aborts
+          # with "No value for required variable" before importing — which left
+          # the existing VPC out of state, so apply then tried to recreate it
+          # and DigitalOcean rejected it with 422 (already exists). Mirror the
+          # apply step's variables here.
+          TF_VAR_droplet_name: ${{ vars.DROPLET_NAME || 'cheebo' }}
+          TF_VAR_region: ${{ vars.DO_REGION || 'fra1' }}
+          TF_VAR_droplet_size: ${{ vars.DROPLET_SIZE || 's-2vcpu-2gb' }}
+          TF_VAR_domain_name: ${{ vars.DOMAIN_NAME }}
           DO_TOKEN: ${{ secrets.DO_TOKEN }}
           DROPLET_NAME: ${{ vars.DROPLET_NAME || 'cheebo' }}
           AWS_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY }}
