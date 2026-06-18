@@ -63,9 +63,10 @@ export class UserService {
   }
 
   async findAll(): Promise<User[]> {
-    return this.prismaService.user.findMany({
-      include: { stores: true, orders: true },
-    });
+    // No relation includes: callers only read scalar User fields (the display /
+    // with-emails projections and the admin endpoints), so eagerly loading
+    // every user's stores + orders was pure over-fetching.
+    return this.prismaService.user.findMany();
   }
 
   async findAllDisplay(): Promise<
@@ -130,7 +131,6 @@ export class UserService {
   async findOne(id: string): Promise<User> {
     const user = await this.prismaService.user.findUnique({
       where: { id },
-      include: { stores: true, orders: true },
     });
 
     if (!user) {

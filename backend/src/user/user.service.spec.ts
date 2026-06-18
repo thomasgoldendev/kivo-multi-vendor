@@ -114,6 +114,11 @@ describe('UserService', () => {
       const res = await service.findAllDisplay();
       expect(res[0]).toMatchObject({ id: 'u1', role: 'CUSTOMER' });
     });
+
+    it('findAll does not eagerly load stores or orders', async () => {
+      await service.findAll();
+      expect(prisma.user.findMany).toHaveBeenCalledWith();
+    });
   });
 
   describe('findAllDisplayPaginated', () => {
@@ -139,6 +144,14 @@ describe('UserService', () => {
     it('findOne throws NotFoundException when missing', async () => {
       prisma.user.findUnique.mockResolvedValue(null);
       await expect(service.findOne('x')).rejects.toThrow(NotFoundException);
+    });
+
+    it('findOne fetches the user without eagerly loading stores or orders', async () => {
+      prisma.user.findUnique.mockResolvedValue({ id: 'u1' });
+      await service.findOne('u1');
+      expect(prisma.user.findUnique).toHaveBeenCalledWith({
+        where: { id: 'u1' },
+      });
     });
 
     it('update throws NotFoundException when missing', async () => {

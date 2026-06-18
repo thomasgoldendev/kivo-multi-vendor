@@ -135,10 +135,13 @@ either fixed or consciously deferred.
 ### Investigated, deferred (not a defect now)
 
 - **User-endpoint over-fetching.** `userService.findAll()`/`findOne()` eagerly
-  `include` all stores + orders and return the full row. Now that these are
-  admin-only it is not a leak (and no passwords are exposed — better-auth stores
-  those separately), so it is left as an optional cleanup rather than a fix, to
-  avoid changing what the admin UI consumes.
+  `include`d all stores + orders on every call. **Resolved** (post-sweep
+  follow-up): confirmed no consumer reads the relations — the methods are typed
+  `Promise<User>` (scalar-only), the admin UI uses the projected `/user/display`
+  and `/user/users-with-emails` endpoints, and `getAll`/`getById` are never
+  called from the frontend — then removed both `include`s. The remaining callers
+  (display/with-emails projections, existence checks in update/ban/delete) are
+  unchanged. Two specs lock in the trimmed queries.
 - **Error handling.** Spot-check found services already use appropriate Nest
   exceptions (`NotFound`/`Conflict`/`Forbidden`); no concrete inconsistency to
   fix.
