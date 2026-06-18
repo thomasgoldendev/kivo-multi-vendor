@@ -41,7 +41,7 @@ on:
 
 jobs:
   test-backend:
-    name: Backend Tests (Jest)
+    name: Backend Checks (lint, build, Jest)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -58,7 +58,8 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # Match the runtime Node version used by the Docker image.
+          node-version: 20
           cache: pnpm
           cache-dependency-path: backend/pnpm-lock.yaml
 
@@ -68,6 +69,12 @@ jobs:
       - name: Generate Prisma client
         run: pnpm exec prisma generate
 
+      - name: Lint
+        run: pnpm run lint:ci
+
+      - name: Build
+        run: pnpm run build
+
       - name: Run tests
         id: test
         run: pnpm test
@@ -76,7 +83,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "## 🧪 Backend Tests (Jest)"
+            echo "## 🧪 Backend Checks (lint, build, Jest)"
             echo ""
             echo "| Field | Value |"
             echo "| --- | --- |"
@@ -85,7 +92,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   test-frontend:
-    name: Frontend Tests (Vitest)
+    name: Frontend Checks (lint, build, Vitest)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -102,12 +109,19 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # Match the runtime Node version used by the Docker image.
+          node-version: 20
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Build (typecheck + bundle)
+        run: pnpm run build
 
       - name: Run tests
         id: test
@@ -117,7 +131,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "## 🧪 Frontend Tests (Vitest)"
+            echo "## 🧪 Frontend Checks (lint, build, Vitest)"
             echo ""
             echo "| Field | Value |"
             echo "| --- | --- |"
@@ -294,7 +308,6 @@ jobs:
   deploy:
     name: Deploy to DigitalOcean
     runs-on: ubuntu-latest
-    if: github.event.inputs.destroy != 'destroy'
     needs: [provision, build-backend, build-frontend]
     steps:
       - name: Checkout
