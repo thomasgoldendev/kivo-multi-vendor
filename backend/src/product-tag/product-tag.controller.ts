@@ -13,6 +13,7 @@ import { ProductTagService } from './product-tag.service';
 import { CreateProductTagDto } from './dto/create-product-tag.dto';
 import { UpdateProductTagDto } from './dto/update-product-tag.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
+import { Public } from 'src/auth/public.decorator';
 
 @ApiTags('Product Tags')
 @Controller('product-tag')
@@ -29,6 +30,7 @@ export class ProductTagController {
   }
 
   @Get()
+  @Public()
   @ApiOperation({
     summary: 'Get all product tags',
     description: 'Returns paginated product tags',
@@ -38,6 +40,7 @@ export class ProductTagController {
   }
 
   @Get(':id')
+  @Public()
   @ApiOperation({
     summary: 'Get a product tag by ID',
     description: 'Returns a single product tag',

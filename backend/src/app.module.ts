@@ -5,6 +5,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AuthGuard } from './auth/auth.guard';
 import { PrismaModule } from './prisma/prisma.module';
 import { CategoryModule } from './category/category.module';
 import { SubCategoryModule } from './sub-category/sub-category.module';
@@ -59,6 +60,11 @@ import { PaymentModule } from './payment/payment.module';
     AppService,
     // Apply ThrottlerGuard globally so the default limit covers every route.
     { provide: APP_GUARD, useClass: ThrottlerGuard },
+    // Deny-by-default: every route requires authentication unless explicitly
+    // marked @Public(). Registered after ThrottlerGuard so rate limiting still
+    // applies to unauthenticated traffic. Role requirements are declared with
+    // @Roles() and enforced by this same guard.
+    { provide: APP_GUARD, useClass: AuthGuard },
   ],
 })
 export class AppModule {}

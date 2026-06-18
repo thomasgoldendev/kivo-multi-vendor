@@ -9,38 +9,19 @@
  *   – the @Patch(':id/sale') guard wiring + 400s from UpdateSaleDto
  */
 import {
-  ExecutionContext,
   ForbiddenException,
   INestApplication,
   NotFoundException,
   ValidationPipe,
 } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Server } from 'http';
 import request from 'supertest';
+import { TestAuthGuard } from '../../test/test-auth.guard';
 
-jest.mock('../auth/auth.guard', () => ({
-  AuthGuard: class {
-    canActivate(ctx: ExecutionContext) {
-      const req = ctx.switchToHttp().getRequest<{
-        headers: Record<string, string | undefined>;
-        user?: { id: string; role: string };
-      }>();
-      const role = req.headers['x-test-role'];
-      const userId = req.headers['x-test-user-id'];
-      if (!role || !userId) return false;
-      req.user = { id: userId, role };
-      return true;
-    }
-  },
-}));
-
-/* eslint-disable @typescript-eslint/no-require-imports */
-const { StoreController } =
-  require('./store.controller') as typeof import('./store.controller');
-const { StoreService } =
-  require('./store.service') as typeof import('./store.service');
-/* eslint-enable @typescript-eslint/no-require-imports */
+import { StoreController } from './store.controller';
+import { StoreService } from './store.service';
 
 interface ServiceMock {
   create: jest.Mock;
@@ -68,7 +49,10 @@ describe('StoreController (integration, mocked Prisma)', () => {
 
     const moduleRef: TestingModule = await Test.createTestingModule({
       controllers: [StoreController],
-      providers: [{ provide: StoreService, useValue: svc }],
+      providers: [
+        { provide: StoreService, useValue: svc },
+        { provide: APP_GUARD, useClass: TestAuthGuard },
+      ],
     }).compile();
 
     app = moduleRef.createNestApplication();

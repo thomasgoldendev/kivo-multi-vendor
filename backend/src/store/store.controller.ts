@@ -29,10 +29,10 @@ import { StoreCustomizationDto } from 'src/common/customization/customization.dt
 import { AiRedesignDto } from './dto/ai-redesign.dto';
 import { UpdateSaleDto } from './dto/update-sale.dto';
 import { multerStorage } from 'src/common/multer/multer.config';
-import { AuthGuard } from 'src/auth/auth.guard';
 import { CurrentUser } from 'src/auth/current-user.decorator';
 import { ApiKeyGuard } from 'src/common/guards/api-key.guard';
 import { AiReviewDto } from 'src/common/dto/ai-review.dto';
+import { Public } from 'src/auth/public.decorator';
 
 @ApiTags('Stores')
 @Controller('store')
@@ -40,7 +40,6 @@ export class StoreController {
   constructor(private readonly storeService: StoreService) {}
 
   @Post()
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Create a new store' })
   create(
     @Body() createStoreDto: CreateStoreDto,
@@ -50,13 +49,13 @@ export class StoreController {
   }
 
   @Get()
+  @Public()
   @ApiOperation({ summary: 'Get all stores (public - active only)' })
   findAll(@Query() query: StoreQueryDto) {
     return this.storeService.findAllPaginated(query, undefined, true);
   }
 
   @Get('dashboard')
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Get stores for dashboard (scoped to seller)' })
   findAllDashboard(
     @Query() query: StoreDashboardQueryDto,
@@ -72,13 +71,13 @@ export class StoreController {
   }
 
   @Get('search')
+  @Public()
   @ApiOperation({ summary: 'Search stores (no status logs)' })
   search(@Query() query: StoreQueryDto) {
     return this.storeService.search(query);
   }
 
   @Get('store-names')
-  @UseGuards(AuthGuard)
   @ApiOperation({
     summary: 'Get all store names',
     description: 'Returns a list of all store names',
@@ -89,6 +88,7 @@ export class StoreController {
   }
 
   @Get('by-slug/:slug/page')
+  @Public()
   @ApiOperation({ summary: 'Get lean store data for the store page by slug' })
   @ApiParam({ name: 'slug', type: String })
   findPageDataBySlug(@Param('slug') slug: string) {
@@ -96,6 +96,7 @@ export class StoreController {
   }
 
   @Get('by-slug/:slug/customization')
+  @Public()
   @ApiOperation({ summary: 'Get the customization JSON for a store' })
   @ApiParam({ name: 'slug', type: String })
   getCustomizationBySlug(@Param('slug') slug: string) {
@@ -103,7 +104,6 @@ export class StoreController {
   }
 
   @Patch(':id/sale')
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Enable or update the store-wide sale' })
   @ApiParam({ name: 'id', type: Number })
   updateSale(
@@ -115,7 +115,6 @@ export class StoreController {
   }
 
   @Post(':id/ai-redesign')
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Generate a full store redesign using AI' })
   @ApiParam({ name: 'id', type: Number })
   aiRedesign(
@@ -127,7 +126,6 @@ export class StoreController {
   }
 
   @Patch(':id/customization')
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Update the customization JSON of a store' })
   @ApiParam({ name: 'id', type: Number })
   updateCustomization(
@@ -139,6 +137,7 @@ export class StoreController {
   }
 
   @Get('by-slug/:slug')
+  @Public()
   @ApiOperation({ summary: 'Get a store by slug' })
   @ApiParam({ name: 'slug', type: String })
   findOneBySlug(@Param('slug') slug: string) {
@@ -146,6 +145,7 @@ export class StoreController {
   }
 
   @Get(':id/page')
+  @Public()
   @ApiOperation({ summary: 'Get lean store data for the store page' })
   @ApiParam({ name: 'id', type: Number })
   findPageData(@Param('id') id: string) {
@@ -153,6 +153,7 @@ export class StoreController {
   }
 
   @Get(':id')
+  @Public()
   @ApiOperation({ summary: 'Get a store by ID' })
   @ApiParam({ name: 'id', type: Number })
   findOne(@Param('id') id: string) {
@@ -160,7 +161,6 @@ export class StoreController {
   }
 
   @Patch(':id')
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Update a store' })
   @ApiParam({ name: 'id', type: Number })
   update(
@@ -172,7 +172,6 @@ export class StoreController {
   }
 
   @Patch(':id/status')
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Change store status' })
   @ApiParam({ name: 'id', type: Number })
   changeStatus(
@@ -185,6 +184,9 @@ export class StoreController {
   }
 
   @Patch(':id/ai-review')
+  // Authenticated by API key (n8n), not a user session, so the global
+  // AuthGuard is skipped and ApiKeyGuard enforces access instead.
+  @Public()
   @UseGuards(ApiKeyGuard)
   @ApiOperation({ summary: 'Record AI pre-screening result for a store' })
   @ApiParam({ name: 'id', type: Number })
@@ -193,7 +195,6 @@ export class StoreController {
   }
 
   @Delete(':id')
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Delete a store' })
   @ApiParam({ name: 'id', type: Number })
   remove(
@@ -204,7 +205,6 @@ export class StoreController {
   }
 
   @Post(':id/logo')
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Upload a store logo' })
   @ApiParam({ name: 'id', type: Number })
   @ApiConsumes('multipart/form-data')
@@ -229,7 +229,6 @@ export class StoreController {
   }
 
   @Post(':id/thumbnail')
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Upload a store thumbnail (banner image)' })
   @ApiParam({ name: 'id', type: Number })
   @ApiConsumes('multipart/form-data')
@@ -254,7 +253,6 @@ export class StoreController {
   }
 
   @Post(':id/banner')
-  @UseGuards(AuthGuard)
   @ApiOperation({
     summary:
       'Upload a banner image for the storefront customization. Returns the URL only — the seller writes it into customization.banner.imageUrl on save.',
@@ -282,7 +280,6 @@ export class StoreController {
   }
 
   @Post(':id/submit-verification')
-  @UseGuards(AuthGuard)
   @ApiOperation({
     summary: 'Submit a store for AI verification',
     description:

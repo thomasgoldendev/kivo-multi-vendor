@@ -6,9 +6,7 @@ import {
   Patch,
   Query,
   Sse,
-  UseGuards,
 } from '@nestjs/common';
-import { AuthGuard } from 'src/auth/auth.guard';
 import { CurrentUser } from 'src/auth/current-user.decorator';
 import { NotificationService } from './notification.service';
 import { Observable } from 'rxjs';
@@ -31,7 +29,6 @@ class NotificationQueryDto {
 }
 
 @ApiTags('notification')
-@UseGuards(AuthGuard)
 @Controller('notification')
 export class NotificationController {
   constructor(private readonly notificationService: NotificationService) {}

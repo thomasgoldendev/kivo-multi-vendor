@@ -6,15 +6,14 @@ import {
   Body,
   UseInterceptors,
   UploadedFile,
-  UseGuards,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { IsString, MinLength, MaxLength } from 'class-validator';
 import { SettingsService } from './settings.service';
 import { multerStorage } from 'src/common/multer/multer.config';
-import { AuthGuard } from 'src/auth/auth.guard';
 import { Roles } from 'src/auth/roles.decorator';
+import { Public } from 'src/auth/public.decorator';
 
 class SetPlatformNameDto {
   @IsString()
@@ -29,13 +28,13 @@ export class SettingsController {
   constructor(private readonly settingsService: SettingsService) {}
 
   @Get()
+  @Public()
   @ApiOperation({ summary: 'Get all platform settings (name + logo URL)' })
   getSettings() {
     return this.settingsService.getSettings();
   }
 
   @Put('name')
-  @UseGuards(AuthGuard)
   @Roles('ADMIN')
   @ApiOperation({ summary: 'Update the platform name (Admin only)' })
   setPlatformName(@Body() dto: SetPlatformNameDto) {
@@ -43,7 +42,6 @@ export class SettingsController {
   }
 
   @Post('logo')
-  @UseGuards(AuthGuard)
   @Roles('ADMIN')
   @ApiOperation({ summary: 'Upload a new platform logo (Admin only)' })
   @UseInterceptors(

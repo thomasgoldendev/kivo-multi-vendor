@@ -9,7 +9,6 @@ import {
   Query,
   UploadedFile,
   UseInterceptors,
-  UseGuards,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
@@ -18,7 +17,6 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { multerStorage } from 'src/common/multer/multer.config';
-import { AuthGuard } from 'src/auth/auth.guard';
 import { CurrentUser } from 'src/auth/current-user.decorator';
 import type { AuthUser } from 'src/common/auth-user';
 
@@ -56,7 +54,6 @@ export class UserController {
   }
 
   @Post('upgrade-premium')
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Upgrade current user to premium' })
   async upgradePremium(@CurrentUser() user: AuthUser) {
     const days = parseInt(process.env.PREMIUM_DURATION_DAYS ?? '30', 10);
@@ -69,7 +66,6 @@ export class UserController {
   }
 
   @Get('premium-status')
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Get premium status of the authenticated user' })
   async getPremiumStatus(@CurrentUser() user: AuthUser) {
     return this.userService.getPremiumStatus(user.id);
@@ -97,7 +93,6 @@ export class UserController {
   }
 
   @Patch(':id/ban')
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Ban a user (Admin only)' })
   @ApiParam({ name: 'id', type: String })
   ban(@Param('id') id: string) {
@@ -105,7 +100,6 @@ export class UserController {
   }
 
   @Patch(':id/unban')
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Unban a user (Admin only)' })
   @ApiParam({ name: 'id', type: String })
   unban(@Param('id') id: string) {

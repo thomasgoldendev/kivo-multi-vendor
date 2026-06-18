@@ -13,6 +13,7 @@ import { CategoryService } from './category.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
+import { Public } from 'src/auth/public.decorator';
 
 @ApiTags('Categories')
 @Controller('category')
@@ -29,6 +30,7 @@ export class CategoryController {
   }
 
   @Get()
+  @Public()
   @ApiOperation({
     summary: 'Get all categories',
     description: 'Returns paginated categories',
@@ -38,6 +40,7 @@ export class CategoryController {
   }
 
   @Get('category-names')
+  @Public()
   @ApiOperation({
     summary: 'Get all category names',
     description: 'Returns a list of all category names',
@@ -47,6 +50,7 @@ export class CategoryController {
   }
 
   @Get('categoy-names-and-subcategories-names')
+  @Public()
   @ApiOperation({
     summary: 'Get all category names and their subcategories names',
     description:
@@ -57,6 +61,7 @@ export class CategoryController {
   }
 
   @Get(':id')
+  @Public()
   @ApiOperation({
     summary: 'Get a category by ID',
     description: 'Returns a single category with its subcategories',

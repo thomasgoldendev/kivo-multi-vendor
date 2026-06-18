@@ -27,11 +27,11 @@ import { VerifyProductDto } from './dto/verify-product.dto';
 import { ProductDashboardQueryDto } from './dto/product-dashboard-query.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { multerStorage } from 'src/common/multer/multer.config';
-import { AuthGuard } from 'src/auth/auth.guard';
 import { ApiKeyGuard } from 'src/common/guards/api-key.guard';
 import { AiReviewDto } from 'src/common/dto/ai-review.dto';
 import { CurrentUser } from 'src/auth/current-user.decorator';
 import { Roles } from 'src/auth/roles.decorator';
+import { Public } from 'src/auth/public.decorator';
 
 @ApiTags('Products')
 @Controller('product')
@@ -39,7 +39,6 @@ export class ProductController {
   constructor(private readonly productService: ProductService) {}
 
   @Post()
-  @UseGuards(AuthGuard)
   @ApiOperation({
     summary: 'Create a new product',
     description: 'Creates a product with optional tag IDs',
@@ -52,6 +51,7 @@ export class ProductController {
   }
 
   @Get()
+  @Public()
   @ApiOperation({
     summary: 'Get all products',
     description: 'Returns paginated products',
@@ -61,7 +61,6 @@ export class ProductController {
   }
 
   @Get('dashboard')
-  @UseGuards(AuthGuard)
   @ApiOperation({
     summary: 'Get products for dashboard',
     description: 'Returns paginated products scoped to seller',
@@ -81,6 +80,7 @@ export class ProductController {
   }
 
   @Get('by-categories')
+  @Public()
   @ApiOperation({
     summary: 'Get products by multiple categories/subcategories',
     description:
@@ -120,6 +120,7 @@ export class ProductController {
   }
 
   @Get('by-category/:categoryId')
+  @Public()
   @ApiOperation({
     summary: 'Get products by category',
     description:
@@ -134,6 +135,7 @@ export class ProductController {
   }
 
   @Get('by-category/:categoryId/subcategory/:subcategoryId')
+  @Public()
   @ApiOperation({
     summary: 'Get products by category and subcategory',
     description:
@@ -158,6 +160,7 @@ export class ProductController {
   }
 
   @Get('by-store/:storeId/cards')
+  @Public()
   @ApiOperation({
     summary: 'Get lean product cards by store',
     description:
@@ -197,6 +200,7 @@ export class ProductController {
   }
 
   @Get('by-store/:storeId')
+  @Public()
   @ApiOperation({
     summary: 'Get products by store',
     description: 'Returns paginated products belonging to the given store',
@@ -227,6 +231,7 @@ export class ProductController {
   }
 
   @Get('store-categories/:storeId')
+  @Public()
   @ApiOperation({
     summary: 'Get categories used by a store',
     description:
@@ -238,6 +243,7 @@ export class ProductController {
   }
 
   @Get('search')
+  @Public()
   @ApiOperation({
     summary: 'Search products by name',
     description:
@@ -254,6 +260,7 @@ export class ProductController {
   }
 
   @Get('recommended')
+  @Public()
   @ApiOperation({
     summary: 'Get recommended products',
     description:
@@ -272,6 +279,7 @@ export class ProductController {
   }
 
   @Get(':id')
+  @Public()
   @ApiOperation({
     summary: 'Get a product by ID',
     description: 'Returns a single product with all relations',
@@ -282,7 +290,6 @@ export class ProductController {
   }
 
   @Patch(':id')
-  @UseGuards(AuthGuard)
   @ApiOperation({
     summary: 'Update a product',
     description: 'Updates a product and optionally replaces its tags',
@@ -297,7 +304,6 @@ export class ProductController {
   }
 
   @Delete(':id')
-  @UseGuards(AuthGuard)
   @ApiOperation({
     summary: 'Delete a product',
     description: 'Deletes a product by ID',
@@ -311,7 +317,6 @@ export class ProductController {
   }
 
   @Patch(':id/ban')
-  @UseGuards(AuthGuard)
   @Roles('ADMIN')
   @ApiOperation({ summary: 'Ban a product (Admin only)' })
   @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
@@ -320,7 +325,6 @@ export class ProductController {
   }
 
   @Patch(':id/unban')
-  @UseGuards(AuthGuard)
   @Roles('ADMIN')
   @ApiOperation({ summary: 'Unban a product (Admin only)' })
   @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
@@ -329,7 +333,6 @@ export class ProductController {
   }
 
   @Patch(':id/verify')
-  @UseGuards(AuthGuard)
   @Roles('ADMIN')
   @ApiOperation({ summary: 'Approve or reject a product (Admin only)' })
   @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
@@ -338,6 +341,9 @@ export class ProductController {
   }
 
   @Patch(':id/ai-review')
+  // Authenticated by API key (n8n), not a user session, so the global
+  // AuthGuard is skipped and ApiKeyGuard enforces access instead.
+  @Public()
   @UseGuards(ApiKeyGuard)
   @ApiOperation({ summary: 'Record AI pre-screening result for a product' })
   @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
@@ -346,7 +352,6 @@ export class ProductController {
   }
 
   @Post(':id/image')
-  @UseGuards(AuthGuard)
   @ApiOperation({
     summary: 'Upload a product image',
     description:
@@ -375,7 +380,6 @@ export class ProductController {
   }
 
   @Post(':id/submit-verification')
-  @UseGuards(AuthGuard)
   @ApiOperation({
     summary: 'Submit a product for AI verification',
     description:

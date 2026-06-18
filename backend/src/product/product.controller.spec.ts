@@ -17,27 +17,15 @@ import {
   NotFoundException,
   ValidationPipe,
 } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Server } from 'http';
 import request from 'supertest';
+import { TestAuthGuard } from '../../test/test-auth.guard';
 
-// ── Guard stubs (must run before controller import) ─────────────────────────
-jest.mock('../auth/auth.guard', () => ({
-  AuthGuard: class {
-    canActivate(ctx: ExecutionContext) {
-      const req = ctx.switchToHttp().getRequest<{
-        headers: Record<string, string | undefined>;
-        user?: { id: string; role: string };
-      }>();
-      const role = req.headers['x-test-role'];
-      const userId = req.headers['x-test-user-id'];
-      if (!role || !userId) return false;
-      req.user = { id: userId, role };
-      return true;
-    }
-  },
-}));
-
+// ── Guard stub (must run before controller import) ──────────────────────────
+// Only ApiKeyGuard is stubbed here; authentication is exercised through the
+// real deny-by-default wiring via TestAuthGuard registered as APP_GUARD below.
 jest.mock('../common/guards/api-key.guard', () => ({
   ApiKeyGuard: class {
     canActivate(ctx: ExecutionContext) {
@@ -85,7 +73,10 @@ describe('ProductController (integration, mocked Prisma)', () => {
 
     const moduleRef: TestingModule = await Test.createTestingModule({
       controllers: [ProductController],
-      providers: [{ provide: ProductService, useValue: svc }],
+      providers: [
+        { provide: ProductService, useValue: svc },
+        { provide: APP_GUARD, useClass: TestAuthGuard },
+      ],
     }).compile();
 
     app = moduleRef.createNestApplication();

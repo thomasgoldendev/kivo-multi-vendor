@@ -13,6 +13,7 @@ import { SubCategoryService } from './sub-category.service';
 import { CreateSubCategoryDto } from './dto/create-sub-category.dto';
 import { UpdateSubCategoryDto } from './dto/update-sub-category.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
+import { Public } from 'src/auth/public.decorator';
 
 @ApiTags('Subcategories')
 @Controller('sub-category')
@@ -30,6 +31,7 @@ export class SubCategoryController {
   }
 
   @Get()
+  @Public()
   @ApiOperation({
     summary: 'Get all subcategories',
     description: 'Returns paginated subcategories',
@@ -39,6 +41,7 @@ export class SubCategoryController {
   }
 
   @Get('subcategory-names')
+  @Public()
   @ApiOperation({
     summary: 'Get all subcategory names',
     description: 'Returns a list of all subcategory names',
@@ -48,6 +51,7 @@ export class SubCategoryController {
   }
 
   @Get(':id')
+  @Public()
   @ApiOperation({
     summary: 'Get a subcategory by ID',
     description: 'Returns a single subcategory with its category and products',

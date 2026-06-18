@@ -6,7 +6,6 @@ import {
   HttpCode,
   Post,
   Req,
-  UseGuards,
 } from '@nestjs/common';
 import type { RawBodyRequest } from '@nestjs/common';
 import { ApiExcludeEndpoint, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -14,7 +13,7 @@ import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { PaymentService } from './payment.service';
 import { CreateCheckoutDto } from './dto/create-checkout.dto';
-import { AuthGuard } from 'src/auth/auth.guard';
+import { Public } from 'src/auth/public.decorator';
 import { CurrentUser } from 'src/auth/current-user.decorator';
 
 @ApiTags('Payments')
@@ -23,7 +22,6 @@ export class PaymentController {
   constructor(private readonly paymentService: PaymentService) {}
 
   @Post('checkout')
-  @UseGuards(AuthGuard)
   // Checkout reserves stock and hits Stripe, so it is rate-limited tighter than
   // the global default: at most 10 attempts per minute per client.
   @Throttle({ default: { limit: 10, ttl: 60000 } })
@@ -43,6 +41,7 @@ export class PaymentController {
    * so it must never be guarded by AuthGuard.
    */
   @Post('webhook')
+  @Public()
   @HttpCode(200)
   // Stripe controls the webhook's call rate, not a client — throttling it would
   // drop legitimate payment events, so it opts out of the global rate limit.

@@ -6,7 +6,6 @@ import {
   Param,
   Body,
   Query,
-  UseGuards,
   UseInterceptors,
   UploadedFiles,
   BadRequestException,
@@ -16,7 +15,6 @@ import { ApiTags, ApiOperation, ApiConsumes } from '@nestjs/swagger';
 import { SellerApplicationService } from './seller-application.service';
 import { CreateSellerApplicationDto } from './dto/create-seller-application.dto';
 import { UpdateSellerApplicationStatusDto } from './dto/update-seller-application-status.dto';
-import { AuthGuard } from 'src/auth/auth.guard';
 import { Roles } from 'src/auth/roles.decorator';
 import { CurrentUser } from 'src/auth/current-user.decorator';
 import { multerDocumentStorage } from 'src/common/multer/multer.config';
@@ -33,7 +31,6 @@ export class SellerApplicationController {
    * Customer submits a new seller application with documents
    */
   @Post()
-  @UseGuards(AuthGuard)
   @Roles('CUSTOMER')
   @ApiOperation({ summary: 'Submit a seller application' })
   @ApiConsumes('multipart/form-data')
@@ -71,7 +68,6 @@ export class SellerApplicationController {
    * Get the current user's application (any authenticated user)
    */
   @Get('my')
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: "Get the current user's seller application" })
   findMy(@CurrentUser() user: { id: string }) {
     return this.service.findMy(user.id);
@@ -81,7 +77,6 @@ export class SellerApplicationController {
    * Admin: list all applications with optional status filter
    */
   @Get()
-  @UseGuards(AuthGuard)
   @Roles('ADMIN')
   @ApiOperation({ summary: 'List all seller applications (admin)' })
   findAll(
@@ -102,7 +97,6 @@ export class SellerApplicationController {
    * Admin: approve / reject / request more info
    */
   @Patch(':id/status')
-  @UseGuards(AuthGuard)
   @Roles('ADMIN')
   @ApiOperation({ summary: 'Update application status (admin)' })
   updateStatus(

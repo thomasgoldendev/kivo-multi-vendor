@@ -3,6 +3,7 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { HomeService } from './home.service';
 import { SetFeaturedProductsDto } from './dto/set-featured-products.dto';
 import { SetFeaturedStoresDto } from './dto/set-featured-stores.dto';
+import { Public } from 'src/auth/public.decorator';
 
 @ApiTags('Home')
 @Controller('home')
@@ -10,6 +11,7 @@ export class HomeController {
   constructor(private readonly homeService: HomeService) {}
 
   @Get('featured')
+  @Public()
   @ApiOperation({
     summary: 'Get featured products and stores for the home page',
   })
@@ -18,6 +20,7 @@ export class HomeController {
   }
 
   @Get('featured/ids')
+  @Public()
   @ApiOperation({
     summary: 'Get currently selected featured product and store IDs',
   })

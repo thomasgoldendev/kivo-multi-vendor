@@ -8,37 +8,18 @@
  *   – propagating service-thrown HTTP exceptions
  */
 import {
-  ExecutionContext,
   INestApplication,
   NotFoundException,
   ValidationPipe,
 } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Server } from 'http';
 import request from 'supertest';
+import { TestAuthGuard } from '../../test/test-auth.guard';
 
-jest.mock('../auth/auth.guard', () => ({
-  AuthGuard: class {
-    canActivate(ctx: ExecutionContext) {
-      const req = ctx.switchToHttp().getRequest<{
-        headers: Record<string, string | undefined>;
-        user?: { id: string; role: string };
-      }>();
-      const role = req.headers['x-test-role'];
-      const userId = req.headers['x-test-user-id'];
-      if (!role || !userId) return false;
-      req.user = { id: userId, role };
-      return true;
-    }
-  },
-}));
-
-/* eslint-disable @typescript-eslint/no-require-imports */
-const { OrderController } =
-  require('./order.controller') as typeof import('./order.controller');
-const { OrderService } =
-  require('./order.service') as typeof import('./order.service');
-/* eslint-enable @typescript-eslint/no-require-imports */
+import { OrderController } from './order.controller';
+import { OrderService } from './order.service';
 
 interface ServiceMock {
   create: jest.Mock;
@@ -68,7 +49,12 @@ describe('OrderController (integration, mocked Prisma)', () => {
 
     const moduleRef: TestingModule = await Test.createTestingModule({
       controllers: [OrderController],
-      providers: [{ provide: OrderService, useValue: svc }],
+      providers: [
+        { provide: OrderService, useValue: svc },
+        // Exercise the real deny-by-default wiring: register the same kind of
+        // global guard the app uses, honouring @Public and @Roles.
+        { provide: APP_GUARD, useClass: TestAuthGuard },
+      ],
     }).compile();
 
     app = moduleRef.createNestApplication();
