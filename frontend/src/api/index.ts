@@ -8,5 +8,4 @@ export * from "./product.api";
 export * from "./product-image.api";
 export * from "./product-tag.api";
 export * from "./order.api";
-export * from "./order-item.api";
 export * from "./store-status-log.api";
