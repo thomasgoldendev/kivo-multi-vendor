@@ -16,14 +16,21 @@ ENV VITE_STRIPE_PUBLISHABLE_KEY=__VITE_STRIPE_PUBLISHABLE_KEY_PLACEHOLDER__
 RUN pnpm run build
 
 # ── Production stage ──────────────────────────────────────────
-FROM nginx:alpine
+# Unprivileged nginx: runs as uid 101 and listens on 8080 (no root, no
+# privileged port). Caddy reaches it on :8080 over the internal network.
+FROM nginxinc/nginx-unprivileged:alpine
 
+# Setup needs root (chmod the entrypoint, make the SPA assets writable so the
+# entrypoint can substitute the runtime VITE_* placeholders); then drop back.
+USER root
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+RUN chmod +x /entrypoint.sh \
+  && chown -R 101:101 /usr/share/nginx/html
+USER 101
 
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["nginx", "-g", "daemon off;"]
 
-EXPOSE 80
+EXPOSE 8080

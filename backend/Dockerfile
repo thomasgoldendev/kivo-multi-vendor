@@ -24,7 +24,14 @@ COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 COPY --from=builder /app/src/common/database-url.ts ./src/common/database-url.ts
 
-RUN mkdir -p uploads/products uploads/stores uploads/users
+# Run as the unprivileged `node` user that ships with the base image. The
+# copied app stays root-owned (read-only to the process, which is fine); only
+# the uploads tree needs to be writable, so it is owned by `node`. A fresh
+# named volume mounted at /app/uploads inherits this ownership on first use.
+RUN mkdir -p uploads/products uploads/stores uploads/users \
+  && chown -R node:node uploads
+
+USER node
 
 EXPOSE 3000
 
