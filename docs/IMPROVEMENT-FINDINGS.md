@@ -3,6 +3,37 @@
 A running log of notable issues found and fixes made during the phased
 quality & security sweep (tracker: issue #2). Newest phase on top.
 
+## Phase 2 — Backend correctness & consistency (done)
+
+Issue #8. Targeted, high-value fixes; the fuzzier items were investigated and
+either fixed or consciously deferred.
+
+### Fixed
+
+- **Role denials now return `403`, not `401`** (guard throws `ForbiddenException`
+  for an authenticated user lacking the required role). `401` stays reserved for
+  missing/invalid sessions. This also fixes a UX bug: the frontend redirects to
+  `/login` on `401`, which was wrong for a logged-in user hitting an admin route.
+  *(Resolves Phase 1 carry-forward item.)*
+- **Misspelled route fixed.** `category/category-names-and-subcategories-names`
+  is now the canonical path; the old `categoy-...` spelling is kept as a
+  deprecated alias (same handler) so nothing breaks. Frontend client updated to
+  the correct path. *(Resolves Phase 1 carry-forward item.)*
+- **Removed the dead `order-items` CRUD module** (backend controller/module/DTOs
+  + frontend API client). It was admin-only and unused — order items are created
+  transactionally during checkout. The `OrderItem` type is retained.
+
+### Investigated, deferred (not a defect now)
+
+- **User-endpoint over-fetching.** `userService.findAll()`/`findOne()` eagerly
+  `include` all stores + orders and return the full row. Now that these are
+  admin-only it is not a leak (and no passwords are exposed — better-auth stores
+  those separately), so it is left as an optional cleanup rather than a fix, to
+  avoid changing what the admin UI consumes.
+- **Error handling.** Spot-check found services already use appropriate Nest
+  exceptions (`NotFound`/`Conflict`/`Forbidden`); no concrete inconsistency to
+  fix.
+
 ## Phase 1 — Security / access control (done)
 
 Issues #3–#7. The backend moved from **opt-in** route guards to
