@@ -13,7 +13,11 @@ libraries (the genuinely TDD-shaped part of the phase).
   (DEFAULT fill, version pinning, partial-section merge, removed-field strip).
 - Zustand stores: `auth` (setUser/clearUser), `category` (load fetch +
   already-loaded guard + error swallow), `admin` (tab switching).
-- Frontend suite 21 → 38 tests; lint clean.
+- `customization.editor` store — the logic-heaviest store (undo/redo editor):
+  `init`/`setSection`/`replaceAll`/`applyPreset`, the undo/redo stacks and their
+  no-op guards, `reset`, the `isDirty` dirty-check, `canUndo`/`canRedo`, and the
+  50-entry history cap.
+- Frontend suite 21 → 61 tests; lint + `tsc -b` clean.
 
 Still open under #10: broader frontend consistency/quality cleanups (no
 behaviour changes) and component-level coverage (pages/components).
