@@ -1,7 +1,9 @@
 # ── Build stage ────────────────────────────────────────────────
 FROM node:20-alpine AS builder
 
-RUN corepack enable && corepack prepare pnpm@latest --activate
+# Pin pnpm to a version compatible with this Node (pnpm@latest is now 11.x,
+# which requires Node >= 22) and matching the CI / lockfile (pnpm 10).
+RUN corepack enable && corepack prepare pnpm@10.34.3 --activate
 
 WORKDIR /app
 

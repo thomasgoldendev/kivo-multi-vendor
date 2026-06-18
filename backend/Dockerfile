@@ -1,7 +1,9 @@
 # ── Build stage ────────────────────────────────────────────────
 FROM node:20-alpine AS builder
 
-RUN corepack enable && corepack prepare pnpm@latest --activate
+# Pin pnpm to a version compatible with this Node (pnpm@latest is now 11.x,
+# which requires Node >= 22) and matching the CI / lockfile (pnpm 10).
+RUN corepack enable && corepack prepare pnpm@10.34.3 --activate
 
 WORKDIR /app
 
@@ -10,6 +12,11 @@ RUN pnpm install --frozen-lockfile
 
 COPY . .
 RUN npx prisma generate && pnpm run build
+
+# Drop dev dependencies so the runtime image ships only production deps. The
+# prisma CLI stays (it is a runtime dependency — `prisma migrate deploy` runs
+# on container start), as do @prisma/client and the generated client.
+RUN pnpm prune --prod
 
 # ── Production stage ──────────────────────────────────────────
 FROM node:20-alpine
