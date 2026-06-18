@@ -3,6 +3,21 @@
 A running log of notable issues found and fixes made during the phased
 quality & security sweep (tracker: issue #2). Newest phase on top.
 
+## Phase 3 — Tests (done)
+
+Issue #9. Raised backend coverage from **63% → 83% statements** (lines 62% →
+82%), past the 80% target. 335 tests passing, lint clean.
+
+- Added characterization specs for the previously thin service layer: the four
+  taxonomy services, `store.service` and `product.service` (query / mutation /
+  recommendation paths), `user.service`, `settings`, `product-image`, `stripe`,
+  `chat`, and `analytics`.
+- Added specs for the security-relevant pure utilities `validate-env` and
+  `database-url`.
+- Tests assert external behaviour (HTTP/return shape, which collaborator was
+  called) via `toHaveBeenCalledWith`/`objectContaining`, not internals, so they
+  survive refactors.
+
 ## Phase 2 — Backend correctness & consistency (done)
 
 Issue #8. Targeted, high-value fixes; the fuzzier items were investigated and
