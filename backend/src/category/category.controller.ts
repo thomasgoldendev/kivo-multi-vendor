@@ -51,7 +51,12 @@ export class CategoryController {
     return this.categoryService.findAllNames();
   }
 
-  @Get('categoy-names-and-subcategories-names')
+  // The first path is the correct spelling; the second is the original
+  // misspelling, kept as a deprecated alias so existing clients don't break.
+  @Get([
+    'category-names-and-subcategories-names',
+    'categoy-names-and-subcategories-names',
+  ])
   @Public()
   @ApiOperation({
     summary: 'Get all category names and their subcategories names',

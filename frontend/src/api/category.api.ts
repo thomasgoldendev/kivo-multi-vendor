@@ -22,7 +22,7 @@ export const categoryApi = {
     api
       .get<
         CategoryWithSubs[]
-      >("/category/categoy-names-and-subcategories-names")
+      >("/category/category-names-and-subcategories-names")
       .then((r) => r.data),
   getById: (id: number) =>
     api.get<Category>(`/category/${id}`).then((r) => r.data),

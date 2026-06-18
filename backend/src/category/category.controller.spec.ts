@@ -94,4 +94,20 @@ describe('CategoryController (authorization)', () => {
     svc.findAllPaginated.mockResolvedValueOnce({ data: [], meta: {} });
     await request(http()).get('/category').expect(200);
   });
+
+  it('serves names-and-subcategories on the correctly-spelled path', async () => {
+    svc.findAllNamesAndSubcategoriesNames.mockResolvedValueOnce([]);
+    await request(http())
+      .get('/category/category-names-and-subcategories-names')
+      .expect(200);
+    expect(svc.findAllNamesAndSubcategoriesNames).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the misspelled path working as a deprecated alias', async () => {
+    svc.findAllNamesAndSubcategoriesNames.mockResolvedValueOnce([]);
+    await request(http())
+      .get('/category/categoy-names-and-subcategories-names')
+      .expect(200);
+    expect(svc.findAllNamesAndSubcategoriesNames).toHaveBeenCalledTimes(1);
+  });
 });
