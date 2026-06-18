@@ -18,6 +18,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { multerStorage } from 'src/common/multer/multer.config';
 import { CurrentUser } from 'src/auth/current-user.decorator';
+import { Roles } from 'src/auth/roles.decorator';
 import type { AuthUser } from 'src/common/auth-user';
 
 @ApiTags('Users')
@@ -26,24 +27,28 @@ export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Post()
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Create a user' })
   create(@Body() createUserDto: CreateUserDto) {
     return this.userService.create(createUserDto);
   }
 
   @Get()
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Get all users' })
   findAll() {
     return this.userService.findAll();
   }
 
   @Get('users-with-emails')
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Get all users with their emails' })
   findAllWithEmails() {
     return this.userService.findAllWithEmails();
   }
 
   @Get('display')
+  @Roles('ADMIN')
   @ApiOperation({
     summary: 'Get all users for display',
     description:
@@ -72,6 +77,7 @@ export class UserController {
   }
 
   @Get(':id')
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Get a user by ID' })
   @ApiParam({ name: 'id', type: String })
   findOne(@Param('id') id: string) {
@@ -79,6 +85,7 @@ export class UserController {
   }
 
   @Patch(':id')
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Update a user' })
   @ApiParam({ name: 'id', type: String })
   update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
@@ -86,6 +93,7 @@ export class UserController {
   }
 
   @Delete(':id')
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Delete a user' })
   @ApiParam({ name: 'id', type: String })
   remove(@Param('id') id: string) {
@@ -93,6 +101,7 @@ export class UserController {
   }
 
   @Patch(':id/ban')
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Ban a user (Admin only)' })
   @ApiParam({ name: 'id', type: String })
   ban(@Param('id') id: string) {
@@ -100,6 +109,7 @@ export class UserController {
   }
 
   @Patch(':id/unban')
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Unban a user (Admin only)' })
   @ApiParam({ name: 'id', type: String })
   unban(@Param('id') id: string) {
@@ -107,6 +117,7 @@ export class UserController {
   }
 
   @Post(':id/avatar')
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Upload user avatar' })
   @ApiParam({ name: 'id', type: String })
   @UseInterceptors(
