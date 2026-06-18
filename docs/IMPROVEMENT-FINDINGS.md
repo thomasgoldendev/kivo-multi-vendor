@@ -3,10 +3,13 @@
 A running log of notable issues found and fixes made during the phased
 quality & security sweep (tracker: issue #2). Newest phase on top.
 
-## Phase 4 — Frontend quality (in progress)
+## Phase 4 — Frontend quality (done)
 
-Issue #10. First slice: test coverage for the previously-untested pure frontend
-libraries (the genuinely TDD-shaped part of the phase).
+Issue #10. Behaviour-level test coverage for the frontend's previously-untested
+logic, working from the most logic-dense units outward (pure libs → stores →
+hooks → components). Coverage stops where tests would assert shape rather than
+behaviour (thin passthrough hooks, the `useNotifications` SSE/mutation wiring,
+purely-presentational components).
 
 - `getApiError` (error-message extraction used across the UI).
 - `customization` premium-gating `limits` (`isPaletteColor`) and `hydrate`
@@ -34,13 +37,19 @@ libraries (the genuinely TDD-shaped part of the phase).
   filenames rewritten under `/uploads/stores`), the banner fallback chain
   (thumbnail → logo → placeholder), custom-vs-default sale label, the `_count`
   item-count badge, and the slug link.
-- Frontend suite 21 → 98 tests; lint + `tsc -b` clean. (`tsc` caught a
+- `NotificationBell` component: the unread-badge cap (hidden at 0, exact count,
+  `"99+"` past 99), the loading / empty / list states, mark-read-only-when-unread
+  on click, and the bulk "Mark all read" action (shown only when unread). The
+  Radix Popover/ScrollArea primitives are stubbed inline (same convention the
+  `CheckoutPage` test uses for Stripe `Elements`) so the test targets the
+  component's branching, not Radix's portal/open mechanics.
+- Frontend suite 21 → 108 tests; lint + `tsc -b` clean. (`tsc` caught a
   `SortOption` literal typo the Vitest/esbuild transform did not — run both.)
 
-Still open under #10: broader frontend consistency/quality cleanups (no
-behaviour changes) and remaining component coverage (`NotificationBell` badge
-cap / states, pages). The thin passthrough hooks and SSE/mutation wiring in
-`useNotifications` are lower-value (assert shape, not behaviour).
+Deliberately out of scope for #10 (would assert shape, not behaviour): the thin
+passthrough hooks (`useFeatured`/`useMyOrders`/`useProduct`/etc. — query wraps
+api + `enabled` guard), the `useNotifications` SSE/mutation wiring, and
+presentational-only components/pages.
 
 ## Phase 3 — Tests (done)
 
