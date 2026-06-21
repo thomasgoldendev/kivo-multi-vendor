@@ -55,8 +55,8 @@ function ReviewBadge({
         title={aiReviewNote ?? undefined}
         className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
           isApproved
-            ? 'text-green-700 bg-green-50 border-green-200'
-            : 'text-red-700 bg-red-50 border-red-200'
+            ? 'text-green-700 bg-green-50 border-green-200 dark:text-green-300 dark:bg-green-950/40 dark:border-green-900'
+            : 'text-red-700 bg-red-50 border-red-200 dark:text-red-300 dark:bg-red-950/40 dark:border-red-900'
         }`}
       >
         {isApproved ? '✓ Admin Approved' : '⚠ Admin Flagged'}
@@ -70,8 +70,8 @@ function ReviewBadge({
         title={aiReviewNote ?? undefined}
         className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
           isApproved
-            ? 'text-blue-700 bg-blue-50 border-blue-200'
-            : 'text-amber-700 bg-amber-50 border-amber-200'
+            ? 'text-blue-700 bg-blue-50 border-blue-200 dark:text-blue-300 dark:bg-blue-950/40 dark:border-blue-900'
+            : 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-950/40 dark:border-amber-900'
         }`}
       >
         {isApproved ? '✓ AI Approved' : '⚠ AI Flagged'}

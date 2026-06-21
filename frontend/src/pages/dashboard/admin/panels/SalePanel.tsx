@@ -169,7 +169,7 @@ function SalePanelContent() {
 
           {/* Preview */}
           {enabled && (
-            <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">
+            <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:border-red-900 dark:text-red-300">
               <strong>Preview:</strong> A product priced at{" "}
               <strong>100 TND</strong> will show as{" "}
               <strong>{(100 * (1 - discount / 100)).toFixed(2)} TND</strong>{" "}
