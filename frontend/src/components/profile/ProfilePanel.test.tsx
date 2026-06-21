@@ -9,6 +9,8 @@ vi.mock("@/hooks/useMyProfile", () => ({
   useUpdateMyProfile: vi.fn(),
   useUploadMyAvatar: vi.fn(),
 }));
+// Password changes go straight to Better-Auth client-side; mock it.
+vi.mock("@/lib/auth-client", () => ({ changePassword: vi.fn() }));
 
 import ProfilePanel from "./ProfilePanel";
 import {
@@ -16,6 +18,9 @@ import {
   useUpdateMyProfile,
   useUploadMyAvatar,
 } from "@/hooks/useMyProfile";
+import { changePassword } from "@/lib/auth-client";
+
+const changePasswordMock = changePassword as Mock;
 
 const profile = {
   id: "u1",
@@ -85,5 +90,72 @@ describe("ProfilePanel", () => {
 
     expect(updateMutate).not.toHaveBeenCalled();
     expect(screen.getByText(/name is required/i)).toBeInTheDocument();
+  });
+
+  it("changes the password and revokes other sessions on success", async () => {
+    changePasswordMock.mockResolvedValue({ data: {}, error: null });
+    render(<ProfilePanel />);
+
+    await userEvent.type(
+      screen.getByLabelText(/current password/i),
+      "oldpass123",
+    );
+    await userEvent.type(screen.getByLabelText(/^new password/i), "newpass456");
+    await userEvent.type(
+      screen.getByLabelText(/confirm new password/i),
+      "newpass456",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: /change password/i }),
+    );
+
+    expect(changePasswordMock).toHaveBeenCalledWith({
+      currentPassword: "oldpass123",
+      newPassword: "newpass456",
+      revokeOtherSessions: true,
+    });
+  });
+
+  it("blocks the password change when the confirmation does not match", async () => {
+    render(<ProfilePanel />);
+
+    await userEvent.type(
+      screen.getByLabelText(/current password/i),
+      "oldpass123",
+    );
+    await userEvent.type(screen.getByLabelText(/^new password/i), "newpass456");
+    await userEvent.type(
+      screen.getByLabelText(/confirm new password/i),
+      "mismatch999",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: /change password/i }),
+    );
+
+    expect(changePasswordMock).not.toHaveBeenCalled();
+    expect(screen.getByText(/do not match/i)).toBeInTheDocument();
+  });
+
+  it("surfaces an error when the current password is wrong", async () => {
+    changePasswordMock.mockResolvedValue({
+      data: null,
+      error: { message: "Invalid password" },
+    });
+    render(<ProfilePanel />);
+
+    await userEvent.type(
+      screen.getByLabelText(/current password/i),
+      "wrongpass1",
+    );
+    await userEvent.type(screen.getByLabelText(/^new password/i), "newpass456");
+    await userEvent.type(
+      screen.getByLabelText(/confirm new password/i),
+      "newpass456",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: /change password/i }),
+    );
+
+    expect(await screen.findByText(/invalid password/i)).toBeInTheDocument();
   });
 });

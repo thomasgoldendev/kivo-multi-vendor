@@ -11,8 +11,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { changePassword } from "@/lib/auth-client";
 import { placeholderUser } from "@/constants/placeholders";
 import { CheckCircle2Icon, XCircleIcon, UploadIcon } from "lucide-react";
+
+const MIN_PASSWORD_LENGTH = 8;
 
 const ROLE_LABEL: Record<string, string> = {
   CUSTOMER: "Customer",
@@ -93,6 +96,9 @@ export default function ProfilePanel() {
 
       {/* ── Editable details ── */}
       <ProfileEditForm profile={profile} />
+
+      {/* ── Change password ── */}
+      <ChangePasswordForm />
     </div>
   );
 }
@@ -187,6 +193,97 @@ function ProfileEditForm({ profile }: { profile: MyProfile }) {
 
       <Button type="submit" disabled={saving}>
         {saving ? "Saving…" : "Save changes"}
+      </Button>
+    </form>
+  );
+}
+
+/**
+ * Change password via Better-Auth (client-side). Requires the current
+ * password and confirms the new one; on success every other active session is
+ * revoked so a compromised session cannot persist. Email/password are owned by
+ * Better-Auth, so there is no backend endpoint here.
+ */
+function ChangePasswordForm() {
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentPassword || !newPassword) {
+      setError("Current and new password are required.");
+      return;
+    }
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      setError(`New password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+    setError(null);
+    setSubmitting(true);
+    const res = await changePassword({
+      currentPassword,
+      newPassword,
+      revokeOtherSessions: true,
+    });
+    setSubmitting(false);
+
+    if (res?.error) {
+      setError(res.error.message ?? "Could not change your password.");
+      return;
+    }
+    toast.success("Password changed. Other sessions were signed out.");
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="rounded-lg border p-6 space-y-5">
+      <h2 className="font-semibold">Change password</h2>
+
+      <div className="space-y-2">
+        <Label htmlFor="current-password">Current password</Label>
+        <Input
+          id="current-password"
+          type="password"
+          autoComplete="current-password"
+          value={currentPassword}
+          onChange={(e) => setCurrentPassword(e.target.value)}
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="new-password">New password</Label>
+        <Input
+          id="new-password"
+          type="password"
+          autoComplete="new-password"
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="confirm-password">Confirm new password</Label>
+        <Input
+          id="confirm-password"
+          type="password"
+          autoComplete="new-password"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+        />
+        {error && <p className="text-sm text-destructive">{error}</p>}
+      </div>
+
+      <Button type="submit" disabled={submitting}>
+        {submitting ? "Changing…" : "Change password"}
       </Button>
     </form>
   );
