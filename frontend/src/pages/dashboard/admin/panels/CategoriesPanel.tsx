@@ -47,6 +47,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { TablePagination } from "@/components/ui/table-pagination";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthStore } from "@/stores/auth.store";
 
 const categoryFormSchema = z.object({
@@ -125,10 +126,16 @@ function CategoriesPanelContent() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Categories</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-semibold">Categories</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Organize the catalog into top-level categories.
+          </p>
+        </div>
         <div className="flex items-center gap-2">
           <Input
+            aria-label="Search categories"
             placeholder="Search categories..."
             className="w-60"
             onChange={(e) => debouncedSearch(e.target.value)}
@@ -186,7 +193,11 @@ function CategoriesPanelContent() {
       </div>
 
       {loading ? (
-        <p className="text-sm text-muted-foreground">Loading...</p>
+        <div className="space-y-2">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-12 w-full" />
+          ))}
+        </div>
       ) : (
         <Table>
           <TableHeader>
@@ -243,11 +254,13 @@ function CategoriesPanelContent() {
             ))}
             {items.length === 0 && (
               <TableRow>
-                <TableCell
-                  colSpan={4}
-                  className="text-center text-muted-foreground"
-                >
-                  No categories yet
+                <TableCell colSpan={4} className="h-28 text-center">
+                  <p className="font-medium">No categories yet</p>
+                  <p className="text-sm text-muted-foreground">
+                    {search
+                      ? "No categories match your search."
+                      : "Add your first category to start organizing products."}
+                  </p>
                 </TableCell>
               </TableRow>
             )}

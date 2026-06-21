@@ -52,6 +52,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/StatusBadge";
+import { STORE_STATUS_BADGE } from "@/lib/status-badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { TablePagination } from "@/components/ui/table-pagination";
 
@@ -138,15 +140,21 @@ export default function StoreStatusLogsPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Store Status Logs</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-xl font-semibold">Store Status Logs</h2>
+          <p className="text-sm text-muted-foreground">
+            Track and resolve status changes raised against stores.
+          </p>
+        </div>
         <Input
           placeholder="Search logs..."
           className="w-60"
           onChange={(e) => debouncedSearch(e.target.value)}
         />
+      </div>
 
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogContent className="flex max-h-[90vh] flex-col">
             <DialogHeader>
               <DialogTitle>Treat Status Log</DialogTitle>
@@ -230,7 +238,6 @@ export default function StoreStatusLogsPanel() {
             </Form>
           </DialogContent>
         </Dialog>
-      </div>
 
       {loading ? (
         <p className="text-sm text-muted-foreground">Loading...</p>
@@ -257,10 +264,12 @@ export default function StoreStatusLogsPanel() {
                 <TableCell>{getStoreName(item.storeId)}</TableCell>
                 <TableCell>{item.title}</TableCell>
                 <TableCell>
-                  <Badge variant="outline">{item.status}</Badge>
+                  <StatusBadge spec={STORE_STATUS_BADGE[item.status]} />
                 </TableCell>
                 <TableCell>
-                  <Badge variant="secondary">{item.reason}</Badge>
+                  <Badge variant="secondary">
+                    {item.reason?.replace(/_/g, " ")}
+                  </Badge>
                 </TableCell>
                 <TableCell>
                   {item.isResolved ? (

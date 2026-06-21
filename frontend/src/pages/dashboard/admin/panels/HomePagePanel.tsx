@@ -97,20 +97,23 @@ function SortableRow<T extends { id: number }>({
       className="flex items-center gap-2 rounded-lg border bg-muted/30 px-3 py-2"
     >
       <button
+        type="button"
         {...attributes}
         {...listeners}
-        className="cursor-grab active:cursor-grabbing touch-none text-muted-foreground hover:text-foreground transition-colors shrink-0"
+        className="cursor-grab active:cursor-grabbing touch-none text-muted-foreground hover:text-foreground transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
         aria-label="Drag to reorder"
       >
         <GripVerticalIcon className="h-4 w-4" />
       </button>
       <div className="flex-1 min-w-0">{children}</div>
       <Button
+        type="button"
         size="icon"
         variant="ghost"
         className="h-7 w-7 text-destructive hover:text-destructive shrink-0"
         onClick={() => onRemove(item.id)}
         title="Remove"
+        aria-label="Remove"
       >
         <Trash2Icon className="h-3.5 w-3.5" />
       </Button>
@@ -432,16 +435,16 @@ function HomePagePanelContent() {
 
   return (
     <div className="flex flex-col gap-6 max-w-2xl">
-        <div>
-          <h2 className="text-lg font-bold">Home Page</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Choose which products and stores appear on the public home page.
-            Leave empty to show the latest items automatically.
-          </p>
-        </div>
+      <div>
+        <h2 className="text-xl font-semibold">Home Page</h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Choose which products and stores appear on the public home page. Leave
+          empty to show the latest items automatically.
+        </p>
+      </div>
 
-        {/* Featured Products */}
-        <Section<PickedProduct>
+      {/* Featured Products */}
+      <Section<PickedProduct>
           title={`Featured Products (${products.length}/10)`}
           subtitle="Displayed in the carousel on the home page."
           items={products}

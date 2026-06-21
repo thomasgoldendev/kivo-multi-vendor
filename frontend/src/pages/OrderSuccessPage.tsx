@@ -39,9 +39,11 @@ export default function OrderSuccessPage() {
       <main className="mx-auto max-w-lg px-6 py-24 text-center">
         {paid ? (
           <>
-            <CheckCircle2Icon className="mx-auto mb-4 h-16 w-16 text-green-500" />
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <CheckCircle2Icon className="h-9 w-9" />
+            </div>
             <h1 className="text-2xl font-bold">
-              {orderIds.length > 1 ? "Orders Confirmed!" : "Order Confirmed!"}
+              {orderIds.length > 1 ? "Orders confirmed" : "Order confirmed"}
             </h1>
             <p className="mt-2 text-muted-foreground">
               {orderIds.length > 1
@@ -55,16 +57,21 @@ export default function OrderSuccessPage() {
           </>
         ) : failed ? (
           <>
-            <XCircleIcon className="mx-auto mb-4 h-16 w-16 text-destructive" />
-            <h1 className="text-2xl font-bold">Payment Unsuccessful</h1>
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+              <XCircleIcon className="h-9 w-9" />
+            </div>
+            <h1 className="text-2xl font-bold">Payment unsuccessful</h1>
             <p className="mt-2 text-muted-foreground">
               We couldn't confirm your payment, so the order was cancelled and
-              any reserved stock released. You can try checking out again.
+              any reserved stock released. No charge was made — you can try
+              checking out again.
             </p>
           </>
         ) : (
           <>
-            <Loader2Icon className="mx-auto mb-4 h-16 w-16 animate-spin text-primary" />
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-muted text-primary">
+              <Loader2Icon className="h-9 w-9 animate-spin motion-reduce:animate-none" />
+            </div>
             <h1 className="text-2xl font-bold">Confirming your payment…</h1>
             <p className="mt-2 text-muted-foreground">
               Hang tight — this only takes a moment. You can safely stay on this
@@ -76,11 +83,20 @@ export default function OrderSuccessPage() {
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           {failed ? (
             <Button asChild>
-              <Link to="/cart">Back to Cart</Link>
+              <Link to="/cart">Back to cart</Link>
             </Button>
+          ) : paid ? (
+            <>
+              <Button asChild>
+                <Link to="/my-account">View my orders</Link>
+              </Button>
+              <Button variant="outline" asChild>
+                <Link to="/products">Continue shopping</Link>
+              </Button>
+            </>
           ) : (
             <Button asChild>
-              <Link to="/products">Continue Shopping</Link>
+              <Link to="/products">Continue shopping</Link>
             </Button>
           )}
         </div>

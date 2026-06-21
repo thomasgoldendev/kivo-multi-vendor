@@ -26,9 +26,11 @@ import {
   AlertCircleIcon,
   ShoppingBagIcon,
   PackageCheckIcon,
+  LockIcon,
+  ShieldCheckIcon,
 } from "lucide-react";
 import { placeholderProduct } from "@/constants/placeholders";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const checkoutSchema = z.object({
   streetAddress: z
@@ -80,11 +82,17 @@ export default function CheckoutPage() {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <main className="mx-auto max-w-3xl px-6 py-24 text-center">
-          <ShoppingBagIcon className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-          <h1 className="text-2xl font-bold">Your cart is empty</h1>
-          <Button className="mt-8" asChild>
-            <Link to="/products">Browse Products</Link>
+        <main className="mx-auto flex max-w-md flex-col items-center px-6 py-24 text-center">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted">
+            <ShoppingBagIcon className="h-7 w-7 text-muted-foreground" />
+          </div>
+          <h1 className="mt-6 text-2xl font-bold">Your cart is empty</h1>
+          <p className="mt-2 text-muted-foreground">
+            Add a few products and they'll be waiting here when you're ready to
+            check out.
+          </p>
+          <Button className="mt-8" size="lg" asChild>
+            <Link to="/products">Browse products</Link>
           </Button>
         </main>
       </div>
@@ -95,13 +103,16 @@ export default function CheckoutPage() {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <main className="mx-auto max-w-3xl px-6 py-24 text-center">
-          <h1 className="text-2xl font-bold">Sign in to checkout</h1>
+        <main className="mx-auto flex max-w-md flex-col items-center px-6 py-24 text-center">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted">
+            <LockIcon className="h-7 w-7 text-muted-foreground" />
+          </div>
+          <h1 className="mt-6 text-2xl font-bold">Sign in to check out</h1>
           <p className="mt-2 text-muted-foreground">
-            You need to be logged in to place an order.
+            You need to be signed in to place an order. Your cart will be kept.
           </p>
-          <Button className="mt-8" asChild>
-            <Link to="/login">Sign In</Link>
+          <Button className="mt-8" size="lg" asChild>
+            <Link to="/login">Sign in</Link>
           </Button>
         </main>
       </div>
@@ -272,6 +283,7 @@ export default function CheckoutPage() {
                 {error && (
                   <Alert variant="destructive">
                     <AlertCircleIcon className="h-4 w-4" />
+                    <AlertTitle>We couldn't continue</AlertTitle>
                     <AlertDescription>{error}</AlertDescription>
                   </Alert>
                 )}
@@ -285,6 +297,12 @@ export default function CheckoutPage() {
                   <PackageCheckIcon className="mr-2 h-4 w-4" />
                   {isLoading ? "Preparing payment…" : "Continue to Payment"}
                 </Button>
+
+                <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+                  <ShieldCheckIcon className="h-3.5 w-3.5 shrink-0" />
+                  Payments are processed securely by Stripe. Cheebo never sees
+                  your card details.
+                </p>
               </form>
             </Form>
           ) : (
@@ -342,6 +360,14 @@ export default function CheckoutPage() {
             <div className="flex justify-between items-baseline">
               <span className="font-bold">Total</span>
               <span className="text-2xl font-bold">{total.toFixed(2)} TND</span>
+            </div>
+
+            <div className="flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
+              <LockIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>
+                Encrypted, secure checkout. Each store ships your items
+                separately.
+              </span>
             </div>
           </div>
         </div>

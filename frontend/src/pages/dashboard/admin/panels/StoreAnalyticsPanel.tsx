@@ -18,14 +18,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuthStore } from "@/stores/auth.store";
 
-const PIE_COLORS = [
-  "#6366f1",
-  "#22d3ee",
-  "#f59e0b",
-  "#10b981",
-  "#f43f5e",
-  "#a78bfa",
-  "#34d399",
+// Recharts needs literal color values; we point them at the theme's chart
+// tokens (var(--chart-N)) so the palette stays on-brand and theme-aware in
+// both light and dark instead of hardcoded hex.
+const CHART_TOKENS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
 ];
 
 function formatCurrency(val: number) {
@@ -103,9 +104,9 @@ function StoreAnalyticsPanelContent() {
   if (stores.length === 0) {
     return (
       <div className="space-y-6 p-6">
-        <h2 className="text-xl font-bold">My Stores Analytics</h2>
-        <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-          <p className="text-lg font-medium">No stores yet</p>
+        <h2 className="text-xl font-semibold">My Stores Analytics</h2>
+        <div className="flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed py-16 text-center text-muted-foreground">
+          <p className="text-base font-medium text-foreground">No stores yet</p>
           <p className="text-sm">
             Create a store to start seeing your analytics here.
           </p>
@@ -122,9 +123,11 @@ function StoreAnalyticsPanelContent() {
   if (!hasData) {
     return (
       <div className="space-y-6 p-6">
-        <h2 className="text-xl font-bold">My Stores Analytics</h2>
-        <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-          <p className="text-lg font-medium">No analytics yet</p>
+        <h2 className="text-xl font-semibold">My Stores Analytics</h2>
+        <div className="flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed py-16 text-center text-muted-foreground">
+          <p className="text-base font-medium text-foreground">
+            No analytics yet
+          </p>
           <p className="text-sm">
             Data will appear here once your stores have orders and products.
           </p>
@@ -135,7 +138,12 @@ function StoreAnalyticsPanelContent() {
 
   return (
     <div className="space-y-6 p-6">
-      <h2 className="text-xl font-bold">My Stores Analytics</h2>
+      <div>
+        <h2 className="text-xl font-semibold">My Stores Analytics</h2>
+        <p className="text-sm text-muted-foreground">
+          Orders, revenue, and product performance across your stores.
+        </p>
+      </div>
 
       {/* Overview cards */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -177,7 +185,7 @@ function StoreAnalyticsPanelContent() {
                 <Line
                   type="monotone"
                   dataKey="revenue"
-                  stroke="#6366f1"
+                  stroke="var(--chart-1)"
                   strokeWidth={2}
                   dot={{ r: 3 }}
                 />
@@ -203,7 +211,7 @@ function StoreAnalyticsPanelContent() {
                   }
                 >
                   {safeOrdersByStatus.map((_, i) => (
-                    <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                    <Cell key={i} fill={CHART_TOKENS[i % CHART_TOKENS.length]} />
                   ))}
                 </Pie>
                 <Legend />
@@ -236,8 +244,16 @@ function StoreAnalyticsPanelContent() {
                   }
                 />
                 <Legend />
-                <Bar dataKey="totalSold" name="Units Sold" fill="#6366f1" />
-                <Bar dataKey="revenue" name="Revenue (TND)" fill="#10b981" />
+                <Bar
+                  dataKey="totalSold"
+                  name="Units Sold"
+                  fill="var(--chart-1)"
+                />
+                <Bar
+                  dataKey="revenue"
+                  name="Revenue (TND)"
+                  fill="var(--chart-5)"
+                />
               </BarChart>
             </ResponsiveContainer>
           </SectionCard>

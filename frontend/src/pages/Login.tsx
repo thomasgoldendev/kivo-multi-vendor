@@ -4,12 +4,16 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useNavigate } from "react-router-dom";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Spinner } from "@/components/ui/spinner";
+import { Link, useNavigate } from "react-router-dom";
+import { AlertCircleIcon } from "lucide-react";
 import { signIn, useSession } from "@/lib/auth-client";
 import type { UserRole } from "@/types";
 
@@ -21,6 +25,7 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   // Redirect if already authenticated (or after sign-in succeeds)
   useEffect(() => {
@@ -33,7 +38,9 @@ export default function Login() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setSubmitting(true);
     const { error } = await signIn.email({ email, password });
+    setSubmitting(false);
     if (error) {
       setError(error.message ?? "Login failed");
     }
@@ -41,31 +48,38 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-8">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-6 p-6">
+      <Link
+        to="/"
+        className="text-xl font-bold tracking-tight text-foreground transition-opacity hover:opacity-80"
+      >
+        Cheebo
+      </Link>
       <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>Login</CardTitle>
+        <CardHeader className="text-center">
+          <CardTitle className="text-xl">Welcome back</CardTitle>
           <CardDescription>Sign in to your Cheebo account</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div className="space-y-1">
+          <form onSubmit={handleLogin} className="space-y-4" noValidate>
+            <div className="space-y-1.5">
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
                 type="email"
+                autoComplete="email"
                 placeholder="your@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
                 <Label htmlFor="password">Password</Label>
                 <button
                   type="button"
                   onClick={() => navigate("/forgot-password")}
-                  className="text-xs text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
+                  className="text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:text-foreground focus-visible:underline focus-visible:outline-none"
                 >
                   Forgot password?
                 </button>
@@ -73,25 +87,35 @@ export default function Login() {
               <Input
                 id="password"
                 type="password"
+                autoComplete="current-password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full">
-              Sign In
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full"
-              onClick={() => navigate("/")}
-            >
-              Back
+            {error && (
+              <Alert variant="destructive" aria-live="assertive">
+                <AlertCircleIcon />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+            <Button type="submit" className="w-full" disabled={submitting}>
+              {submitting && <Spinner />}
+              {submitting ? "Signing in…" : "Sign In"}
             </Button>
           </form>
         </CardContent>
+        <CardFooter className="justify-center border-t pt-6 text-sm text-muted-foreground">
+          <span>
+            New to Cheebo?{" "}
+            <Link
+              to="/register"
+              className="font-medium text-primary underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+            >
+              Create an account
+            </Link>
+          </span>
+        </CardFooter>
       </Card>
     </div>
   );

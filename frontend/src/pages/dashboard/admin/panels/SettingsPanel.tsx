@@ -56,14 +56,14 @@ function SettingsPanelContent() {
   return (
     <div className="max-w-lg space-y-6">
       <div>
-        <h2 className="text-lg font-semibold">Platform Settings</h2>
+        <h2 className="text-xl font-semibold">Platform Settings</h2>
         <p className="text-sm text-muted-foreground">
           Manage global settings for the platform.
         </p>
       </div>
 
       {/* Platform Name */}
-      <div className="rounded-lg border p-5 space-y-4">
+      <div className="rounded-lg border bg-card p-5 space-y-4">
         <div>
           <h3 className="font-medium">Platform Name</h3>
           <p className="text-sm text-muted-foreground">
@@ -98,7 +98,7 @@ function SettingsPanelContent() {
       </div>
 
       {/* Platform Logo */}
-      <div className="rounded-lg border p-5 space-y-4">
+      <div className="rounded-lg border bg-card p-5 space-y-4">
         <div>
           <h3 className="font-medium">Platform Logo</h3>
           <p className="text-sm text-muted-foreground">

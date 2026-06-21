@@ -52,12 +52,12 @@ describe("StoreCard", () => {
   describe("item-count badge (compact variant)", () => {
     it("shows the product count when _count is provided", () => {
       renderCard({ _count: { products: 12 } }, "compact");
-      expect(screen.getByText("12 ITEMS")).toBeInTheDocument();
+      expect(screen.getByText("12 items")).toBeInTheDocument();
     });
 
     it("omits the badge when _count is absent", () => {
       renderCard({}, "compact");
-      expect(screen.queryByText(/ITEMS/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/items/)).not.toBeInTheDocument();
     });
   });
 

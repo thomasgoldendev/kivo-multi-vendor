@@ -1,8 +1,24 @@
 import { useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { SearchIcon, GlobeIcon, MailIcon, ChevronDownIcon } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  EmptyDescription,
+  EmptyContent,
+} from "@/components/ui/empty";
+import {
+  SearchIcon,
+  GlobeIcon,
+  MailIcon,
+  ChevronDownIcon,
+  StoreIcon,
+} from "lucide-react";
 import Navbar from "@/components/Navbar";
 import StoreCard from "@/components/StoreCard";
 import { useStores } from "@/hooks/useStores";
@@ -34,44 +50,41 @@ export default function Stores() {
       <Navbar />
 
       <main className="flex-1">
-        {/* ── Hero ── */}
-        <section className="relative overflow-hidden py-20 text-white">
-          {/* Gradient background */}
-          <div className="absolute inset-0 bg-linear-to-br from-indigo-700 via-violet-600 to-purple-700" />
-          {/* Subtle pattern overlay */}
-          <div
-            className="absolute inset-0 opacity-10"
-            style={{
-              backgroundImage:
-                "repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(255,255,255,.15) 40px,rgba(255,255,255,.15) 41px),repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(255,255,255,.15) 40px,rgba(255,255,255,.15) 41px)",
-            }}
-          />
-
-          <div className="relative mx-auto max-w-3xl px-6 text-center">
-            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
-              Discover Our Premium Pet Stores
+        {/* ── Header ── */}
+        <section className="border-b bg-muted/30">
+          <div className="mx-auto max-w-3xl px-6 py-12 text-center sm:py-16">
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              Discover our stores
             </h1>
-            <p className="mt-4 text-lg text-white/80 max-w-xl mx-auto">
-              Explore a curated selection of independent pet artisans, high-end
-              food vendors, and premium pet fashion brands.
+            <p className="mx-auto mt-3 max-w-xl text-base text-muted-foreground">
+              Browse a curated selection of independent sellers and specialized
+              boutiques.
             </p>
 
             {/* Search bar */}
-            <div className="mt-8 flex items-center gap-2 mx-auto max-w-md">
-              <div className="flex flex-1 items-center gap-2 rounded-xl bg-white/10 backdrop-blur border border-white/20 px-4 py-2.5">
-                <SearchIcon className="h-4 w-4 text-white/60 shrink-0" />
-                <input
-                  type="text"
-                  placeholder="Find a specific store..."
+            <form
+              role="search"
+              onSubmit={(e) => e.preventDefault()}
+              className="mx-auto mt-8 flex max-w-md items-center gap-2"
+            >
+              <div className="relative flex-1">
+                <SearchIcon
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <Input
+                  type="search"
+                  aria-label="Search stores"
+                  placeholder="Find a specific store…"
                   value={search}
                   onChange={(e) => handleSearchChange(e.target.value)}
-                  className="flex-1 bg-transparent text-sm text-white placeholder:text-white/50 outline-none"
+                  className="h-11 bg-card pl-9"
                 />
               </div>
-              <button className="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-violet-700 hover:bg-white/90 transition-colors shrink-0">
+              <Button type="submit" size="lg" className="shrink-0">
                 Search
-              </button>
-            </div>
+              </Button>
+            </form>
           </div>
         </section>
 
@@ -79,29 +92,49 @@ export default function Stores() {
         <section className="py-12">
           <div className="mx-auto max-w-7xl px-6">
             {isLoading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div
                     key={i}
-                    className="rounded-2xl border bg-card overflow-hidden animate-pulse"
+                    className="overflow-hidden rounded-2xl border bg-card"
                   >
-                    <div className="h-48 bg-muted" />
-                    <div className="p-5 space-y-3">
-                      <div className="h-4 bg-muted rounded w-1/2" />
-                      <div className="h-3 bg-muted rounded w-3/4" />
-                      <div className="h-3 bg-muted rounded w-full" />
-                      <div className="h-9 bg-muted rounded w-full mt-4" />
+                    <Skeleton className="h-48 rounded-none" />
+                    <div className="space-y-3 p-5">
+                      <Skeleton className="h-4 w-1/2" />
+                      <Skeleton className="h-3 w-3/4" />
+                      <Skeleton className="h-3 w-full" />
+                      <Skeleton className="mt-4 h-9 w-full" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : stores.length === 0 ? (
-              <div className="py-24 text-center text-muted-foreground">
-                <p className="text-lg font-medium">No stores found</p>
-                <p className="mt-1 text-sm">Try adjusting your search query.</p>
-              </div>
+              <Empty className="border-0 py-20">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <StoreIcon aria-hidden="true" />
+                  </EmptyMedia>
+                  <EmptyTitle>No stores match your search</EmptyTitle>
+                  <EmptyDescription>
+                    {debouncedSearch
+                      ? `We couldn't find any stores for “${debouncedSearch}”. Try a different name.`
+                      : "There are no stores to show right now. Check back soon."}
+                  </EmptyDescription>
+                </EmptyHeader>
+                {debouncedSearch && (
+                  <EmptyContent>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => handleSearchChange("")}
+                    >
+                      Clear search
+                    </Button>
+                  </EmptyContent>
+                )}
+              </Empty>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {stores.map((store) => (
                   <StoreCard key={store.id} store={store} />
                 ))}
@@ -118,11 +151,11 @@ export default function Stores() {
                   disabled={isFetchingNextPage}
                   className="rounded-full px-8"
                 >
-                  {isFetchingNextPage ? "Loading…" : "Load More Stores"}
-                  <ChevronDownIcon className="ml-2 h-4 w-4" />
+                  {isFetchingNextPage ? "Loading…" : "Load more stores"}
+                  <ChevronDownIcon className="ml-2 h-4 w-4" aria-hidden="true" />
                 </Button>
                 <p className="text-sm text-muted-foreground">
-                  Showing {stores.length} of {total} boutiques
+                  Showing {stores.length} of {total} stores
                 </p>
               </div>
             )}
@@ -141,11 +174,19 @@ export default function Stores() {
                 trusted sellers and specialized boutiques.
               </p>
               <div className="mt-4 flex gap-3">
-                <button className="text-muted-foreground hover:text-foreground transition-colors">
-                  <GlobeIcon className="h-4 w-4" />
+                <button
+                  type="button"
+                  aria-label="Visit our website"
+                  className="rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                >
+                  <GlobeIcon className="h-4 w-4" aria-hidden="true" />
                 </button>
-                <button className="text-muted-foreground hover:text-foreground transition-colors">
-                  <MailIcon className="h-4 w-4" />
+                <button
+                  type="button"
+                  aria-label="Email us"
+                  className="rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                >
+                  <MailIcon className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -187,7 +228,7 @@ export default function Stores() {
 
           <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">
             <span>© 2026 Cheebo. All rights reserved.</span>
-            <span>English · USD</span>
+            <span>English · TND</span>
           </div>
         </div>
       </footer>

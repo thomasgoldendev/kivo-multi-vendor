@@ -66,8 +66,8 @@ export default function MyOrdersHistory() {
                   year: "numeric",
                 })}
               </td>
-              <td className="px-4 py-3 font-medium">
-                ${Number(order.totalAmount).toFixed(2)}
+              <td className="px-4 py-3 font-medium whitespace-nowrap tabular-nums">
+                {Number(order.totalAmount).toFixed(2)} TND
               </td>
               <td className="px-4 py-3">
                 <StatusBadge spec={ORDER_STATUS_BADGE[order.status]} />

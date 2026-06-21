@@ -36,6 +36,8 @@ import {
 } from "@/components/ui/select";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { Badge } from "@/components/ui/badge";
+import { ReviewBadge } from "@/components/ReviewBadge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { EyeIcon } from "lucide-react";
 
 const FILTER_TABS: { label: string; value: VerificationStatus | undefined }[] =
@@ -60,50 +62,6 @@ function VerificationBadge({ status }: { status: VerificationStatus }) {
       {status}
     </Badge>
   );
-}
-
-function ReviewBadge({
-  aiReviewed,
-  adminReviewed,
-  aiReviewNote,
-  verificationStatus,
-}: {
-  aiReviewed: boolean;
-  adminReviewed: boolean;
-  aiReviewNote?: string | null;
-  verificationStatus?: string;
-}) {
-  if (adminReviewed) {
-    const isApproved = verificationStatus === 'APPROVED';
-    return (
-      <span
-        title={aiReviewNote ?? undefined}
-        className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
-          isApproved
-            ? 'text-green-700 bg-green-50 border-green-200 dark:text-green-300 dark:bg-green-950/40 dark:border-green-900'
-            : 'text-red-700 bg-red-50 border-red-200 dark:text-red-300 dark:bg-red-950/40 dark:border-red-900'
-        }`}
-      >
-        {isApproved ? '✓ Admin Approved' : '⚠ Admin Flagged'}
-      </span>
-    );
-  }
-  if (aiReviewed) {
-    const isApproved = verificationStatus === 'APPROVED';
-    return (
-      <span
-        title={aiReviewNote ?? undefined}
-        className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
-          isApproved
-            ? 'text-blue-700 bg-blue-50 border-blue-200 dark:text-blue-300 dark:bg-blue-950/40 dark:border-blue-900'
-            : 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-950/40 dark:border-amber-900'
-        }`}
-      >
-        {isApproved ? '✓ AI Approved' : '⚠ AI Flagged'}
-      </span>
-    );
-  }
-  return <span className="text-muted-foreground text-xs">—</span>;
 }
 
 export default function ProductVerificationPanel() {
@@ -161,23 +119,34 @@ export default function ProductVerificationPanel() {
 
   return (
     <div className="space-y-4">
-      <Input
-        placeholder="Search products..."
-        className="w-60"
-        onChange={(e) => debouncedSearch(e.target.value)}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-semibold">Product Verification</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Review products against guidelines and approve, reject, or hold them.
+          </p>
+        </div>
+        <Input
+          aria-label="Search products"
+          placeholder="Search products..."
+          className="w-60"
+          onChange={(e) => debouncedSearch(e.target.value)}
+        />
+      </div>
 
       {/* Filter tabs */}
-      <div className="flex gap-1 border-b pb-1">
+      <div className="flex gap-1 border-b pb-1" role="tablist" aria-label="Filter by status">
         {FILTER_TABS.map(({ label, value }) => (
           <button
             key={label}
             type="button"
+            role="tab"
+            aria-selected={filter === value}
             onClick={() => {
               setFilter(value);
               setPage(1);
             }}
-            className={`px-3 py-1.5 text-sm rounded-t font-medium transition-colors ${
+            className={`px-3 py-1.5 text-sm rounded-t font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               filter === value
                 ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:text-foreground"
@@ -189,7 +158,11 @@ export default function ProductVerificationPanel() {
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading...</p>
+        <div className="space-y-2">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-14 w-full" />
+          ))}
+        </div>
       ) : (
         <Table>
           <TableHeader>
@@ -228,8 +201,8 @@ export default function ProductVerificationPanel() {
                   <ReviewBadge
                     aiReviewed={item.aiReviewed}
                     adminReviewed={item.adminReviewed}
-                    aiReviewNote={item.aiReviewNote}
-                    verificationStatus={item.verificationStatus}
+                    note={item.aiReviewNote}
+                    approved={item.verificationStatus === "APPROVED"}
                   />
                 </TableCell>
                 <TableCell className="text-right">
@@ -246,11 +219,11 @@ export default function ProductVerificationPanel() {
             ))}
             {items.length === 0 && (
               <TableRow>
-                <TableCell
-                  colSpan={7}
-                  className="text-center text-muted-foreground"
-                >
-                  No products
+                <TableCell colSpan={7} className="h-28 text-center">
+                  <p className="font-medium">Nothing to review</p>
+                  <p className="text-sm text-muted-foreground">
+                    No products match this filter. Try another status tab.
+                  </p>
                 </TableCell>
               </TableRow>
             )}

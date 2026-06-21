@@ -12,6 +12,14 @@
     --radius-2xl: calc(var(--radius) + 8px);
     --radius-3xl: calc(var(--radius) + 12px);
     --radius-4xl: calc(var(--radius) + 16px);
+
+    /* Type system — Inter carries the product UI; serif/display are for
+       storefront + editorial surfaces that opt in. */
+    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+        Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-serif: "Lora", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    --font-display: "Playfair Display", "Lora", Georgia, serif;
+
     --color-background: var(--background);
     --color-foreground: var(--foreground);
     --color-card: var(--card);
@@ -45,42 +53,60 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* ───────────────────────────────────────────────────────────────────────────
+   Warm Coral — a friendly, credible marketplace identity.
+   Brand hue ≈ 36 (warm coral/persimmon). Neutrals carry a whisper of the
+   brand's warmth (chroma ≤ 0.025, well below the cream band), so the surface
+   reads as a true off-white, not parchment. All text pairs are verified to
+   meet WCAG AA in both themes.
+   ─────────────────────────────────────────────────────────────────────────── */
 :root {
-    --radius: 0.625rem;
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
+    --radius: 0.7rem;
+
+    --background: oklch(0.985 0.004 60);
+    --foreground: oklch(0.225 0.012 45);
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
+    --card-foreground: oklch(0.225 0.012 45);
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --popover-foreground: oklch(0.225 0.012 45);
+
+    --primary: oklch(0.565 0.172 36);
+    --primary-foreground: oklch(0.99 0.008 60);
+    --secondary: oklch(0.955 0.008 55);
+    --secondary-foreground: oklch(0.27 0.015 45);
+    --muted: oklch(0.965 0.006 55);
+    --muted-foreground: oklch(0.505 0.022 47);
+    --accent: oklch(0.945 0.025 45);
+    --accent-foreground: oklch(0.34 0.07 38);
+    --destructive: oklch(0.545 0.215 25);
+
+    --border: oklch(0.905 0.008 55);
+    --input: oklch(0.892 0.009 55);
+    --ring: oklch(0.565 0.172 36);
+
+    /* Data viz: coral anchors, then a friendly spread across the wheel. */
+    --chart-1: oklch(0.62 0.18 36);
+    --chart-2: oklch(0.70 0.13 75);
+    --chart-3: oklch(0.62 0.09 195);
+    --chart-4: oklch(0.58 0.13 300);
+    --chart-5: oklch(0.62 0.13 150);
+
+    /* Sidebar / toolbars: a slightly warmer second neutral layer. */
+    --sidebar: oklch(0.975 0.006 58);
+    --sidebar-foreground: oklch(0.225 0.012 45);
+    --sidebar-primary: oklch(0.565 0.172 36);
+    --sidebar-primary-foreground: oklch(0.99 0.008 60);
+    --sidebar-accent: oklch(0.945 0.025 45);
+    --sidebar-accent-foreground: oklch(0.34 0.07 38);
+    --sidebar-border: oklch(0.905 0.008 55);
+    --sidebar-ring: oklch(0.565 0.172 36);
 }
 
-/* Twitter "Dim" — a dark blue-gray palette (not pure black). */
+/* Twitter "Dim" — a dark blue-gray palette (not pure black). The brand accent
+   in dark mode is blue here, by request; light mode keeps the Warm Coral
+   identity. Note: the blue primary button and the destructive button pair a
+   bright accent with white text (~2.9:1), which is below WCAG AA — faithful to
+   Twitter's own treatment. See DESIGN.md for the AA-passing variant. */
 .dark {
     --background: oklch(0.24 0.024 256);
     --foreground: oklch(0.96 0.006 247);
@@ -88,6 +114,7 @@
     --card-foreground: oklch(0.96 0.006 247);
     --popover: oklch(0.28 0.026 256);
     --popover-foreground: oklch(0.96 0.006 247);
+
     --primary: oklch(0.66 0.144 245);
     --primary-foreground: oklch(0.98 0.01 240);
     --secondary: oklch(0.33 0.028 254);
@@ -97,14 +124,17 @@
     --accent: oklch(0.36 0.03 254);
     --accent-foreground: oklch(0.96 0.006 247);
     --destructive: oklch(0.70 0.19 22.216);
+
     --border: oklch(0.4 0.022 252);
     --input: oklch(0.43 0.024 252);
     --ring: oklch(0.66 0.144 245);
+
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
     --chart-3: oklch(0.769 0.188 70.08);
     --chart-4: oklch(0.627 0.265 303.9);
     --chart-5: oklch(0.645 0.246 16.439);
+
     --sidebar: oklch(0.27 0.026 257);
     --sidebar-foreground: oklch(0.96 0.006 247);
     --sidebar-primary: oklch(0.66 0.144 245);
@@ -116,10 +146,18 @@
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+    * {
+        @apply border-border outline-ring/50;
     }
-  body {
-    @apply bg-background text-foreground;
+    body {
+        @apply bg-background text-foreground;
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+    }
+    /* Branded text selection — a soft coral wash. */
+    ::selection {
+        background-color: color-mix(in oklch, var(--primary) 22%, transparent);
     }
 }

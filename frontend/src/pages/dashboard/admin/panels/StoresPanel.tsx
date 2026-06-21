@@ -55,6 +55,9 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/StatusBadge";
+import { ReviewBadge } from "@/components/ReviewBadge";
+import { STORE_STATUS_BADGE } from "@/lib/status-badge";
 import {
   Select,
   SelectContent,
@@ -69,16 +72,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { TablePagination } from "@/components/ui/table-pagination";
-
-const statusVariant: Record<
-  StoreStatus,
-  "default" | "secondary" | "destructive" | "outline"
-> = {
-  ACTIVE: "default",
-  PENDING: "outline",
-  SUSPENDED: "secondary",
-  REJECTED: "destructive",
-};
 
 const storeFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -96,50 +89,6 @@ const changeStatusSchema = z.object({
 });
 
 type ChangeStatusValues = z.infer<typeof changeStatusSchema>;
-
-function ReviewBadge({
-  aiReviewed,
-  adminReviewed,
-  aiReviewNote,
-  currentStatus,
-}: {
-  aiReviewed: boolean;
-  adminReviewed: boolean;
-  aiReviewNote?: string | null;
-  currentStatus?: string;
-}) {
-  if (adminReviewed) {
-    const isApproved = currentStatus === 'ACTIVE';
-    return (
-      <span
-        title={aiReviewNote ?? undefined}
-        className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
-          isApproved
-            ? 'text-green-700 bg-green-50 border-green-200 dark:text-green-300 dark:bg-green-950/40 dark:border-green-900'
-            : 'text-red-700 bg-red-50 border-red-200 dark:text-red-300 dark:bg-red-950/40 dark:border-red-900'
-        }`}
-      >
-        {isApproved ? '✓ Admin Approved' : '⚠ Admin Flagged'}
-      </span>
-    );
-  }
-  if (aiReviewed) {
-    const isApproved = currentStatus === 'ACTIVE';
-    return (
-      <span
-        title={aiReviewNote ?? undefined}
-        className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
-          isApproved
-            ? 'text-blue-700 bg-blue-50 border-blue-200 dark:text-blue-300 dark:bg-blue-950/40 dark:border-blue-900'
-            : 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-950/40 dark:border-amber-900'
-        }`}
-      >
-        {isApproved ? '✓ AI Approved' : '⚠ AI Flagged'}
-      </span>
-    );
-  }
-  return <span className="text-muted-foreground text-xs">—</span>;
-}
 
 export default function StoresPanel() {
   const queryClient = useQueryClient();
@@ -527,9 +476,7 @@ export default function StoresPanel() {
                       )}
                     </div>
                     <div className="flex flex-wrap items-center justify-end gap-2">
-                      <Badge variant={statusVariant[log.status]}>
-                        {log.status}
-                      </Badge>
+                      <StatusBadge spec={STORE_STATUS_BADGE[log.status]} />
                       <Badge variant={log.isResolved ? "default" : "secondary"}>
                         {log.isResolved ? "Resolved" : "Open"}
                       </Badge>
@@ -726,16 +673,16 @@ export default function StoresPanel() {
                         </button>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={statusVariant[item.currentStatus]}>
-                          {item.currentStatus}
-                        </Badge>
+                        <StatusBadge
+                          spec={STORE_STATUS_BADGE[item.currentStatus]}
+                        />
                       </TableCell>
                       <TableCell>
                         <ReviewBadge
                           aiReviewed={item.aiReviewed}
                           adminReviewed={item.adminReviewed}
-                          aiReviewNote={item.aiReviewNote}
-                          currentStatus={item.currentStatus}
+                          note={item.aiReviewNote}
+                          approved={item.currentStatus === "ACTIVE"}
                         />
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground">
@@ -848,10 +795,10 @@ export default function StoresPanel() {
             {items.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={8}
-                  className="text-center text-muted-foreground"
+                  colSpan={9}
+                  className="py-10 text-center text-sm text-muted-foreground"
                 >
-                  No stores yet
+                  No stores yet. Stores created by sellers appear here.
                 </TableCell>
               </TableRow>
             )}

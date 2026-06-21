@@ -46,7 +46,7 @@ export default function StoreCard({ store, variant = "full" }: StoreCardProps) {
     return (
       <Link
         to={`/stores/${store.slug}`}
-        className="rounded-xl border bg-card overflow-hidden hover:shadow-md transition-shadow block"
+        className="group block overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-md"
       >
         <div className="relative h-32 bg-muted">
           <img
@@ -79,15 +79,15 @@ export default function StoreCard({ store, variant = "full" }: StoreCardProps) {
             <span className="font-semibold text-sm">{store.name}</span>
             {store._count !== undefined && (
               <Badge variant="secondary" className="text-[10px]">
-                {store._count.products} ITEMS
+                {store._count.products} items
               </Badge>
             )}
           </div>
           <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
             {store.description}
           </p>
-          <span className="mt-3 block text-xs font-medium text-primary hover:underline underline-offset-4">
-            Visit Boutique
+          <span className="mt-3 block text-xs font-medium text-primary underline-offset-4 group-hover:underline">
+            Visit store
           </span>
         </div>
       </Link>
@@ -97,7 +97,7 @@ export default function StoreCard({ store, variant = "full" }: StoreCardProps) {
   return (
     <Link
       to={`/stores/${store.slug}`}
-      className="rounded-2xl border bg-card overflow-hidden hover:shadow-lg transition-shadow flex flex-col"
+      className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-lg"
     >
       <div className="relative h-48 bg-linear-to-br from-muted to-muted/50">
         <img
@@ -129,13 +129,13 @@ export default function StoreCard({ store, variant = "full" }: StoreCardProps) {
         <h3 className="font-semibold text-base leading-tight">{store.name}</h3>
         <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
           <MapPinIcon className="h-3 w-3 shrink-0" />
-          Independent Boutique
+          Independent store
         </p>
         <p className="mt-2 text-sm text-muted-foreground line-clamp-2 flex-1">
           {store.description || "No description available."}
         </p>
-        <span className="mt-4 w-full rounded-lg border py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors text-center block">
-          Visit Store
+        <span className="mt-4 block w-full rounded-lg border py-2 text-center text-sm font-medium text-foreground transition-colors group-hover:bg-muted">
+          Visit store
         </span>
       </div>
     </Link>

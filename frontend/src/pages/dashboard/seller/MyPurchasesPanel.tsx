@@ -12,8 +12,11 @@ export default function MyPurchasesPanel() {
   return (
     <div className="max-w-3xl">
       <div className="flex items-center gap-2 mb-1">
-        <ShoppingBagIcon className="h-4 w-4 text-muted-foreground" />
-        <h2 className="font-semibold">My Purchases</h2>
+        <ShoppingBagIcon
+          className="h-4 w-4 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <h2 className="font-semibold tracking-tight">My Purchases</h2>
       </div>
       <p className="text-sm text-muted-foreground mb-4">
         Orders you've placed as a customer — separate from your store's incoming

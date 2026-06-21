@@ -9,7 +9,10 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useNavigate } from "react-router-dom";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Spinner } from "@/components/ui/spinner";
+import { Link, useNavigate } from "react-router-dom";
+import { AlertCircleIcon, MailCheckIcon } from "lucide-react";
 import { requestPasswordReset } from "@/lib/auth-client";
 
 export default function ForgotPassword() {
@@ -42,18 +45,34 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-8">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-6 p-6">
+      <Link
+        to="/"
+        className="text-xl font-bold tracking-tight text-foreground transition-opacity hover:opacity-80"
+      >
+        Cheebo
+      </Link>
       <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>Forgot password</CardTitle>
+        <CardHeader className={sent ? "items-center text-center" : "text-center"}>
+          {sent && (
+            <div
+              aria-hidden="true"
+              className="mb-2 flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary"
+            >
+              <MailCheckIcon className="size-6" />
+            </div>
+          )}
+          <CardTitle className="text-xl">Forgot password</CardTitle>
           <CardDescription>
-            Enter your email and we'll send you a reset link.
+            {sent
+              ? "Check your inbox for the next step."
+              : "Enter your email and we'll send you a reset link."}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {sent ? (
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-muted-foreground text-center">
                 If an account exists for that email, we've sent a password
                 reset link. Check your inbox.
               </p>
@@ -62,19 +81,26 @@ export default function ForgotPassword() {
               </Button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-1">
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              <div className="space-y-1.5">
                 <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
                   type="email"
+                  autoComplete="email"
                   placeholder="your@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
-              {error && <p className="text-sm text-destructive">{error}</p>}
+              {error && (
+                <Alert variant="destructive" aria-live="assertive">
+                  <AlertCircleIcon />
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
               <Button type="submit" className="w-full" disabled={submitting}>
+                {submitting && <Spinner />}
                 {submitting ? "Sending…" : "Send reset link"}
               </Button>
               <Button

@@ -205,19 +205,25 @@ export default function SellerApplicationPage() {
               <div className="space-y-4">
                 {/* ID Document */}
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium">
+                  <label htmlFor="id-document" className="text-sm font-medium">
                     National ID / Passport{" "}
                     <span className="text-destructive">*</span>
                   </label>
-                  <label className="flex items-center gap-3 cursor-pointer border rounded-md px-4 py-3 hover:bg-muted/50 transition-colors">
-                    <UploadIcon className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <span className="text-sm text-muted-foreground flex-1">
-                      {idDocument ? idDocument.name : "Click to upload (JPG, PNG or PDF)"}
+                  <label
+                    htmlFor="id-document"
+                    className="flex cursor-pointer items-center gap-3 rounded-md border px-4 py-3 transition-colors hover:bg-muted/50 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"
+                  >
+                    <UploadIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <span className="flex-1 text-sm text-muted-foreground">
+                      {idDocument
+                        ? idDocument.name
+                        : "Click to upload (JPG, PNG or PDF)"}
                     </span>
                     <input
+                      id="id-document"
                       type="file"
                       accept="image/jpeg,image/png,image/webp,application/pdf"
-                      className="hidden"
+                      className="sr-only"
                       onChange={(e) =>
                         setIdDocument(e.target.files?.[0] ?? null)
                       }
@@ -227,23 +233,30 @@ export default function SellerApplicationPage() {
 
                 {/* Business License */}
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium">
+                  <label
+                    htmlFor="business-license"
+                    className="text-sm font-medium"
+                  >
                     Business License{" "}
-                    <span className="text-muted-foreground font-normal">
+                    <span className="font-normal text-muted-foreground">
                       (optional)
                     </span>
                   </label>
-                  <label className="flex items-center gap-3 cursor-pointer border rounded-md px-4 py-3 hover:bg-muted/50 transition-colors">
-                    <UploadIcon className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <span className="text-sm text-muted-foreground flex-1">
+                  <label
+                    htmlFor="business-license"
+                    className="flex cursor-pointer items-center gap-3 rounded-md border px-4 py-3 transition-colors hover:bg-muted/50 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"
+                  >
+                    <UploadIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <span className="flex-1 text-sm text-muted-foreground">
                       {businessLicense
                         ? businessLicense.name
                         : "Click to upload (JPG, PNG or PDF)"}
                     </span>
                     <input
+                      id="business-license"
                       type="file"
                       accept="image/jpeg,image/png,image/webp,application/pdf"
-                      className="hidden"
+                      className="sr-only"
                       onChange={(e) =>
                         setBusinessLicense(e.target.files?.[0] ?? null)
                       }

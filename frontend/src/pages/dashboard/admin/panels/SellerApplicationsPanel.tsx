@@ -144,9 +144,10 @@ export default function SellerApplicationsPanel() {
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Loading...</p>
       ) : !data?.data.length ? (
-        <p className="text-sm text-muted-foreground py-8 text-center">
-          No applications found
-        </p>
+        <div className="rounded-lg border border-dashed py-12 text-center text-sm text-muted-foreground">
+          No applications match this filter. New seller applications appear
+          here for review.
+        </div>
       ) : (
         <>
           <Table>

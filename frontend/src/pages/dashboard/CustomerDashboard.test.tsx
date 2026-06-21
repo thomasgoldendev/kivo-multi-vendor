@@ -90,7 +90,7 @@ describe("CustomerDashboard (/my-account)", () => {
     expect(screen.getByText("Order History")).toBeVisible();
     expect(screen.getByText("#42")).toBeInTheDocument();
     expect(screen.getByText("Maker Co")).toBeInTheDocument();
-    expect(screen.getByText("$59.90")).toBeInTheDocument();
+    expect(screen.getByText("59.90 TND")).toBeInTheDocument();
 
     // Pagination is still wired: clicking page 2 re-fetches that page.
     await userEvent.click(screen.getByRole("link", { name: "2" }));

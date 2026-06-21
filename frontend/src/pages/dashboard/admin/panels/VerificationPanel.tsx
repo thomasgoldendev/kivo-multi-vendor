@@ -20,11 +20,15 @@ function VerificationPanelContent() {
       <h2 className="text-xl font-semibold">Verification</h2>
 
       {/* Tab switcher */}
-      <div className="flex gap-1 border-b">
+      <div role="tablist" aria-label="Verification queues" className="flex gap-1 border-b">
         {TABS.map(({ key, label }) => (
           <button
             key={key}
             type="button"
+            role="tab"
+            id={`verification-tab-${key}`}
+            aria-selected={tab === key}
+            aria-controls={`verification-panel-${key}`}
             onClick={() => setTab(key)}
             className={`px-4 py-2 text-sm font-medium transition-colors border-b-2 -mb-px ${
               tab === key
@@ -37,13 +41,19 @@ function VerificationPanelContent() {
         ))}
       </div>
 
-      {tab === "products" ? (
-        <ProductVerificationPanel />
-      ) : tab === "stores" ? (
-        <StoreVerificationPanel />
-      ) : (
-        <SellerApplicationsPanel />
-      )}
+      <div
+        role="tabpanel"
+        id={`verification-panel-${tab}`}
+        aria-labelledby={`verification-tab-${tab}`}
+      >
+        {tab === "products" ? (
+          <ProductVerificationPanel />
+        ) : tab === "stores" ? (
+          <StoreVerificationPanel />
+        ) : (
+          <SellerApplicationsPanel />
+        )}
+      </div>
     </div>
   );
 }

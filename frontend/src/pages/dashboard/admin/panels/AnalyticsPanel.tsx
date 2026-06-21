@@ -16,15 +16,29 @@ import {
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuthStore } from "@/stores/auth.store";
+import { BarChart3Icon } from "lucide-react";
 
+// Recharts needs literal color strings; we reference the theme chart tokens
+// (defined per-theme in index.css) so the palette tracks light/dark.
+const CHART_TOKENS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+];
+
+// Pie slices can exceed the 5-token ramp, so it falls back to a fixed friendly
+// spread for the overflow indices. (Data-series literals are exempt from tokens.)
 const PIE_COLORS = [
-  "#6366f1",
-  "#22d3ee",
-  "#f59e0b",
-  "#10b981",
-  "#f43f5e",
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
   "#a78bfa",
   "#34d399",
 ];
@@ -55,9 +69,18 @@ function AnalyticsPanelContent() {
 
   if (isLoading) {
     return (
-      <p className="text-sm text-muted-foreground py-8 text-center">
-        Loading analytics...
-      </p>
+      <div className="space-y-6">
+        <h2 className="text-xl font-semibold">Analytics</h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-24 w-full" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      </div>
     );
   }
 
@@ -88,11 +111,19 @@ function AnalyticsPanelContent() {
 
   if (!hasData) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-        <p className="text-lg font-medium">No analytics yet</p>
-        <p className="text-sm">
-          Data will appear here once there are orders and users.
-        </p>
+      <div className="space-y-6">
+        <h2 className="text-xl font-semibold">Analytics</h2>
+        <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed py-16 text-center">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
+            <BarChart3Icon className="size-6 text-muted-foreground" aria-hidden="true" />
+          </div>
+          <div>
+            <p className="text-lg font-medium">No analytics yet</p>
+            <p className="text-sm text-muted-foreground">
+              Data will appear here once there are orders and users.
+            </p>
+          </div>
+        </div>
       </div>
     );
   }
@@ -103,7 +134,7 @@ function AnalyticsPanelContent() {
 
       {/* ─── Platform Overview ──────────────────────────────────────────── */}
       <section className="space-y-4">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        <h3 className="text-sm font-semibold text-muted-foreground">
           Platform Overview
         </h3>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -166,7 +197,7 @@ function AnalyticsPanelContent() {
                 <Line
                   type="monotone"
                   dataKey="revenue"
-                  stroke="#6366f1"
+                  stroke={CHART_TOKENS[0]}
                   strokeWidth={2}
                   dot={{ r: 3 }}
                 />
@@ -210,7 +241,7 @@ function AnalyticsPanelContent() {
 
       {/* ─── Product Analytics ──────────────────────────────────────────── */}
       <section className="space-y-4">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        <h3 className="text-sm font-semibold text-muted-foreground">
           Product Analytics
         </h3>
 
@@ -261,7 +292,7 @@ function AnalyticsPanelContent() {
                       <Tooltip formatter={(v: number) => [v, "Units Sold"]} />
                       <Bar
                         dataKey="totalSold"
-                        fill="#6366f1"
+                        fill={CHART_TOKENS[0]}
                         radius={[0, 4, 4, 0]}
                       />
                     </BarChart>
@@ -306,7 +337,7 @@ function AnalyticsPanelContent() {
                 <Tooltip
                   formatter={(v: number) => [formatCurrency(v), "Revenue"]}
                 />
-                <Bar dataKey="revenue" fill="#10b981" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="revenue" fill={CHART_TOKENS[4]} radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -315,7 +346,7 @@ function AnalyticsPanelContent() {
 
       {/* ─── Store Analytics ────────────────────────────────────────────── */}
       <section className="space-y-4">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        <h3 className="text-sm font-semibold text-muted-foreground">
           Store Analytics
         </h3>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

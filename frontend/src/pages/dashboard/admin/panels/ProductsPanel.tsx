@@ -48,6 +48,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { TablePagination } from "@/components/ui/table-pagination";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -67,6 +68,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { ReviewBadge } from "@/components/ReviewBadge";
 
 const productFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -81,50 +83,6 @@ const productFormSchema = z.object({
 });
 
 type ProductFormValues = z.infer<typeof productFormSchema>;
-
-function ReviewBadge({
-  aiReviewed,
-  adminReviewed,
-  aiReviewNote,
-  verificationStatus,
-}: {
-  aiReviewed: boolean;
-  adminReviewed: boolean;
-  aiReviewNote?: string | null;
-  verificationStatus?: string;
-}) {
-  if (adminReviewed) {
-    const isApproved = verificationStatus === 'APPROVED';
-    return (
-      <span
-        title={aiReviewNote ?? undefined}
-        className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
-          isApproved
-            ? 'text-green-700 bg-green-50 border-green-200 dark:text-green-300 dark:bg-green-950/40 dark:border-green-900'
-            : 'text-red-700 bg-red-50 border-red-200 dark:text-red-300 dark:bg-red-950/40 dark:border-red-900'
-        }`}
-      >
-        {isApproved ? '✓ Admin Approved' : '⚠ Admin Flagged'}
-      </span>
-    );
-  }
-  if (aiReviewed) {
-    const isApproved = verificationStatus === 'APPROVED';
-    return (
-      <span
-        title={aiReviewNote ?? undefined}
-        className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
-          isApproved
-            ? 'text-blue-700 bg-blue-50 border-blue-200 dark:text-blue-300 dark:bg-blue-950/40 dark:border-blue-900'
-            : 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-950/40 dark:border-amber-900'
-        }`}
-      >
-        {isApproved ? '✓ AI Approved' : '⚠ AI Flagged'}
-      </span>
-    );
-  }
-  return <span className="text-muted-foreground text-xs">—</span>;
-}
 
 export default function ProductsPanel() {
   const queryClient = useQueryClient();
@@ -294,10 +252,16 @@ export default function ProductsPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Products</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-semibold">Products</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Browse the catalog and manage product status, bans, and details.
+          </p>
+        </div>
         <div className="flex items-center gap-2">
           <Input
+            aria-label="Search products"
             placeholder="Search products..."
             className="w-60"
             onChange={(e) => debouncedSearch(e.target.value)}
@@ -635,27 +599,33 @@ export default function ProductsPanel() {
         </div>
       </div>
 
+      {/* Verification filter tabs */}
+      <div className="flex gap-1 border-b pb-1" role="tablist" aria-label="Filter by verification">
+        {([undefined, "PENDING", "APPROVED", "REJECTED"] as (VerificationStatus | undefined)[]).map((v) => (
+          <button
+            key={v ?? "all"}
+            type="button"
+            role="tab"
+            aria-selected={verificationFilter === v}
+            onClick={() => { setVerificationFilter(v); setPage(1); }}
+            className={`px-3 py-1.5 text-sm rounded-t font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              verificationFilter === v
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {v ?? "All"}
+          </button>
+        ))}
+      </div>
+
       {loading ? (
-        <p className="text-sm text-muted-foreground">Loading...</p>
+        <div className="space-y-2">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <Skeleton key={i} className="h-14 w-full" />
+          ))}
+        </div>
       ) : (
-        <>
-          {/* Verification filter tabs */}
-          <div className="flex gap-1 border-b pb-1">
-            {([undefined, "PENDING", "APPROVED", "REJECTED"] as (VerificationStatus | undefined)[]).map((v) => (
-              <button
-                key={v ?? "all"}
-                type="button"
-                onClick={() => { setVerificationFilter(v); setPage(1); }}
-                className={`px-3 py-1.5 text-sm rounded-t font-medium transition-colors ${
-                  verificationFilter === v
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {v ?? "All"}
-              </button>
-            ))}
-          </div>
         <Table>
           <TableHeader>
             <TableRow>
@@ -729,8 +699,8 @@ export default function ProductsPanel() {
                   <ReviewBadge
                     aiReviewed={item.aiReviewed}
                     adminReviewed={item.adminReviewed}
-                    aiReviewNote={item.aiReviewNote}
-                    verificationStatus={item.verificationStatus}
+                    note={item.aiReviewNote}
+                    approved={item.verificationStatus === "APPROVED"}
                   />
                 </TableCell>
                 <TableCell>
@@ -801,17 +771,18 @@ export default function ProductsPanel() {
             ))}
             {items.length === 0 && (
               <TableRow>
-                <TableCell
-                  colSpan={10}
-                  className="text-center text-muted-foreground"
-                >
-                  No products yet
+                <TableCell colSpan={11} className="h-28 text-center">
+                  <p className="font-medium">No products found</p>
+                  <p className="text-sm text-muted-foreground">
+                    {search
+                      ? "No products match your search."
+                      : "Products will appear here once sellers add them."}
+                  </p>
                 </TableCell>
               </TableRow>
             )}
           </TableBody>
         </Table>
-        </>
       )}
       <TablePagination
         page={page}

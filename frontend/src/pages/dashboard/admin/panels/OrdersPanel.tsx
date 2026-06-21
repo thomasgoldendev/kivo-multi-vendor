@@ -56,6 +56,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { TablePagination } from "@/components/ui/table-pagination";
 
 // ─────────────────────────────────────────────────────────────
@@ -150,9 +151,15 @@ export default function OrdersPanel() {
   // ── Render ──────────────────────────────────────────────────
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Orders</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-semibold">Orders</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Track orders across stores and update their fulfillment status.
+          </p>
+        </div>
         <Input
+          aria-label="Search orders"
           placeholder="Search orders..."
           className="w-60"
           onChange={(e) => debouncedSearch(e.target.value)}
@@ -328,7 +335,11 @@ export default function OrdersPanel() {
 
       {/* ── Table ── */}
       {loading ? (
-        <p className="text-sm text-muted-foreground">Loading...</p>
+        <div className="space-y-2">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <Skeleton key={i} className="h-14 w-full" />
+          ))}
+        </div>
       ) : (
         <Table>
           <TableHeader>
@@ -427,11 +438,13 @@ export default function OrdersPanel() {
             ))}
             {items.length === 0 && (
               <TableRow>
-                <TableCell
-                  colSpan={8}
-                  className="text-center text-muted-foreground"
-                >
-                  No orders yet
+                <TableCell colSpan={8} className="h-28 text-center">
+                  <p className="font-medium">No orders yet</p>
+                  <p className="text-sm text-muted-foreground">
+                    {search
+                      ? "No orders match your search."
+                      : "Orders will appear here once customers check out."}
+                  </p>
                 </TableCell>
               </TableRow>
             )}

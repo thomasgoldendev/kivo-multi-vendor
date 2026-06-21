@@ -75,7 +75,7 @@ function SalePanelContent() {
     <div className="space-y-6 max-w-xl">
       <div>
         <h2 className="text-xl font-semibold flex items-center gap-2">
-          <Tag className="h-5 w-5 text-red-500" />
+          <Tag className="h-5 w-5 text-primary" aria-hidden="true" />
           Store Sale
         </h2>
         <p className="text-sm text-muted-foreground mt-1">
@@ -94,7 +94,8 @@ function SalePanelContent() {
               key={store.id}
               type="button"
               onClick={() => setSelectedId(store.id)}
-              className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
+              aria-pressed={selectedId === store.id}
+              className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 selectedId === store.id
                   ? "border-primary bg-primary/5"
                   : "hover:bg-muted/40"
@@ -169,7 +170,7 @@ function SalePanelContent() {
 
           {/* Preview */}
           {enabled && (
-            <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:border-red-900 dark:text-red-300">
+            <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm text-foreground">
               <strong>Preview:</strong> A product priced at{" "}
               <strong>100 TND</strong> will show as{" "}
               <strong>{(100 * (1 - discount / 100)).toFixed(2)} TND</strong>{" "}

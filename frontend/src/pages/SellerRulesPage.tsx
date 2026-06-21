@@ -4,7 +4,7 @@ import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
-import { ScrollTextIcon } from "lucide-react";
+import { ScrollTextIcon, ArrowRightIcon } from "lucide-react";
 
 const RULES = [
   {
@@ -64,18 +64,24 @@ export default function SellerRulesPage() {
         <Separator className="mb-8" />
 
         {/* Rules */}
-        <div className="space-y-6">
+        <ol className="space-y-6">
           {RULES.map((rule, i) => (
-            <div key={i} className="space-y-1">
-              <h3 className="font-semibold text-sm">
-                {i + 1}. {rule.title}
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                {rule.body}
-              </p>
-            </div>
+            <li key={rule.title} className="flex gap-4">
+              <span
+                aria-hidden="true"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground"
+              >
+                {i + 1}
+              </span>
+              <div className="space-y-1">
+                <h3 className="text-sm font-semibold">{rule.title}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {rule.body}
+                </p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
 
         <Separator className="my-8" />
 
@@ -97,14 +103,16 @@ export default function SellerRulesPage() {
         </div>
 
         <div className="flex gap-3">
-          <Button variant="outline" onClick={() => navigate(-1)}>
-            Go Back
+          <Button type="button" variant="outline" onClick={() => navigate(-1)}>
+            Go back
           </Button>
           <Button
+            type="button"
             disabled={!accepted}
             onClick={() => navigate("/become-a-seller/apply")}
           >
-            Continue to Application →
+            Continue to application
+            <ArrowRightIcon className="ml-2 h-4 w-4" />
           </Button>
         </div>
       </main>

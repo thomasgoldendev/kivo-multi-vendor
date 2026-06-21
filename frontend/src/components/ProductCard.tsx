@@ -66,9 +66,7 @@ export default function ProductCard({
           {product.name}
         </p>
         {storeName && (
-          <p className="text-xs text-muted-foreground uppercase tracking-wide">
-            {storeName}
-          </p>
+          <p className="truncate text-xs text-muted-foreground">{storeName}</p>
         )}
         <div className="mt-auto pt-2 flex items-baseline gap-1.5">
           {onSale ? (

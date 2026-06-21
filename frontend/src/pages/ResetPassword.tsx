@@ -9,7 +9,10 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Spinner } from "@/components/ui/spinner";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { AlertCircleIcon, LinkIcon } from "lucide-react";
 import { resetPassword } from "@/lib/auth-client";
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -57,10 +60,26 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-8">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-6 p-6">
+      <Link
+        to="/"
+        className="text-xl font-bold tracking-tight text-foreground transition-opacity hover:opacity-80"
+      >
+        Cheebo
+      </Link>
       <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>Reset password</CardTitle>
+        <CardHeader
+          className={invalidLink ? "items-center text-center" : "text-center"}
+        >
+          {invalidLink && (
+            <div
+              aria-hidden="true"
+              className="mb-2 flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive"
+            >
+              <LinkIcon className="size-6" />
+            </div>
+          )}
+          <CardTitle className="text-xl">Reset password</CardTitle>
           <CardDescription>
             {invalidLink
               ? "This reset link is invalid or has expired."
@@ -70,7 +89,7 @@ export default function ResetPassword() {
         <CardContent>
           {invalidLink ? (
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-muted-foreground text-center">
                 Please request a new password reset link.
               </p>
               <Button
@@ -81,8 +100,8 @@ export default function ResetPassword() {
               </Button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-1">
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              <div className="space-y-1.5">
                 <Label htmlFor="new-password">New password</Label>
                 <Input
                   id="new-password"
@@ -91,8 +110,11 @@ export default function ResetPassword() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                 />
+                <p className="text-xs text-muted-foreground">
+                  Use {MIN_PASSWORD_LENGTH} or more characters.
+                </p>
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <Label htmlFor="confirm-password">Confirm new password</Label>
                 <Input
                   id="confirm-password"
@@ -102,8 +124,14 @@ export default function ResetPassword() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                 />
               </div>
-              {error && <p className="text-sm text-destructive">{error}</p>}
+              {error && (
+                <Alert variant="destructive" aria-live="assertive">
+                  <AlertCircleIcon />
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
               <Button type="submit" className="w-full" disabled={submitting}>
+                {submitting && <Spinner />}
                 {submitting ? "Resetting…" : "Reset password"}
               </Button>
             </form>

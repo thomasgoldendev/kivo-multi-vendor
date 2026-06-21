@@ -34,52 +34,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { TablePagination } from "@/components/ui/table-pagination";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/StatusBadge";
+import { ReviewBadge } from "@/components/ReviewBadge";
+import { STORE_STATUS_BADGE } from "@/lib/status-badge";
 import { EyeIcon } from "lucide-react";
-
-function ReviewBadge({
-  aiReviewed,
-  adminReviewed,
-  aiReviewNote,
-  currentStatus,
-}: {
-  aiReviewed: boolean;
-  adminReviewed: boolean;
-  aiReviewNote?: string | null;
-  currentStatus?: string;
-}) {
-  if (adminReviewed) {
-    const isApproved = currentStatus === 'ACTIVE';
-    return (
-      <span
-        title={aiReviewNote ?? undefined}
-        className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
-          isApproved
-            ? 'text-green-700 bg-green-50 border-green-200 dark:text-green-300 dark:bg-green-950/40 dark:border-green-900'
-            : 'text-red-700 bg-red-50 border-red-200 dark:text-red-300 dark:bg-red-950/40 dark:border-red-900'
-        }`}
-      >
-        {isApproved ? '✓ Admin Approved' : '⚠ Admin Flagged'}
-      </span>
-    );
-  }
-  if (aiReviewed) {
-    const isApproved = currentStatus === 'ACTIVE';
-    return (
-      <span
-        title={aiReviewNote ?? undefined}
-        className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 cursor-help border ${
-          isApproved
-            ? 'text-blue-700 bg-blue-50 border-blue-200 dark:text-blue-300 dark:bg-blue-950/40 dark:border-blue-900'
-            : 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-950/40 dark:border-amber-900'
-        }`}
-      >
-        {isApproved ? '✓ AI Approved' : '⚠ AI Flagged'}
-      </span>
-    );
-  }
-  return <span className="text-muted-foreground text-xs">—</span>;
-}
 
 const FILTER_TABS: { label: string; value: StoreStatus | undefined }[] = [
   { label: "Pending", value: "PENDING" },
@@ -88,16 +46,6 @@ const FILTER_TABS: { label: string; value: StoreStatus | undefined }[] = [
   { label: "Rejected", value: "REJECTED" },
   { label: "All", value: undefined },
 ];
-
-const STATUS_VARIANT: Record<
-  StoreStatus,
-  "default" | "secondary" | "destructive" | "outline"
-> = {
-  ACTIVE: "default",
-  PENDING: "secondary",
-  SUSPENDED: "destructive",
-  REJECTED: "destructive",
-};
 
 export default function StoreVerificationPanel() {
   const queryClient = useQueryClient();
@@ -234,16 +182,14 @@ export default function StoreVerificationPanel() {
                 </TableCell>
                 <TableCell className="font-medium">{item.name}</TableCell>
                 <TableCell>
-                  <Badge variant={STATUS_VARIANT[item.currentStatus]}>
-                    {item.currentStatus}
-                  </Badge>
+                  <StatusBadge spec={STORE_STATUS_BADGE[item.currentStatus]} />
                 </TableCell>
                 <TableCell>
                   <ReviewBadge
                     aiReviewed={item.aiReviewed}
                     adminReviewed={item.adminReviewed}
-                    aiReviewNote={item.aiReviewNote}
-                    currentStatus={item.currentStatus}
+                    note={item.aiReviewNote}
+                    approved={item.currentStatus === "ACTIVE"}
                   />
                 </TableCell>
                 <TableCell>{item._count?.products ?? 0}</TableCell>
@@ -266,9 +212,10 @@ export default function StoreVerificationPanel() {
               <TableRow>
                 <TableCell
                   colSpan={7}
-                  className="text-center text-muted-foreground"
+                  className="py-10 text-center text-sm text-muted-foreground"
                 >
-                  No stores
+                  No stores match this filter. Submitted stores awaiting review
+                  appear here.
                 </TableCell>
               </TableRow>
             )}
@@ -315,10 +262,10 @@ export default function StoreVerificationPanel() {
                   <span className="font-medium text-muted-foreground">
                     Status
                   </span>
-                  <p>
-                    <Badge variant={STATUS_VARIANT[detailItem.currentStatus]}>
-                      {detailItem.currentStatus}
-                    </Badge>
+                  <p className="mt-1">
+                    <StatusBadge
+                      spec={STORE_STATUS_BADGE[detailItem.currentStatus]}
+                    />
                   </p>
                 </div>
                 <div className="col-span-2">

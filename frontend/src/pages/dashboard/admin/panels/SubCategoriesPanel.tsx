@@ -157,8 +157,13 @@ function SubCategoriesPanelContent() {
     categories.find((c) => c.id === id)?.name ?? `#${id}`;
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Subcategories</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-xl font-semibold">Subcategories</h2>
+          <p className="text-sm text-muted-foreground">
+            Organize products into subcategories under each category.
+          </p>
+        </div>
         <div className="flex items-center gap-2">
           <Input
             placeholder="Search subcategories..."
@@ -306,9 +311,10 @@ function SubCategoriesPanelContent() {
               <TableRow>
                 <TableCell
                   colSpan={5}
-                  className="text-center text-muted-foreground"
+                  className="py-10 text-center text-sm text-muted-foreground"
                 >
-                  No subcategories yet
+                  No subcategories yet. Add one to group products under a
+                  category.
                 </TableCell>
               </TableRow>
             )}

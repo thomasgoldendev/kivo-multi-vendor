@@ -48,6 +48,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { TablePagination } from "@/components/ui/table-pagination";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthStore } from "@/stores/auth.store";
 
 const productTagFormSchema = z.object({
@@ -126,10 +127,16 @@ function ProductTagsPanelContent() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Product Tags</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-semibold">Product Tags</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Reusable labels sellers can attach to products for filtering.
+          </p>
+        </div>
         <div className="flex items-center gap-2">
           <Input
+            aria-label="Search tags"
             placeholder="Search tags..."
             className="w-60"
             onChange={(e) => debouncedSearch(e.target.value)}
@@ -185,7 +192,11 @@ function ProductTagsPanelContent() {
       </div>
 
       {loading ? (
-        <p className="text-sm text-muted-foreground">Loading...</p>
+        <div className="space-y-2">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-12 w-full" />
+          ))}
+        </div>
       ) : (
         <Table>
           <TableHeader>
@@ -238,11 +249,13 @@ function ProductTagsPanelContent() {
             ))}
             {items.length === 0 && (
               <TableRow>
-                <TableCell
-                  colSpan={3}
-                  className="text-center text-muted-foreground"
-                >
-                  No tags yet
+                <TableCell colSpan={3} className="h-28 text-center">
+                  <p className="font-medium">No tags yet</p>
+                  <p className="text-sm text-muted-foreground">
+                    {search
+                      ? "No tags match your search."
+                      : "Create tags to help sellers categorize their products."}
+                  </p>
                 </TableCell>
               </TableRow>
             )}

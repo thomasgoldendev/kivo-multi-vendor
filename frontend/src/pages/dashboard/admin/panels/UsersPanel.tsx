@@ -207,8 +207,13 @@ function UsersPanelContent() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Users</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-xl font-semibold">Users</h2>
+          <p className="text-sm text-muted-foreground">
+            Manage accounts, roles, premium access, and bans.
+          </p>
+        </div>
         <div className="flex items-center gap-2">
           <Input
             placeholder="Search users..."
@@ -222,9 +227,11 @@ function UsersPanelContent() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="flex max-h-[90vh] flex-col">
           <DialogHeader>
-            <DialogTitle>Edit User</DialogTitle>
+            <DialogTitle>{editItem ? "Edit User" : "New User"}</DialogTitle>
             <DialogDescription>
-              Update user profile information.
+              {editItem
+                ? "Update user profile information."
+                : "Create a new user account."}
             </DialogDescription>
           </DialogHeader>
           <Form {...form}>
@@ -454,26 +461,40 @@ function UsersPanelContent() {
                     onClick={() =>
                       handleTogglePremium(item.id, !item.isPremium)
                     }
-                    className="focus-visible:outline-none"
+                    aria-label={
+                      item.isPremium
+                        ? `Remove premium from ${item.name}`
+                        : `Grant premium to ${item.name}`
+                    }
+                    title="Toggle premium"
+                    className="rounded-full focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   >
                     {item.isPremium ? (
                       <Badge
                         variant="default"
-                        className="cursor-pointer hover:opacity-80"
+                        className="cursor-pointer hover:opacity-90"
                       >
                         Premium
                       </Badge>
                     ) : (
                       <Badge
                         variant="outline"
-                        className="cursor-pointer hover:opacity-80"
+                        className="cursor-pointer hover:bg-accent"
                       >
                         Free
                       </Badge>
                     )}
                   </button>
                 </TableCell>
-                <TableCell>{item.emailVerified ? "Yes" : "No"}</TableCell>
+                <TableCell>
+                  {item.emailVerified ? (
+                    <Badge variant="secondary">Verified</Badge>
+                  ) : (
+                    <Badge variant="outline" className="text-muted-foreground">
+                      Unverified
+                    </Badge>
+                  )}
+                </TableCell>
                 <TableCell>
                   {new Date(item.createdAt).toLocaleDateString()}
                 </TableCell>
@@ -517,9 +538,9 @@ function UsersPanelContent() {
               <TableRow>
                 <TableCell
                   colSpan={8}
-                  className="text-center text-muted-foreground"
+                  className="py-10 text-center text-sm text-muted-foreground"
                 >
-                  No users found
+                  No users found. Try a different search, or add a user.
                 </TableCell>
               </TableRow>
             )}
