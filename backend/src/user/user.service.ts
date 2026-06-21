@@ -140,6 +140,35 @@ export class UserService {
     return user;
   }
 
+  /**
+   * The authenticated user's own profile. A deliberate projection: it omits
+   * `isBanned` and other moderation fields, exposing only what the profile UI
+   * renders (identity, contact, tier, member-since).
+   */
+  async getProfile(id: string) {
+    const user = await this.prismaService.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        emailVerified: true,
+        phone: true,
+        image: true,
+        role: true,
+        isPremium: true,
+        premiumExpiresAt: true,
+        createdAt: true,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException(`User with ID ${id} not found`);
+    }
+
+    return user;
+  }
+
   async findAllWithEmails(): Promise<
     { id: string; name: string; email: string }[]
   > {
@@ -149,6 +178,25 @@ export class UserService {
       name: user.name,
       email: user.email,
     }));
+  }
+
+  /**
+   * Self-service profile update. Writes ONLY `name`/`phone`, picked explicitly
+   * so privilege/identity fields (role, premium, email) cannot be escalated
+   * even if they are smuggled into the payload — defence in depth behind the
+   * restricted DTO at the HTTP layer.
+   */
+  async updateProfile(
+    id: string,
+    { name, phone }: { name?: string; phone?: string },
+  ): Promise<User> {
+    await this.findOne(id);
+
+    const data: { name?: string; phone?: string } = {};
+    if (name !== undefined) data.name = name;
+    if (phone !== undefined) data.phone = phone;
+
+    return this.prismaService.user.update({ where: { id }, data });
   }
 
   async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {

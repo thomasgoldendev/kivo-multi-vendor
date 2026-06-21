@@ -35,6 +35,8 @@ describe('UserController (authorization)', () => {
     remove: jest.fn(),
     setBanned: jest.fn(),
     getPremiumStatus: jest.fn(),
+    getProfile: jest.fn(),
+    updateProfile: jest.fn(),
     uploadAvatar: jest.fn(),
   };
 
@@ -115,5 +117,65 @@ describe('UserController (authorization)', () => {
     svc.getPremiumStatus.mockResolvedValueOnce({ isPremium: false });
     await seller(request(http()).get('/user/premium-status')).expect(200);
     expect(svc.getPremiumStatus).toHaveBeenCalledWith('u1');
+  });
+
+  // ── Self-service profile (/user/me) ──────────────────────────────────────
+  it('rejects reading the profile when unauthenticated', async () => {
+    await request(http()).get('/user/me').expect(403);
+    expect(svc.getProfile).not.toHaveBeenCalled();
+  });
+
+  it('lets any authenticated user read their own profile', async () => {
+    svc.getProfile.mockResolvedValueOnce({ id: 'u1', name: 'Amine' });
+    await seller(request(http()).get('/user/me')).expect(200);
+    expect(svc.getProfile).toHaveBeenCalledWith('u1');
+  });
+
+  it('rejects updating the profile when unauthenticated', async () => {
+    await request(http()).patch('/user/me').send({ name: 'X' }).expect(403);
+    expect(svc.updateProfile).not.toHaveBeenCalled();
+  });
+
+  it('lets any authenticated user update their own name and phone', async () => {
+    svc.updateProfile.mockResolvedValueOnce({ id: 'u1', name: 'New Name' });
+    await seller(
+      request(http())
+        .patch('/user/me')
+        .send({ name: 'New Name', phone: '+21622334455' }),
+    ).expect(200);
+    expect(svc.updateProfile).toHaveBeenCalledWith('u1', {
+      name: 'New Name',
+      phone: '+21622334455',
+    });
+  });
+
+  it('rejects privilege and identity fields on a profile update (the privilege boundary)', async () => {
+    await seller(
+      request(http()).patch('/user/me').send({
+        name: 'Legit',
+        role: 'ADMIN',
+        isPremium: true,
+        premiumExpiresAt: '2999-01-01T00:00:00.000Z',
+        email: 'attacker@evil.com',
+      }),
+    ).expect(400);
+    expect(svc.updateProfile).not.toHaveBeenCalled();
+  });
+
+  it('rejects an avatar upload when unauthenticated', async () => {
+    await request(http()).post('/user/me/avatar').expect(403);
+    expect(svc.uploadAvatar).not.toHaveBeenCalled();
+  });
+
+  it('uploads the avatar for the current user, reusing the upload service', async () => {
+    svc.uploadAvatar.mockResolvedValueOnce({
+      id: 'u1',
+      image: '/uploads/users/x.png',
+    });
+    await seller(request(http()).post('/user/me/avatar')).expect(201);
+    // The '/me' route must not be captured as ':id/avatar' (id='me'); it must
+    // delegate to the same upload service the admin route uses, scoped to the
+    // caller's own id.
+    expect((svc.uploadAvatar.mock.calls[0] as unknown[])[0]).toBe('u1');
   });
 });

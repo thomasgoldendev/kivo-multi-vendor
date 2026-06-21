@@ -178,6 +178,34 @@ describe('UserService', () => {
     });
   });
 
+  describe('updateProfile (self-service)', () => {
+    it('persists only name and phone, ignoring smuggled privilege fields', async () => {
+      prisma.user.findUnique.mockResolvedValue({ id: 'u1' });
+      prisma.user.update.mockResolvedValue({ id: 'u1', name: 'New' });
+      await service.updateProfile('u1', {
+        name: 'New',
+        phone: '+21622334455',
+        // these must never reach Prisma even if smuggled into the payload
+        role: 'ADMIN',
+        isPremium: true,
+        premiumExpiresAt: new Date(),
+        email: 'attacker@evil.com',
+      } as never);
+      expect(prisma.user.update).toHaveBeenCalledWith({
+        where: { id: 'u1' },
+        data: { name: 'New', phone: '+21622334455' },
+      });
+    });
+
+    it('throws NotFoundException when the user is missing', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+      await expect(service.updateProfile('x', { name: 'a' })).rejects.toThrow(
+        NotFoundException,
+      );
+      expect(prisma.user.update).not.toHaveBeenCalled();
+    });
+  });
+
   describe('getPremiumStatus', () => {
     it('is premium when the expiry is in the future', async () => {
       prisma.user.findUniqueOrThrow.mockResolvedValue({

@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import ProfilePanel from "@/components/profile/ProfilePanel";
 import type { OrderStatus } from "@/types";
 import {
   StoreIcon,
@@ -101,17 +102,9 @@ export default function CustomerDashboard() {
             </TabsTrigger>
           </TabsList>
 
-          {/* ── Profile (placeholder — filled in the next slice) ── */}
+          {/* ── Profile ── */}
           <TabsContent value="profile">
-            <section>
-              <div className="flex items-center gap-2 mb-4">
-                <UserIcon className="h-4 w-4 text-muted-foreground" />
-                <h2 className="font-semibold">Profile</h2>
-              </div>
-              <div className="rounded-lg border p-6 text-sm text-muted-foreground">
-                Your profile details will appear here soon.
-              </div>
-            </section>
+            <ProfilePanel />
           </TabsContent>
 
           {/* ── Order History ── */}

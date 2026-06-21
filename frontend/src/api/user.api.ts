@@ -1,7 +1,21 @@
 import { api } from "@/lib/axios";
-import type { User, PaginatedResult } from "@/types";
+import type { User, UserRole, PaginatedResult } from "@/types";
 
 export type UserEmail = { id: string; name: string; email: string };
+
+/** The authenticated user's own profile, as returned by `GET /user/me`. */
+export type MyProfile = {
+  id: string;
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  phone: string | null;
+  image: string | null;
+  role: UserRole;
+  isPremium: boolean;
+  premiumExpiresAt: string | null;
+  createdAt: string;
+};
 export type UserDisplay = {
   id: string;
   name: string;
@@ -49,6 +63,19 @@ export const userApi = {
     form.append("file", file);
     return api
       .post(`/user/${id}/avatar`, form, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+      .then((r) => r.data);
+  },
+  // ── Self-service profile (the authenticated user's own account) ──
+  getMe: () => api.get<MyProfile>("/user/me").then((r) => r.data),
+  updateMe: (data: { name?: string; phone?: string }) =>
+    api.patch<MyProfile>("/user/me", data).then((r) => r.data),
+  uploadMyAvatar: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return api
+      .post<MyProfile>("/user/me/avatar", form, {
         headers: { "Content-Type": "multipart/form-data" },
       })
       .then((r) => r.data);

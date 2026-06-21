@@ -15,6 +15,11 @@ vi.mock("@/stores/auth.store", () => ({
     selector({ user: { name: "Amine" } }),
 }));
 vi.mock("@/components/Navbar", () => ({ default: () => <nav /> }));
+// ProfilePanel has its own test + data hooks; stub it so this page test stays
+// focused on the tab wiring.
+vi.mock("@/components/profile/ProfilePanel", () => ({
+  default: () => <div data-testid="profile-panel" />,
+}));
 
 import CustomerDashboard from "./CustomerDashboard";
 import { useMyOrders } from "@/hooks/useMyOrders";
@@ -48,16 +53,16 @@ describe("CustomerDashboard (/my-account)", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the Profile tab selected by default with a placeholder", () => {
+  it("shows the Profile tab selected by default with the profile panel", () => {
     renderPage();
 
     expect(screen.getByRole("tab", { name: /profile/i })).toHaveAttribute(
       "aria-selected",
       "true",
     );
-    // Profile is the active panel, so its placeholder content is in the DOM
-    // while the other tabs' panels are not yet mounted.
-    expect(screen.getByText(/profile details will appear here/i)).toBeVisible();
+    // Profile is the active panel, so the ProfilePanel is mounted while the
+    // other tabs' panels are not.
+    expect(screen.getByTestId("profile-panel")).toBeInTheDocument();
     expect(screen.queryByText("Order History")).not.toBeInTheDocument();
   });
 

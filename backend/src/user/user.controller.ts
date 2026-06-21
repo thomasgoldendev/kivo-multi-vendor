@@ -15,6 +15,7 @@ import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { multerStorage } from 'src/common/multer/multer.config';
 import { CurrentUser } from 'src/auth/current-user.decorator';
@@ -74,6 +75,38 @@ export class UserController {
   @ApiOperation({ summary: 'Get premium status of the authenticated user' })
   async getPremiumStatus(@CurrentUser() user: AuthUser) {
     return this.userService.getPremiumStatus(user.id);
+  }
+
+  // ── Self-service profile (any authenticated user, own account only) ──
+  // Declared before the ':id' routes so '/user/me' is not captured as an id.
+  @Get('me')
+  @ApiOperation({ summary: "Get the authenticated user's profile" })
+  getMyProfile(@CurrentUser() user: AuthUser) {
+    return this.userService.getProfile(user.id);
+  }
+
+  @Patch('me')
+  @ApiOperation({ summary: "Update the authenticated user's profile" })
+  updateMyProfile(
+    @CurrentUser() user: AuthUser,
+    @Body() updateProfileDto: UpdateProfileDto,
+  ) {
+    return this.userService.updateProfile(user.id, updateProfileDto);
+  }
+
+  @Post('me/avatar')
+  @ApiOperation({ summary: "Upload the authenticated user's avatar" })
+  @UseInterceptors(
+    FileInterceptor(
+      'file',
+      multerStorage(`${process.env.UPLOAD_DIR ?? './uploads'}/users`),
+    ),
+  )
+  uploadMyAvatar(
+    @CurrentUser() user: AuthUser,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    return this.userService.uploadAvatar(user.id, file);
   }
 
   @Get(':id')

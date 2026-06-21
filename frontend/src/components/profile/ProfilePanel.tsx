@@ -1,0 +1,193 @@
+import { useRef, useState } from "react";
+import { toast } from "sonner";
+import {
+  useMyProfile,
+  useUpdateMyProfile,
+  useUploadMyAvatar,
+} from "@/hooks/useMyProfile";
+import type { MyProfile } from "@/api/user.api";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { placeholderUser } from "@/constants/placeholders";
+import { CheckCircle2Icon, XCircleIcon, UploadIcon } from "lucide-react";
+
+const ROLE_LABEL: Record<string, string> = {
+  CUSTOMER: "Customer",
+  SELLER: "Seller",
+  ADMIN: "Admin",
+};
+
+/**
+ * The authenticated user's profile: a read-only identity/tier header plus an
+ * editable name/phone/avatar form. Shared between the customer account page and
+ * the seller dashboard. Loads the full profile from the read endpoint because
+ * the lightweight auth store omits `phone`.
+ */
+export default function ProfilePanel() {
+  const { data: profile, isLoading } = useMyProfile();
+
+  if (isLoading || !profile) {
+    return (
+      <div className="rounded-lg border p-6 text-sm text-muted-foreground">
+        Loading…
+      </div>
+    );
+  }
+
+  const memberSince = new Date(profile.createdAt).toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
+
+  return (
+    <div className="space-y-8">
+      {/* ── Read-only identity & tier ── */}
+      <section className="rounded-lg border p-6">
+        <div className="flex items-start gap-4">
+          <Avatar className="h-16 w-16">
+            <AvatarImage src={profile.image ?? placeholderUser} />
+            <AvatarFallback>
+              <img
+                src={placeholderUser}
+                alt={profile.name}
+                className="h-full w-full object-cover"
+              />
+            </AvatarFallback>
+          </Avatar>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-semibold">{profile.name}</span>
+              <Badge variant="outline" className="text-xs">
+                {ROLE_LABEL[profile.role] ?? profile.role}
+              </Badge>
+              {profile.isPremium && (
+                <Badge className="bg-amber-100 text-amber-800 border-amber-200 text-xs">
+                  Premium
+                </Badge>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 text-sm text-muted-foreground flex-wrap">
+              <span>{profile.email}</span>
+              {profile.emailVerified ? (
+                <span className="inline-flex items-center gap-1 text-green-600">
+                  <CheckCircle2Icon className="h-3.5 w-3.5" /> Verified
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-amber-600">
+                  <XCircleIcon className="h-3.5 w-3.5" /> Not verified
+                </span>
+              )}
+            </div>
+
+            <p className="text-xs text-muted-foreground">
+              Member since {memberSince}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Editable details ── */}
+      <ProfileEditForm profile={profile} />
+    </div>
+  );
+}
+
+/**
+ * Editable name / phone / avatar. Split out so its form state can be seeded
+ * from the already-loaded profile without conditionally calling hooks.
+ */
+function ProfileEditForm({ profile }: { profile: MyProfile }) {
+  const [name, setName] = useState(profile.name);
+  const [phone, setPhone] = useState(profile.phone ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const { mutate: updateProfile, isPending: saving } = useUpdateMyProfile();
+  const { mutate: uploadAvatar, isPending: uploading } = useUploadMyAvatar();
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) {
+      setError("Name is required.");
+      return;
+    }
+    setError(null);
+    updateProfile(
+      { name: name.trim(), phone: phone.trim() },
+      {
+        onSuccess: () => toast.success("Profile updated."),
+        onError: () => toast.error("Could not update your profile."),
+      },
+    );
+  };
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    uploadAvatar(file, {
+      onSuccess: () => toast.success("Avatar updated."),
+      onError: () => toast.error("Could not upload your avatar."),
+    });
+    e.target.value = "";
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="rounded-lg border p-6 space-y-5">
+      <h2 className="font-semibold">Edit profile</h2>
+
+      <div className="space-y-2">
+        <Label htmlFor="profile-name">Name</Label>
+        <Input
+          id="profile-name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        {error && <p className="text-sm text-destructive">{error}</p>}
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="profile-phone">Phone</Label>
+        <Input
+          id="profile-phone"
+          type="tel"
+          value={phone}
+          placeholder="e.g. +216 22 334 455"
+          onChange={(e) => setPhone(e.target.value)}
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="profile-avatar">Avatar</Label>
+        <input
+          id="profile-avatar"
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={handleAvatarChange}
+        />
+        <div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={uploading}
+            onClick={() => fileRef.current?.click()}
+          >
+            <UploadIcon className="mr-1 h-3.5 w-3.5" />
+            {uploading ? "Uploading…" : "Change avatar"}
+          </Button>
+        </div>
+      </div>
+
+      <Button type="submit" disabled={saving}>
+        {saving ? "Saving…" : "Save changes"}
+      </Button>
+    </form>
+  );
+}
