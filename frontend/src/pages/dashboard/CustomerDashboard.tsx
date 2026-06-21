@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { TablePagination } from "@/components/ui/table-pagination";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import type { OrderStatus } from "@/types";
 import {
   StoreIcon,
@@ -17,6 +18,7 @@ import {
   MessageSquareIcon,
   ArrowRightIcon,
   ShoppingBagIcon,
+  UserIcon,
 } from "lucide-react";
 
 const STATUS_CONFIG = {
@@ -86,169 +88,198 @@ export default function CustomerDashboard() {
 
         <Separator className="mb-8" />
 
-        {/* ── Seller Application Status ── */}
-        <section>
-          <div className="flex items-center gap-2 mb-4">
-            <StoreIcon className="h-4 w-4 text-muted-foreground" />
-            <h2 className="font-semibold">Seller Application</h2>
-          </div>
+        <Tabs defaultValue="profile" className="w-full">
+          <TabsList className="mb-8">
+            <TabsTrigger value="profile">
+              <UserIcon className="h-4 w-4" /> Profile
+            </TabsTrigger>
+            <TabsTrigger value="orders">
+              <ShoppingBagIcon className="h-4 w-4" /> Orders
+            </TabsTrigger>
+            <TabsTrigger value="seller">
+              <StoreIcon className="h-4 w-4" /> Seller Application
+            </TabsTrigger>
+          </TabsList>
 
-          {isLoading ? (
-            <div className="rounded-lg border p-6 text-sm text-muted-foreground">
-              Loading…
-            </div>
-          ) : application && STATUS_CONFIG[application.status] ? (
-            (() => {
-              const config = STATUS_CONFIG[application.status];
-              const Icon = config.icon;
-              return (
-                <div
-                  className={`rounded-lg border p-6 space-y-4 ${config.bannerClass}`}
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-start gap-3">
-                      <Icon className="h-5 w-5 mt-0.5 shrink-0" />
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="font-semibold text-sm">
-                            {config.label}
-                          </span>
-                          <Badge
-                            variant="outline"
-                            className={`text-xs ${config.badgeClass}`}
-                          >
-                            {application.status.replace(/_/g, " ")}
-                          </Badge>
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          {config.description}
-                        </p>
-                        {application.adminNote && (
-                          <div className="mt-3 rounded-md bg-background/60 border px-4 py-3">
-                            <p className="text-xs font-semibold mb-1">
-                              Admin Note:
+          {/* ── Profile (placeholder — filled in the next slice) ── */}
+          <TabsContent value="profile">
+            <section>
+              <div className="flex items-center gap-2 mb-4">
+                <UserIcon className="h-4 w-4 text-muted-foreground" />
+                <h2 className="font-semibold">Profile</h2>
+              </div>
+              <div className="rounded-lg border p-6 text-sm text-muted-foreground">
+                Your profile details will appear here soon.
+              </div>
+            </section>
+          </TabsContent>
+
+          {/* ── Order History ── */}
+          <TabsContent value="orders">
+            <section>
+              <div className="flex items-center gap-2 mb-4">
+                <ShoppingBagIcon className="h-4 w-4 text-muted-foreground" />
+                <h2 className="font-semibold">Order History</h2>
+              </div>
+
+              {ordersLoading ? (
+                <div className="rounded-lg border p-6 text-sm text-muted-foreground">
+                  Loading…
+                </div>
+              ) : ordersResult && ordersResult.data.length > 0 ? (
+                <div className="rounded-lg border overflow-hidden">
+                  <table className="w-full text-sm">
+                    <thead className="bg-muted/50">
+                      <tr>
+                        <th className="text-left px-4 py-3 font-medium text-muted-foreground">
+                          Order
+                        </th>
+                        <th className="text-left px-4 py-3 font-medium text-muted-foreground">
+                          Store
+                        </th>
+                        <th className="text-left px-4 py-3 font-medium text-muted-foreground">
+                          Date
+                        </th>
+                        <th className="text-left px-4 py-3 font-medium text-muted-foreground">
+                          Total
+                        </th>
+                        <th className="text-left px-4 py-3 font-medium text-muted-foreground">
+                          Status
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {ordersResult.data.map((order) => {
+                        const badge = ORDER_STATUS_BADGE[order.status];
+                        return (
+                          <tr key={order.id} className="hover:bg-muted/30 transition-colors">
+                            <td className="px-4 py-3 font-mono text-xs">
+                              #{order.id}
+                            </td>
+                            <td className="px-4 py-3 text-muted-foreground">
+                              {order.store?.name ?? "—"}
+                            </td>
+                            <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
+                              {new Date(order.createdAt).toLocaleDateString(
+                                "en-US",
+                                { month: "short", day: "numeric", year: "numeric" },
+                              )}
+                            </td>
+                            <td className="px-4 py-3 font-medium">
+                              ${Number(order.totalAmount).toFixed(2)}
+                            </td>
+                            <td className="px-4 py-3">
+                              <Badge
+                                variant="outline"
+                                className={`text-xs ${badge.class}`}
+                              >
+                                {badge.label}
+                              </Badge>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+
+                  {ordersResult.meta.totalPages > 1 && (
+                    <div className="px-4 py-3 border-t bg-muted/20">
+                      <TablePagination
+                        page={ordersPage}
+                        totalPages={ordersResult.meta.totalPages}
+                        onPageChange={setOrdersPage}
+                      />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="rounded-lg border p-6 text-sm text-muted-foreground">
+                  You haven't placed any orders yet.
+                </div>
+              )}
+            </section>
+          </TabsContent>
+
+          {/* ── Seller Application Status ── */}
+          <TabsContent value="seller">
+            <section>
+              <div className="flex items-center gap-2 mb-4">
+                <StoreIcon className="h-4 w-4 text-muted-foreground" />
+                <h2 className="font-semibold">Seller Application</h2>
+              </div>
+
+              {isLoading ? (
+                <div className="rounded-lg border p-6 text-sm text-muted-foreground">
+                  Loading…
+                </div>
+              ) : application && STATUS_CONFIG[application.status] ? (
+                (() => {
+                  const config = STATUS_CONFIG[application.status];
+                  const Icon = config.icon;
+                  return (
+                    <div
+                      className={`rounded-lg border p-6 space-y-4 ${config.bannerClass}`}
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex items-start gap-3">
+                          <Icon className="h-5 w-5 mt-0.5 shrink-0" />
+                          <div>
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="font-semibold text-sm">
+                                {config.label}
+                              </span>
+                              <Badge
+                                variant="outline"
+                                className={`text-xs ${config.badgeClass}`}
+                              >
+                                {application.status.replace(/_/g, " ")}
+                              </Badge>
+                            </div>
+                            <p className="text-sm text-muted-foreground">
+                              {config.description}
                             </p>
-                            <p className="text-sm">{application.adminNote}</p>
+                            {application.adminNote && (
+                              <div className="mt-3 rounded-md bg-background/60 border px-4 py-3">
+                                <p className="text-xs font-semibold mb-1">
+                                  Admin Note:
+                                </p>
+                                <p className="text-sm">{application.adminNote}</p>
+                              </div>
+                            )}
                           </div>
+                        </div>
+                      </div>
+
+                      <div className="text-xs text-muted-foreground pt-1 border-t">
+                        Submitted on{" "}
+                        {new Date(application.createdAt).toLocaleDateString(
+                          "en-US",
+                          { year: "numeric", month: "long", day: "numeric" },
                         )}
                       </div>
                     </div>
+                  );
+                })()
+              ) : (
+                // No application yet
+                <div className="rounded-lg border p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div>
+                    <p className="font-medium text-sm">Become a Seller</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Apply to open your own store and start selling on our
+                      platform.
+                    </p>
                   </div>
-
-                  <div className="text-xs text-muted-foreground pt-1 border-t">
-                    Submitted on{" "}
-                    {new Date(application.createdAt).toLocaleDateString(
-                      "en-US",
-                      { year: "numeric", month: "long", day: "numeric" },
-                    )}
-                  </div>
-                </div>
-              );
-            })()
-          ) : (
-            // No application yet
-            <div className="rounded-lg border p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div>
-                <p className="font-medium text-sm">Become a Seller</p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Apply to open your own store and start selling on our
-                  platform.
-                </p>
-              </div>
-              <Button asChild className="shrink-0">
-                <Link to="/become-a-seller/rules">
-                  Apply Now <ArrowRightIcon className="ml-1 h-3.5 w-3.5" />
-                </Link>
-              </Button>
-            </div>
-          )}
-        </section>
-
-        <Separator className="my-8" />
-
-        {/* ── Order History ── */}
-        <section>
-          <div className="flex items-center gap-2 mb-4">
-            <ShoppingBagIcon className="h-4 w-4 text-muted-foreground" />
-            <h2 className="font-semibold">Order History</h2>
-          </div>
-
-          {ordersLoading ? (
-            <div className="rounded-lg border p-6 text-sm text-muted-foreground">
-              Loading…
-            </div>
-          ) : ordersResult && ordersResult.data.length > 0 ? (
-            <div className="rounded-lg border overflow-hidden">
-              <table className="w-full text-sm">
-                <thead className="bg-muted/50">
-                  <tr>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">
-                      Order
-                    </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">
-                      Store
-                    </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">
-                      Date
-                    </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">
-                      Total
-                    </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">
-                      Status
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {ordersResult.data.map((order) => {
-                    const badge = ORDER_STATUS_BADGE[order.status];
-                    return (
-                      <tr key={order.id} className="hover:bg-muted/30 transition-colors">
-                        <td className="px-4 py-3 font-mono text-xs">
-                          #{order.id}
-                        </td>
-                        <td className="px-4 py-3 text-muted-foreground">
-                          {order.store?.name ?? "—"}
-                        </td>
-                        <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
-                          {new Date(order.createdAt).toLocaleDateString(
-                            "en-US",
-                            { month: "short", day: "numeric", year: "numeric" },
-                          )}
-                        </td>
-                        <td className="px-4 py-3 font-medium">
-                          ${Number(order.totalAmount).toFixed(2)}
-                        </td>
-                        <td className="px-4 py-3">
-                          <Badge
-                            variant="outline"
-                            className={`text-xs ${badge.class}`}
-                          >
-                            {badge.label}
-                          </Badge>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-
-              {ordersResult.meta.totalPages > 1 && (
-                <div className="px-4 py-3 border-t bg-muted/20">
-                  <TablePagination
-                    page={ordersPage}
-                    totalPages={ordersResult.meta.totalPages}
-                    onPageChange={setOrdersPage}
-                  />
+                  <Button asChild className="shrink-0">
+                    <Link to="/become-a-seller/rules">
+                      Apply Now <ArrowRightIcon className="ml-1 h-3.5 w-3.5" />
+                    </Link>
+                  </Button>
                 </div>
               )}
-            </div>
-          ) : (
-            <div className="rounded-lg border p-6 text-sm text-muted-foreground">
-              You haven't placed any orders yet.
-            </div>
-          )}
-        </section>
+            </section>
+          </TabsContent>
+        </Tabs>
       </main>
     </div>
   );
