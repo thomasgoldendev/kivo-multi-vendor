@@ -1,16 +1,13 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMySellerApplication } from "@/hooks/useSellerApplication";
-import { useMyOrders } from "@/hooks/useMyOrders";
 import { useAuthStore } from "@/stores/auth.store";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { TablePagination } from "@/components/ui/table-pagination";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import ProfilePanel from "@/components/profile/ProfilePanel";
-import type { OrderStatus } from "@/types";
+import MyOrdersHistory from "@/components/orders/MyOrdersHistory";
 import {
   StoreIcon,
   ClockIcon,
@@ -57,25 +54,9 @@ const STATUS_CONFIG = {
   },
 } as const;
 
-const ORDER_STATUS_BADGE: Record<
-  OrderStatus,
-  { label: string; class: string }
-> = {
-  PENDING: { label: "Pending", class: "bg-yellow-100 text-yellow-800 border-yellow-200" },
-  CONFIRMED: { label: "Confirmed", class: "bg-blue-100 text-blue-800 border-blue-200" },
-  PROCESSING: { label: "Processing", class: "bg-purple-100 text-purple-800 border-purple-200" },
-  SHIPPED: { label: "Shipped", class: "bg-indigo-100 text-indigo-800 border-indigo-200" },
-  DELIVERED: { label: "Delivered", class: "bg-green-100 text-green-800 border-green-200" },
-  CANCELLED: { label: "Cancelled", class: "bg-red-100 text-red-800 border-red-200" },
-  REFUNDED: { label: "Refunded", class: "bg-gray-100 text-gray-800 border-gray-200" },
-};
-
 export default function CustomerDashboard() {
   const user = useAuthStore((s) => s.user);
   const { data: application, isLoading } = useMySellerApplication();
-  const [ordersPage, setOrdersPage] = useState(1);
-  const { data: ordersResult, isLoading: ordersLoading } =
-    useMyOrders(ordersPage);
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -114,82 +95,7 @@ export default function CustomerDashboard() {
                 <ShoppingBagIcon className="h-4 w-4 text-muted-foreground" />
                 <h2 className="font-semibold">Order History</h2>
               </div>
-
-              {ordersLoading ? (
-                <div className="rounded-lg border p-6 text-sm text-muted-foreground">
-                  Loading…
-                </div>
-              ) : ordersResult && ordersResult.data.length > 0 ? (
-                <div className="rounded-lg border overflow-hidden">
-                  <table className="w-full text-sm">
-                    <thead className="bg-muted/50">
-                      <tr>
-                        <th className="text-left px-4 py-3 font-medium text-muted-foreground">
-                          Order
-                        </th>
-                        <th className="text-left px-4 py-3 font-medium text-muted-foreground">
-                          Store
-                        </th>
-                        <th className="text-left px-4 py-3 font-medium text-muted-foreground">
-                          Date
-                        </th>
-                        <th className="text-left px-4 py-3 font-medium text-muted-foreground">
-                          Total
-                        </th>
-                        <th className="text-left px-4 py-3 font-medium text-muted-foreground">
-                          Status
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y">
-                      {ordersResult.data.map((order) => {
-                        const badge = ORDER_STATUS_BADGE[order.status];
-                        return (
-                          <tr key={order.id} className="hover:bg-muted/30 transition-colors">
-                            <td className="px-4 py-3 font-mono text-xs">
-                              #{order.id}
-                            </td>
-                            <td className="px-4 py-3 text-muted-foreground">
-                              {order.store?.name ?? "—"}
-                            </td>
-                            <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
-                              {new Date(order.createdAt).toLocaleDateString(
-                                "en-US",
-                                { month: "short", day: "numeric", year: "numeric" },
-                              )}
-                            </td>
-                            <td className="px-4 py-3 font-medium">
-                              ${Number(order.totalAmount).toFixed(2)}
-                            </td>
-                            <td className="px-4 py-3">
-                              <Badge
-                                variant="outline"
-                                className={`text-xs ${badge.class}`}
-                              >
-                                {badge.label}
-                              </Badge>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-
-                  {ordersResult.meta.totalPages > 1 && (
-                    <div className="px-4 py-3 border-t bg-muted/20">
-                      <TablePagination
-                        page={ordersPage}
-                        totalPages={ordersResult.meta.totalPages}
-                        onPageChange={setOrdersPage}
-                      />
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="rounded-lg border p-6 text-sm text-muted-foreground">
-                  You haven't placed any orders yet.
-                </div>
-              )}
+              <MyOrdersHistory />
             </section>
           </TabsContent>
 

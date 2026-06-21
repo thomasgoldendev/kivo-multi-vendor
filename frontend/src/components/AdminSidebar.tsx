@@ -17,6 +17,7 @@ import {
   UsersIcon,
   CrownIcon,
   BadgePercentIcon,
+  UserIcon,
 } from "lucide-react";
 import {
   Sidebar,
@@ -94,6 +95,25 @@ const NAV_GROUPS: {
         tab: "sale",
         label: "Sale",
         icon: BadgePercentIcon,
+        roles: SELLER_ONLY,
+      },
+    ],
+  },
+  // ── Seller account group ───────────────────────────────
+  {
+    label: "Account",
+    icon: UserIcon,
+    items: [
+      {
+        tab: "profile",
+        label: "Profile",
+        icon: UserIcon,
+        roles: SELLER_ONLY,
+      },
+      {
+        tab: "my-purchases",
+        label: "My Purchases",
+        icon: ShoppingBagIcon,
         roles: SELLER_ONLY,
       },
     ],
