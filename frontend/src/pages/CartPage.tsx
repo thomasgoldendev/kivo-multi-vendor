@@ -164,7 +164,7 @@ export default function CartPage() {
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Shipping</span>
                 {qualifiesFreeShipping ? (
-                  <span className="text-green-600 font-medium">Free</span>
+                  <span className="text-green-600 dark:text-green-400 font-medium">Free</span>
                 ) : (
                   <span className="text-primary">Calculated at next step</span>
                 )}

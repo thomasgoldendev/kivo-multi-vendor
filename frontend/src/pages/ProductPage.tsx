@@ -154,7 +154,7 @@ export default function ProductPage() {
                   Unavailable
                 </span>
               ) : product.stock > 0 ? (
-                <span className="text-green-600 font-medium">
+                <span className="text-green-600 dark:text-green-400 font-medium">
                   In Stock ({product.stock} available)
                 </span>
               ) : (

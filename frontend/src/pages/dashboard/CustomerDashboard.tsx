@@ -3,8 +3,9 @@ import { useMySellerApplication } from "@/hooks/useSellerApplication";
 import { useAuthStore } from "@/stores/auth.store";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { APPLICATION_STATUS_BADGE } from "@/lib/status-badge";
+import { StatusBadge } from "@/components/StatusBadge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import ProfilePanel from "@/components/profile/ProfilePanel";
 import MyOrdersHistory from "@/components/orders/MyOrdersHistory";
@@ -25,32 +26,32 @@ const STATUS_CONFIG = {
     description:
       "Your application has been submitted and is currently being reviewed by our team. We'll notify you within 2–3 business days.",
     icon: ClockIcon,
-    badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-200",
-    bannerClass: "border-yellow-200 bg-yellow-50 dark:bg-yellow-950/20",
+    bannerClass:
+      "border-yellow-200 bg-yellow-50 dark:bg-yellow-950/20 dark:border-yellow-900",
   },
   APPROVED: {
     label: "Approved",
     description:
       "Congratulations! Your seller application was approved. Your account has been upgraded to Seller. Go to your dashboard to set up your store!",
     icon: CheckCircle2Icon,
-    badgeClass: "bg-green-100 text-green-800 border-green-200",
-    bannerClass: "border-green-200 bg-green-50 dark:bg-green-950/20",
+    bannerClass:
+      "border-green-200 bg-green-50 dark:bg-green-950/20 dark:border-green-900",
   },
   REJECTED: {
     label: "Rejected",
     description:
       "Unfortunately, your application was not approved at this time.",
     icon: XCircleIcon,
-    badgeClass: "bg-red-100 text-red-800 border-red-200",
-    bannerClass: "border-red-200 bg-red-50 dark:bg-red-950/20",
+    bannerClass:
+      "border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900",
   },
   MORE_INFO_REQUESTED: {
     label: "More Info Needed",
     description:
       "Our team needs additional information before processing your application. Please check the note below.",
     icon: MessageSquareIcon,
-    badgeClass: "bg-blue-100 text-blue-800 border-blue-200",
-    bannerClass: "border-blue-200 bg-blue-50 dark:bg-blue-950/20",
+    bannerClass:
+      "border-blue-200 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-900",
   },
 } as const;
 
@@ -127,12 +128,11 @@ export default function CustomerDashboard() {
                               <span className="font-semibold text-sm">
                                 {config.label}
                               </span>
-                              <Badge
-                                variant="outline"
-                                className={`text-xs ${config.badgeClass}`}
-                              >
-                                {application.status.replace(/_/g, " ")}
-                              </Badge>
+                              <StatusBadge
+                                spec={
+                                  APPLICATION_STATUS_BADGE[application.status]
+                                }
+                              />
                             </div>
                             <p className="text-sm text-muted-foreground">
                               {config.description}

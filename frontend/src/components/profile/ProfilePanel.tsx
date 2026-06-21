@@ -68,7 +68,7 @@ export default function ProfilePanel() {
                 {ROLE_LABEL[profile.role] ?? profile.role}
               </Badge>
               {profile.isPremium && (
-                <Badge className="bg-amber-100 text-amber-800 border-amber-200 text-xs">
+                <Badge className="bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-900 text-xs">
                   Premium
                 </Badge>
               )}
@@ -77,11 +77,11 @@ export default function ProfilePanel() {
             <div className="flex items-center gap-2 text-sm text-muted-foreground flex-wrap">
               <span>{profile.email}</span>
               {profile.emailVerified ? (
-                <span className="inline-flex items-center gap-1 text-green-600">
+                <span className="inline-flex items-center gap-1 text-green-600 dark:text-green-400">
                   <CheckCircle2Icon className="h-3.5 w-3.5" /> Verified
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-amber-600">
+                <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400">
                   <XCircleIcon className="h-3.5 w-3.5" /> Not verified
                 </span>
               )}

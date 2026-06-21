@@ -94,7 +94,7 @@ export default function Register() {
               spam folder if you don't see it.
             </p>
             {resendSuccess && (
-              <p className="text-sm text-green-600">
+              <p className="text-sm text-green-600 dark:text-green-400">
                 Verification email resent!
               </p>
             )}
