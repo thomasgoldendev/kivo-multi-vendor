@@ -3,12 +3,6 @@
 	email {$ACME_EMAIL}
 }
 
-# Canonicalise www -> apex so there is a single HTTPS origin, which matches
-# the backend's BETTER_AUTH_URL / trustedOrigins and keeps cookies consistent.
-www.{$DOMAIN_NAME} {
-	redir https://{$DOMAIN_NAME}{uri} permanent
-}
-
 # Public entrypoint. Caddy obtains and renews the TLS certificate
 # automatically (HTTP-01 / TLS-ALPN-01) and terminates HTTPS here, then
 # reverse-proxies to the internal Nginx frontend container, which serves the

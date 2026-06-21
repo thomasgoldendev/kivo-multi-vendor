@@ -31,7 +31,9 @@ name: Build, Push & Deploy
 #   FREE_TIER_MAX_PRODUCTS / PREMIUM_TEMPLATES / PREMIUM_PRICE_TND / PREMIUM_DURATION_DAYS
 #   MAX_FEATURED_PRODUCTS / MAX_FEATURED_STORES
 #   STRIPE_PUBLISHABLE_KEY      — Stripe publishable key (pk_test_… / pk_live_…), baked into the frontend bundle
-#   DOMAIN_NAME                 — your domain (e.g. nadimjebali.engineer) — DNS managed via DigitalOcean
+#   DOMAIN_NAME                 — full public host the app is served at (e.g. demo.nadimjebali.engineer).
+#                                 The deploy derives the DNS zone (root_domain) and subdomain from it;
+#                                 Terraform manages only that subdomain's A record in the existing DO zone.
 
 on:
   push:
@@ -160,6 +162,21 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.DO_SPACES_SECRET_KEY }}
         run: terraform init
 
+      - name: Derive DNS zone and subdomain
+        # DOMAIN_NAME is the full host (e.g. demo.nadimjebali.engineer). Split it
+        # into the DO-hosted zone (last two labels) and the subdomain so Terraform
+        # manages only that record. Exported via $GITHUB_ENV to later steps.
+        run: |
+          FULL="${{ vars.DOMAIN_NAME }}"
+          ROOT=""; SUB=""
+          if [ -n "$FULL" ]; then
+            ROOT="$(echo "$FULL" | awk -F. '{print $(NF-1)"."$NF}')"
+            [ "$FULL" = "$ROOT" ] && SUB="" || SUB="${FULL%.$ROOT}"
+          fi
+          echo "ROOT_DOMAIN=$ROOT" >> "$GITHUB_ENV"
+          echo "APP_SUBDOMAIN=$SUB" >> "$GITHUB_ENV"
+          echo "Derived zone='$ROOT' subdomain='$SUB' from host='$FULL'"
+
       - name: Auto-import existing resources
         working-directory: terraform
         env:
@@ -173,7 +190,8 @@ jobs:
           TF_VAR_droplet_name: ${{ vars.DROPLET_NAME || 'cheebo' }}
           TF_VAR_region: ${{ vars.DO_REGION || 'fra1' }}
           TF_VAR_droplet_size: ${{ vars.DROPLET_SIZE || 's-2vcpu-2gb' }}
-          TF_VAR_domain_name: ${{ vars.DOMAIN_NAME }}
+          TF_VAR_root_domain: ${{ env.ROOT_DOMAIN }}
+          TF_VAR_app_subdomain: ${{ env.APP_SUBDOMAIN }}
           DO_TOKEN: ${{ secrets.DO_TOKEN }}
           DROPLET_NAME: ${{ vars.DROPLET_NAME || 'cheebo' }}
           AWS_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY }}
@@ -189,8 +207,19 @@ jobs:
             | python3 -c "import sys,json; d=[x['id'] for x in json.load(sys.stdin).get('droplets',[]) if x['name']=='$DROPLET_NAME']; print(d[0] if d else '')")
           [ -n "$DROPLET_ID" ] && terraform import -input=false digitalocean_droplet.cheebo "$DROPLET_ID" || true
 
-          DOMAIN_NAME="${{ vars.DOMAIN_NAME }}"
-          [ -n "$DOMAIN_NAME" ] && terraform import -input=false 'digitalocean_domain.cheebo[0]' "$DOMAIN_NAME" 2>/dev/null || true
+          # DNS migration: Terraform no longer owns the zone (it is shared with
+          # the apex portfolio). Drop the old zone + www resources from state
+          # WITHOUT destroying the live records (state rm never touches infra),
+          # so a stale config can never plan a zone replacement/destroy.
+          terraform state rm 'digitalocean_domain.cheebo[0]' 'digitalocean_record.www[0]' 2>/dev/null || true
+
+          # Adopt the app's subdomain A record if it already exists, so apply
+          # updates it in place instead of failing on a duplicate.
+          if [ -n "$ROOT_DOMAIN" ] && [ -n "$APP_SUBDOMAIN" ]; then
+            REC_ID=$(query "https://api.digitalocean.com/v2/domains/$ROOT_DOMAIN/records?per_page=200" \
+              | python3 -c "import sys,json; rs=[r['id'] for r in json.load(sys.stdin).get('domain_records',[]) if r['type']=='A' and r['name']=='$APP_SUBDOMAIN']; print(rs[0] if rs else '')")
+            [ -n "$REC_ID" ] && terraform import -input=false 'digitalocean_record.app[0]' "$ROOT_DOMAIN,$REC_ID" 2>/dev/null || true
+          fi
 
       - name: Terraform Apply
         id: apply
@@ -201,7 +230,8 @@ jobs:
           TF_VAR_droplet_name: ${{ vars.DROPLET_NAME || 'cheebo' }}
           TF_VAR_region: ${{ vars.DO_REGION || 'fra1' }}
           TF_VAR_droplet_size: ${{ vars.DROPLET_SIZE || 's-2vcpu-2gb' }}
-          TF_VAR_domain_name: ${{ vars.DOMAIN_NAME }}
+          TF_VAR_root_domain: ${{ env.ROOT_DOMAIN }}
+          TF_VAR_app_subdomain: ${{ env.APP_SUBDOMAIN }}
           AWS_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.DO_SPACES_SECRET_KEY }}
         run: terraform apply -auto-approve

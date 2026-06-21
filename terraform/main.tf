@@ -26,17 +26,23 @@ provider "digitalocean" {
   token = var.do_token
 }
 
-resource "digitalocean_domain" "cheebo" {
-  count      = var.domain_name != "" ? 1 : 0
-  name       = var.domain_name
-  ip_address = digitalocean_droplet.cheebo.ipv4_address
+# The DNS zone is shared with other sites (e.g. the apex portfolio), so
+# Terraform must NOT own it: a data source references the existing zone
+# read-only and can never create or destroy it — every record Terraform does
+# not explicitly manage below (apex, www, the portfolio) is left untouched.
+data "digitalocean_domain" "root" {
+  count = var.root_domain != "" ? 1 : 0
+  name  = var.root_domain
 }
 
-resource "digitalocean_record" "www" {
-  count  = var.domain_name != "" ? 1 : 0
-  domain = digitalocean_domain.cheebo[0].id
+# The single A record the app is served at, e.g. demo.nadimjebali.engineer.
+# Only managed for a subdomain; serving at the apex (app_subdomain == "") is
+# left to manual DNS so Terraform never competes for the apex record.
+resource "digitalocean_record" "app" {
+  count  = var.root_domain != "" && var.app_subdomain != "" ? 1 : 0
+  domain = data.digitalocean_domain.root[0].name
   type   = "A"
-  name   = "www"
+  name   = var.app_subdomain
   value  = digitalocean_droplet.cheebo.ipv4_address
   ttl    = 300
 }
