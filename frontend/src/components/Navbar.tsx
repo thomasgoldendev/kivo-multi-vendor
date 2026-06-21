@@ -12,6 +12,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { useCartStore } from "@/stores/cart.store";
 import { signOut } from "@/lib/auth-client";
 import SearchBar from "@/components/SearchBar";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { placeholderUser } from "@/constants/placeholders";
 import { usePlatformSettings } from "@/hooks/usePlatformLogo";
 
@@ -105,6 +106,8 @@ export default function Navbar() {
               </span>
             )}
           </Link>
+
+          <ThemeToggle />
 
           {isAuthenticated && user ? (
             <div className="flex items-center gap-2">

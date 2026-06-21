@@ -37,6 +37,7 @@ import { ADMIN_ONLY, SELLER_ONLY } from "@/constants/enums";
 import { signOut } from "@/lib/auth-client";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useIsPremium } from "@/hooks/useIsPremium";
 import { usePlatformSettings } from "@/hooks/usePlatformLogo";
 
@@ -285,6 +286,10 @@ export default function AdminSidebar() {
         )}
         <SidebarGroup className="mt-auto">
           <SidebarGroupContent>
+            <div className="flex items-center justify-between px-2 py-1.5">
+              <span className="text-sm text-muted-foreground">Theme</span>
+              <ThemeToggle />
+            </div>
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton onClick={() => navigate("/")}>
