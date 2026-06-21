@@ -71,6 +71,25 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: Number(process.env.MIN_PASSWORD_LENGTH) || 8,
     requireEmailVerification: true,
+    sendResetPassword: async ({ user, url }) => {
+      console.log(`[auth] Sending password reset email to ${user.email}`);
+      await sendEmail({
+        to: user.email,
+        subject: 'Reset your Cheebo password',
+        html: `
+          <div style="font-family:sans-serif;max-width:480px;margin:auto;padding:32px">
+            <h2 style="margin-bottom:8px">Reset your password</h2>
+            <p style="color:#555">We received a request to reset your Cheebo password. Click the button below to choose a new one.</p>
+            <a href="${url}" style="display:inline-block;margin-top:16px;padding:12px 24px;background:#000;color:#fff;border-radius:6px;text-decoration:none;font-weight:600">
+              Reset Password
+            </a>
+            <p style="margin-top:24px;font-size:12px;color:#999">
+              If you did not request a password reset, you can safely ignore this email — your password will not change.
+            </p>
+          </div>
+        `,
+      });
+    },
   },
   emailVerification: {
     expiresIn: Number(process.env.EMAIL_VERIFICATION_EXPIRES_IN) || 60 * 15,

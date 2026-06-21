@@ -4,6 +4,7 @@ import Home from "../pages/Home";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 import EmailVerified from "../pages/EmailVerified";
+import ForgotPassword from "../pages/ForgotPassword";
 import Stores from "../pages/Stores";
 import StorePage from "../pages/StorePage";
 import ProductsPage from "../pages/ProductsPage";
@@ -40,6 +41,7 @@ function App() {
         <Route path="/upgrade" element={<UpgradePage />} />
         <Route path="/upgrade-success" element={<UpgradeSuccessPage />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/register" element={<Register />} />
         <Route path="/email-verified" element={<EmailVerified />} />
         <Route

@@ -11,4 +11,5 @@ export const {
   useSession,
   sendVerificationEmail,
   changePassword,
+  requestPasswordReset,
 } = authClient;
