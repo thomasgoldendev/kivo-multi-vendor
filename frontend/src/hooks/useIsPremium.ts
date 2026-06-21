@@ -15,6 +15,8 @@ export function useIsPremium() {
   return {
     isPremium: data?.isPremium ?? false,
     premiumExpiresAt: data?.premiumExpiresAt ?? null,
+    cancelAtPeriodEnd: data?.cancelAtPeriodEnd ?? false,
+    manageable: data?.manageable ?? false,
     isLoading,
   };
 }

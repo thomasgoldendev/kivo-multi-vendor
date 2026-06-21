@@ -80,13 +80,19 @@ export const userApi = {
       })
       .then((r) => r.data);
   },
-  upgradePremium: () =>
-    api.post<User>("/user/upgrade-premium").then((r) => r.data),
+  createPremiumCheckout: () =>
+    api
+      .post<{ url: string }>("/payments/premium/checkout")
+      .then((r) => r.data),
+  openBillingPortal: () =>
+    api.post<{ url: string }>("/payments/premium/portal").then((r) => r.data),
   getPremiumStatus: () =>
     api
       .get<{
         isPremium: boolean;
         premiumExpiresAt: string | null;
+        cancelAtPeriodEnd: boolean;
+        manageable: boolean;
       }>("/user/premium-status")
       .then((r) => r.data),
 };

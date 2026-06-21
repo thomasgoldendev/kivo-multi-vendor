@@ -9,6 +9,9 @@ model User{
     isBanned      Boolean   @default(false)
     isPremium         Boolean   @default(false)
     premiumExpiresAt  DateTime?
+    stripeCustomerId     String?
+    stripeSubscriptionId String?
+    cancelAtPeriodEnd    Boolean   @default(false)
     createdAt         DateTime  @default(now())
     updatedAt     DateTime  @updatedAt
 

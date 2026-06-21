@@ -224,5 +224,47 @@ describe('UserService', () => {
       const res = await service.getPremiumStatus('u1');
       expect(res.isPremium).toBe(false);
     });
+
+    it('surfaces cancelAtPeriodEnd from the user record', async () => {
+      prisma.user.findUniqueOrThrow.mockResolvedValue({
+        isPremium: true,
+        premiumExpiresAt: new Date(Date.now() + 86_400_000),
+        cancelAtPeriodEnd: true,
+      });
+      const res = await service.getPremiumStatus('u1');
+      expect(res.cancelAtPeriodEnd).toBe(true);
+    });
+
+    it('defaults cancelAtPeriodEnd to false when the user has no subscription', async () => {
+      prisma.user.findUniqueOrThrow.mockResolvedValue({
+        isPremium: false,
+        premiumExpiresAt: null,
+        cancelAtPeriodEnd: null,
+      });
+      const res = await service.getPremiumStatus('u1');
+      expect(res.cancelAtPeriodEnd).toBe(false);
+    });
+
+    it('is manageable when a Stripe subscription exists', async () => {
+      prisma.user.findUniqueOrThrow.mockResolvedValue({
+        isPremium: true,
+        premiumExpiresAt: new Date(Date.now() + 86_400_000),
+        cancelAtPeriodEnd: false,
+        stripeSubscriptionId: 'sub_1',
+      });
+      const res = await service.getPremiumStatus('u1');
+      expect(res.manageable).toBe(true);
+    });
+
+    it('is not manageable for an admin-comped user with no subscription', async () => {
+      prisma.user.findUniqueOrThrow.mockResolvedValue({
+        isPremium: true,
+        premiumExpiresAt: new Date(Date.now() + 86_400_000),
+        cancelAtPeriodEnd: false,
+        stripeSubscriptionId: null,
+      });
+      const res = await service.getPremiumStatus('u1');
+      expect(res.manageable).toBe(false);
+    });
   });
 });

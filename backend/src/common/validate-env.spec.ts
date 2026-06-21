@@ -6,6 +6,7 @@ const REQUIRED = [
   'DB_NAME',
   'STRIPE_SECRET_KEY',
   'STRIPE_WEBHOOK_SECRET',
+  'STRIPE_PREMIUM_PRICE_ID',
 ];
 
 describe('validateEnv', () => {
@@ -32,6 +33,13 @@ describe('validateEnv', () => {
     delete process.env.STRIPE_SECRET_KEY;
 
     expect(() => validateEnv()).toThrow('STRIPE_SECRET_KEY');
+  });
+
+  it('requires STRIPE_PREMIUM_PRICE_ID in production', () => {
+    process.env.NODE_ENV = 'production';
+    delete process.env.STRIPE_PREMIUM_PRICE_ID;
+
+    expect(() => validateEnv()).toThrow('STRIPE_PREMIUM_PRICE_ID');
   });
 
   it('lists every missing variable in the error message', () => {

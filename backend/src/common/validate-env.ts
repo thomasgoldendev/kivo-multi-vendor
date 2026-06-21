@@ -12,6 +12,7 @@ const REQUIRED_IN_PRODUCTION = [
   'DB_NAME',
   'STRIPE_SECRET_KEY',
   'STRIPE_WEBHOOK_SECRET',
+  'STRIPE_PREMIUM_PRICE_ID',
 ] as const;
 
 export function validateEnv(): void {

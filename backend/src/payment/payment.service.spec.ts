@@ -3,6 +3,9 @@ import { BadRequestException } from '@nestjs/common';
 import { PaymentService } from './payment.service';
 import { OrderService } from '../order/order.service';
 import { StripeService } from './stripe.service';
+import { SubscriptionService } from './subscription.service';
+
+const subscriptionHandleEvent = jest.fn();
 
 describe('PaymentService — createCheckout', () => {
   let service: PaymentService;
@@ -47,6 +50,10 @@ describe('PaymentService — createCheckout', () => {
           },
         },
         { provide: StripeService, useValue: stripeMock },
+        {
+          provide: SubscriptionService,
+          useValue: { handleEvent: subscriptionHandleEvent },
+        },
       ],
     }).compile();
     service = moduleRef.get<PaymentService>(PaymentService);
@@ -144,9 +151,26 @@ describe('PaymentService — handleWebhook', () => {
           },
         },
         { provide: StripeService, useValue: stripeMock },
+        {
+          provide: SubscriptionService,
+          useValue: { handleEvent: subscriptionHandleEvent },
+        },
       ],
     }).compile();
     service = moduleRef.get<PaymentService>(PaymentService);
+  });
+
+  it('routes a subscription event to the subscription service', async () => {
+    const event = {
+      type: 'customer.subscription.created',
+      data: { object: { id: 'sub_1' } },
+    };
+    constructEvent.mockReturnValue(event);
+
+    await service.handleWebhook(RAW, 'sig');
+
+    expect(subscriptionHandleEvent).toHaveBeenCalledWith(event);
+    expect(markPaid).not.toHaveBeenCalled();
   });
 
   it('verifies the signature against the raw body and marks orders paid on success', async () => {
@@ -261,6 +285,10 @@ describe('PaymentService — reconcileStaleCheckouts', () => {
           },
         },
         { provide: StripeService, useValue: stripeMock },
+        {
+          provide: SubscriptionService,
+          useValue: { handleEvent: subscriptionHandleEvent },
+        },
       ],
     }).compile();
     service = moduleRef.get<PaymentService>(PaymentService);

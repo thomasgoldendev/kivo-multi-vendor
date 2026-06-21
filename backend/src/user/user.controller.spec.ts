@@ -107,10 +107,9 @@ describe('UserController (authorization)', () => {
     expect(svc.remove).not.toHaveBeenCalled();
   });
 
-  it('lets any authenticated user upgrade their own premium', async () => {
-    svc.update.mockResolvedValueOnce({ id: 'u1', isPremium: true });
-    await seller(request(http()).post('/user/upgrade-premium')).expect(201);
-    expect(svc.update).toHaveBeenCalledTimes(1);
+  it('no longer exposes the free self-upgrade endpoint', async () => {
+    await seller(request(http()).post('/user/upgrade-premium')).expect(404);
+    expect(svc.update).not.toHaveBeenCalled();
   });
 
   it('lets any authenticated user read their own premium status', async () => {

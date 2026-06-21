@@ -59,18 +59,6 @@ export class UserController {
     return this.userService.findAllDisplayPaginated(pagination);
   }
 
-  @Post('upgrade-premium')
-  @ApiOperation({ summary: 'Upgrade current user to premium' })
-  async upgradePremium(@CurrentUser() user: AuthUser) {
-    const days = parseInt(process.env.PREMIUM_DURATION_DAYS ?? '30', 10);
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + days);
-    return this.userService.update(user.id, {
-      isPremium: true,
-      premiumExpiresAt: expiresAt,
-    });
-  }
-
   @Get('premium-status')
   @ApiOperation({ summary: 'Get premium status of the authenticated user' })
   async getPremiumStatus(@CurrentUser() user: AuthUser) {

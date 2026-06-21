@@ -224,17 +224,30 @@ export class UserService {
     });
   }
 
-  async getPremiumStatus(
-    id: string,
-  ): Promise<{ isPremium: boolean; premiumExpiresAt: Date | null }> {
+  async getPremiumStatus(id: string): Promise<{
+    isPremium: boolean;
+    premiumExpiresAt: Date | null;
+    cancelAtPeriodEnd: boolean;
+    manageable: boolean;
+  }> {
     const user = await this.prismaService.user.findUniqueOrThrow({
       where: { id },
-      select: { isPremium: true, premiumExpiresAt: true },
+      select: {
+        isPremium: true,
+        premiumExpiresAt: true,
+        cancelAtPeriodEnd: true,
+        stripeSubscriptionId: true,
+      },
     });
     const isPremium =
       user.isPremium &&
       (!user.premiumExpiresAt ||
         new Date(user.premiumExpiresAt).getTime() > Date.now());
-    return { isPremium, premiumExpiresAt: user.premiumExpiresAt };
+    return {
+      isPremium,
+      premiumExpiresAt: user.premiumExpiresAt,
+      cancelAtPeriodEnd: user.cancelAtPeriodEnd ?? false,
+      manageable: !!user.stripeSubscriptionId,
+    };
   }
 }

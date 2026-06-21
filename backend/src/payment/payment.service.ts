@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { OrderService } from '../order/order.service';
 import { StripeService } from './stripe.service';
+import { SubscriptionService } from './subscription.service';
 import { CreateCheckoutDto } from './dto/create-checkout.dto';
 import { tndToStripeUsdMinor } from '../common/stripe-amount';
 
@@ -26,6 +27,7 @@ export class PaymentService {
   constructor(
     private readonly orderService: OrderService,
     private readonly stripeService: StripeService,
+    private readonly subscriptionService: SubscriptionService,
   ) {}
 
   /**
@@ -212,6 +214,12 @@ export class PaymentService {
    * event is safe.
    */
   private async processEvent(event: StripeEvent): Promise<void> {
+    // Subscription / billing events belong to the premium subscription flow.
+    if (this.isSubscriptionEvent(event.type)) {
+      await this.subscriptionService.handleEvent(event);
+      return;
+    }
+
     switch (event.type) {
       case 'payment_intent.succeeded': {
         const intent = event.data.object;
@@ -240,6 +248,15 @@ export class PaymentService {
         // Other event types are not relevant to order fulfilment.
         break;
     }
+  }
+
+  /** Subscription / billing / checkout events are owned by the SubscriptionService. */
+  private isSubscriptionEvent(type: string): boolean {
+    return (
+      type.startsWith('customer.subscription.') ||
+      type.startsWith('invoice.') ||
+      type === 'checkout.session.completed'
+    );
   }
 
   /** Parses the comma-separated order ids we stored in the PaymentIntent metadata. */
