@@ -13,7 +13,8 @@ import {
   type SellerApplicationStatus,
 } from "@/api/seller-application.api";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { APPLICATION_STATUS_BADGE } from "@/lib/status-badge";
+import { StatusBadge } from "@/components/StatusBadge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -53,28 +54,6 @@ const FILTER_TABS: {
   { label: "More Info", value: "MORE_INFO_REQUESTED" },
   { label: "All", value: undefined },
 ];
-
-const STATUS_BADGE: Record<
-  SellerApplicationStatus,
-  { label: string; className: string }
-> = {
-  PENDING: {
-    label: "Pending",
-    className: "bg-yellow-100 text-yellow-800 border-yellow-200",
-  },
-  APPROVED: {
-    label: "Approved",
-    className: "bg-green-100 text-green-800 border-green-200",
-  },
-  REJECTED: {
-    label: "Rejected",
-    className: "bg-red-100 text-red-800 border-red-200",
-  },
-  MORE_INFO_REQUESTED: {
-    label: "More Info",
-    className: "bg-blue-100 text-blue-800 border-blue-200",
-  },
-};
 
 export default function SellerApplicationsPanel() {
   const qc = useQueryClient();
@@ -181,7 +160,6 @@ export default function SellerApplicationsPanel() {
             </TableHeader>
             <TableBody>
               {data.data.map((app) => {
-                const badge = STATUS_BADGE[app.status];
                 return (
                   <TableRow key={app.id}>
                     <TableCell>
@@ -194,12 +172,7 @@ export default function SellerApplicationsPanel() {
                       {new Date(app.createdAt).toLocaleDateString()}
                     </TableCell>
                     <TableCell>
-                      <Badge
-                        variant="outline"
-                        className={`text-xs ${badge.className}`}
-                      >
-                        {badge.label}
-                      </Badge>
+                      <StatusBadge spec={APPLICATION_STATUS_BADGE[app.status]} />
                     </TableCell>
                     <TableCell className="text-right">
                       <Button
