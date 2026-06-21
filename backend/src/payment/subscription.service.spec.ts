@@ -61,7 +61,7 @@ describe('SubscriptionService', () => {
       await service.createCheckoutSession({ id: 'u1' });
 
       expect(customersCreate).toHaveBeenCalledTimes(1);
-      expect(customersCreate.mock.calls[0][0]).toMatchObject({
+      expect(customersCreate).toHaveBeenCalledWith({
         email: 'seller@test.com',
         metadata: { userId: 'u1' },
       });
@@ -82,8 +82,13 @@ describe('SubscriptionService', () => {
 
       expect(customersCreate).not.toHaveBeenCalled();
       expect(userUpdate).not.toHaveBeenCalled();
-      expect(sessionsCreate.mock.calls[0][0]).toMatchObject({
+      expect(sessionsCreate).toHaveBeenCalledWith({
+        mode: 'subscription',
         customer: 'cus_existing',
+        line_items: [{ price: 'price_premium', quantity: 1 }],
+        client_reference_id: 'u1',
+        success_url: 'https://app.test/upgrade-success',
+        cancel_url: 'https://app.test/upgrade',
       });
     });
 
@@ -92,14 +97,19 @@ describe('SubscriptionService', () => {
         stripeCustomerId: 'cus_existing',
         email: 'seller@test.com',
       });
-      sessionsCreate.mockResolvedValue({ url: 'https://stripe/checkout/session' });
+      sessionsCreate.mockResolvedValue({
+        url: 'https://stripe/checkout/session',
+      });
 
       const res = await service.createCheckoutSession({ id: 'u1' });
 
-      expect(sessionsCreate.mock.calls[0][0]).toMatchObject({
+      expect(sessionsCreate).toHaveBeenCalledWith({
         mode: 'subscription',
-        client_reference_id: 'u1',
+        customer: 'cus_existing',
         line_items: [{ price: 'price_premium', quantity: 1 }],
+        client_reference_id: 'u1',
+        success_url: 'https://app.test/upgrade-success',
+        cancel_url: 'https://app.test/upgrade',
       });
       expect(res).toEqual({ url: 'https://stripe/checkout/session' });
     });
@@ -147,14 +157,26 @@ describe('SubscriptionService', () => {
       await service.handleEvent(subscriptionCreated());
       await service.handleEvent(subscriptionCreated());
 
+      const expectedUpdate = {
+        where: { id: 'u1' },
+        data: {
+          isPremium: true,
+          premiumExpiresAt: new Date(1_750_000_000 * 1000),
+          stripeSubscriptionId: 'sub_1',
+          cancelAtPeriodEnd: false,
+        },
+      };
       expect(userUpdate).toHaveBeenCalledTimes(2);
-      expect(userUpdate.mock.calls[0][0]).toEqual(userUpdate.mock.calls[1][0]);
+      expect(userUpdate).toHaveBeenNthCalledWith(1, expectedUpdate);
+      expect(userUpdate).toHaveBeenNthCalledWith(2, expectedUpdate);
     });
 
     it('ignores events for unknown Stripe customers without throwing', async () => {
       userFindFirst.mockResolvedValue(null);
 
-      await expect(service.handleEvent(subscriptionCreated())).resolves.toBeUndefined();
+      await expect(
+        service.handleEvent(subscriptionCreated()),
+      ).resolves.toBeUndefined();
       expect(userUpdate).not.toHaveBeenCalled();
     });
 
@@ -208,13 +230,16 @@ describe('SubscriptionService', () => {
 
   describe('createPortalSession', () => {
     it('opens a billing portal session for the stored customer', async () => {
-      userFindUniqueOrThrow.mockResolvedValue({ stripeCustomerId: 'cus_existing' });
+      userFindUniqueOrThrow.mockResolvedValue({
+        stripeCustomerId: 'cus_existing',
+      });
       portalCreate.mockResolvedValue({ url: 'https://stripe/portal' });
 
       const res = await service.createPortalSession({ id: 'u1' });
 
-      expect(portalCreate.mock.calls[0][0]).toMatchObject({
+      expect(portalCreate).toHaveBeenCalledWith({
         customer: 'cus_existing',
+        return_url: 'https://app.test/upgrade',
       });
       expect(res).toEqual({ url: 'https://stripe/portal' });
     });
