@@ -44,6 +44,8 @@ services:
       # Stripe payments (required in production — the backend fail-fasts without them)
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+      # Recurring Price id for the monthly Premium subscription (Stripe dashboard)
+      STRIPE_PREMIUM_PRICE_ID: ${STRIPE_PREMIUM_PRICE_ID}
       # Admin (auto-created on first startup)
       ADMIN_NAME: ${ADMIN_NAME}
       ADMIN_EMAIL: ${ADMIN_EMAIL}
