@@ -71,6 +71,11 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: Number(process.env.MIN_PASSWORD_LENGTH) || 8,
     requireEmailVerification: true,
+    // A forgotten password may mean a compromised account, so a successful
+    // reset signs out every existing session for that user.
+    revokeSessionsOnPasswordReset: true,
+    resetPasswordTokenExpiresIn:
+      Number(process.env.RESET_PASSWORD_TOKEN_EXPIRES_IN) || 60 * 60,
     sendResetPassword: async ({ user, url }) => {
       console.log(`[auth] Sending password reset email to ${user.email}`);
       await sendEmail({
