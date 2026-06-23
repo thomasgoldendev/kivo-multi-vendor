@@ -14,7 +14,27 @@ interface ProductSuggestionsProps {
 export default function ProductSuggestions({
   productId,
 }: ProductSuggestionsProps) {
-  const { data } = useProductSuggestions(productId);
+  const { data, isLoading } = useProductSuggestions(productId);
+
+  // The live workflow takes a few seconds; show a subtle placeholder while it
+  // runs (no layout shift), then render nothing if it settles with no results.
+  if (isLoading) {
+    return (
+      <section className="mt-12 space-y-3" aria-busy="true">
+        <h2 className="text-lg font-semibold text-foreground">
+          Finding suggestions…
+        </h2>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div
+              key={index}
+              className="h-48 animate-pulse rounded-lg bg-muted"
+            />
+          ))}
+        </div>
+      </section>
+    );
+  }
 
   const betterDeal = data?.betterDeal ?? null;
   const alternatives = data?.alternatives ?? [];

@@ -37,6 +37,22 @@ const renderSuggestions = (productId = 1) => {
 describe("ProductSuggestions", () => {
   beforeEach(() => getSuggestions.mockReset());
 
+  it("shows a 'finding suggestions' state while the query is pending", () => {
+    // Hold the query in its pending state, then release it after asserting.
+    let resolve!: (value: { betterDeal: null; alternatives: [] }) => void;
+    getSuggestions.mockReturnValue(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
+
+    renderSuggestions(1);
+
+    expect(screen.getByText(/finding suggestions/i)).toBeInTheDocument();
+
+    resolve({ betterDeal: null, alternatives: [] });
+  });
+
   it("shows the better-deal card under a 'cheaper' heading when present", async () => {
     getSuggestions.mockResolvedValue({
       betterDeal: card({ id: 3, name: "Xbox Controller", displayPrice: 52 }),
@@ -67,8 +83,8 @@ describe("ProductSuggestions", () => {
 
     const { container } = renderSuggestions(1);
 
-    await waitFor(() => expect(getSuggestions).toHaveBeenCalled());
-    expect(container).toBeEmptyDOMElement();
+    // Once the query settles empty, the loading state is replaced by nothing.
+    await waitFor(() => expect(container).toBeEmptyDOMElement());
   });
 
   it("links the better-deal card to its product page", async () => {
