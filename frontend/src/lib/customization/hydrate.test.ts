@@ -2,37 +2,40 @@ import { describe, it, expect } from "vitest";
 import { hydrateCustomization } from "./hydrate";
 import { PRESETS } from "./presets";
 
-type Section = Record<string, unknown>;
-const asRecord = (v: unknown): Section => v as Section;
+const DEFAULT = PRESETS.DEFAULT;
 
 describe("hydrateCustomization", () => {
-  const DEFAULT = asRecord(PRESETS.DEFAULT);
+  it("fills chrome and sections from DEFAULT when given null", () => {
+    const result = hydrateCustomization(null);
 
-  it("fills every section from DEFAULT when given null", () => {
-    const result = asRecord(hydrateCustomization(null));
-    expect(result.version).toBe(DEFAULT.version);
+    expect(result.version).toBe(2);
     expect(result.theme).toEqual(DEFAULT.theme);
     expect(result.header).toEqual(DEFAULT.header);
     expect(result.footer).toEqual(DEFAULT.footer);
+    expect(result.sections).toEqual(DEFAULT.sections);
   });
 
-  it("pins the version to the default, ignoring a stale input version", () => {
-    const result = asRecord(hydrateCustomization({ version: 999 }));
-    expect(result.version).toBe(DEFAULT.version);
+  it("pins the version to v2, ignoring a stale input version", () => {
+    const result = hydrateCustomization({ version: 999 });
+    expect(result.version).toBe(2);
   });
 
-  it("merges a partial section onto the defaults", () => {
-    const themeKey = Object.keys(asRecord(DEFAULT.theme))[0];
-    const result = asRecord(
-      hydrateCustomization({ theme: { [themeKey]: "OVERRIDDEN" } }),
-    );
-    expect(asRecord(result.theme)[themeKey]).toBe("OVERRIDDEN");
+  it("merges a partial chrome section onto the defaults", () => {
+    const result = hydrateCustomization({ theme: { primaryColor: "#ABCDEF" } });
+    expect(result.theme.primaryColor).toBe("#ABCDEF");
+    // Other theme fields still come from DEFAULT.
+    expect(result.theme.radius).toBe(DEFAULT.theme.radius);
   });
 
-  it("strips the removed showVerifiedBadge field from productGrid", () => {
-    const result = asRecord(
-      hydrateCustomization({ productGrid: { showVerifiedBadge: true } }),
-    );
-    expect(asRecord(result.productGrid).showVerifiedBadge).toBeUndefined();
+  it("upgrades a legacy blob's banner and productGrid into sections", () => {
+    const result = hydrateCustomization({
+      version: 1,
+      banner: { enabled: true, heading: "Hi" },
+      productGrid: { columns: 4 },
+    });
+    expect(result.sections.map((s) => s.type)).toEqual([
+      "banner",
+      "productGrid",
+    ]);
   });
 });

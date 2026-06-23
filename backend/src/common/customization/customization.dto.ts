@@ -24,6 +24,7 @@ import type {
   GridColumns,
   LogoSize,
   Radius,
+  SectionType,
   SidebarWidth,
   SocialPlatform,
   TextAlign,
@@ -76,9 +77,7 @@ export class HeaderConfigDto {
 }
 
 export class BannerConfigDto {
-  @IsBoolean()
-  enabled!: boolean;
-
+  // `enabled` moved to the Section wrapper in v2.
   @IsOptional()
   @IsString()
   @MaxLength(500)
@@ -202,6 +201,36 @@ export class AnnouncementBarConfigDto {
   link!: string | null;
 }
 
+// ── Sections (v2) ──────────────────────────────────────────────────────────
+
+class SectionDto {
+  @IsString()
+  @MaxLength(64)
+  id!: string;
+
+  @IsBoolean()
+  enabled!: boolean;
+
+  @IsIn(['banner', 'productGrid'] as SectionType[])
+  type!: SectionType;
+}
+
+class BannerSectionDto extends SectionDto {
+  declare type: 'banner';
+
+  @ValidateNested()
+  @Type(() => BannerConfigDto)
+  config!: BannerConfigDto;
+}
+
+class ProductGridSectionDto extends SectionDto {
+  declare type: 'productGrid';
+
+  @ValidateNested()
+  @Type(() => ProductGridConfigDto)
+  config!: ProductGridConfigDto;
+}
+
 export class StoreCustomizationDto {
   @IsInt()
   @IsIn([CUSTOMIZATION_VERSION])
@@ -220,18 +249,25 @@ export class StoreCustomizationDto {
   header!: HeaderConfigDto;
 
   @ValidateNested()
-  @Type(() => BannerConfigDto)
-  banner!: BannerConfigDto;
-
-  @ValidateNested()
   @Type(() => SidebarConfigDto)
   sidebar!: SidebarConfigDto;
 
   @ValidateNested()
-  @Type(() => ProductGridConfigDto)
-  productGrid!: ProductGridConfigDto;
-
-  @ValidateNested()
   @Type(() => FooterConfigDto)
   footer!: FooterConfigDto;
+
+  @IsArray()
+  @ArrayMaxSize(20)
+  @ValidateNested({ each: true })
+  @Type(() => SectionDto, {
+    discriminator: {
+      property: 'type',
+      subTypes: [
+        { value: BannerSectionDto, name: 'banner' },
+        { value: ProductGridSectionDto, name: 'productGrid' },
+      ],
+    },
+    keepDiscriminatorProperty: true,
+  })
+  sections!: (BannerSectionDto | ProductGridSectionDto)[];
 }

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { StoreCustomization } from "@/lib/customization/types";
+import type { Section, StoreCustomization } from "@/lib/customization/types";
 import { PRESETS, type PresetName } from "@/lib/customization/presets";
 
 const MAX_HISTORY = 50;
@@ -27,6 +27,12 @@ interface EditorState {
   replaceAll: (c: StoreCustomization) => void;
   /** Apply a named preset on top of the current state. */
   applyPreset: (name: PresetName) => void;
+  /** Move a section to a new index. Pushes to past, clears future. */
+  reorderSection: (fromIndex: number, toIndex: number) => void;
+  /** Toggle a section's visibility by id. Pushes to past, clears future. */
+  toggleSection: (id: string) => void;
+  /** Replace a section's config by id. Pushes to past, clears future. */
+  setSectionConfig: (id: string, config: Section["config"]) => void;
 
   undo: () => void;
   redo: () => void;
@@ -83,6 +89,55 @@ export const useCustomizationEditor = create<EditorState>((set, get) => ({
     const preset = PRESETS[name];
     get().replaceAll(preset);
   },
+
+  reorderSection: (fromIndex, toIndex) =>
+    set((s) => {
+      if (!s.present) return s;
+      const sections = [...s.present.sections];
+      if (
+        fromIndex < 0 ||
+        fromIndex >= sections.length ||
+        toIndex < 0 ||
+        toIndex >= sections.length ||
+        fromIndex === toIndex
+      ) {
+        return s;
+      }
+      const [moved] = sections.splice(fromIndex, 1);
+      sections.splice(toIndex, 0, moved);
+      return {
+        past: pushHistory(s.past, s.present),
+        present: { ...s.present, sections },
+        future: [],
+      };
+    }),
+
+  toggleSection: (id) =>
+    set((s) => {
+      if (!s.present) return s;
+      const sections = s.present.sections.map(
+        (sec): Section =>
+          sec.id === id ? { ...sec, enabled: !sec.enabled } : sec,
+      );
+      return {
+        past: pushHistory(s.past, s.present),
+        present: { ...s.present, sections },
+        future: [],
+      };
+    }),
+
+  setSectionConfig: (id, config) =>
+    set((s) => {
+      if (!s.present) return s;
+      const sections = s.present.sections.map((sec): Section =>
+        sec.id === id ? ({ ...sec, config } as Section) : sec,
+      );
+      return {
+        past: pushHistory(s.past, s.present),
+        present: { ...s.present, sections },
+        future: [],
+      };
+    }),
 
   undo: () =>
     set((s) => {

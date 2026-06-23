@@ -1,5 +1,6 @@
 import { useNode } from "@craftjs/core";
 import { useCustomizationEditor } from "@/stores/customization.editor.store";
+import { findSection } from "@/lib/customization/sections";
 import { GRID_COLS_CLASS, SIDEBAR_WIDTH_CLASS } from "@/lib/customization/types";
 import ProductCard from "@/components/ProductCard";
 import StoreFilterSidebar from "@/components/StoreFilterSidebar";
@@ -15,11 +16,15 @@ export function CraftProductGridNode() {
     isSelected,
   } = useNode((state) => ({ isSelected: state.events.selected }));
 
-  const productGrid = useCustomizationEditor((s) => s.present?.productGrid);
+  const gridSection = useCustomizationEditor((s) =>
+    findSection(s.present, "productGrid"),
+  );
   const sidebar = useCustomizationEditor((s) => s.present?.sidebar);
   const { products, categories } = useCraftEditorCtx();
 
-  if (!productGrid) return null;
+  if (!gridSection) return null;
+
+  const productGrid = gridSection.config;
 
   const cardClass =
     productGrid.cardStyle === "flat"

@@ -1,7 +1,7 @@
 // Mirror of backend src/common/customization/customization.types.ts
 // Keep in sync manually until/unless we share a package.
 
-export const CUSTOMIZATION_VERSION = 1;
+export const CUSTOMIZATION_VERSION = 2;
 
 export type LogoSize = "sm" | "md" | "lg";
 export type Radius = "sharp" | "soft" | "round";
@@ -42,7 +42,7 @@ export interface HeaderConfig {
 }
 
 export interface BannerConfig {
-  enabled: boolean;
+  // `enabled` moved to the Section wrapper in v2 (unified show/hide).
   imageUrl: string | null;
   overlay: BannerOverlay;
   height: BannerHeight;
@@ -100,15 +100,41 @@ export interface AnnouncementBarConfig {
   link: string | null;
 }
 
+// ── Sections (v2) ──────────────────────────────────────────────────────────
+// The page body is an ordered, reorderable list of sections drawn from a
+// closed catalog. `banner` and `productGrid` are the v1 carry-overs; new
+// section types are added in later slices.
+
+export type SectionType = "banner" | "productGrid";
+
+interface SectionBase {
+  /** Stable identity for list keys, reordering, and diff-based gating. */
+  id: string;
+  enabled: boolean;
+}
+
+export interface BannerSection extends SectionBase {
+  type: "banner";
+  config: BannerConfig;
+}
+
+export interface ProductGridSection extends SectionBase {
+  type: "productGrid";
+  config: ProductGridConfig;
+}
+
+export type Section = BannerSection | ProductGridSection;
+
 export interface StoreCustomization {
   version: typeof CUSTOMIZATION_VERSION;
+  // Page-level chrome singletons.
   announcementBar: AnnouncementBarConfig;
   theme: ThemeConfig;
   header: HeaderConfig;
-  banner: BannerConfig;
   sidebar: SidebarConfig;
-  productGrid: ProductGridConfig;
   footer: FooterConfig;
+  // Ordered, reorderable content sections.
+  sections: Section[];
 }
 
 // Token mappings used by StoreThemeProvider + UniversalTemplate.

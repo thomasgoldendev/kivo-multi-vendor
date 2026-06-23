@@ -1,5 +1,6 @@
 import { useNode } from "@craftjs/core";
 import { useCustomizationEditor } from "@/stores/customization.editor.store";
+import { findSection } from "@/lib/customization/sections";
 import { BANNER_HEIGHT_CLASS, FONT_STACK } from "@/lib/customization/types";
 import { placeholderStore } from "@/constants/placeholders";
 import { useCraftEditorCtx } from "../CraftEditorContext";
@@ -11,10 +12,14 @@ export function CraftBannerNode() {
     isSelected,
   } = useNode((state) => ({ isSelected: state.events.selected }));
 
-  const banner = useCustomizationEditor((s) => s.present?.banner);
+  const bannerSection = useCustomizationEditor((s) =>
+    findSection(s.present, "banner"),
+  );
   const { store } = useCraftEditorCtx();
 
-  if (!banner) return null;
+  if (!bannerSection) return null;
+
+  const banner = { ...bannerSection.config, enabled: bannerSection.enabled };
 
   const bannerImg =
     banner.imageUrl ?? store.thumbnailUrl ?? store.logoUrl ?? placeholderStore;

@@ -343,8 +343,11 @@ describe('StoreService (queries & mutations)', () => {
         id: 'owner',
         role: 'SELLER',
       });
-      expect(design.version).toBe(1);
-      expect(design.banner.imageUrl).toBeNull();
+      expect(design.version).toBe(2);
+      const banner = design.sections.find((s) => s.type === 'banner');
+      expect(
+        banner && banner.type === 'banner' ? banner.config.imageUrl : undefined,
+      ).toBeNull();
       expect(design.footer.socialLinks).toEqual([]);
     });
   });

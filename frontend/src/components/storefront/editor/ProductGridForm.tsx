@@ -8,6 +8,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useCustomizationEditor } from "@/stores/customization.editor.store";
+import { findSection } from "@/lib/customization/sections";
 import { useCustomizationUnlocked } from "@/hooks/useCustomizationUnlocked";
 import { FREE_ASPECT_RATIOS } from "@/lib/customization/limits";
 import type {
@@ -37,15 +38,19 @@ const ASPECTS: { value: AspectRatio; label: string }[] = [
 ];
 
 export default function ProductGridForm() {
-  const grid = useCustomizationEditor((s) => s.present?.productGrid);
-  const setSection = useCustomizationEditor((s) => s.setSection);
+  const gridSection = useCustomizationEditor((s) =>
+    findSection(s.present, "productGrid"),
+  );
+  const setSectionConfig = useCustomizationEditor((s) => s.setSectionConfig);
   const isPremium = useCustomizationUnlocked();
   const premiumGated = !isPremium;
 
-  if (!grid) return null;
+  if (!gridSection) return null;
+
+  const grid = gridSection.config;
 
   const update = (patch: Partial<ProductGridConfig>) =>
-    setSection("productGrid", { ...grid, ...patch });
+    setSectionConfig(gridSection.id, { ...gridSection.config, ...patch });
 
   return (
     <div className="space-y-4">

@@ -22,6 +22,7 @@ import { TestAuthGuard } from '../../test/test-auth.guard';
 
 import { StoreController } from './store.controller';
 import { StoreService } from './store.service';
+import { PRESETS } from '../common/customization/presets';
 
 interface ServiceMock {
   create: jest.Mock;
@@ -30,6 +31,7 @@ interface ServiceMock {
   findOne: jest.Mock;
   findBySlug: jest.Mock;
   updateSale: jest.Mock;
+  updateCustomization: jest.Mock;
 }
 
 describe('StoreController (integration, mocked Prisma)', () => {
@@ -45,6 +47,7 @@ describe('StoreController (integration, mocked Prisma)', () => {
       findOne: jest.fn(),
       findBySlug: jest.fn(),
       updateSale: jest.fn(),
+      updateCustomization: jest.fn(),
     };
 
     const moduleRef: TestingModule = await Test.createTestingModule({
@@ -72,6 +75,45 @@ describe('StoreController (integration, mocked Prisma)', () => {
 
   beforeEach(() => {
     (Object.values(svc) as jest.Mock[]).forEach((fn) => fn.mockReset());
+  });
+
+  describe('PATCH /store/:id/customization', () => {
+    const validV2 = () =>
+      JSON.parse(JSON.stringify(PRESETS.DEFAULT)) as Record<string, unknown>;
+    const auth = (req: request.Test): request.Test =>
+      req.set('x-test-user-id', 'u1').set('x-test-role', 'SELLER');
+
+    it('rejects unauthenticated requests with 403', async () => {
+      await request(http())
+        .patch('/store/1/customization')
+        .send(validV2())
+        .expect(403);
+    });
+
+    it('accepts a valid v2 customization and calls the service', async () => {
+      svc.updateCustomization.mockResolvedValue({ ok: true });
+      await auth(request(http()).patch('/store/1/customization'))
+        .send(validV2())
+        .expect(200);
+      expect(svc.updateCustomization).toHaveBeenCalledTimes(1);
+    });
+
+    it('rejects an unknown section type with 400', async () => {
+      const body = validV2();
+      (body.sections as Array<{ type: string }>)[0].type = 'mystery';
+      await auth(request(http()).patch('/store/1/customization'))
+        .send(body)
+        .expect(400);
+      expect(svc.updateCustomization).not.toHaveBeenCalled();
+    });
+
+    it('rejects a non-v2 version with 400', async () => {
+      const body = validV2();
+      body.version = 1;
+      await auth(request(http()).patch('/store/1/customization'))
+        .send(body)
+        .expect(400);
+    });
   });
 
   describe('POST /store', () => {

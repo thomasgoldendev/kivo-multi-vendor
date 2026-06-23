@@ -3,6 +3,8 @@ import type {
   FilterMode,
   FontFamily,
   Radius,
+  Section,
+  SectionType,
   StoreCustomization,
 } from './customization.types';
 
@@ -41,28 +43,42 @@ export interface CustomizationConstraint {
   allowed?: readonly unknown[];
 }
 
-export const FREE_CONSTRAINTS: readonly CustomizationConstraint[] = [
+/** Constraints on the page-level chrome (dotted paths into the root object). */
+export const FREE_CHROME_CONSTRAINTS: readonly CustomizationConstraint[] = [
   { path: 'theme.primaryColor', allowed: FREE_PALETTE },
   { path: 'theme.fontHeading', allowed: FREE_FONTS },
   { path: 'theme.fontBody', allowed: FREE_FONTS },
   { path: 'theme.radius', allowed: FREE_RADII },
 
-  { path: 'banner.imageUrl' },
-  { path: 'banner.heading' },
-  { path: 'banner.headingFont' },
-  { path: 'banner.headingColor' },
-  { path: 'banner.overlay' },
-  { path: 'banner.align' },
-
   { path: 'sidebar.innerBackground' },
   { path: 'sidebar.textColor' },
   { path: 'sidebar.filterMode', allowed: FREE_FILTER_MODES },
 
-  { path: 'productGrid.background', allowed: ['transparent'] },
-  { path: 'productGrid.aspectRatio', allowed: FREE_ASPECT_RATIOS },
-
   { path: 'footer.socialLinks' },
 ];
+
+/**
+ * Constraints on a section's `config`, keyed by section type. Paths are
+ * relative to the section's `config` object and apply to every instance of
+ * that type. Reordering and toggling `enabled` carry no constraint, so both
+ * are free operations.
+ */
+export const FREE_SECTION_CONSTRAINTS: Partial<
+  Record<SectionType, readonly CustomizationConstraint[]>
+> = {
+  banner: [
+    { path: 'imageUrl' },
+    { path: 'heading' },
+    { path: 'headingFont' },
+    { path: 'headingColor' },
+    { path: 'overlay' },
+    { path: 'align' },
+  ],
+  productGrid: [
+    { path: 'background', allowed: ['transparent'] },
+    { path: 'aspectRatio', allowed: FREE_ASPECT_RATIOS },
+  ],
+};
 
 function getAt(obj: unknown, path: string): unknown {
   let cur: unknown = obj;
@@ -72,6 +88,30 @@ function getAt(obj: unknown, path: string): unknown {
   return cur;
 }
 
+interface Violation {
+  path: string;
+  reason: string;
+}
+
+function checkConstraint(
+  reportPath: string,
+  cur: unknown,
+  nxt: unknown,
+  hasCurrent: boolean,
+  allowed?: readonly unknown[],
+): Violation | null {
+  // Equal to the saved value → fine (preserves premium-era data on downgrade).
+  if (hasCurrent && JSON.stringify(cur) === JSON.stringify(nxt)) return null;
+  // Changed but within the allowlist → fine.
+  if (allowed && allowed.includes(nxt)) return null;
+  return {
+    path: reportPath,
+    reason: allowed
+      ? `"${reportPath}" must be one of: ${allowed.join(', ')}`
+      : `"${reportPath}" can only be edited by premium accounts`,
+  };
+}
+
 /**
  * Returns the first constraint violation, or null if the change is allowed
  * for a free account. Caller throws BadRequestException with the violation.
@@ -79,23 +119,38 @@ function getAt(obj: unknown, path: string): unknown {
 export function findViolation(
   current: StoreCustomization,
   next: StoreCustomization,
-): { path: string; reason: string } | null {
-  for (const { path, allowed } of FREE_CONSTRAINTS) {
-    const cur = getAt(current, path);
-    const nxt = getAt(next, path);
-
-    // Equal → fine.
-    if (JSON.stringify(cur) === JSON.stringify(nxt)) continue;
-
-    // Changed but in the allowlist → fine.
-    if (allowed && allowed.includes(nxt)) continue;
-
-    return {
+): Violation | null {
+  // 1. Page-level chrome.
+  for (const { path, allowed } of FREE_CHROME_CONSTRAINTS) {
+    const v = checkConstraint(
       path,
-      reason: allowed
-        ? `"${path}" must be one of: ${allowed.join(', ')}`
-        : `"${path}" can only be edited by premium accounts`,
-    };
+      getAt(current, path),
+      getAt(next, path),
+      true,
+      allowed,
+    );
+    if (v) return v;
   }
+
+  // 2. Sections — matched by id so reordering is free.
+  const currentById = new Map<string, Section>(
+    current.sections.map((s) => [s.id, s]),
+  );
+  for (const section of next.sections) {
+    const constraints = FREE_SECTION_CONSTRAINTS[section.type];
+    if (!constraints) continue;
+    const currentSection = currentById.get(section.id);
+    for (const { path, allowed } of constraints) {
+      const v = checkConstraint(
+        `${section.type}.${path}`,
+        currentSection ? getAt(currentSection.config, path) : undefined,
+        getAt(section.config, path),
+        Boolean(currentSection),
+        allowed,
+      );
+      if (v) return v;
+    }
+  }
+
   return null;
 }

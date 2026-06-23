@@ -20,7 +20,11 @@ import { AiRedesignDto } from './dto/ai-redesign.dto';
 import { UpdateSaleDto } from './dto/update-sale.dto';
 import { getPreset } from 'src/common/customization/presets';
 import { findViolation } from 'src/common/customization/limits';
-import type { StoreCustomization } from 'src/common/customization/customization.types';
+import { upgradeCustomization } from 'src/common/customization/upgrade';
+import type {
+  BannerSection,
+  StoreCustomization,
+} from 'src/common/customization/customization.types';
 import slugify from 'slugify';
 
 @Injectable()
@@ -549,7 +553,7 @@ export class StoreService {
           new Date(owner.premiumExpiresAt).getTime() > Date.now());
       if (!isPremiumActive) {
         const violation = findViolation(
-          store.customization as unknown as StoreCustomization,
+          upgradeCustomization(store.customization),
           dto as unknown as StoreCustomization,
         );
         if (violation) {
@@ -602,16 +606,22 @@ export class StoreService {
       );
     }
 
-    let design: StoreCustomization;
+    let raw: unknown;
     try {
-      design = (await res.json()) as StoreCustomization;
+      raw = await res.json();
     } catch {
       throw new BadRequestException('AI service returned invalid JSON.');
     }
 
-    // Hard-enforce safe values regardless of what the LLM returned
-    design.version = 1;
-    design.banner.imageUrl = null;
+    // Migrate whatever shape the LLM returned to the current v2 schema, then
+    // hard-enforce safe values regardless of what the LLM produced.
+    const design = upgradeCustomization(raw);
+    const bannerSection = design.sections.find(
+      (s): s is BannerSection => s.type === 'banner',
+    );
+    if (bannerSection) {
+      bannerSection.config.imageUrl = null;
+    }
     design.footer.socialLinks = [];
 
     return design;

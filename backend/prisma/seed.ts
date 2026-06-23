@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { PrismaClient } from '../src/generated/prisma/client';
+import { Prisma, PrismaClient } from '../src/generated/prisma/client';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import { hashPassword } from 'better-auth/crypto';
 import { randomUUID } from 'crypto';
@@ -8,6 +8,9 @@ import { PRESETS } from '../src/common/customization/presets';
 
 const adapter = new PrismaMariaDb(buildDatabaseUrl());
 const prisma = new PrismaClient({ adapter });
+
+/** Cast a customization object to the Prisma JSON column input type. */
+const asJson = (c: unknown): Prisma.InputJsonValue => c as Prisma.InputJsonValue;
 
 const PLAIN_PASSWORD = 'Password123';
 
@@ -126,7 +129,7 @@ async function main() {
       data: {
         name: 'Pawsome Pet Foods',
         slug: 'pawsome-pet-foods',
-        customization: PRESETS.MODERN,
+        customization: asJson(PRESETS.MODERN),
         description:
           'Premium nutrition for your furry companions. We offer hand-picked, organic, and vet-approved meals for dogs and cats of all breeds and ages.',
         currentStatus: 'ACTIVE',
@@ -139,7 +142,7 @@ async function main() {
       data: {
         name: 'Whiskers & Wags',
         slug: 'whiskers-and-wags',
-        customization: PRESETS.CLASSIC,
+        customization: asJson(PRESETS.CLASSIC),
         description:
           'Stylish accessories and cozy essentials for cats and dogs. From designer collars to plush beds, we make pets look and feel their best.',
         currentStatus: 'ACTIVE',
@@ -150,7 +153,7 @@ async function main() {
       data: {
         name: 'Aqua World',
         slug: 'aqua-world',
-        customization: PRESETS.CLASSIC,
+        customization: asJson(PRESETS.CLASSIC),
         description:
           'Everything for the aquatic pet enthusiast. Tropical fish supplies, premium aquariums, live plants, and water care products.',
         currentStatus: 'ACTIVE',
@@ -162,7 +165,7 @@ async function main() {
       data: {
         name: 'Feathered Friends',
         slug: 'feathered-friends',
-        customization: PRESETS.CLASSIC,
+        customization: asJson(PRESETS.CLASSIC),
         description:
           'Your one-stop shop for bird care. Quality seeds, spacious cages, enrichment toys, and health supplements for parrots, canaries, and more.',
         currentStatus: 'ACTIVE',
@@ -174,7 +177,7 @@ async function main() {
       data: {
         name: 'Happy Tails Toys',
         slug: 'happy-tails-toys',
-        customization: PRESETS.CLASSIC,
+        customization: asJson(PRESETS.CLASSIC),
         description:
           'Fun, durable, and safe toys to keep your pets entertained for hours. Interactive puzzles, chew toys, feather wands, and more.',
         currentStatus: 'ACTIVE',
@@ -185,7 +188,7 @@ async function main() {
       data: {
         name: 'Pocket Pets Paradise',
         slug: 'pocket-pets-paradise',
-        customization: PRESETS.CLASSIC,
+        customization: asJson(PRESETS.CLASSIC),
         description:
           'Specialized care supplies for hamsters, guinea pigs, rabbits, and ferrets. Cozy habitats, balanced diets, and enrichment essentials.',
         currentStatus: 'PENDING',
@@ -197,7 +200,7 @@ async function main() {
       data: {
         name: 'The Grooming Den',
         slug: 'the-grooming-den',
-        customization: PRESETS.CLASSIC,
+        customization: asJson(PRESETS.CLASSIC),
         description:
           'Professional-grade grooming tools and products for dogs, cats, and small animals. Shampoos, brushes, nail kits, and spa treatments.',
         currentStatus: 'ACTIVE',

@@ -29,6 +29,12 @@ import {
   LOGO_SIZE_PX,
   SIDEBAR_WIDTH_CLASS,
 } from "@/lib/customization/types";
+import type {
+  BannerConfig,
+  BannerSection,
+  ProductGridConfig,
+  ProductGridSection,
+} from "@/lib/customization/types";
 
 const SORT_OPTIONS = [
   { value: "newest", label: "Newest" },
@@ -72,7 +78,22 @@ export default function UniversalTemplate({
   onPriceRangeChange,
 }: TemplateProps) {
   const customization = useCustomization();
-  const { announcementBar, banner, header, sidebar, productGrid, footer } = customization;
+  const { announcementBar, header, sidebar, footer } = customization;
+
+  // v2 stores the body as an ordered `sections` array; reconstruct the banner
+  // and product-grid locals (with `enabled` merged back in) so the layout below
+  // is unchanged.
+  const bannerSection = customization.sections.find(
+    (s): s is BannerSection => s.type === "banner",
+  );
+  const gridSection = customization.sections.find(
+    (s): s is ProductGridSection => s.type === "productGrid",
+  );
+  const banner = {
+    ...bannerSection?.config,
+    enabled: bannerSection?.enabled ?? false,
+  } as BannerConfig & { enabled: boolean };
+  const productGrid = (gridSection?.config ?? {}) as ProductGridConfig;
 
   const bannerImg =
     banner.imageUrl ?? store?.thumbnailUrl ?? store?.logoUrl ?? placeholderStore;

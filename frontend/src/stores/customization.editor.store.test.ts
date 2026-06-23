@@ -100,6 +100,85 @@ describe("useCustomizationEditor", () => {
     });
   });
 
+  describe("reorderSection", () => {
+    beforeEach(() => useCustomizationEditor.getState().init(1, DEFAULT));
+
+    it("moves a section to a new index", () => {
+      const before = useCustomizationEditor
+        .getState()
+        .present!.sections.map((s) => s.type);
+      useCustomizationEditor.getState().reorderSection(0, before.length - 1);
+      const after = useCustomizationEditor
+        .getState()
+        .present!.sections.map((s) => s.type);
+      expect(after[after.length - 1]).toBe(before[0]);
+    });
+
+    it("pushes the prior state so the move can be undone", () => {
+      useCustomizationEditor.getState().reorderSection(0, 1);
+      expect(useCustomizationEditor.getState().past[0]).toBe(DEFAULT);
+      useCustomizationEditor.getState().undo();
+      expect(
+        useCustomizationEditor.getState().present!.sections.map((s) => s.type),
+      ).toEqual(DEFAULT.sections.map((s) => s.type));
+    });
+
+    it("is a no-op for an out-of-range index", () => {
+      useCustomizationEditor.getState().reorderSection(0, 99);
+      expect(useCustomizationEditor.getState().past).toEqual([]);
+    });
+  });
+
+  describe("toggleSection", () => {
+    beforeEach(() => useCustomizationEditor.getState().init(1, DEFAULT));
+
+    it("flips the enabled flag of the matching section", () => {
+      const target = DEFAULT.sections[0];
+      useCustomizationEditor.getState().toggleSection(target.id);
+      const updated = useCustomizationEditor
+        .getState()
+        .present!.sections.find((s) => s.id === target.id);
+      expect(updated?.enabled).toBe(!target.enabled);
+    });
+
+    it("undo restores the previous visibility", () => {
+      const target = DEFAULT.sections[0];
+      useCustomizationEditor.getState().toggleSection(target.id);
+      useCustomizationEditor.getState().undo();
+      const restored = useCustomizationEditor
+        .getState()
+        .present!.sections.find((s) => s.id === target.id);
+      expect(restored?.enabled).toBe(target.enabled);
+    });
+  });
+
+  describe("setSectionConfig", () => {
+    beforeEach(() => useCustomizationEditor.getState().init(1, DEFAULT));
+
+    it("replaces the matching section's config and records history", () => {
+      const target = DEFAULT.sections[0];
+      const newConfig = { ...target.config };
+      useCustomizationEditor.getState().setSectionConfig(target.id, newConfig);
+      const updated = useCustomizationEditor
+        .getState()
+        .present!.sections.find((s) => s.id === target.id);
+      expect(updated?.config).toBe(newConfig);
+      expect(useCustomizationEditor.getState().past[0]).toBe(DEFAULT);
+    });
+
+    it("undo restores the previous config", () => {
+      const target = DEFAULT.sections[0];
+      useCustomizationEditor
+        .getState()
+        .setSectionConfig(target.id, { ...target.config });
+      useCustomizationEditor.getState().undo();
+      const restored = useCustomizationEditor
+        .getState()
+        .present!.sections.find((s) => s.id === target.id);
+      expect(restored?.config).toBe(target.config);
+    });
+  });
+
   describe("undo / redo", () => {
     beforeEach(() => {
       useCustomizationEditor.getState().init(1, DEFAULT);
