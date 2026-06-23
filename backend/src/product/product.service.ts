@@ -12,19 +12,8 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import {
   Prisma,
   Product,
-  ProductStatus,
   VerificationStatus,
 } from 'src/generated/prisma/client';
-import {
-  extractSignificantTerms,
-  topSimilar,
-  toVector,
-} from './suggestions.helpers';
-import {
-  SUGGESTION_MAX_ALTERNATIVES,
-  SUGGESTION_MIN_PRICE_DELTA,
-  SUGGESTION_SIMILARITY_FLOOR,
-} from './suggestions.constants';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
 import { computeUnitPrice, isSaleActive } from 'src/common/pricing';
@@ -199,72 +188,6 @@ export class ProductService {
     return { ok: true };
   }
 
-  /**
-   * Fires the n8n embedding webhook for a product so its vector can be
-   * (re)generated off the request path. No-op when the webhook is not
-   * configured, mirroring submitForVerification. Fire-and-forget.
-   */
-  async submitForEmbedding(id: number): Promise<{ ok: boolean }> {
-    const embedWebhookUrl = process.env.N8N_EMBED_WEBHOOK_URL;
-    if (!embedWebhookUrl) return { ok: true };
-
-    const product = await this.prismaService.product.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        name: true,
-        description: true,
-        subcategory: { select: { name: true } },
-        tags: { select: { name: true } },
-      },
-    });
-    if (!product) return { ok: true };
-
-    fetch(embedWebhookUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': process.env.N8N_WEBHOOK_SECRET ?? '',
-      },
-      body: JSON.stringify({
-        id: product.id,
-        name: product.name,
-        description: product.description,
-        categoryName: product.subcategory?.name ?? '',
-        tags: product.tags.map((tag) => tag.name),
-      }),
-    }).catch(() => undefined);
-
-    return { ok: true };
-  }
-
-  /**
-   * Stores a precomputed embedding vector on a product. Internal callback
-   * target for the embedding pipeline (n8n -> Gemini -> here). The vector is
-   * validated to EMBEDDING_DIMENSION by SetEmbeddingDto at the HTTP boundary;
-   * this is the storage seam so the embedding source can change later without
-   * touching callers.
-   */
-  async setEmbedding(
-    id: number,
-    embedding: number[],
-  ): Promise<{ ok: boolean }> {
-    const exists = await this.prismaService.product.findUnique({
-      where: { id },
-      select: { id: true },
-    });
-    if (!exists) {
-      throw new NotFoundException(`Product with ID ${id} not found`);
-    }
-
-    await this.prismaService.product.update({
-      where: { id },
-      data: { embedding: embedding as Prisma.InputJsonValue },
-    });
-
-    return { ok: true };
-  }
-
   findAll() {
     return this.prismaService.product.findMany({
       where: {
@@ -397,121 +320,22 @@ export class ProductService {
   }
 
   /**
-   * Returns cross-store suggestions for a product: a cheaper same-item
-   * "better deal" (or null) and substitute alternatives. Tier 1 (better deal)
-   * is computed here; Tier 2 (alternatives) is added in a later slice.
+   * Cross-store suggestions for a product: a cheaper same-item "better deal"
+   * (or null) and substitute alternatives. The precomputed-embeddings engine
+   * was removed; this is a placeholder that validates the product exists and
+   * returns an empty payload. The live n8n AI workflow and the deterministic
+   * Prisma fallback are added in later slices, keeping this response contract.
    */
   async getSuggestions(id: number): Promise<ProductSuggestions> {
     const viewed = await this.prismaService.product.findUnique({
       where: { id },
-      select: {
-        id: true,
-        name: true,
-        displayPrice: true,
-        subcategoryId: true,
-        embedding: true,
-      },
+      select: { id: true },
     });
     if (!viewed) {
       throw new NotFoundException(`Product with ID ${id} not found`);
     }
 
-    const betterDeal = await this.findBetterDeal(viewed);
-    const excludeIds = [viewed.id, betterDeal?.id].filter(
-      (value): value is number => typeof value === 'number',
-    );
-    const alternatives = await this.findAlternatives(viewed, excludeIds);
-    return { betterDeal, alternatives };
-  }
-
-  /**
-   * Finds the cheapest in-stock, approved same-item listing from another
-   * product, in the same subcategory, whose name carries all the viewed
-   * item's significant terms and undercuts it by at least the minimum delta.
-   * Returns null when no meaningful match exists.
-   */
-  private async findBetterDeal(viewed: {
-    id: number;
-    name: string;
-    displayPrice: number;
-    subcategoryId: number;
-  }): Promise<SuggestionCard | null> {
-    const terms = extractSignificantTerms(viewed.name);
-    if (terms.length === 0) return null;
-
-    const maxPrice = viewed.displayPrice * (1 - SUGGESTION_MIN_PRICE_DELTA);
-
-    const candidate = await this.prismaService.product.findFirst({
-      where: {
-        id: { not: viewed.id },
-        subcategoryId: viewed.subcategoryId,
-        isBanned: false,
-        verificationStatus: VerificationStatus.APPROVED,
-        status: ProductStatus.AVAILABLE,
-        stock: { gt: 0 },
-        displayPrice: { lt: maxPrice },
-        AND: terms.map((term) => ({ name: { contains: term } })),
-      },
-      orderBy: [{ displayPrice: 'asc' }, { orderItems: { _count: 'desc' } }],
-      select: {
-        id: true,
-        name: true,
-        displayPrice: true,
-        stock: true,
-        store: { select: { id: true, slug: true, name: true } },
-        thumbnail: { select: { url: true } },
-      },
-    });
-
-    return candidate;
-  }
-
-  /**
-   * Finds substitute "alternatives": same-subcategory, eligible products that
-   * carry an embedding, ranked by cosine similarity to the viewed product's
-   * vector, kept above the similarity floor and capped. Relevance only — price
-   * is not a filter. Returns [] when the viewed product has no embedding yet.
-   */
-  private async findAlternatives(
-    viewed: { subcategoryId: number; embedding: Prisma.JsonValue | null },
-    excludeIds: number[],
-  ): Promise<SuggestionCard[]> {
-    const target = toVector(viewed.embedding);
-    if (!target) return [];
-
-    const candidates = await this.prismaService.product.findMany({
-      where: {
-        id: { notIn: excludeIds },
-        subcategoryId: viewed.subcategoryId,
-        isBanned: false,
-        verificationStatus: VerificationStatus.APPROVED,
-        status: ProductStatus.AVAILABLE,
-        stock: { gt: 0 },
-        embedding: { not: Prisma.DbNull },
-      },
-      select: {
-        id: true,
-        name: true,
-        displayPrice: true,
-        stock: true,
-        store: { select: { id: true, slug: true, name: true } },
-        thumbnail: { select: { url: true } },
-        embedding: true,
-      },
-    });
-
-    const scored: { vector: number[]; item: SuggestionCard }[] = [];
-    for (const { embedding, ...card } of candidates) {
-      const vector = toVector(embedding);
-      if (vector) scored.push({ vector, item: card });
-    }
-
-    return topSimilar(
-      target,
-      scored,
-      SUGGESTION_SIMILARITY_FLOOR,
-      SUGGESTION_MAX_ALTERNATIVES,
-    );
+    return { betterDeal: null, alternatives: [] };
   }
 
   /**
@@ -864,13 +688,6 @@ export class ProductService {
       include: this.includeRelations,
     });
 
-    // Re-embed only when a field that feeds the embedding actually changed.
-    const embeddedContentChanged =
-      updateProductDto.name !== undefined ||
-      updateProductDto.description !== undefined ||
-      tagIds !== undefined;
-    if (embeddedContentChanged) await this.submitForEmbedding(id);
-
     return product;
   }
 
@@ -955,11 +772,6 @@ export class ProductService {
           productId: id,
         })
         .catch(() => undefined);
-    }
-
-    // Once approved, (re)generate the embedding off the request path.
-    if (dto.status === VerificationStatus.APPROVED) {
-      await this.submitForEmbedding(id);
     }
 
     return product;

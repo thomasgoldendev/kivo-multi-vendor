@@ -53,7 +53,6 @@ interface ServiceMock {
   verify: jest.Mock;
   setBanned: jest.Mock;
   aiReview: jest.Mock;
-  setEmbedding: jest.Mock;
   getSuggestions: jest.Mock;
 }
 
@@ -71,7 +70,6 @@ describe('ProductController (integration, mocked Prisma)', () => {
       verify: jest.fn(),
       setBanned: jest.fn(),
       aiReview: jest.fn(),
-      setEmbedding: jest.fn(),
       getSuggestions: jest.fn(),
     };
 
@@ -226,60 +224,6 @@ describe('ProductController (integration, mocked Prisma)', () => {
       ];
       expect(callArgs[0]).toBe(5);
       expect(callArgs[1].decision).toBe('approved');
-    });
-  });
-
-  describe('PATCH /product/:id/embedding (ApiKeyGuard)', () => {
-    const vector768 = Array.from({ length: 768 }, () => 0.1);
-
-    it('forwards the vector to the service when the api key matches', async () => {
-      svc.setEmbedding.mockResolvedValueOnce({ ok: true });
-
-      await request(http())
-        .patch('/product/9/embedding')
-        .set('x-api-key', 'test-secret')
-        .send({ embedding: vector768 })
-        .expect(200);
-
-      expect(svc.setEmbedding).toHaveBeenCalledTimes(1);
-      const callArgs = svc.setEmbedding.mock.calls[0] as [number, number[]];
-      expect(callArgs[0]).toBe(9);
-      expect(callArgs[1]).toHaveLength(768);
-    });
-
-    it('rejects without the api key header with 403', async () => {
-      await request(http())
-        .patch('/product/9/embedding')
-        .send({ embedding: vector768 })
-        .expect(403);
-      expect(svc.setEmbedding).not.toHaveBeenCalled();
-    });
-
-    it('rejects a wrong-length vector with 400', async () => {
-      await request(http())
-        .patch('/product/9/embedding')
-        .set('x-api-key', 'test-secret')
-        .send({ embedding: [0.1, 0.2, 0.3] })
-        .expect(400);
-      expect(svc.setEmbedding).not.toHaveBeenCalled();
-    });
-
-    it('rejects a vector with non-numeric elements with 400', async () => {
-      await request(http())
-        .patch('/product/9/embedding')
-        .set('x-api-key', 'test-secret')
-        .send({ embedding: Array.from({ length: 768 }, () => 'x') })
-        .expect(400);
-      expect(svc.setEmbedding).not.toHaveBeenCalled();
-    });
-
-    it('rejects a missing embedding field with 400', async () => {
-      await request(http())
-        .patch('/product/9/embedding')
-        .set('x-api-key', 'test-secret')
-        .send({})
-        .expect(400);
-      expect(svc.setEmbedding).not.toHaveBeenCalled();
     });
   });
 

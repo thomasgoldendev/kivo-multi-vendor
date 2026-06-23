@@ -102,7 +102,6 @@ export type ProductCountAggregateOutputType = {
   aiReviewed: number
   aiReviewNote: number
   adminReviewed: number
-  embedding: number
   subcategoryId: number
   thumbnailId: number
   createdAt: number
@@ -188,7 +187,6 @@ export type ProductCountAggregateInputType = {
   aiReviewed?: true
   aiReviewNote?: true
   adminReviewed?: true
-  embedding?: true
   subcategoryId?: true
   thumbnailId?: true
   createdAt?: true
@@ -297,7 +295,6 @@ export type ProductGroupByOutputType = {
   aiReviewed: boolean
   aiReviewNote: string | null
   adminReviewed: boolean
-  embedding: runtime.JsonValue | null
   subcategoryId: number
   thumbnailId: number | null
   createdAt: Date
@@ -342,7 +339,6 @@ export type ProductWhereInput = {
   aiReviewed?: Prisma.BoolFilter<"Product"> | boolean
   aiReviewNote?: Prisma.StringNullableFilter<"Product"> | string | null
   adminReviewed?: Prisma.BoolFilter<"Product"> | boolean
-  embedding?: Prisma.JsonNullableFilter<"Product">
   subcategoryId?: Prisma.IntFilter<"Product"> | number
   thumbnailId?: Prisma.IntNullableFilter<"Product"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
@@ -371,7 +367,6 @@ export type ProductOrderByWithRelationInput = {
   aiReviewed?: Prisma.SortOrder
   aiReviewNote?: Prisma.SortOrderInput | Prisma.SortOrder
   adminReviewed?: Prisma.SortOrder
-  embedding?: Prisma.SortOrderInput | Prisma.SortOrder
   subcategoryId?: Prisma.SortOrder
   thumbnailId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -405,7 +400,6 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   aiReviewed?: Prisma.BoolFilter<"Product"> | boolean
   aiReviewNote?: Prisma.StringNullableFilter<"Product"> | string | null
   adminReviewed?: Prisma.BoolFilter<"Product"> | boolean
-  embedding?: Prisma.JsonNullableFilter<"Product">
   subcategoryId?: Prisma.IntFilter<"Product"> | number
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Product"> | Date | string
@@ -433,7 +427,6 @@ export type ProductOrderByWithAggregationInput = {
   aiReviewed?: Prisma.SortOrder
   aiReviewNote?: Prisma.SortOrderInput | Prisma.SortOrder
   adminReviewed?: Prisma.SortOrder
-  embedding?: Prisma.SortOrderInput | Prisma.SortOrder
   subcategoryId?: Prisma.SortOrder
   thumbnailId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -463,7 +456,6 @@ export type ProductScalarWhereWithAggregatesInput = {
   aiReviewed?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
   aiReviewNote?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
   adminReviewed?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
-  embedding?: Prisma.JsonNullableWithAggregatesFilter<"Product">
   subcategoryId?: Prisma.IntWithAggregatesFilter<"Product"> | number
   thumbnailId?: Prisma.IntNullableWithAggregatesFilter<"Product"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Product"> | Date | string
@@ -484,7 +476,6 @@ export type ProductCreateInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -510,7 +501,6 @@ export type ProductUncheckedCreateInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -535,7 +525,6 @@ export type ProductUpdateInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -561,7 +550,6 @@ export type ProductUncheckedUpdateInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -587,7 +575,6 @@ export type ProductCreateManyInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -608,7 +595,6 @@ export type ProductUpdateManyMutationInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -627,7 +613,6 @@ export type ProductUncheckedUpdateManyInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -675,7 +660,6 @@ export type ProductCountOrderByAggregateInput = {
   aiReviewed?: Prisma.SortOrder
   aiReviewNote?: Prisma.SortOrder
   adminReviewed?: Prisma.SortOrder
-  embedding?: Prisma.SortOrder
   subcategoryId?: Prisma.SortOrder
   thumbnailId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -970,7 +954,6 @@ export type ProductCreateWithoutFeaturedProductInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -995,7 +978,6 @@ export type ProductUncheckedCreateWithoutFeaturedProductInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -1035,7 +1017,6 @@ export type ProductUpdateWithoutFeaturedProductInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1060,7 +1041,6 @@ export type ProductUncheckedUpdateWithoutFeaturedProductInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1084,7 +1064,6 @@ export type ProductCreateWithoutOrderItemsInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -1109,7 +1088,6 @@ export type ProductUncheckedCreateWithoutOrderItemsInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -1149,7 +1127,6 @@ export type ProductUpdateWithoutOrderItemsInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1174,7 +1151,6 @@ export type ProductUncheckedUpdateWithoutOrderItemsInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1198,7 +1174,6 @@ export type ProductCreateWithoutImagesInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -1223,7 +1198,6 @@ export type ProductUncheckedCreateWithoutImagesInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -1252,7 +1226,6 @@ export type ProductCreateWithoutThumbnailInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -1277,7 +1250,6 @@ export type ProductUncheckedCreateWithoutThumbnailInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1317,7 +1289,6 @@ export type ProductUpdateWithoutImagesInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1342,7 +1313,6 @@ export type ProductUncheckedUpdateWithoutImagesInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1377,7 +1347,6 @@ export type ProductUpdateWithoutThumbnailInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1402,7 +1371,6 @@ export type ProductUncheckedUpdateWithoutThumbnailInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1426,7 +1394,6 @@ export type ProductCreateWithoutTagsInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -1451,7 +1418,6 @@ export type ProductUncheckedCreateWithoutTagsInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -1500,7 +1466,6 @@ export type ProductScalarWhereInput = {
   aiReviewed?: Prisma.BoolFilter<"Product"> | boolean
   aiReviewNote?: Prisma.StringNullableFilter<"Product"> | string | null
   adminReviewed?: Prisma.BoolFilter<"Product"> | boolean
-  embedding?: Prisma.JsonNullableFilter<"Product">
   subcategoryId?: Prisma.IntFilter<"Product"> | number
   thumbnailId?: Prisma.IntNullableFilter<"Product"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
@@ -1521,7 +1486,6 @@ export type ProductCreateWithoutStoreInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -1546,7 +1510,6 @@ export type ProductUncheckedCreateWithoutStoreInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -1596,7 +1559,6 @@ export type ProductCreateWithoutSubcategoryInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   thumbnail?: Prisma.ProductImageCreateNestedOneWithoutThumbnailOfProductInput
@@ -1621,7 +1583,6 @@ export type ProductUncheckedCreateWithoutSubcategoryInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   thumbnailId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1671,7 +1632,6 @@ export type ProductUpdateWithoutTagsInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1696,7 +1656,6 @@ export type ProductUncheckedUpdateWithoutTagsInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1721,7 +1680,6 @@ export type ProductUncheckedUpdateManyWithoutTagsInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1743,7 +1701,6 @@ export type ProductCreateManyStoreInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -1763,7 +1720,6 @@ export type ProductUpdateWithoutStoreInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1788,7 +1744,6 @@ export type ProductUncheckedUpdateWithoutStoreInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1813,7 +1768,6 @@ export type ProductUncheckedUpdateManyWithoutStoreInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1834,7 +1788,6 @@ export type ProductCreateManySubcategoryInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   thumbnailId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1854,7 +1807,6 @@ export type ProductUpdateWithoutSubcategoryInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   thumbnail?: Prisma.ProductImageUpdateOneWithoutThumbnailOfProductNestedInput
@@ -1879,7 +1831,6 @@ export type ProductUncheckedUpdateWithoutSubcategoryInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1904,7 +1855,6 @@ export type ProductUncheckedUpdateManyWithoutSubcategoryInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1974,7 +1924,6 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   aiReviewed?: boolean
   aiReviewNote?: boolean
   adminReviewed?: boolean
-  embedding?: boolean
   subcategoryId?: boolean
   thumbnailId?: boolean
   createdAt?: boolean
@@ -2006,7 +1955,6 @@ export type ProductSelectScalar = {
   aiReviewed?: boolean
   aiReviewNote?: boolean
   adminReviewed?: boolean
-  embedding?: boolean
   subcategoryId?: boolean
   thumbnailId?: boolean
   createdAt?: boolean
@@ -2014,7 +1962,7 @@ export type ProductSelectScalar = {
   storeId?: boolean
 }
 
-export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "displayPrice" | "stock" | "status" | "isBanned" | "verificationStatus" | "verificationNote" | "aiReviewed" | "aiReviewNote" | "adminReviewed" | "embedding" | "subcategoryId" | "thumbnailId" | "createdAt" | "updatedAt" | "storeId", ExtArgs["result"]["product"]>
+export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "displayPrice" | "stock" | "status" | "isBanned" | "verificationStatus" | "verificationNote" | "aiReviewed" | "aiReviewNote" | "adminReviewed" | "subcategoryId" | "thumbnailId" | "createdAt" | "updatedAt" | "storeId", ExtArgs["result"]["product"]>
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subcategory?: boolean | Prisma.SubcategoryDefaultArgs<ExtArgs>
   thumbnail?: boolean | Prisma.Product$thumbnailArgs<ExtArgs>
@@ -2051,7 +1999,6 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     aiReviewed: boolean
     aiReviewNote: string | null
     adminReviewed: boolean
-    embedding: runtime.JsonValue | null
     subcategoryId: number
     thumbnailId: number | null
     createdAt: Date
@@ -2446,7 +2393,6 @@ export interface ProductFieldRefs {
   readonly aiReviewed: Prisma.FieldRef<"Product", 'Boolean'>
   readonly aiReviewNote: Prisma.FieldRef<"Product", 'String'>
   readonly adminReviewed: Prisma.FieldRef<"Product", 'Boolean'>
-  readonly embedding: Prisma.FieldRef<"Product", 'Json'>
   readonly subcategoryId: Prisma.FieldRef<"Product", 'Int'>
   readonly thumbnailId: Prisma.FieldRef<"Product", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Product", 'DateTime'>
