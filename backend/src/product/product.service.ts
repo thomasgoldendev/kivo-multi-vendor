@@ -12,8 +12,10 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import {
   Prisma,
   Product,
+  ProductStatus,
   VerificationStatus,
 } from 'src/generated/prisma/client';
+import { SUGGESTION_MAX_ALTERNATIVES } from './suggestions.constants';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
 import { computeUnitPrice, isSaleActive } from 'src/common/pricing';
@@ -48,6 +50,16 @@ export class ProductService {
     tags: true,
     thumbnail: true,
   } as const;
+
+  /** Lean projection for a suggestion card (matches the frontend contract). */
+  private readonly suggestionCardSelect = {
+    id: true,
+    name: true,
+    displayPrice: true,
+    stock: true,
+    store: { select: { id: true, slug: true, name: true } },
+    thumbnail: { select: { url: true } },
+  } satisfies Prisma.ProductSelect;
 
   private buildOrderBy(
     sort: PaginationDto['sort'],
@@ -321,21 +333,78 @@ export class ProductService {
 
   /**
    * Cross-store suggestions for a product: a cheaper same-item "better deal"
-   * (or null) and substitute alternatives. The precomputed-embeddings engine
-   * was removed; this is a placeholder that validates the product exists and
-   * returns an empty payload. The live n8n AI workflow and the deterministic
-   * Prisma fallback are added in later slices, keeping this response contract.
+   * (or null) and substitute alternatives. This is the deterministic baseline
+   * computed straight from the catalog; a later slice calls the live n8n AI
+   * workflow first and defers to this query whenever it fails, so the section
+   * is never empty on a blip.
    */
   async getSuggestions(id: number): Promise<ProductSuggestions> {
     const viewed = await this.prismaService.product.findUnique({
       where: { id },
-      select: { id: true },
+      select: {
+        id: true,
+        displayPrice: true,
+        subcategoryId: true,
+        tags: { select: { id: true } },
+      },
     });
     if (!viewed) {
       throw new NotFoundException(`Product with ID ${id} not found`);
     }
 
-    return { betterDeal: null, alternatives: [] };
+    return this.fallbackSuggestions(viewed);
+  }
+
+  /**
+   * Deterministic Prisma suggestions for the viewed product: the cheapest
+   * eligible same-subcategory listing priced below it (the "better deal", or
+   * null), plus same-subcategory tag-overlap substitutes ranked by popularity.
+   * Every result is eligible (approved, not banned, available, in stock) and
+   * excludes the viewed product and the chosen better deal.
+   */
+  private async fallbackSuggestions(viewed: {
+    id: number;
+    displayPrice: number;
+    subcategoryId: number;
+    tags: { id: number }[];
+  }): Promise<ProductSuggestions> {
+    const eligibleSameSubcategory: Prisma.ProductWhereInput = {
+      subcategoryId: viewed.subcategoryId,
+      isBanned: false,
+      verificationStatus: VerificationStatus.APPROVED,
+      status: ProductStatus.AVAILABLE,
+      stock: { gt: 0 },
+    };
+
+    const betterDeal = await this.prismaService.product.findFirst({
+      where: {
+        ...eligibleSameSubcategory,
+        id: { not: viewed.id },
+        displayPrice: { lt: viewed.displayPrice },
+      },
+      orderBy: [{ displayPrice: 'asc' }, { orderItems: { _count: 'desc' } }],
+      select: this.suggestionCardSelect,
+    });
+
+    const excludeIds = [viewed.id, betterDeal?.id].filter(
+      (value): value is number => typeof value === 'number',
+    );
+
+    const tagIds = viewed.tags.map((tag) => tag.id);
+    const alternatives = tagIds.length
+      ? await this.prismaService.product.findMany({
+          where: {
+            ...eligibleSameSubcategory,
+            id: { notIn: excludeIds },
+            tags: { some: { id: { in: tagIds } } },
+          },
+          orderBy: { orderItems: { _count: 'desc' } },
+          take: SUGGESTION_MAX_ALTERNATIVES,
+          select: this.suggestionCardSelect,
+        })
+      : [];
+
+    return { betterDeal, alternatives };
   }
 
   /**
