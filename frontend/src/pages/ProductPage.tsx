@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import ProductSuggestions from "@/components/ProductSuggestions";
 import {
   Empty,
   EmptyHeader,
@@ -258,6 +259,8 @@ export default function ProductPage() {
             )}
           </div>
         </div>
+
+        <ProductSuggestions productId={id} />
       </main>
     </div>
   );

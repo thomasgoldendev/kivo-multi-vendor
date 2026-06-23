@@ -46,6 +46,20 @@ export type StoreCategory = {
 
 export type SortOption = "newest" | "price-asc" | "price-desc";
 
+export type SuggestionCardData = {
+  id: number;
+  name: string;
+  displayPrice: number;
+  stock: number;
+  store: { id: number; slug: string; name: string } | null;
+  thumbnail?: { url: string } | null;
+};
+
+export type ProductSuggestionsResponse = {
+  betterDeal: SuggestionCardData | null;
+  alternatives: SuggestionCardData[];
+};
+
 export const productApi = {
   getByStore: (
     storeId: number,
@@ -176,6 +190,10 @@ export const productApi = {
       .then((r) => r.data),
   getById: (id: number) =>
     api.get<Product>(`/product/${id}`).then((r) => r.data),
+  getSuggestions: (id: number) =>
+    api
+      .get<ProductSuggestionsResponse>(`/product/${id}/suggestions`)
+      .then((r) => r.data),
   getRecommended: (limit = 8) =>
     api
       .get<
