@@ -302,7 +302,17 @@ export class ProductService {
       throw new NotFoundException(`Product with ID ${id} not found`);
     }
 
-    return product;
+    // Surface the effective sale price so the product page can show a discount
+    // when the owning store has an active sale (same rule as the list endpoints).
+    const now = new Date();
+    const withSale = {
+      ...product,
+      salePrice: isSaleActive(product.store, now)
+        ? computeUnitPrice(product.displayPrice, product.store, now)
+        : null,
+    };
+
+    return withSale;
   }
 
   /**
