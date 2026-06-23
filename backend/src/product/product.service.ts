@@ -12,13 +12,30 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import {
   Prisma,
   Product,
+  ProductStatus,
   VerificationStatus,
 } from 'src/generated/prisma/client';
+import { extractSignificantTerms } from './suggestions.helpers';
+import { SUGGESTION_MIN_PRICE_DELTA } from './suggestions.constants';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
 import { computeUnitPrice, isSaleActive } from 'src/common/pricing';
 import { NotificationService } from 'src/notification/notification.service';
 import { NOTIFICATION_EVENTS } from 'src/notification/notification.events';
+
+export interface SuggestionCard {
+  id: number;
+  name: string;
+  displayPrice: number;
+  stock: number;
+  store: { id: number; slug: string; name: string } | null;
+  thumbnail: { url: string } | null;
+}
+
+export interface ProductSuggestions {
+  betterDeal: SuggestionCard | null;
+  alternatives: SuggestionCard[];
+}
 
 @Injectable()
 export class ProductService {
@@ -330,6 +347,71 @@ export class ProductService {
     }
 
     return product;
+  }
+
+  /**
+   * Returns cross-store suggestions for a product: a cheaper same-item
+   * "better deal" (or null) and substitute alternatives. Tier 1 (better deal)
+   * is computed here; Tier 2 (alternatives) is added in a later slice.
+   */
+  async getSuggestions(id: number): Promise<ProductSuggestions> {
+    const viewed = await this.prismaService.product.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        displayPrice: true,
+        subcategoryId: true,
+      },
+    });
+    if (!viewed) {
+      throw new NotFoundException(`Product with ID ${id} not found`);
+    }
+
+    const betterDeal = await this.findBetterDeal(viewed);
+    return { betterDeal, alternatives: [] };
+  }
+
+  /**
+   * Finds the cheapest in-stock, approved same-item listing from another
+   * product, in the same subcategory, whose name carries all the viewed
+   * item's significant terms and undercuts it by at least the minimum delta.
+   * Returns null when no meaningful match exists.
+   */
+  private async findBetterDeal(viewed: {
+    id: number;
+    name: string;
+    displayPrice: number;
+    subcategoryId: number;
+  }): Promise<SuggestionCard | null> {
+    const terms = extractSignificantTerms(viewed.name);
+    if (terms.length === 0) return null;
+
+    const maxPrice = viewed.displayPrice * (1 - SUGGESTION_MIN_PRICE_DELTA);
+
+    const candidate = await this.prismaService.product.findFirst({
+      where: {
+        id: { not: viewed.id },
+        subcategoryId: viewed.subcategoryId,
+        isBanned: false,
+        verificationStatus: VerificationStatus.APPROVED,
+        status: ProductStatus.AVAILABLE,
+        stock: { gt: 0 },
+        displayPrice: { lt: maxPrice },
+        AND: terms.map((term) => ({ name: { contains: term } })),
+      },
+      orderBy: [{ displayPrice: 'asc' }, { orderItems: { _count: 'desc' } }],
+      select: {
+        id: true,
+        name: true,
+        displayPrice: true,
+        stock: true,
+        store: { select: { id: true, slug: true, name: true } },
+        thumbnail: { select: { url: true } },
+      },
+    });
+
+    return candidate;
   }
 
   /**
