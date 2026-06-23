@@ -200,6 +200,45 @@ export class ProductService {
   }
 
   /**
+   * Fires the n8n embedding webhook for a product so its vector can be
+   * (re)generated off the request path. No-op when the webhook is not
+   * configured, mirroring submitForVerification. Fire-and-forget.
+   */
+  async submitForEmbedding(id: number): Promise<{ ok: boolean }> {
+    const embedWebhookUrl = process.env.N8N_EMBED_WEBHOOK_URL;
+    if (!embedWebhookUrl) return { ok: true };
+
+    const product = await this.prismaService.product.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        subcategory: { select: { name: true } },
+        tags: { select: { name: true } },
+      },
+    });
+    if (!product) return { ok: true };
+
+    fetch(embedWebhookUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': process.env.N8N_WEBHOOK_SECRET ?? '',
+      },
+      body: JSON.stringify({
+        id: product.id,
+        name: product.name,
+        description: product.description,
+        categoryName: product.subcategory?.name ?? '',
+        tags: product.tags.map((tag) => tag.name),
+      }),
+    }).catch(() => undefined);
+
+    return { ok: true };
+  }
+
+  /**
    * Stores a precomputed embedding vector on a product. Internal callback
    * target for the embedding pipeline (n8n -> Gemini -> here). The vector is
    * validated to EMBEDDING_DIMENSION by SetEmbeddingDto at the HTTP boundary;
@@ -816,7 +855,7 @@ export class ProductService {
 
     const { tagIds, ...data } = updateProductDto;
 
-    return this.prismaService.product.update({
+    const product = await this.prismaService.product.update({
       where: { id },
       data: {
         ...data,
@@ -824,6 +863,15 @@ export class ProductService {
       },
       include: this.includeRelations,
     });
+
+    // Re-embed only when a field that feeds the embedding actually changed.
+    const embeddedContentChanged =
+      updateProductDto.name !== undefined ||
+      updateProductDto.description !== undefined ||
+      tagIds !== undefined;
+    if (embeddedContentChanged) await this.submitForEmbedding(id);
+
+    return product;
   }
 
   async remove(
@@ -907,6 +955,11 @@ export class ProductService {
           productId: id,
         })
         .catch(() => undefined);
+    }
+
+    // Once approved, (re)generate the embedding off the request path.
+    if (dto.status === VerificationStatus.APPROVED) {
+      await this.submitForEmbedding(id);
     }
 
     return product;

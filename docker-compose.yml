@@ -82,6 +82,8 @@ services:
       N8N_WEBHOOK_SECRET: ${N8N_WEBHOOK_SECRET}
       # AI Verification (n8n verify webhook)
       N8N_VERIFY_WEBHOOK_URL: http://n8n:5678/webhook/cheebo-ai-verify
+      # AI Embeddings (n8n embedding webhook)
+      N8N_EMBED_WEBHOOK_URL: http://n8n:5678/webhook/cheebo-embed
       # AI Store Redesign (n8n redesign webhook)
       N8N_REDESIGN_WEBHOOK_URL: http://n8n:5678/webhook/cheebo-store-redesign
     volumes:
