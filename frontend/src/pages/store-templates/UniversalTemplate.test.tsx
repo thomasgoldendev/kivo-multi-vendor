@@ -7,6 +7,7 @@ import type {
   StoreCustomization,
 } from "@/lib/customization/types";
 import { PRESETS } from "@/lib/customization/presets";
+import { createSection } from "@/lib/customization/sections";
 import { CustomizationContext } from "@/components/storefront/customizationContext";
 import UniversalTemplate from "./UniversalTemplate";
 
@@ -52,5 +53,28 @@ describe("UniversalTemplate (v2 sections)", () => {
   it("omits the banner when its section is disabled", () => {
     renderWith(withBanner(false));
     expect(screen.queryByText("Spring Drop")).not.toBeInTheDocument();
+  });
+
+  it("renders an enabled hero section's heading and call-to-action", () => {
+    const c = JSON.parse(JSON.stringify(PRESETS.DEFAULT)) as StoreCustomization;
+    const hero = createSection("hero");
+    if (hero.type === "hero") {
+      hero.config.heading = "Hero Headline";
+      hero.config.ctaLabel = "Buy now";
+    }
+    c.sections.push(hero);
+    renderWith(c);
+    expect(screen.getByText("Hero Headline")).toBeInTheDocument();
+    expect(screen.getByText("Buy now")).toBeInTheDocument();
+  });
+
+  it("omits the hero when its section is disabled", () => {
+    const c = JSON.parse(JSON.stringify(PRESETS.DEFAULT)) as StoreCustomization;
+    const hero = createSection("hero");
+    hero.enabled = false;
+    if (hero.type === "hero") hero.config.heading = "Hidden Hero";
+    c.sections.push(hero);
+    renderWith(c);
+    expect(screen.queryByText("Hidden Hero")).not.toBeInTheDocument();
   });
 });

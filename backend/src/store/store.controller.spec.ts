@@ -114,6 +114,32 @@ describe('StoreController (integration, mocked Prisma)', () => {
         .send(body)
         .expect(400);
     });
+
+    it('accepts a v2 customization that includes a hero section', async () => {
+      svc.updateCustomization.mockResolvedValue({ ok: true });
+      const body = validV2();
+      (body.sections as Array<Record<string, unknown>>).push({
+        id: 'hero-1',
+        type: 'hero',
+        enabled: true,
+        config: {
+          heading: 'Hello',
+          subheading: '',
+          imageUrl: null,
+          ctaLabel: 'Shop',
+          ctaHref: '#products',
+          layout: 'centered',
+          overlay: 'none',
+          headingFont: 'inter',
+          headingColor: '#111111',
+          animation: 'none',
+        },
+      });
+      await auth(request(http()).patch('/store/1/customization'))
+        .send(body)
+        .expect(200);
+      expect(svc.updateCustomization).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('POST /store', () => {

@@ -32,6 +32,7 @@ import {
 import type {
   BannerConfig,
   BannerSection,
+  HeroSection,
   ProductGridConfig,
   ProductGridSection,
 } from "@/lib/customization/types";
@@ -94,6 +95,11 @@ export default function UniversalTemplate({
     enabled: bannerSection?.enabled ?? false,
   } as BannerConfig & { enabled: boolean };
   const productGrid = (gridSection?.config ?? {}) as ProductGridConfig;
+
+  const heroSection = customization.sections.find(
+    (s): s is HeroSection => s.type === "hero",
+  );
+  const hero = heroSection?.config;
 
   const bannerImg =
     banner.imageUrl ?? store?.thumbnailUrl ?? store?.logoUrl ?? placeholderStore;
@@ -174,6 +180,67 @@ export default function UniversalTemplate({
             </div>
           )}
         </div>
+      )}
+
+      {/* Hero */}
+      {heroSection?.enabled && hero && (
+        <section
+          className={`relative w-full overflow-hidden ${
+            hero.layout === "full-bleed" ? "" : "mx-auto max-w-6xl"
+          }`}
+        >
+          {hero.imageUrl && (
+            <img
+              src={hero.imageUrl}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          )}
+          {hero.overlay !== "none" && (
+            <div
+              className={`absolute inset-0 ${
+                hero.overlay === "dark"
+                  ? "bg-black/50"
+                  : hero.overlay === "light"
+                    ? "bg-white/50"
+                    : "bg-linear-to-t from-black/60 to-transparent"
+              }`}
+            />
+          )}
+          <div
+            className={`relative flex flex-col gap-4 px-8 py-16 ${
+              hero.layout === "split"
+                ? "items-start text-left"
+                : "items-center text-center"
+            }`}
+          >
+            <h1
+              className="text-4xl font-bold"
+              style={{
+                fontFamily: FONT_STACK[hero.headingFont],
+                color: hero.headingColor,
+              }}
+            >
+              {hero.heading}
+            </h1>
+            {hero.subheading && (
+              <p
+                className="max-w-2xl text-base opacity-90"
+                style={{ color: hero.headingColor }}
+              >
+                {hero.subheading}
+              </p>
+            )}
+            {hero.ctaLabel && (
+              <a
+                href={hero.ctaHref || "#"}
+                className="rounded-[var(--store-radius)] bg-[var(--store-primary)] px-6 py-2.5 text-sm font-semibold text-white"
+              >
+                {hero.ctaLabel}
+              </a>
+            )}
+          </div>
+        </section>
       )}
 
       {/* Breadcrumbs */}

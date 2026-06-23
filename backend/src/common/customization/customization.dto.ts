@@ -22,6 +22,9 @@ import type {
   FilterMode,
   FontFamily,
   GridColumns,
+  HeroAnimation,
+  HeroLayout,
+  HeroOverlay,
   LogoSize,
   Radius,
   SectionType,
@@ -201,6 +204,44 @@ export class AnnouncementBarConfigDto {
   link!: string | null;
 }
 
+export class HeroConfigDto {
+  @IsString()
+  @MaxLength(120)
+  heading!: string;
+
+  @IsString()
+  @MaxLength(240)
+  subheading!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  imageUrl!: string | null;
+
+  @IsString()
+  @MaxLength(60)
+  ctaLabel!: string;
+
+  @IsString()
+  @MaxLength(300)
+  ctaHref!: string;
+
+  @IsIn(['centered', 'split', 'full-bleed'] as HeroLayout[])
+  layout!: HeroLayout;
+
+  @IsIn(['none', 'dark', 'light', 'gradient'] as HeroOverlay[])
+  overlay!: HeroOverlay;
+
+  @IsIn(FONTS)
+  headingFont!: FontFamily;
+
+  @IsHexColor()
+  headingColor!: string;
+
+  @IsIn(['none', 'fade', 'rise'] as HeroAnimation[])
+  animation!: HeroAnimation;
+}
+
 // ── Sections (v2) ──────────────────────────────────────────────────────────
 
 class SectionDto {
@@ -211,7 +252,7 @@ class SectionDto {
   @IsBoolean()
   enabled!: boolean;
 
-  @IsIn(['banner', 'productGrid'] as SectionType[])
+  @IsIn(['banner', 'productGrid', 'hero'] as SectionType[])
   type!: SectionType;
 }
 
@@ -229,6 +270,14 @@ class ProductGridSectionDto extends SectionDto {
   @ValidateNested()
   @Type(() => ProductGridConfigDto)
   config!: ProductGridConfigDto;
+}
+
+class HeroSectionDto extends SectionDto {
+  declare type: 'hero';
+
+  @ValidateNested()
+  @Type(() => HeroConfigDto)
+  config!: HeroConfigDto;
 }
 
 export class StoreCustomizationDto {
@@ -265,9 +314,10 @@ export class StoreCustomizationDto {
       subTypes: [
         { value: BannerSectionDto, name: 'banner' },
         { value: ProductGridSectionDto, name: 'productGrid' },
+        { value: HeroSectionDto, name: 'hero' },
       ],
     },
     keepDiscriminatorProperty: true,
   })
-  sections!: (BannerSectionDto | ProductGridSectionDto)[];
+  sections!: (BannerSectionDto | ProductGridSectionDto | HeroSectionDto)[];
 }

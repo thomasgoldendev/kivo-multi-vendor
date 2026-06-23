@@ -7,7 +7,12 @@ import {
   LayoutGrid,
   PanelLeft,
   AlignJustify,
+  Sparkles,
+  Plus,
+  Trash2,
 } from "lucide-react";
+import { useCustomizationEditor } from "@/stores/customization.editor.store";
+import { findSection } from "@/lib/customization/sections";
 
 const SECTIONS = [
   { displayName: "Theme",             icon: Palette,      label: "Theme" },
@@ -34,6 +39,12 @@ export function SectionsPanel() {
 
     return { selectedDisplayName: selectedName, nodeMap: map };
   });
+
+  const heroSection = useCustomizationEditor((s) =>
+    findSection(s.present, "hero"),
+  );
+  const addSection = useCustomizationEditor((s) => s.addSection);
+  const removeSection = useCustomizationEditor((s) => s.removeSection);
 
   const handleSelect = (displayName: string) => {
     const nodeId = nodeMap[displayName];
@@ -72,6 +83,45 @@ export function SectionsPanel() {
           );
         })}
       </nav>
+
+      <div className="border-t p-2">
+        <p className="px-1 pb-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+          Add section
+        </p>
+        {heroSection ? (
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => handleSelect("Hero")}
+              className={`flex flex-1 items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors ${
+                selectedDisplayName === "Hero"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              Hero
+            </button>
+            <button
+              type="button"
+              onClick={() => removeSection(heroSection.id)}
+              title="Remove hero"
+              className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => addSection("hero")}
+            className="flex w-full items-center gap-2.5 rounded-md border border-dashed px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <Plus className="h-3.5 w-3.5 shrink-0" />
+            Add Hero
+          </button>
+        )}
+      </div>
     </div>
   );
 }
