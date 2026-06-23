@@ -2,6 +2,7 @@ import { findViolation, FREE_PALETTE } from './limits';
 import { upgradeCustomization } from './upgrade';
 import type {
   BannerSection,
+  HeroSection,
   ProductGridSection,
   StoreCustomization,
 } from './customization.types';
@@ -72,6 +73,29 @@ const banner = (c: StoreCustomization): BannerSection =>
   c.sections.find((s) => s.type === 'banner') as BannerSection;
 const grid = (c: StoreCustomization): ProductGridSection =>
   c.sections.find((s) => s.type === 'productGrid') as ProductGridSection;
+
+const withHero = (c: StoreCustomization): StoreCustomization => {
+  c.sections.push({
+    id: 'hero-1',
+    type: 'hero',
+    enabled: true,
+    config: {
+      heading: '',
+      subheading: '',
+      imageUrl: null,
+      ctaLabel: '',
+      ctaHref: '',
+      layout: 'centered',
+      overlay: 'none',
+      headingFont: 'inter',
+      headingColor: FREE_PALETTE[0],
+      animation: 'none',
+    },
+  });
+  return c;
+};
+const hero = (c: StoreCustomization): HeroSection =>
+  c.sections.find((s) => s.type === 'hero') as HeroSection;
 
 describe('findViolation (premium gating, v2 sections)', () => {
   it('returns null when nothing changed', () => {
@@ -157,5 +181,34 @@ describe('findViolation (premium gating, v2 sections)', () => {
     const next = base();
     next.sections[0].enabled = !next.sections[0].enabled;
     expect(findViolation(base(), next)).toBeNull();
+  });
+
+  // ── Hero section gating ──────────────────────────────────────────────────
+  it('rejects a free account switching hero.layout to a premium variant', () => {
+    const current = withHero(base());
+    const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
+    hero(next).config.layout = 'split';
+    expect(findViolation(current, next)?.path).toBe('hero.layout');
+  });
+
+  it('allows editing free hero fields (heading) with the centered layout', () => {
+    const current = withHero(base());
+    const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
+    hero(next).config.heading = 'Big summer sale';
+    expect(findViolation(current, next)).toBeNull();
+  });
+
+  it('rejects a premium hero animation for free accounts', () => {
+    const current = withHero(base());
+    const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
+    hero(next).config.animation = 'fade';
+    expect(findViolation(current, next)?.path).toBe('hero.animation');
+  });
+
+  it('preserves an existing premium hero layout on downgrade', () => {
+    const current = withHero(base());
+    hero(current).config.layout = 'full-bleed';
+    const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
+    expect(findViolation(current, next)).toBeNull();
   });
 });

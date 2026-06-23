@@ -1,6 +1,11 @@
 import { create } from "zustand";
-import type { Section, StoreCustomization } from "@/lib/customization/types";
+import type {
+  Section,
+  SectionType,
+  StoreCustomization,
+} from "@/lib/customization/types";
 import { PRESETS, type PresetName } from "@/lib/customization/presets";
+import { createSection } from "@/lib/customization/sections";
 
 const MAX_HISTORY = 50;
 
@@ -33,6 +38,10 @@ interface EditorState {
   toggleSection: (id: string) => void;
   /** Replace a section's config by id. Pushes to past, clears future. */
   setSectionConfig: (id: string, config: Section["config"]) => void;
+  /** Append a new section of the given type. Pushes to past, clears future. */
+  addSection: (type: SectionType) => void;
+  /** Remove a section by id. Pushes to past, clears future. */
+  removeSection: (id: string) => void;
 
   undo: () => void;
   redo: () => void;
@@ -132,6 +141,37 @@ export const useCustomizationEditor = create<EditorState>((set, get) => ({
       const sections = s.present.sections.map((sec): Section =>
         sec.id === id ? ({ ...sec, config } as Section) : sec,
       );
+      return {
+        past: pushHistory(s.past, s.present),
+        present: { ...s.present, sections },
+        future: [],
+      };
+    }),
+
+  addSection: (type) =>
+    set((s) => {
+      if (!s.present) return s;
+      // Singletons: at most one banner / hero / productGrid.
+      const isSingleton =
+        type === "hero" || type === "banner" || type === "productGrid";
+      if (isSingleton && s.present.sections.some((sec) => sec.type === type)) {
+        return s;
+      }
+      return {
+        past: pushHistory(s.past, s.present),
+        present: {
+          ...s.present,
+          sections: [...s.present.sections, createSection(type)],
+        },
+        future: [],
+      };
+    }),
+
+  removeSection: (id) =>
+    set((s) => {
+      if (!s.present) return s;
+      const sections = s.present.sections.filter((sec) => sec.id !== id);
+      if (sections.length === s.present.sections.length) return s;
       return {
         past: pushHistory(s.past, s.present),
         present: { ...s.present, sections },

@@ -179,6 +179,50 @@ describe("useCustomizationEditor", () => {
     });
   });
 
+  describe("addSection", () => {
+    beforeEach(() => useCustomizationEditor.getState().init(1, DEFAULT));
+
+    it("appends a section of the given type with a unique id and pushes history", () => {
+      const before = useCustomizationEditor.getState().present!.sections.length;
+      useCustomizationEditor.getState().addSection("hero");
+      const sections = useCustomizationEditor.getState().present!.sections;
+      const added = sections[sections.length - 1];
+      expect(sections).toHaveLength(before + 1);
+      expect(added.type).toBe("hero");
+      expect(added.id).toBeTruthy();
+      expect(useCustomizationEditor.getState().past[0]).toBe(DEFAULT);
+    });
+
+    it("caps the Hero section at one (second add is a no-op)", () => {
+      useCustomizationEditor.getState().addSection("hero");
+      const afterFirst = useCustomizationEditor.getState().present!.sections
+        .length;
+      useCustomizationEditor.getState().addSection("hero");
+      const afterSecond = useCustomizationEditor.getState().present!.sections
+        .length;
+      expect(afterSecond).toBe(afterFirst);
+    });
+  });
+
+  describe("removeSection", () => {
+    beforeEach(() => useCustomizationEditor.getState().init(1, DEFAULT));
+
+    it("removes the section with the matching id and pushes history", () => {
+      const target = DEFAULT.sections[0];
+      useCustomizationEditor.getState().removeSection(target.id);
+      const ids = useCustomizationEditor
+        .getState()
+        .present!.sections.map((s) => s.id);
+      expect(ids).not.toContain(target.id);
+      expect(useCustomizationEditor.getState().past[0]).toBe(DEFAULT);
+    });
+
+    it("is a no-op when the id is not found", () => {
+      useCustomizationEditor.getState().removeSection("does-not-exist");
+      expect(useCustomizationEditor.getState().past).toEqual([]);
+    });
+  });
+
   describe("undo / redo", () => {
     beforeEach(() => {
       useCustomizationEditor.getState().init(1, DEFAULT);

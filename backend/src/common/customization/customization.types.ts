@@ -70,6 +70,23 @@ export interface ProductGridConfig {
   aspectRatio: AspectRatio;
 }
 
+export type HeroLayout = 'centered' | 'split' | 'full-bleed';
+export type HeroOverlay = 'none' | 'dark' | 'light' | 'gradient';
+export type HeroAnimation = 'none' | 'fade' | 'rise';
+
+export interface HeroConfig {
+  heading: string;
+  subheading: string;
+  imageUrl: string | null;
+  ctaLabel: string;
+  ctaHref: string;
+  layout: HeroLayout;
+  overlay: HeroOverlay;
+  headingFont: FontFamily;
+  headingColor: string;
+  animation: HeroAnimation;
+}
+
 export interface SocialLink {
   platform: SocialPlatform;
   url: string;
@@ -96,7 +113,7 @@ export interface AnnouncementBarConfig {
 // closed catalog. `banner` and `productGrid` are the v1 carry-overs; new
 // section types are added in later slices.
 
-export type SectionType = 'banner' | 'productGrid';
+export type SectionType = 'banner' | 'productGrid' | 'hero';
 
 interface SectionBase {
   /** Stable identity for list keys, reordering, and diff-based gating. */
@@ -114,7 +131,12 @@ export interface ProductGridSection extends SectionBase {
   config: ProductGridConfig;
 }
 
-export type Section = BannerSection | ProductGridSection;
+export interface HeroSection extends SectionBase {
+  type: 'hero';
+  config: HeroConfig;
+}
+
+export type Section = BannerSection | ProductGridSection | HeroSection;
 
 export interface StoreCustomization {
   version: typeof CUSTOMIZATION_VERSION;

@@ -1,4 +1,12 @@
-import type { Section, SectionType, StoreCustomization } from "./types";
+import type {
+  BannerConfig,
+  HeroConfig,
+  ProductGridConfig,
+  Section,
+  SectionType,
+  StoreCustomization,
+} from "./types";
+import { PRESETS } from "./presets";
 
 /**
  * Find the first section of a given type in a customization. Section types are
@@ -11,4 +19,45 @@ export function findSection<T extends SectionType>(
   return c?.sections.find(
     (s): s is Extract<Section, { type: T }> => s.type === type,
   );
+}
+
+/** Free-tier default for a freshly added Hero section. */
+export const DEFAULT_HERO_CONFIG: HeroConfig = {
+  heading: "Welcome",
+  subheading: "",
+  imageUrl: null,
+  ctaLabel: "Shop now",
+  ctaHref: "#products",
+  layout: "centered",
+  overlay: "none",
+  headingFont: "inter",
+  headingColor: "#111111",
+  animation: "none",
+};
+
+/** Build a new section of the given type with default config and a fresh id. */
+export function createSection(type: SectionType): Section {
+  const id = crypto.randomUUID();
+  switch (type) {
+    case "hero":
+      return { id, type, enabled: true, config: { ...DEFAULT_HERO_CONFIG } };
+    case "banner": {
+      const def = findSection(PRESETS.DEFAULT, "banner");
+      return {
+        id,
+        type,
+        enabled: true,
+        config: { ...(def?.config as BannerConfig) },
+      };
+    }
+    case "productGrid": {
+      const def = findSection(PRESETS.DEFAULT, "productGrid");
+      return {
+        id,
+        type,
+        enabled: true,
+        config: { ...(def?.config as ProductGridConfig) },
+      };
+    }
+  }
 }

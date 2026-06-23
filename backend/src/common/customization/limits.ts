@@ -78,6 +78,13 @@ export const FREE_SECTION_CONSTRAINTS: Partial<
     { path: 'background', allowed: ['transparent'] },
     { path: 'aspectRatio', allowed: FREE_ASPECT_RATIOS },
   ],
+  hero: [
+    { path: 'layout', allowed: ['centered'] },
+    { path: 'overlay', allowed: ['none'] },
+    { path: 'headingFont', allowed: FREE_FONTS },
+    { path: 'headingColor', allowed: FREE_PALETTE },
+    { path: 'animation', allowed: ['none'] },
+  ],
 };
 
 function getAt(obj: unknown, path: string): unknown {
