@@ -243,6 +243,7 @@ export const ProductScalarFieldEnum = {
   aiReviewed: 'aiReviewed',
   aiReviewNote: 'aiReviewNote',
   adminReviewed: 'adminReviewed',
+  embedding: 'embedding',
   subcategoryId: 'subcategoryId',
   thumbnailId: 'thumbnailId',
   createdAt: 'createdAt',

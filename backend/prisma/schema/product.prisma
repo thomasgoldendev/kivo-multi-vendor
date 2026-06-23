@@ -12,6 +12,7 @@ model Product {
   aiReviewed           Boolean            @default(false)
   aiReviewNote         String?
   adminReviewed        Boolean            @default(false)
+  embedding            Json?
   subcategoryId Int
   thumbnailId   Int?     @unique
   createdAt     DateTime @default(now())

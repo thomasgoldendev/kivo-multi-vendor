@@ -24,6 +24,7 @@ import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { VerifyProductDto } from './dto/verify-product.dto';
+import { SetEmbeddingDto } from './dto/set-embedding.dto';
 import { ProductDashboardQueryDto } from './dto/product-dashboard-query.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { multerStorage } from 'src/common/multer/multer.config';
@@ -349,6 +350,20 @@ export class ProductController {
   @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
   aiReview(@Param('id') id: string, @Body() dto: AiReviewDto) {
     return this.productService.aiReview(+id, dto);
+  }
+
+  @Patch(':id/embedding')
+  // Internal callback for the embedding pipeline: authenticated by API key
+  // (n8n), not a user session, so the global AuthGuard is skipped and
+  // ApiKeyGuard enforces access instead.
+  @Public()
+  @UseGuards(ApiKeyGuard)
+  @ApiOperation({
+    summary: 'Store a precomputed embedding vector for a product',
+  })
+  @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
+  setEmbedding(@Param('id') id: string, @Body() dto: SetEmbeddingDto) {
+    return this.productService.setEmbedding(+id, dto.embedding);
   }
 
   @Post(':id/image')

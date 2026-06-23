@@ -174,6 +174,33 @@ export class ProductService {
     return { ok: true };
   }
 
+  /**
+   * Stores a precomputed embedding vector on a product. Internal callback
+   * target for the embedding pipeline (n8n -> Gemini -> here). The vector is
+   * validated to EMBEDDING_DIMENSION by SetEmbeddingDto at the HTTP boundary;
+   * this is the storage seam so the embedding source can change later without
+   * touching callers.
+   */
+  async setEmbedding(
+    id: number,
+    embedding: number[],
+  ): Promise<{ ok: boolean }> {
+    const exists = await this.prismaService.product.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+    if (!exists) {
+      throw new NotFoundException(`Product with ID ${id} not found`);
+    }
+
+    await this.prismaService.product.update({
+      where: { id },
+      data: { embedding: embedding as Prisma.InputJsonValue },
+    });
+
+    return { ok: true };
+  }
+
   findAll() {
     return this.prismaService.product.findMany({
       where: {

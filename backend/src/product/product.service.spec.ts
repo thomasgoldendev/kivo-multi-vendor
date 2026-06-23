@@ -279,3 +279,57 @@ describe('ProductService — ownership enforcement', () => {
     expect(del).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('ProductService — setEmbedding', () => {
+  let service: ProductService;
+  let productFindUnique: jest.Mock;
+  let productUpdate: jest.Mock;
+
+  const vector = Array.from({ length: 768 }, (_, i) => i / 768);
+
+  beforeEach(async () => {
+    productFindUnique = jest.fn();
+    productUpdate = jest.fn();
+
+    const prismaMock = {
+      product: { findUnique: productFindUnique, update: productUpdate },
+    };
+
+    const moduleRef: TestingModule = await Test.createTestingModule({
+      providers: [
+        ProductService,
+        { provide: PrismaService, useValue: prismaMock },
+        {
+          provide: NotificationService,
+          useValue: { notifyAdmins: jest.fn(), notifyUser: jest.fn() },
+        },
+      ],
+    }).compile();
+
+    service = moduleRef.get<ProductService>(ProductService);
+  });
+
+  it('persists the vector and returns ok when the product exists', async () => {
+    productFindUnique.mockResolvedValueOnce({ id: 1 });
+    productUpdate.mockResolvedValueOnce({ id: 1 });
+
+    const result = await service.setEmbedding(1, vector);
+
+    expect(result).toEqual({ ok: true });
+    expect(productUpdate).toHaveBeenCalledTimes(1);
+    const callArgs = productUpdate.mock.calls[0] as [
+      { where: { id: number }; data: { embedding: number[] } },
+    ];
+    expect(callArgs[0].where).toEqual({ id: 1 });
+    expect(callArgs[0].data.embedding).toEqual(vector);
+  });
+
+  it('throws NotFound and does not update when the product is absent', async () => {
+    productFindUnique.mockResolvedValueOnce(null);
+
+    await expect(service.setEmbedding(999, vector)).rejects.toMatchObject({
+      status: 404,
+    });
+    expect(productUpdate).not.toHaveBeenCalled();
+  });
+});
