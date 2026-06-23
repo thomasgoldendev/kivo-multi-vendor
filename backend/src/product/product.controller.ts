@@ -278,6 +278,18 @@ export class ProductController {
     return this.productService.getRecommended(user?.id, limit ? +limit : 8);
   }
 
+  @Get(':id/suggestions')
+  @Public()
+  @ApiOperation({
+    summary: 'Get better-deal and alternative suggestions for a product',
+    description:
+      'Returns a cheaper same-item "better deal" (or null) plus substitute alternatives for the given product',
+  })
+  @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
+  getSuggestions(@Param('id') id: string) {
+    return this.productService.getSuggestions(+id);
+  }
+
   @Get(':id')
   @Public()
   @ApiOperation({

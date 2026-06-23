@@ -12,13 +12,36 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import {
   Prisma,
   Product,
+  ProductStatus,
   VerificationStatus,
 } from 'src/generated/prisma/client';
+import {
+  SUGGESTION_MAX_ALTERNATIVES,
+  SUGGESTION_WEBHOOK_TIMEOUT_MS,
+} from './suggestions.constants';
+import {
+  parseSuggestionResponse,
+  ParsedSuggestionIds,
+} from './suggestions.helpers';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
 import { computeUnitPrice, isSaleActive } from 'src/common/pricing';
 import { NotificationService } from 'src/notification/notification.service';
 import { NOTIFICATION_EVENTS } from 'src/notification/notification.events';
+
+export interface SuggestionCard {
+  id: number;
+  name: string;
+  displayPrice: number;
+  stock: number;
+  store: { id: number; slug: string; name: string } | null;
+  thumbnail: { url: string } | null;
+}
+
+export interface ProductSuggestions {
+  betterDeal: SuggestionCard | null;
+  alternatives: SuggestionCard[];
+}
 
 @Injectable()
 export class ProductService {
@@ -34,6 +57,16 @@ export class ProductService {
     tags: true,
     thumbnail: true,
   } as const;
+
+  /** Lean projection for a suggestion card (matches the frontend contract). */
+  private readonly suggestionCardSelect = {
+    id: true,
+    name: true,
+    displayPrice: true,
+    stock: true,
+    store: { select: { id: true, slug: true, name: true } },
+    thumbnail: { select: { url: true } },
+  } satisfies Prisma.ProductSelect;
 
   private buildOrderBy(
     sort: PaginationDto['sort'],
@@ -313,6 +346,227 @@ export class ProductService {
     };
 
     return withSale;
+  }
+
+  /**
+   * Cross-store suggestions for a product: a cheaper same-item "better deal"
+   * (or null) and substitute alternatives. The live n8n AI workflow is tried
+   * first (its output validated at serve time); on any failure — error,
+   * timeout, empty, or malformed output — it defers to the deterministic
+   * Prisma query, so the section is never empty on a blip.
+   */
+  async getSuggestions(id: number): Promise<ProductSuggestions> {
+    const viewed = await this.prismaService.product.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        displayPrice: true,
+        subcategoryId: true,
+        subcategory: { select: { name: true } },
+        tags: { select: { id: true, name: true } },
+      },
+    });
+    if (!viewed) {
+      throw new NotFoundException(`Product with ID ${id} not found`);
+    }
+
+    const live = await this.liveSuggestions(viewed);
+    return live ?? this.fallbackSuggestions(viewed);
+  }
+
+  /**
+   * Calls the live n8n suggestion workflow for the viewed product and validates
+   * its output deterministically. Returns null — signalling the caller to fall
+   * back to the Prisma query — when the webhook is unconfigured, errors, times
+   * out, or returns empty / malformed output, or when nothing survives
+   * validation. Otherwise returns the validated, hydrated suggestions.
+   */
+  private async liveSuggestions(viewed: {
+    id: number;
+    name: string;
+    description: string;
+    displayPrice: number;
+    subcategory: { name: string } | null;
+    tags: { name: string }[];
+  }): Promise<ProductSuggestions | null> {
+    const webhookUrl = process.env.N8N_SUGGEST_WEBHOOK_URL;
+    if (!webhookUrl) return null;
+
+    const raw = await this.postSuggestWebhook(webhookUrl, viewed);
+    if (raw === null) return null;
+
+    const parsed = parseSuggestionResponse(raw);
+    if (!parsed) return null;
+    if (parsed.betterDealId === null && parsed.alternativeIds.length === 0) {
+      return null;
+    }
+
+    const validated = await this.validateLiveSuggestions(
+      viewed.id,
+      viewed.displayPrice,
+      parsed,
+    );
+    if (!validated.betterDeal && validated.alternatives.length === 0) {
+      return null;
+    }
+    return validated;
+  }
+
+  /**
+   * POSTs the viewed product to the suggestion webhook (api-key header, bounded
+   * by a timeout) and returns the parsed JSON body, or null on any failure
+   * (non-2xx, empty body, invalid JSON, network error, or timeout abort).
+   */
+  private async postSuggestWebhook(
+    webhookUrl: string,
+    viewed: {
+      id: number;
+      name: string;
+      description: string;
+      subcategory: { name: string } | null;
+      tags: { name: string }[];
+      displayPrice: number;
+    },
+  ): Promise<unknown> {
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () => controller.abort(),
+      SUGGESTION_WEBHOOK_TIMEOUT_MS,
+    );
+    try {
+      const res = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': process.env.N8N_WEBHOOK_SECRET ?? '',
+        },
+        body: JSON.stringify({
+          id: viewed.id,
+          name: viewed.name,
+          description: viewed.description,
+          category: viewed.subcategory?.name ?? '',
+          tags: viewed.tags.map((tag) => tag.name),
+          price: viewed.displayPrice,
+        }),
+        signal: controller.signal,
+      });
+      if (!res.ok) return null;
+      const text = await res.text();
+      if (!text.trim()) return null;
+      return JSON.parse(text) as unknown;
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /**
+   * Hydrates the workflow's returned ids into eligible suggestion cards: drops
+   * any that are not approved, banned, unavailable, out of stock, the viewed
+   * product, or unknown; keeps the better deal only if it is genuinely cheaper
+   * than the viewed product; preserves the workflow's alternative order, capped.
+   */
+  private async validateLiveSuggestions(
+    viewedId: number,
+    viewedPrice: number,
+    parsed: ParsedSuggestionIds,
+  ): Promise<ProductSuggestions> {
+    const candidateIds = [
+      ...new Set(
+        [parsed.betterDealId, ...parsed.alternativeIds].filter(
+          (id): id is number => typeof id === 'number' && id !== viewedId,
+        ),
+      ),
+    ];
+    if (candidateIds.length === 0) {
+      return { betterDeal: null, alternatives: [] };
+    }
+
+    const cards = await this.prismaService.product.findMany({
+      where: {
+        id: { in: candidateIds },
+        isBanned: false,
+        verificationStatus: VerificationStatus.APPROVED,
+        status: ProductStatus.AVAILABLE,
+        stock: { gt: 0 },
+      },
+      select: this.suggestionCardSelect,
+    });
+    const cardById = new Map(cards.map((card) => [card.id, card]));
+
+    const dealCard =
+      parsed.betterDealId !== null
+        ? cardById.get(parsed.betterDealId)
+        : undefined;
+    const betterDeal =
+      dealCard && dealCard.displayPrice < viewedPrice ? dealCard : null;
+
+    const alternatives: SuggestionCard[] = [];
+    for (const altId of parsed.alternativeIds) {
+      if (alternatives.length >= SUGGESTION_MAX_ALTERNATIVES) break;
+      if (betterDeal && altId === betterDeal.id) continue;
+      const card = cardById.get(altId);
+      if (card && !alternatives.some((added) => added.id === card.id)) {
+        alternatives.push(card);
+      }
+    }
+
+    return { betterDeal, alternatives };
+  }
+
+  /**
+   * Deterministic Prisma suggestions for the viewed product: the cheapest
+   * eligible same-subcategory listing priced below it (the "better deal", or
+   * null), plus same-subcategory tag-overlap substitutes ranked by popularity.
+   * Every result is eligible (approved, not banned, available, in stock) and
+   * excludes the viewed product and the chosen better deal.
+   */
+  private async fallbackSuggestions(viewed: {
+    id: number;
+    displayPrice: number;
+    subcategoryId: number;
+    tags: { id: number }[];
+  }): Promise<ProductSuggestions> {
+    const eligibleSameSubcategory: Prisma.ProductWhereInput = {
+      subcategoryId: viewed.subcategoryId,
+      isBanned: false,
+      verificationStatus: VerificationStatus.APPROVED,
+      status: ProductStatus.AVAILABLE,
+      stock: { gt: 0 },
+    };
+
+    const betterDeal = await this.prismaService.product.findFirst({
+      where: {
+        ...eligibleSameSubcategory,
+        id: { not: viewed.id },
+        displayPrice: { lt: viewed.displayPrice },
+      },
+      orderBy: [{ displayPrice: 'asc' }, { orderItems: { _count: 'desc' } }],
+      select: this.suggestionCardSelect,
+    });
+
+    const excludeIds = [viewed.id, betterDeal?.id].filter(
+      (value): value is number => typeof value === 'number',
+    );
+
+    const tagIds = viewed.tags.map((tag) => tag.id);
+    const alternatives = tagIds.length
+      ? await this.prismaService.product.findMany({
+          where: {
+            ...eligibleSameSubcategory,
+            id: { notIn: excludeIds },
+            tags: { some: { id: { in: tagIds } } },
+          },
+          orderBy: { orderItems: { _count: 'desc' } },
+          take: SUGGESTION_MAX_ALTERNATIVES,
+          select: this.suggestionCardSelect,
+        })
+      : [];
+
+    return { betterDeal, alternatives };
   }
 
   /**
@@ -656,7 +910,7 @@ export class ProductService {
 
     const { tagIds, ...data } = updateProductDto;
 
-    return this.prismaService.product.update({
+    const product = await this.prismaService.product.update({
       where: { id },
       data: {
         ...data,
@@ -664,6 +918,8 @@ export class ProductService {
       },
       include: this.includeRelations,
     });
+
+    return product;
   }
 
   async remove(

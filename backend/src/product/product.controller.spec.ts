@@ -53,6 +53,7 @@ interface ServiceMock {
   verify: jest.Mock;
   setBanned: jest.Mock;
   aiReview: jest.Mock;
+  getSuggestions: jest.Mock;
 }
 
 describe('ProductController (integration, mocked Prisma)', () => {
@@ -69,6 +70,7 @@ describe('ProductController (integration, mocked Prisma)', () => {
       verify: jest.fn(),
       setBanned: jest.fn(),
       aiReview: jest.fn(),
+      getSuggestions: jest.fn(),
     };
 
     const moduleRef: TestingModule = await Test.createTestingModule({
@@ -222,6 +224,35 @@ describe('ProductController (integration, mocked Prisma)', () => {
       ];
       expect(callArgs[0]).toBe(5);
       expect(callArgs[1].decision).toBe('approved');
+    });
+  });
+
+  describe('GET /product/:id/suggestions', () => {
+    it('returns the betterDeal + alternatives payload from the service', async () => {
+      const payload = {
+        betterDeal: {
+          id: 2,
+          name: 'Xbox Controller',
+          displayPrice: 52,
+          stock: 5,
+          store: { id: 3, slug: 'store-c', name: 'Store C' },
+          thumbnail: null,
+        },
+        alternatives: [],
+      };
+      svc.getSuggestions.mockResolvedValueOnce(payload);
+
+      const res = await request(http())
+        .get('/product/9/suggestions')
+        .expect(200);
+
+      expect(res.body).toEqual(payload);
+      expect(svc.getSuggestions).toHaveBeenCalledWith(9);
+    });
+
+    it('propagates a NotFoundException from the service as 404', async () => {
+      svc.getSuggestions.mockRejectedValueOnce(new NotFoundException('nope'));
+      await request(http()).get('/product/999/suggestions').expect(404);
     });
   });
 
