@@ -11,3 +11,12 @@ export const SIGNIFICANT_TERM_MIN_LENGTH = 3;
 
 /** Maximum number of significant terms used to match the same item. */
 export const SIGNIFICANT_TERM_LIMIT = 5;
+
+/**
+ * Minimum cosine similarity for an embedding-based substitute to count as a
+ * relevant "alternative". Tuned empirically once real embeddings exist.
+ */
+export const SUGGESTION_SIMILARITY_FLOOR = 0.65;
+
+/** Maximum number of Tier 2 substitute alternatives returned. */
+export const SUGGESTION_MAX_ALTERNATIVES = 4;

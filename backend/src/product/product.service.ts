@@ -15,8 +15,16 @@ import {
   ProductStatus,
   VerificationStatus,
 } from 'src/generated/prisma/client';
-import { extractSignificantTerms } from './suggestions.helpers';
-import { SUGGESTION_MIN_PRICE_DELTA } from './suggestions.constants';
+import {
+  extractSignificantTerms,
+  topSimilar,
+  toVector,
+} from './suggestions.helpers';
+import {
+  SUGGESTION_MAX_ALTERNATIVES,
+  SUGGESTION_MIN_PRICE_DELTA,
+  SUGGESTION_SIMILARITY_FLOOR,
+} from './suggestions.constants';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
 import { computeUnitPrice, isSaleActive } from 'src/common/pricing';
@@ -362,6 +370,7 @@ export class ProductService {
         name: true,
         displayPrice: true,
         subcategoryId: true,
+        embedding: true,
       },
     });
     if (!viewed) {
@@ -369,7 +378,11 @@ export class ProductService {
     }
 
     const betterDeal = await this.findBetterDeal(viewed);
-    return { betterDeal, alternatives: [] };
+    const excludeIds = [viewed.id, betterDeal?.id].filter(
+      (value): value is number => typeof value === 'number',
+    );
+    const alternatives = await this.findAlternatives(viewed, excludeIds);
+    return { betterDeal, alternatives };
   }
 
   /**
@@ -412,6 +425,54 @@ export class ProductService {
     });
 
     return candidate;
+  }
+
+  /**
+   * Finds substitute "alternatives": same-subcategory, eligible products that
+   * carry an embedding, ranked by cosine similarity to the viewed product's
+   * vector, kept above the similarity floor and capped. Relevance only — price
+   * is not a filter. Returns [] when the viewed product has no embedding yet.
+   */
+  private async findAlternatives(
+    viewed: { subcategoryId: number; embedding: Prisma.JsonValue | null },
+    excludeIds: number[],
+  ): Promise<SuggestionCard[]> {
+    const target = toVector(viewed.embedding);
+    if (!target) return [];
+
+    const candidates = await this.prismaService.product.findMany({
+      where: {
+        id: { notIn: excludeIds },
+        subcategoryId: viewed.subcategoryId,
+        isBanned: false,
+        verificationStatus: VerificationStatus.APPROVED,
+        status: ProductStatus.AVAILABLE,
+        stock: { gt: 0 },
+        embedding: { not: Prisma.DbNull },
+      },
+      select: {
+        id: true,
+        name: true,
+        displayPrice: true,
+        stock: true,
+        store: { select: { id: true, slug: true, name: true } },
+        thumbnail: { select: { url: true } },
+        embedding: true,
+      },
+    });
+
+    const scored: { vector: number[]; item: SuggestionCard }[] = [];
+    for (const { embedding, ...card } of candidates) {
+      const vector = toVector(embedding);
+      if (vector) scored.push({ vector, item: card });
+    }
+
+    return topSimilar(
+      target,
+      scored,
+      SUGGESTION_SIMILARITY_FLOOR,
+      SUGGESTION_MAX_ALTERNATIVES,
+    );
   }
 
   /**
