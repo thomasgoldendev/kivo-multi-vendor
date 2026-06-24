@@ -87,6 +87,20 @@ export interface HeroConfig {
   animation: HeroAnimation;
 }
 
+export type FeaturedLayout = 'grid' | 'spotlight' | 'carousel';
+export type FeaturedCardStyle = 'basic' | 'elevated' | 'outline';
+
+export interface FeaturedProductsConfig {
+  heading: string;
+  /** Ordered ids of the hand-picked products to spotlight. */
+  productIds: number[];
+  layout: FeaturedLayout;
+  cardStyle: FeaturedCardStyle;
+  /** Show an accent badge (e.g. "Featured") on each card — premium only. */
+  accentBadge: boolean;
+  badgeLabel: string;
+}
+
 export interface SocialLink {
   platform: SocialPlatform;
   url: string;
@@ -113,7 +127,11 @@ export interface AnnouncementBarConfig {
 // closed catalog. `banner` and `productGrid` are the v1 carry-overs; new
 // section types are added in later slices.
 
-export type SectionType = 'banner' | 'productGrid' | 'hero';
+export type SectionType =
+  | 'banner'
+  | 'productGrid'
+  | 'hero'
+  | 'featuredProducts';
 
 interface SectionBase {
   /** Stable identity for list keys, reordering, and diff-based gating. */
@@ -136,7 +154,16 @@ export interface HeroSection extends SectionBase {
   config: HeroConfig;
 }
 
-export type Section = BannerSection | ProductGridSection | HeroSection;
+export interface FeaturedProductsSection extends SectionBase {
+  type: 'featuredProducts';
+  config: FeaturedProductsConfig;
+}
+
+export type Section =
+  | BannerSection
+  | ProductGridSection
+  | HeroSection
+  | FeaturedProductsSection;
 
 export interface StoreCustomization {
   version: typeof CUSTOMIZATION_VERSION;

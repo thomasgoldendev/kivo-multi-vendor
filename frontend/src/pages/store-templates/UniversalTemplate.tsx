@@ -32,6 +32,7 @@ import {
 import type {
   BannerConfig,
   BannerSection,
+  FeaturedProductsSection,
   HeroSection,
   ProductGridConfig,
   ProductGridSection,
@@ -47,6 +48,8 @@ interface TemplateProps {
   store: StorePageData | undefined;
   categories: StoreCategory[];
   products: StoreCard[];
+  /** Live cards for the hand-picked Featured products section (by id). */
+  featuredProducts?: StoreCard[];
   result: PaginatedResult<StoreCard> | undefined;
   loading: boolean;
   page: number;
@@ -65,6 +68,7 @@ export default function UniversalTemplate({
   store,
   categories,
   products,
+  featuredProducts = [],
   result,
   loading,
   page,
@@ -100,6 +104,32 @@ export default function UniversalTemplate({
     (s): s is HeroSection => s.type === "hero",
   );
   const hero = heroSection?.config;
+
+  const featuredSection = customization.sections.find(
+    (s): s is FeaturedProductsSection => s.type === "featuredProducts",
+  );
+  const featured = featuredSection?.config;
+  // Resolve the picked ids to live cards, preserving the seller's chosen order
+  // and silently dropping any product that no longer exists.
+  const featuredCards = featured
+    ? featured.productIds
+        .map((id) => featuredProducts.find((p) => p.id === id))
+        .filter((p): p is StoreCard => p != null)
+    : [];
+
+  const featuredContainerClass =
+    featured?.layout === "carousel"
+      ? "flex gap-5 overflow-x-auto pb-2"
+      : featured?.layout === "spotlight"
+        ? "grid gap-6 grid-cols-1 sm:grid-cols-2"
+        : "grid gap-5 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4";
+
+  const featuredCardClass =
+    featured?.cardStyle === "elevated"
+      ? "group flex flex-col rounded-[var(--store-radius)] bg-card overflow-hidden shadow-md hover:shadow-lg transition-shadow"
+      : featured?.cardStyle === "outline"
+        ? "group flex flex-col rounded-[var(--store-radius)] border-2 bg-card overflow-hidden hover:border-[var(--store-primary)] transition-colors"
+        : "group flex flex-col bg-card overflow-hidden hover:opacity-90 transition";
 
   const bannerImg =
     banner.imageUrl ?? store?.thumbnailUrl ?? store?.logoUrl ?? placeholderStore;
@@ -239,6 +269,39 @@ export default function UniversalTemplate({
                 {hero.ctaLabel}
               </a>
             )}
+          </div>
+        </section>
+      )}
+
+      {/* Featured products */}
+      {featuredSection?.enabled && featured && featuredCards.length > 0 && (
+        <section className="mx-auto max-w-6xl px-6 py-10">
+          {featured.heading && (
+            <h2
+              className="mb-6 text-2xl font-bold"
+              style={{ fontFamily: "var(--store-font-heading)" }}
+            >
+              {featured.heading}
+            </h2>
+          )}
+          <div className={featuredContainerClass}>
+            {featuredCards.map((p) => (
+              <div
+                key={p.id}
+                className={`relative ${
+                  featured.layout === "carousel"
+                    ? "w-56 shrink-0"
+                    : ""
+                }`}
+              >
+                {featured.accentBadge && (
+                  <span className="absolute left-2 top-2 z-10 rounded-full bg-[var(--store-primary)] px-2 py-0.5 text-[11px] font-semibold text-white">
+                    {featured.badgeLabel}
+                  </span>
+                )}
+                <ProductCard product={p} className={featuredCardClass} />
+              </div>
+            ))}
           </div>
         </section>
       )}

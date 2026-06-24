@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import type { SortOption } from "@/api/product.api";
+import type { SortOption, StoreCard } from "@/api/product.api";
 import type {
   BannerSection,
+  FeaturedProductsSection,
   StoreCustomization,
 } from "@/lib/customization/types";
 import { PRESETS } from "@/lib/customization/presets";
@@ -35,14 +36,38 @@ const withBanner = (enabled: boolean): StoreCustomization => {
   return c;
 };
 
-const renderWith = (customization: StoreCustomization) =>
+const renderWith = (
+  customization: StoreCustomization,
+  featuredProducts: StoreCard[] = [],
+) =>
   render(
     <MemoryRouter>
       <CustomizationContext.Provider value={customization}>
-        <UniversalTemplate {...baseProps} />
+        <UniversalTemplate {...baseProps} featuredProducts={featuredProducts} />
       </CustomizationContext.Provider>
     </MemoryRouter>,
   );
+
+const withFeatured = (
+  productIds: number[],
+  enabled = true,
+): StoreCustomization => {
+  const c = JSON.parse(JSON.stringify(PRESETS.DEFAULT)) as StoreCustomization;
+  const featured = createSection("featuredProducts") as FeaturedProductsSection;
+  featured.enabled = enabled;
+  featured.config.heading = "Staff picks";
+  featured.config.productIds = productIds;
+  c.sections.push(featured);
+  return c;
+};
+
+const card = (id: number, name: string): StoreCard => ({
+  id,
+  name,
+  displayPrice: 25,
+  salePrice: null,
+  stock: 5,
+});
 
 describe("UniversalTemplate (v2 sections)", () => {
   it("renders an enabled banner section's heading", () => {
@@ -76,5 +101,26 @@ describe("UniversalTemplate (v2 sections)", () => {
     c.sections.push(hero);
     renderWith(c);
     expect(screen.queryByText("Hidden Hero")).not.toBeInTheDocument();
+  });
+
+  it("renders the featured products heading and the picked live products", () => {
+    renderWith(withFeatured([101, 102]), [
+      card(101, "Alpha Mug"),
+      card(102, "Beta Bag"),
+    ]);
+    expect(screen.getByText("Staff picks")).toBeInTheDocument();
+    expect(screen.getByText("Alpha Mug")).toBeInTheDocument();
+    expect(screen.getByText("Beta Bag")).toBeInTheDocument();
+  });
+
+  it("skips picked ids with no matching live product without breaking render", () => {
+    renderWith(withFeatured([101, 999]), [card(101, "Alpha Mug")]);
+    expect(screen.getByText("Staff picks")).toBeInTheDocument();
+    expect(screen.getByText("Alpha Mug")).toBeInTheDocument();
+  });
+
+  it("omits the featured products section when disabled", () => {
+    renderWith(withFeatured([101], false), [card(101, "Alpha Mug")]);
+    expect(screen.queryByText("Staff picks")).not.toBeInTheDocument();
   });
 });

@@ -25,6 +25,7 @@ import { CraftAnnouncementBarNode } from "./nodes/CraftAnnouncementBarNode";
 import { CraftThemeNode } from "./nodes/CraftThemeNode";
 import { CraftBannerNode } from "./nodes/CraftBannerNode";
 import { CraftHeroNode } from "./nodes/CraftHeroNode";
+import { CraftFeaturedProductsNode } from "./nodes/CraftFeaturedProductsNode";
 import { CraftHeaderNode } from "./nodes/CraftHeaderNode";
 import { CraftProductGridNode } from "./nodes/CraftProductGridNode";
 import { CraftSidebarNode } from "./nodes/CraftSidebarNode";
@@ -41,6 +42,7 @@ const RESOLVER = {
   CraftThemeNode,
   CraftBannerNode,
   CraftHeroNode,
+  CraftFeaturedProductsNode,
   CraftHeaderNode,
   CraftProductGridNode,
   CraftSidebarNode,
@@ -176,6 +178,7 @@ export default function CraftEditorShell({ store, pageData }: Props) {
                       <Element is={CraftAnnouncementBarNode} />
                     <Element is={CraftBannerNode} />
                       <Element is={CraftHeroNode} />
+                      <Element is={CraftFeaturedProductsNode} />
                       <Element is={CraftHeaderNode} />
                       <div className="border-t" />
                       <Element is={CraftProductGridNode} />

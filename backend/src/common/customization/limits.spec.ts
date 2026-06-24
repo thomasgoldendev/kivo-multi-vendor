@@ -2,6 +2,7 @@ import { findViolation, FREE_PALETTE } from './limits';
 import { upgradeCustomization } from './upgrade';
 import type {
   BannerSection,
+  FeaturedProductsSection,
   HeroSection,
   ProductGridSection,
   StoreCustomization,
@@ -96,6 +97,27 @@ const withHero = (c: StoreCustomization): StoreCustomization => {
 };
 const hero = (c: StoreCustomization): HeroSection =>
   c.sections.find((s) => s.type === 'hero') as HeroSection;
+
+const withFeatured = (c: StoreCustomization): StoreCustomization => {
+  c.sections.push({
+    id: 'featured-1',
+    type: 'featuredProducts',
+    enabled: true,
+    config: {
+      heading: 'Featured products',
+      productIds: [],
+      layout: 'grid',
+      cardStyle: 'basic',
+      accentBadge: false,
+      badgeLabel: 'Featured',
+    },
+  });
+  return c;
+};
+const featured = (c: StoreCustomization): FeaturedProductsSection =>
+  c.sections.find(
+    (s) => s.type === 'featuredProducts',
+  ) as FeaturedProductsSection;
 
 describe('findViolation (premium gating, v2 sections)', () => {
   it('returns null when nothing changed', () => {
@@ -208,6 +230,53 @@ describe('findViolation (premium gating, v2 sections)', () => {
   it('preserves an existing premium hero layout on downgrade', () => {
     const current = withHero(base());
     hero(current).config.layout = 'full-bleed';
+    const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
+    expect(findViolation(current, next)).toBeNull();
+  });
+
+  // ── Featured products section gating ─────────────────────────────────────
+  it('lets a free account add a featuredProducts section with grid defaults', () => {
+    const current = base();
+    const next = withFeatured(base());
+    expect(findViolation(current, next)).toBeNull();
+  });
+
+  it('lets a free account pick products and edit the heading', () => {
+    const current = withFeatured(base());
+    const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
+    featured(next).config.productIds = [1, 2, 3];
+    featured(next).config.heading = 'Our picks';
+    expect(findViolation(current, next)).toBeNull();
+  });
+
+  it('rejects a free account switching the layout to a premium variant', () => {
+    const current = withFeatured(base());
+    const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
+    featured(next).config.layout = 'spotlight';
+    expect(findViolation(current, next)?.path).toBe('featuredProducts.layout');
+  });
+
+  it('rejects a free account using a premium card style', () => {
+    const current = withFeatured(base());
+    const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
+    featured(next).config.cardStyle = 'elevated';
+    expect(findViolation(current, next)?.path).toBe(
+      'featuredProducts.cardStyle',
+    );
+  });
+
+  it('rejects a free account enabling the accent badge', () => {
+    const current = withFeatured(base());
+    const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
+    featured(next).config.accentBadge = true;
+    expect(findViolation(current, next)?.path).toBe(
+      'featuredProducts.accentBadge',
+    );
+  });
+
+  it('preserves an existing premium carousel layout on downgrade', () => {
+    const current = withFeatured(base());
+    featured(current).config.layout = 'carousel';
     const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
     expect(findViolation(current, next)).toBeNull();
   });

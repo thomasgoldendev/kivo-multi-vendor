@@ -199,6 +199,25 @@ export class ProductController {
     );
   }
 
+  @Get('by-store/:storeId/featured')
+  @Public()
+  @ApiOperation({
+    summary: 'Get lean product cards for a hand-picked set of ids',
+    description:
+      'Returns cards (with sale pricing) for the given ids, scoped to the store. Used by the Featured products storefront section.',
+  })
+  @ApiParam({ name: 'storeId', type: Number, description: 'Store ID' })
+  findStoreFeatured(
+    @Param('storeId') storeId: string,
+    @Query('ids') ids: string | string[] | undefined,
+  ) {
+    const idList = (Array.isArray(ids) ? ids : ids ? ids.split(',') : [])
+      .map(Number)
+      .filter((n) => Number.isInteger(n) && n > 0)
+      .slice(0, 12);
+    return this.productService.findStoreCardsByIds(+storeId, idList);
+  }
+
   @Get('by-store/:storeId')
   @Public()
   @ApiOperation({

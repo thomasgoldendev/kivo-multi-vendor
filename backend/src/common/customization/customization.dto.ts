@@ -19,6 +19,8 @@ import type {
   BannerHeight,
   BannerOverlay,
   CardStyle,
+  FeaturedCardStyle,
+  FeaturedLayout,
   FilterMode,
   FontFamily,
   GridColumns,
@@ -242,6 +244,30 @@ export class HeroConfigDto {
   animation!: HeroAnimation;
 }
 
+export class FeaturedProductsConfigDto {
+  @IsString()
+  @MaxLength(80)
+  heading!: string;
+
+  @IsArray()
+  @ArrayMaxSize(12)
+  @IsInt({ each: true })
+  productIds!: number[];
+
+  @IsIn(['grid', 'spotlight', 'carousel'] as FeaturedLayout[])
+  layout!: FeaturedLayout;
+
+  @IsIn(['basic', 'elevated', 'outline'] as FeaturedCardStyle[])
+  cardStyle!: FeaturedCardStyle;
+
+  @IsBoolean()
+  accentBadge!: boolean;
+
+  @IsString()
+  @MaxLength(40)
+  badgeLabel!: string;
+}
+
 // ── Sections (v2) ──────────────────────────────────────────────────────────
 
 class SectionDto {
@@ -252,7 +278,7 @@ class SectionDto {
   @IsBoolean()
   enabled!: boolean;
 
-  @IsIn(['banner', 'productGrid', 'hero'] as SectionType[])
+  @IsIn(['banner', 'productGrid', 'hero', 'featuredProducts'] as SectionType[])
   type!: SectionType;
 }
 
@@ -278,6 +304,14 @@ class HeroSectionDto extends SectionDto {
   @ValidateNested()
   @Type(() => HeroConfigDto)
   config!: HeroConfigDto;
+}
+
+class FeaturedProductsSectionDto extends SectionDto {
+  declare type: 'featuredProducts';
+
+  @ValidateNested()
+  @Type(() => FeaturedProductsConfigDto)
+  config!: FeaturedProductsConfigDto;
 }
 
 export class StoreCustomizationDto {
@@ -315,9 +349,15 @@ export class StoreCustomizationDto {
         { value: BannerSectionDto, name: 'banner' },
         { value: ProductGridSectionDto, name: 'productGrid' },
         { value: HeroSectionDto, name: 'hero' },
+        { value: FeaturedProductsSectionDto, name: 'featuredProducts' },
       ],
     },
     keepDiscriminatorProperty: true,
   })
-  sections!: (BannerSectionDto | ProductGridSectionDto | HeroSectionDto)[];
+  sections!: (
+    | BannerSectionDto
+    | ProductGridSectionDto
+    | HeroSectionDto
+    | FeaturedProductsSectionDto
+  )[];
 }

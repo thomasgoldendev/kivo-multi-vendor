@@ -85,6 +85,13 @@ export const FREE_SECTION_CONSTRAINTS: Partial<
     { path: 'headingColor', allowed: FREE_PALETTE },
     { path: 'animation', allowed: ['none'] },
   ],
+  // Picking products + heading/badgeLabel are free; the eye-catching styling
+  // (layouts, card treatments, accent badge) is premium-only.
+  featuredProducts: [
+    { path: 'layout', allowed: ['grid'] },
+    { path: 'cardStyle', allowed: ['basic'] },
+    { path: 'accentBadge', allowed: [false] },
+  ],
 };
 
 function getAt(obj: unknown, path: string): unknown {

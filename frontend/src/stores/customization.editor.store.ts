@@ -151,9 +151,12 @@ export const useCustomizationEditor = create<EditorState>((set, get) => ({
   addSection: (type) =>
     set((s) => {
       if (!s.present) return s;
-      // Singletons: at most one banner / hero / productGrid.
+      // Singletons: at most one of each catalog section type.
       const isSingleton =
-        type === "hero" || type === "banner" || type === "productGrid";
+        type === "hero" ||
+        type === "banner" ||
+        type === "productGrid" ||
+        type === "featuredProducts";
       if (isSingleton && s.present.sections.some((sec) => sec.type === type)) {
         return s;
       }

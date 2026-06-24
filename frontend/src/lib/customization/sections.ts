@@ -1,5 +1,6 @@
 import type {
   BannerConfig,
+  FeaturedProductsConfig,
   HeroConfig,
   ProductGridConfig,
   Section,
@@ -35,12 +36,29 @@ export const DEFAULT_HERO_CONFIG: HeroConfig = {
   animation: "none",
 };
 
+/** Free-tier default for a freshly added Featured products section. */
+export const DEFAULT_FEATURED_PRODUCTS_CONFIG: FeaturedProductsConfig = {
+  heading: "Featured products",
+  productIds: [],
+  layout: "grid",
+  cardStyle: "basic",
+  accentBadge: false,
+  badgeLabel: "Featured",
+};
+
 /** Build a new section of the given type with default config and a fresh id. */
 export function createSection(type: SectionType): Section {
   const id = crypto.randomUUID();
   switch (type) {
     case "hero":
       return { id, type, enabled: true, config: { ...DEFAULT_HERO_CONFIG } };
+    case "featuredProducts":
+      return {
+        id,
+        type,
+        enabled: true,
+        config: { ...DEFAULT_FEATURED_PRODUCTS_CONFIG },
+      };
     case "banner": {
       const def = findSection(PRESETS.DEFAULT, "banner");
       return {

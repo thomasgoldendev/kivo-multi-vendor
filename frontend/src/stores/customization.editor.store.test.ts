@@ -202,6 +202,16 @@ describe("useCustomizationEditor", () => {
         .length;
       expect(afterSecond).toBe(afterFirst);
     });
+
+    it("caps the Featured products section at one", () => {
+      useCustomizationEditor.getState().addSection("featuredProducts");
+      const afterFirst = useCustomizationEditor.getState().present!.sections
+        .length;
+      useCustomizationEditor.getState().addSection("featuredProducts");
+      const afterSecond = useCustomizationEditor.getState().present!.sections
+        .length;
+      expect(afterSecond).toBe(afterFirst);
+    });
   });
 
   describe("removeSection", () => {

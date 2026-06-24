@@ -140,6 +140,49 @@ describe('StoreController (integration, mocked Prisma)', () => {
         .expect(200);
       expect(svc.updateCustomization).toHaveBeenCalledTimes(1);
     });
+
+    it('accepts a v2 customization that includes a featuredProducts section', async () => {
+      svc.updateCustomization.mockResolvedValue({ ok: true });
+      const body = validV2();
+      (body.sections as Array<Record<string, unknown>>).push({
+        id: 'featured-1',
+        type: 'featuredProducts',
+        enabled: true,
+        config: {
+          heading: 'Featured products',
+          productIds: [1, 2, 3],
+          layout: 'grid',
+          cardStyle: 'basic',
+          accentBadge: false,
+          badgeLabel: 'Featured',
+        },
+      });
+      await auth(request(http()).patch('/store/1/customization'))
+        .send(body)
+        .expect(200);
+      expect(svc.updateCustomization).toHaveBeenCalledTimes(1);
+    });
+
+    it('rejects a featuredProducts section with non-numeric productIds', async () => {
+      const body = validV2();
+      (body.sections as Array<Record<string, unknown>>).push({
+        id: 'featured-1',
+        type: 'featuredProducts',
+        enabled: true,
+        config: {
+          heading: 'Featured products',
+          productIds: ['not-a-number'],
+          layout: 'grid',
+          cardStyle: 'basic',
+          accentBadge: false,
+          badgeLabel: 'Featured',
+        },
+      });
+      await auth(request(http()).patch('/store/1/customization'))
+        .send(body)
+        .expect(400);
+      expect(svc.updateCustomization).not.toHaveBeenCalled();
+    });
   });
 
   describe('POST /store', () => {
