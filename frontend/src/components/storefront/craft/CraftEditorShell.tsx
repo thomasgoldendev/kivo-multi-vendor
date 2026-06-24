@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Editor, Frame, Element } from "@craftjs/core";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ChevronLeft, Undo2, Redo2, RotateCcw, Sparkles, Lock } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { useCustomizationEditor } from "@/stores/customization.editor.store";
 import { storeApi, type StoreSummary } from "@/api/store.api";
+import { productApi } from "@/api/product.api";
 import { getApiError } from "@/lib/api-error";
 import { PRESETS, type PresetName } from "@/lib/customization/presets";
 import { FREE_PRESETS } from "@/lib/customization/limits";
@@ -34,7 +35,7 @@ import { CraftSidebarNode } from "./nodes/CraftSidebarNode";
 import { CraftFooterNode } from "./nodes/CraftFooterNode";
 import { SectionsPanel } from "./panels/SectionsPanel";
 import { SettingsPanel } from "./panels/SettingsPanel";
-import { MOCK_PRODUCTS, MOCK_CATEGORIES } from "./mockEditorData";
+import { MOCK_CATEGORIES } from "./mockEditorData";
 import AiRedesignDialog from "./AiRedesignDialog";
 import type { StorePageData } from "@/api/store.api";
 
@@ -74,6 +75,15 @@ export default function CraftEditorShell({ store, pageData }: Props) {
   // Guard against losing edits to a browser refresh / tab close / external nav.
   useUnsavedChangesWarning(isDirty);
 
+  // The seller's real catalog, used by the Featured products picker (so the
+  // chosen ids are real) and to preview the grid with actual products.
+  const { data: storeProducts } = useQuery({
+    queryKey: ["store", store.id, "editor-products"],
+    queryFn: () => productApi.getByStoreCards(store.id, 1, 100),
+    enabled: store.id > 0,
+  });
+  const editorProducts = storeProducts?.data ?? [];
+
   const [saving, setSaving] = useState(false);
   const [redesignOpen, setRedesignOpen] = useState(false);
 
@@ -100,7 +110,7 @@ export default function CraftEditorShell({ store, pageData }: Props) {
   if (!present) return null;
 
   return (
-    <CraftEditorContext.Provider value={{ store: pageData, categories: MOCK_CATEGORIES, products: MOCK_PRODUCTS }}>
+    <CraftEditorContext.Provider value={{ store: pageData, categories: MOCK_CATEGORIES, products: editorProducts }}>
       <StoreThemeProvider customization={present} className="contents">
         <Editor resolver={RESOLVER}>
           <div className="flex h-screen flex-col bg-background">
