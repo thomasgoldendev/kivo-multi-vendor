@@ -1,3 +1,4 @@
+import { Lock } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -119,7 +120,9 @@ export default function ThemeForm() {
                   className={locked ? "opacity-50" : ""}
                 >
                   {r.label}
-                  {locked && " 🔒"}
+                  {locked && (
+                    <Lock className="ml-1 inline-block h-2.5 w-2.5 align-middle" />
+                  )}
                 </SelectItem>
               );
             })}
@@ -149,7 +152,9 @@ export default function ThemeForm() {
                   className={locked ? "opacity-50" : ""}
                 >
                   {f.label}
-                  {locked && " 🔒"}
+                  {locked && (
+                    <Lock className="ml-1 inline-block h-2.5 w-2.5 align-middle" />
+                  )}
                 </SelectItem>
               );
             })}
@@ -179,7 +184,9 @@ export default function ThemeForm() {
                   className={locked ? "opacity-50" : ""}
                 >
                   {f.label}
-                  {locked && " 🔒"}
+                  {locked && (
+                    <Lock className="ml-1 inline-block h-2.5 w-2.5 align-middle" />
+                  )}
                 </SelectItem>
               );
             })}

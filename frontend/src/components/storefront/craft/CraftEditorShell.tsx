@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Editor, Frame, Element } from "@craftjs/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ChevronLeft, Undo2, Redo2, RotateCcw, Sparkles } from "lucide-react";
+import { ChevronLeft, Undo2, Redo2, RotateCcw, Sparkles, Lock } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +18,7 @@ import { getApiError } from "@/lib/api-error";
 import { PRESETS, type PresetName } from "@/lib/customization/presets";
 import { FREE_PRESETS } from "@/lib/customization/limits";
 import { useCustomizationUnlocked } from "@/hooks/useCustomizationUnlocked";
+import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import StoreThemeProvider from "@/components/storefront/StoreThemeProvider";
 import { CraftEditorContext } from "./CraftEditorContext";
 import { CraftRootContainer } from "./nodes/CraftRootContainer";
@@ -70,6 +71,9 @@ export default function CraftEditorShell({ store, pageData }: Props) {
   const applyPreset = useCustomizationEditor((s) => s.applyPreset);
   const isPremium = useCustomizationUnlocked();
 
+  // Guard against losing edits to a browser refresh / tab close / external nav.
+  useUnsavedChangesWarning(isDirty);
+
   const [saving, setSaving] = useState(false);
   const [redesignOpen, setRedesignOpen] = useState(false);
 
@@ -102,7 +106,7 @@ export default function CraftEditorShell({ store, pageData }: Props) {
           <div className="flex h-screen flex-col bg-background">
 
             {/* ── Toolbar ─────────────────────────────────────────────── */}
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b bg-card px-4 py-2 shadow-sm">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b bg-card px-3 py-2 shadow-sm sm:px-4">
               <div className="flex items-center gap-2">
                 <Button variant="ghost" size="sm" onClick={handleLeave} className="gap-1">
                   <ChevronLeft className="h-4 w-4" />
@@ -115,9 +119,9 @@ export default function CraftEditorShell({ store, pageData }: Props) {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 <Select onValueChange={(v) => applyPreset(v as PresetName)} value="">
-                  <SelectTrigger className="h-8 w-36 text-xs">
+                  <SelectTrigger className="h-8 w-32 text-xs sm:w-36">
                     <SelectValue placeholder="Apply preset…" />
                   </SelectTrigger>
                   <SelectContent>
@@ -130,8 +134,10 @@ export default function CraftEditorShell({ store, pageData }: Props) {
                           disabled={locked}
                           className={`text-xs ${locked ? "opacity-50" : ""}`}
                         >
-                          {name.charAt(0) + name.slice(1).toLowerCase()}
-                          {locked && " 🔒"}
+                          <span className="flex items-center gap-1">
+                            {name.charAt(0) + name.slice(1).toLowerCase()}
+                            {locked && <Lock className="h-2.5 w-2.5" />}
+                          </span>
                         </SelectItem>
                       );
                     })}
@@ -168,12 +174,12 @@ export default function CraftEditorShell({ store, pageData }: Props) {
             <div className="flex flex-1 overflow-hidden">
 
               {/* Left: Sections list */}
-              <div className="w-44 shrink-0 border-r bg-card">
+              <div className="w-36 shrink-0 border-r bg-card sm:w-40 lg:w-44">
                 <SectionsPanel />
               </div>
 
               {/* Centre: Canvas */}
-              <div className="flex-1 overflow-y-auto bg-muted/30 p-6">
+              <div className="min-w-0 flex-1 overflow-y-auto bg-muted/30 p-3 sm:p-6">
                 <div className="mx-auto max-w-4xl overflow-hidden rounded-xl border bg-card shadow-sm">
                   <Frame>
                     <Element is={CraftRootContainer} canvas>
@@ -200,7 +206,7 @@ export default function CraftEditorShell({ store, pageData }: Props) {
               </div>
 
               {/* Right: Settings */}
-              <div className="w-80 shrink-0 border-l bg-card">
+              <div className="w-64 shrink-0 border-l bg-card sm:w-72 lg:w-80">
                 <SettingsPanel />
               </div>
 
