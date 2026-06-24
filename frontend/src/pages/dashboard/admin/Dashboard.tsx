@@ -60,15 +60,19 @@ export default function AdminDashboard() {
     <SidebarProvider>
       <AdminSidebar />
       <SidebarInset>
-        <header className="flex h-14 items-center gap-2 border-b px-4">
+        <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur">
           <SidebarTrigger />
           <Separator orientation="vertical" className="h-6" />
-          <h2 className="flex-1 text-sm font-medium capitalize">
-            {activeTab.replace(/-/g, " ")}
+          <h2 className="flex-1 truncate text-sm">
+            <span className="text-muted-foreground">Dashboard</span>
+            <span className="px-1.5 text-muted-foreground/50">/</span>
+            <span className="font-semibold capitalize">
+              {activeTab.replace(/-/g, " ")}
+            </span>
           </h2>
           <NotificationBell />
         </header>
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 sm:p-6">
           <ActivePanel />
         </main>
         <AiChatFab />

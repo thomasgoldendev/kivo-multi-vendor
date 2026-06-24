@@ -23,6 +23,7 @@ import {
   Sidebar,
   SidebarHeader,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarGroupContent,
@@ -30,6 +31,8 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { useAdminStore, type AdminTab } from "@/stores/admin.store";
 import { useAuthStore } from "@/stores/auth.store";
 import type { UserRole } from "@/types";
@@ -40,6 +43,16 @@ import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useIsPremium } from "@/hooks/useIsPremium";
 import { usePlatformSettings } from "@/hooks/usePlatformLogo";
+import { placeholderUser } from "@/constants/placeholders";
+
+// Taller, roomier rows that echo the home hamburger drawer's tappable links:
+// muted icon by default, accent-coloured when the tab is active.
+const NAV_ROW =
+  "h-10 gap-3 px-3 font-medium [&>svg]:text-muted-foreground data-[active=true]:[&>svg]:text-sidebar-accent-foreground";
+
+// Section headings that match the drawer's "Categories" label.
+const GROUP_LABEL =
+  "px-3 text-[11px] font-semibold uppercase tracking-wide text-sidebar-foreground/60";
 
 const NAV_GROUPS: {
   label: string;
@@ -222,36 +235,71 @@ export default function AdminSidebar() {
     navigate("/");
   };
 
+  const showPremiumBadge = role === "SELLER" && !premiumLoading && isPremiumActive;
+
   return (
     <Sidebar>
-      <SidebarHeader className="p-4">
-        <div className="flex items-center gap-2">
+      <SidebarHeader className="gap-0 p-0">
+        {/* Brand strip — where am I */}
+        <div className="flex items-center gap-2 px-4 pt-4 pb-3">
           {logoUrl && (
             <img
               src={logoUrl}
               alt="Logo"
-              className="h-7 w-auto object-contain shrink-0"
+              className="h-6 w-auto shrink-0 object-contain"
             />
           )}
-          <h1 className="text-lg font-bold truncate">
-            {role === "ADMIN"
-              ? `${platformName} Admin`
-              : `${platformName} Dashboard`}
-          </h1>
+          <span className="truncate text-sm font-semibold tracking-tight">
+            {platformName}
+          </span>
+          <Badge
+            variant={role === "ADMIN" ? "default" : "secondary"}
+            className="ml-auto"
+          >
+            {role === "ADMIN" ? "Admin" : "Seller"}
+          </Badge>
         </div>
+
+        {/* Profile block — mirrors the home drawer's header */}
         {user && (
-          <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+          <div className="flex items-center gap-3 border-y bg-sidebar-accent/40 px-4 py-3">
+            <Avatar className="h-10 w-10 shrink-0">
+              <AvatarImage src={user.image ?? placeholderUser} />
+              <AvatarFallback>
+                <img
+                  src={placeholderUser}
+                  alt={user.name}
+                  className="h-full w-full object-cover"
+                />
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 leading-tight">
+              <div className="flex items-center gap-1.5">
+                <p className="truncate text-sm font-semibold">{user.name}</p>
+                {showPremiumBadge && (
+                  <CrownIcon className="size-3.5 shrink-0 text-amber-500" />
+                )}
+              </div>
+              <p className="truncate text-xs text-muted-foreground">
+                {user.email}
+              </p>
+            </div>
+          </div>
         )}
       </SidebarHeader>
+
       <SidebarContent>
         {filteredGroups.map(({ label, items }) => (
           <SidebarGroup key={label}>
-            <SidebarGroupLabel>{label}</SidebarGroupLabel>
+            <SidebarGroupLabel className={GROUP_LABEL}>
+              {label}
+            </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {items.map(({ tab, label: itemLabel, icon: Icon }) => (
                   <SidebarMenuItem key={tab}>
                     <SidebarMenuButton
+                      className={NAV_ROW}
                       isActive={activeTab === tab}
                       onClick={() => setActiveTab(tab)}
                     >
@@ -264,49 +312,50 @@ export default function AdminSidebar() {
             </SidebarGroupContent>
           </SidebarGroup>
         ))}
+
         {role === "SELLER" && !premiumLoading && !isPremiumActive && (
-          <div className="mx-3 my-2 rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950 p-3">
-            <div className="flex items-center gap-2 mb-1">
+          <div className="mx-3 my-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950">
+            <div className="mb-1 flex items-center gap-2">
               <CrownIcon className="size-4 text-amber-500" />
               <span className="text-sm font-semibold text-amber-700 dark:text-amber-400">
                 Go Premium
               </span>
             </div>
-            <p className="text-xs text-muted-foreground mb-2">
+            <p className="mb-2 text-xs text-muted-foreground">
               Unlock all templates and remove product limits.
             </p>
             <Button
               size="sm"
-              className="w-full bg-amber-500 hover:bg-amber-600 text-white"
+              className="w-full bg-amber-500 text-white hover:bg-amber-600"
               onClick={() => navigate("/upgrade")}
             >
               Upgrade Now
             </Button>
           </div>
         )}
-        <SidebarGroup className="mt-auto">
-          <SidebarGroupContent>
-            <div className="flex items-center justify-between px-2 py-1.5">
-              <span className="text-sm text-muted-foreground">Theme</span>
-              <ThemeToggle />
-            </div>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton onClick={() => navigate("/")}>
-                  <HouseIcon className="size-4" />
-                  <span>Home</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton onClick={handleSignOut}>
-                  <LogOutIcon />
-                  <span>Sign Out</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
       </SidebarContent>
+
+      {/* Footer — mirrors the home drawer's footer */}
+      <SidebarFooter className="gap-1 border-t p-2">
+        <div className="flex items-center justify-between px-2 py-1">
+          <span className="text-sm text-muted-foreground">Theme</span>
+          <ThemeToggle />
+        </div>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton className={NAV_ROW} onClick={() => navigate("/")}>
+              <HouseIcon />
+              <span>Home</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton className={NAV_ROW} onClick={handleSignOut}>
+              <LogOutIcon />
+              <span>Sign Out</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 }
