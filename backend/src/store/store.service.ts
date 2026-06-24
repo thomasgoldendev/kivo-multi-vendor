@@ -19,8 +19,12 @@ import { StoreCustomizationDto } from 'src/common/customization/customization.dt
 import { AiRedesignDto } from './dto/ai-redesign.dto';
 import { UpdateSaleDto } from './dto/update-sale.dto';
 import { getPreset } from 'src/common/customization/presets';
-import { findViolation } from 'src/common/customization/limits';
+import {
+  clampToFreeTier,
+  findViolation,
+} from 'src/common/customization/limits';
 import { upgradeCustomization } from 'src/common/customization/upgrade';
+import { validateCustomization } from 'src/common/customization/validate';
 import type {
   BannerSection,
   StoreCustomization,
@@ -613,9 +617,20 @@ export class StoreService {
       throw new BadRequestException('AI service returned invalid JSON.');
     }
 
-    // Migrate whatever shape the LLM returned to the current v2 schema, then
-    // hard-enforce safe values regardless of what the LLM produced.
+    // Migrate whatever shape the LLM returned to the current v2 schema.
     const design = upgradeCustomization(raw);
+
+    // Reject anything that is not a valid, closed-union v2 customization, so a
+    // malformed AI response surfaces as a clear error instead of corrupting the
+    // store or failing opaquely on save.
+    const shapeError = validateCustomization(design);
+    if (shapeError) {
+      throw new BadRequestException(
+        `AI returned an invalid design: ${shapeError}`,
+      );
+    }
+
+    // Never trust AI-provided URLs (banner image, social links).
     const bannerSection = design.sections.find(
       (s): s is BannerSection => s.type === 'banner',
     );
@@ -623,6 +638,26 @@ export class StoreService {
       bannerSection.config.imageUrl = null;
     }
     design.footer.socialLinks = [];
+
+    // Tier enforcement: a free account must receive a design it can actually
+    // save, so clamp premium styling down to free-tier values. Admins and
+    // premium owners keep the full styled design. Mirrors updateCustomization.
+    if (user.role !== 'ADMIN') {
+      const owner = await this.prismaService.user.findUnique({
+        where: { id: store.userId },
+        select: { isPremium: true, premiumExpiresAt: true },
+      });
+      const isPremiumActive =
+        owner?.isPremium &&
+        (!owner.premiumExpiresAt ||
+          new Date(owner.premiumExpiresAt).getTime() > Date.now());
+      if (!isPremiumActive) {
+        return clampToFreeTier(
+          design,
+          upgradeCustomization(store.customization),
+        );
+      }
+    }
 
     return design;
   }

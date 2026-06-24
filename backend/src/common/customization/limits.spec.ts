@@ -1,4 +1,9 @@
-import { findViolation, FREE_PALETTE } from './limits';
+import {
+  clampToFreeTier,
+  findViolation,
+  FREE_FONTS,
+  FREE_PALETTE,
+} from './limits';
 import { upgradeCustomization } from './upgrade';
 import type {
   BannerSection,
@@ -366,5 +371,114 @@ describe('findViolation (premium gating, v2 sections)', () => {
     richTextById(current, 'rt-1').config.dropCap = true;
     const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
     expect(findViolation(current, next)).toBeNull();
+  });
+});
+
+describe('clampToFreeTier', () => {
+  // A premium-heavy design built on top of a clean free base.
+  const premiumDesign = (): StoreCustomization => {
+    const d = base();
+    d.theme.primaryColor = '#abcdef'; // outside the free palette
+    d.theme.fontHeading = 'playfair'; // premium font
+    d.sidebar.textColor = '#654321'; // premium chrome (no allowed list)
+    banner(d).config.heading = 'AI generated banner heading'; // premium banner field
+    d.sections.push(
+      {
+        id: 'hero-x',
+        type: 'hero',
+        enabled: true,
+        config: {
+          heading: 'Big sale',
+          subheading: '',
+          imageUrl: null,
+          ctaLabel: 'Shop',
+          ctaHref: '#',
+          layout: 'split', // premium
+          overlay: 'gradient', // premium
+          headingFont: 'lora', // premium
+          headingColor: '#abcdef', // premium
+          animation: 'fade', // premium
+        },
+      },
+      {
+        id: 'feat-x',
+        type: 'featuredProducts',
+        enabled: true,
+        config: {
+          heading: 'Picks',
+          productIds: [1, 2],
+          layout: 'carousel', // premium
+          cardStyle: 'elevated', // premium
+          accentBadge: true, // premium
+          badgeLabel: 'Hot',
+        },
+      },
+      {
+        id: 'rt-x',
+        type: 'richText',
+        enabled: true,
+        config: {
+          contentMd: 'Hello world',
+          font: 'lora', // premium
+          textColor: '#abcdef', // premium
+          align: 'center',
+          dropCap: true, // premium
+          columns: 2, // premium
+        },
+      },
+    );
+    return d;
+  };
+
+  it('produces a design that passes findViolation against the current (savable)', () => {
+    const current = base();
+    const clamped = clampToFreeTier(premiumDesign(), current);
+    expect(findViolation(current, clamped)).toBeNull();
+  });
+
+  it('clamps premium section styling back to free-tier values', () => {
+    const clamped = clampToFreeTier(premiumDesign(), base());
+    const hero = clamped.sections.find((s) => s.type === 'hero');
+    const feat = clamped.sections.find((s) => s.type === 'featuredProducts');
+    const rt = clamped.sections.find((s) => s.type === 'richText');
+    expect(hero?.type === 'hero' && hero.config.layout).toBe('centered');
+    expect(hero?.type === 'hero' && hero.config.animation).toBe('none');
+    expect(feat?.type === 'featuredProducts' && feat.config.layout).toBe(
+      'grid',
+    );
+    expect(feat?.type === 'featuredProducts' && feat.config.accentBadge).toBe(
+      false,
+    );
+    expect(rt?.type === 'richText' && rt.config.columns).toBe(1);
+    expect(rt?.type === 'richText' && rt.config.dropCap).toBe(false);
+    expect(rt?.type === 'richText' && FREE_FONTS.includes(rt.config.font)).toBe(
+      true,
+    );
+  });
+
+  it('keeps free content fields the AI chose (productIds, contentMd)', () => {
+    const clamped = clampToFreeTier(premiumDesign(), base());
+    const feat = clamped.sections.find((s) => s.type === 'featuredProducts');
+    const rt = clamped.sections.find((s) => s.type === 'richText');
+    expect(feat?.type === 'featuredProducts' && feat.config.productIds).toEqual(
+      [1, 2],
+    );
+    expect(rt?.type === 'richText' && rt.config.contentMd).toBe('Hello world');
+  });
+
+  it('preserves the existing banner (a free account cannot restyle it)', () => {
+    const current = base();
+    const clamped = clampToFreeTier(premiumDesign(), current);
+    const clampedBanner = clamped.sections.find((s) => s.type === 'banner');
+    expect(
+      clampedBanner?.type === 'banner' && clampedBanner.config.heading,
+    ).toBe(banner(current).config.heading);
+  });
+
+  it('does not mutate the input design', () => {
+    const design = premiumDesign();
+    const snapshot = JSON.stringify(design);
+    clampToFreeTier(design, base());
+    expect(JSON.stringify(design)).toBe(snapshot);
   });
 });

@@ -11,6 +11,10 @@ import {
 import { StoreService } from './store.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationService } from '../notification/notification.service';
+import { PRESETS } from '../common/customization/presets';
+import { findViolation } from '../common/customization/limits';
+import { upgradeCustomization } from '../common/customization/upgrade';
+import type { StoreCustomization } from '../common/customization/customization.types';
 
 interface PrismaMock {
   store: {
@@ -327,28 +331,102 @@ describe('StoreService (queries & mutations)', () => {
       ).rejects.toThrow(BadRequestException);
     });
 
-    it('forces safe values on the returned design', async () => {
+    const mockAi = (json: unknown) => {
+      process.env.N8N_REDESIGN_WEBHOOK_URL = 'http://hook';
+      global.fetch = jest.fn().mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve(json),
+      }) as unknown as typeof fetch;
+    };
+
+    // A valid v2 design the AI might emit, with a premium-styled hero.
+    const aiDesignWithPremiumHero = (): StoreCustomization => {
+      const d = JSON.parse(
+        JSON.stringify(PRESETS.DEFAULT),
+      ) as StoreCustomization;
+      d.sections.push({
+        id: 'hero-ai',
+        type: 'hero',
+        enabled: true,
+        config: {
+          heading: 'Bold new look',
+          subheading: 'Curated for you',
+          imageUrl: null,
+          ctaLabel: 'Shop',
+          ctaHref: '#products',
+          layout: 'split',
+          overlay: 'gradient',
+          headingFont: 'playfair',
+          headingColor: '#222222',
+          animation: 'fade',
+        },
+      });
+      return d;
+    };
+
+    it('rejects malformed / out-of-union AI output with a clear error', async () => {
       prisma.store.findUnique.mockResolvedValue({
         id: 1,
         userId: 'owner',
         name: 'Shop',
         description: 'd',
+        customization: PRESETS.DEFAULT,
       });
-      process.env.N8N_REDESIGN_WEBHOOK_URL = 'http://hook';
-      global.fetch = jest.fn().mockResolvedValue({
-        ok: true,
-        json: () => Promise.resolve({ banner: {}, footer: {} }),
-      }) as unknown as typeof fetch;
+      mockAi({ banner: {}, footer: {} }); // upgrades to an invalid v2 shape
+      await expect(
+        service.aiRedesign(1, { prompt: 'x' } as never, {
+          id: 'owner',
+          role: 'SELLER',
+        }),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('returns the styled v2 design unchanged for a premium owner', async () => {
+      prisma.store.findUnique.mockResolvedValue({
+        id: 1,
+        userId: 'owner',
+        name: 'Shop',
+        description: 'd',
+        customization: PRESETS.DEFAULT,
+      });
+      prisma.user.findUnique.mockResolvedValue({
+        isPremium: true,
+        premiumExpiresAt: null,
+      });
+      mockAi(aiDesignWithPremiumHero());
       const design = await service.aiRedesign(1, { prompt: 'x' } as never, {
         id: 'owner',
         role: 'SELLER',
       });
-      expect(design.version).toBe(2);
-      const banner = design.sections.find((s) => s.type === 'banner');
-      expect(
-        banner && banner.type === 'banner' ? banner.config.imageUrl : undefined,
-      ).toBeNull();
-      expect(design.footer.socialLinks).toEqual([]);
+      const hero = design.sections.find((s) => s.type === 'hero');
+      expect(hero?.type === 'hero' && hero.config.layout).toBe('split');
+      expect(hero?.type === 'hero' && hero.config.animation).toBe('fade');
+    });
+
+    it('clamps to a savable free-tier design for a non-premium owner', async () => {
+      prisma.store.findUnique.mockResolvedValue({
+        id: 1,
+        userId: 'owner',
+        name: 'Shop',
+        description: 'd',
+        customization: PRESETS.DEFAULT,
+      });
+      prisma.user.findUnique.mockResolvedValue({
+        isPremium: false,
+        premiumExpiresAt: null,
+      });
+      mockAi(aiDesignWithPremiumHero());
+      const design = await service.aiRedesign(1, { prompt: 'x' } as never, {
+        id: 'owner',
+        role: 'SELLER',
+      });
+      const hero = design.sections.find((s) => s.type === 'hero');
+      // Premium hero styling is clamped to free-tier values...
+      expect(hero?.type === 'hero' && hero.config.layout).toBe('centered');
+      expect(hero?.type === 'hero' && hero.config.animation).toBe('none');
+      // ...and the result is savable as a free account (no gating violation).
+      const current = upgradeCustomization(PRESETS.DEFAULT);
+      expect(findViolation(current, design)).toBeNull();
     });
   });
 
