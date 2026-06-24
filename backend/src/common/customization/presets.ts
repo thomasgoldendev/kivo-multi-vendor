@@ -1,17 +1,18 @@
-import {
-  CUSTOMIZATION_VERSION,
-  StoreCustomization,
-} from './customization.types';
+import { StoreCustomization } from './customization.types';
+import { upgradeCustomization } from './upgrade';
 
 /**
  * Four named presets that seed the customization JSON when a store is first
  * created. The `template` field on `Store` is kept as the *last applied
  * preset name* (for support and analytics); the JSON below is the source of
  * truth for rendering.
+ *
+ * Defined in the legacy fixed-object form and upgraded to the current v2 shape
+ * below, so the migration stays the single source of truth.
  */
-export const PRESETS = {
+const LEGACY_PRESETS = {
   DEFAULT: {
-    version: CUSTOMIZATION_VERSION,
+    version: 1,
     announcementBar: {
       enabled: false,
       text: '',
@@ -67,7 +68,7 @@ export const PRESETS = {
   },
 
   MINIMAL: {
-    version: CUSTOMIZATION_VERSION,
+    version: 1,
     announcementBar: {
       enabled: false,
       text: '',
@@ -123,7 +124,7 @@ export const PRESETS = {
   },
 
   MODERN: {
-    version: CUSTOMIZATION_VERSION,
+    version: 1,
     announcementBar: {
       enabled: false,
       text: '',
@@ -179,7 +180,7 @@ export const PRESETS = {
   },
 
   CLASSIC: {
-    version: CUSTOMIZATION_VERSION,
+    version: 1,
     announcementBar: {
       enabled: false,
       text: '',
@@ -233,7 +234,14 @@ export const PRESETS = {
       socialLinks: [],
     },
   },
-} as const satisfies Record<string, StoreCustomization>;
+};
+
+export const PRESETS = {
+  DEFAULT: upgradeCustomization(LEGACY_PRESETS.DEFAULT),
+  MINIMAL: upgradeCustomization(LEGACY_PRESETS.MINIMAL),
+  MODERN: upgradeCustomization(LEGACY_PRESETS.MODERN),
+  CLASSIC: upgradeCustomization(LEGACY_PRESETS.CLASSIC),
+} satisfies Record<string, StoreCustomization>;
 
 export type PresetName = keyof typeof PRESETS;
 

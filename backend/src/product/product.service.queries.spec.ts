@@ -186,6 +186,33 @@ describe('ProductService (queries & media)', () => {
       expect(row.salePrice).toBe(90);
     });
 
+    it('findStoreCardsByIds scopes to the store + ids and attaches sale pricing', async () => {
+      prisma.product.findMany.mockResolvedValueOnce([
+        { id: 2, name: 'Y', displayPrice: 50, stock: 1 },
+      ]);
+      prisma.store.findUnique.mockResolvedValueOnce({
+        saleEnabled: true,
+        saleDiscountPercent: 20,
+        saleEndsAt: null,
+      });
+      const res = await service.findStoreCardsByIds(5, [2, 3]);
+      expect(prisma.product.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            storeId: 5,
+            id: { in: [2, 3] },
+          }) as object,
+        }),
+      );
+      expect((res[0] as { salePrice: number }).salePrice).toBe(40);
+    });
+
+    it('findStoreCardsByIds returns an empty list without querying for no ids', async () => {
+      const res = await service.findStoreCardsByIds(5, []);
+      expect(res).toEqual([]);
+      expect(prisma.product.findMany).not.toHaveBeenCalled();
+    });
+
     it('findStoreCategories groups subcategories under their category', async () => {
       prisma.subcategory.findMany.mockResolvedValueOnce([
         {

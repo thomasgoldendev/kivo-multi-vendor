@@ -34,6 +34,14 @@ export function useStoreCategories(storeId: number) {
   });
 }
 
+export function useStoreFeaturedProducts(storeId: number, ids: number[]) {
+  return useQuery({
+    queryKey: ["store", storeId, "featured", ids],
+    queryFn: () => productApi.getStoreFeatured(storeId, ids),
+    enabled: Number.isFinite(storeId) && storeId > 0 && ids.length > 0,
+  });
+}
+
 type StoreProductsParams = {
   storeId: number;
   page: number;

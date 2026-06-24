@@ -900,6 +900,69 @@ export class ProductService {
     };
   }
 
+  /**
+   * Lean cards for a hand-picked set of product ids, scoped to a single store
+   * so a seller can only feature their own (approved, unbanned) products. The
+   * caller orders the result; this method does not preserve `ids` order.
+   * Sale pricing is attached the same way as the store-cards endpoint.
+   */
+  async findStoreCardsByIds(
+    storeId: number,
+    ids: number[],
+  ): Promise<
+    Array<{
+      id: number;
+      name: string;
+      displayPrice: number;
+      stock: number;
+      thumbnail: { url: string } | null;
+      salePrice: number | null;
+    }>
+  > {
+    if (ids.length === 0) return [];
+    const select = {
+      id: true,
+      name: true,
+      displayPrice: true,
+      stock: true,
+      thumbnail: { select: { url: true } },
+    } satisfies Prisma.ProductSelect;
+    const [data, store] = await Promise.all([
+      this.prismaService.product.findMany({
+        where: {
+          isBanned: false,
+          verificationStatus: VerificationStatus.APPROVED,
+          storeId,
+          id: { in: ids },
+        },
+        select,
+        take: ids.length,
+      }),
+      this.prismaService.store.findUnique({
+        where: { id: storeId },
+        select: {
+          saleEnabled: true,
+          saleDiscountPercent: true,
+          saleEndsAt: true,
+        },
+      }),
+    ]);
+
+    const saleActive =
+      store?.saleEnabled &&
+      store.saleDiscountPercent > 0 &&
+      (!store.saleEndsAt || new Date(store.saleEndsAt) > new Date());
+
+    return data.map((p) => ({
+      ...p,
+      salePrice: saleActive
+        ? Math.round(
+            p.displayPrice * (1 - store.saleDiscountPercent / 100) * 100,
+          ) / 100
+        : null,
+    }));
+  }
+
   async update(
     id: number,
     updateProductDto: UpdateProductDto,

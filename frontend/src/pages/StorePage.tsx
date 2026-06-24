@@ -7,11 +7,13 @@ import {
   useStoreCategories,
   useStoreProducts,
   useStoreCustomization,
+  useStoreFeaturedProducts,
 } from "@/hooks/useStorePage";
 import UniversalTemplate from "./store-templates/UniversalTemplate";
 import StoreThemeProvider from "@/components/storefront/StoreThemeProvider";
 import { PRESETS } from "@/lib/customization/presets";
 import { hydrateCustomization } from "@/lib/customization/hydrate";
+import { findSection } from "@/lib/customization/sections";
 
 export default function StorePage() {
   const { slug } = useParams<{ slug: string }>();
@@ -75,6 +77,14 @@ export default function StorePage() {
     ? hydrateCustomization(customization)
     : PRESETS.DEFAULT;
 
+  const featuredIds =
+    findSection(effectiveCustomization, "featuredProducts")?.config
+      .productIds ?? [];
+  const { data: featuredProducts = [] } = useStoreFeaturedProducts(
+    id,
+    featuredIds,
+  );
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -83,6 +93,7 @@ export default function StorePage() {
           store={store}
           categories={categories}
           products={products}
+          featuredProducts={featuredProducts}
           result={result}
           loading={loading}
           page={page}

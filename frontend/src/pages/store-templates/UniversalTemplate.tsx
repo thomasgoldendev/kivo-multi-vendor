@@ -29,6 +29,16 @@ import {
   LOGO_SIZE_PX,
   SIDEBAR_WIDTH_CLASS,
 } from "@/lib/customization/types";
+import type {
+  BannerConfig,
+  BannerSection,
+  FeaturedProductsSection,
+  HeroSection,
+  ProductGridConfig,
+  ProductGridSection,
+  RichTextSection,
+} from "@/lib/customization/types";
+import RichTextBlock from "@/components/storefront/RichTextBlock";
 
 const SORT_OPTIONS = [
   { value: "newest", label: "Newest" },
@@ -40,6 +50,8 @@ interface TemplateProps {
   store: StorePageData | undefined;
   categories: StoreCategory[];
   products: StoreCard[];
+  /** Live cards for the hand-picked Featured products section (by id). */
+  featuredProducts?: StoreCard[];
   result: PaginatedResult<StoreCard> | undefined;
   loading: boolean;
   page: number;
@@ -58,6 +70,7 @@ export default function UniversalTemplate({
   store,
   categories,
   products,
+  featuredProducts = [],
   result,
   loading,
   page,
@@ -72,7 +85,70 @@ export default function UniversalTemplate({
   onPriceRangeChange,
 }: TemplateProps) {
   const customization = useCustomization();
-  const { announcementBar, banner, header, sidebar, productGrid, footer } = customization;
+  const { announcementBar, header, sidebar, footer } = customization;
+
+  // v2 stores the body as an ordered `sections` array; reconstruct the banner
+  // and product-grid locals (with `enabled` merged back in) so the layout below
+  // is unchanged.
+  const bannerSection = customization.sections.find(
+    (s): s is BannerSection => s.type === "banner",
+  );
+  const gridSection = customization.sections.find(
+    (s): s is ProductGridSection => s.type === "productGrid",
+  );
+  const banner = {
+    ...bannerSection?.config,
+    enabled: bannerSection?.enabled ?? false,
+  } as BannerConfig & { enabled: boolean };
+  const productGrid = (gridSection?.config ?? {}) as ProductGridConfig;
+
+  const heroSection = customization.sections.find(
+    (s): s is HeroSection => s.type === "hero",
+  );
+  const hero = heroSection?.config;
+
+  const featuredSection = customization.sections.find(
+    (s): s is FeaturedProductsSection => s.type === "featuredProducts",
+  );
+  const featured = featuredSection?.config;
+  // Resolve the picked ids to live cards, preserving the seller's chosen order
+  // and silently dropping any product that no longer exists.
+  const featuredCards = featured
+    ? featured.productIds
+        .map((id) => featuredProducts.find((p) => p.id === id))
+        .filter((p): p is StoreCard => p != null)
+    : [];
+
+  const featuredContainerClass =
+    featured?.layout === "carousel"
+      ? "flex gap-5 overflow-x-auto pb-2"
+      : featured?.layout === "spotlight"
+        ? "grid gap-6 grid-cols-1 sm:grid-cols-2"
+        : "grid gap-5 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4";
+
+  const featuredCardClass =
+    featured?.cardStyle === "elevated"
+      ? "group flex flex-col rounded-[var(--store-radius)] bg-card overflow-hidden shadow-md hover:shadow-lg transition-shadow"
+      : featured?.cardStyle === "outline"
+        ? "group flex flex-col rounded-[var(--store-radius)] border-2 bg-card overflow-hidden hover:border-[var(--store-primary)] transition-colors"
+        : "group flex flex-col bg-card overflow-hidden hover:opacity-90 transition";
+
+  // Repeatable Rich text blocks render either above or below the product grid,
+  // determined by each block's position relative to the grid in the sections
+  // array (so a seller can reorder them into place).
+  const gridIndex = customization.sections.findIndex(
+    (s) => s.type === "productGrid",
+  );
+  const richTextAbove = customization.sections.filter(
+    (s, i): s is RichTextSection =>
+      s.type === "richText" &&
+      s.enabled &&
+      (gridIndex === -1 || i < gridIndex),
+  );
+  const richTextBelow = customization.sections.filter(
+    (s, i): s is RichTextSection =>
+      s.type === "richText" && s.enabled && gridIndex !== -1 && i > gridIndex,
+  );
 
   const bannerImg =
     banner.imageUrl ?? store?.thumbnailUrl ?? store?.logoUrl ?? placeholderStore;
@@ -153,6 +229,100 @@ export default function UniversalTemplate({
             </div>
           )}
         </div>
+      )}
+
+      {/* Hero */}
+      {heroSection?.enabled && hero && (
+        <section
+          className={`relative w-full overflow-hidden ${
+            hero.layout === "full-bleed" ? "" : "mx-auto max-w-6xl"
+          }`}
+        >
+          {hero.imageUrl && (
+            <img
+              src={hero.imageUrl}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          )}
+          {hero.overlay !== "none" && (
+            <div
+              className={`absolute inset-0 ${
+                hero.overlay === "dark"
+                  ? "bg-black/50"
+                  : hero.overlay === "light"
+                    ? "bg-white/50"
+                    : "bg-linear-to-t from-black/60 to-transparent"
+              }`}
+            />
+          )}
+          <div
+            className={`relative flex flex-col gap-4 px-8 py-16 ${
+              hero.layout === "split"
+                ? "items-start text-left"
+                : "items-center text-center"
+            }`}
+          >
+            <h1
+              className="text-4xl font-bold"
+              style={{
+                fontFamily: FONT_STACK[hero.headingFont],
+                color: hero.headingColor,
+              }}
+            >
+              {hero.heading}
+            </h1>
+            {hero.subheading && (
+              <p
+                className="max-w-2xl text-base opacity-90"
+                style={{ color: hero.headingColor }}
+              >
+                {hero.subheading}
+              </p>
+            )}
+            {hero.ctaLabel && (
+              <a
+                href={hero.ctaHref || "#"}
+                className="rounded-[var(--store-radius)] bg-[var(--store-primary)] px-6 py-2.5 text-sm font-semibold text-white"
+              >
+                {hero.ctaLabel}
+              </a>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Featured products */}
+      {featuredSection?.enabled && featured && featuredCards.length > 0 && (
+        <section className="mx-auto max-w-6xl px-6 py-10">
+          {featured.heading && (
+            <h2
+              className="mb-6 text-2xl font-bold"
+              style={{ fontFamily: "var(--store-font-heading)" }}
+            >
+              {featured.heading}
+            </h2>
+          )}
+          <div className={featuredContainerClass}>
+            {featuredCards.map((p) => (
+              <div
+                key={p.id}
+                className={`relative ${
+                  featured.layout === "carousel"
+                    ? "w-56 shrink-0"
+                    : ""
+                }`}
+              >
+                {featured.accentBadge && (
+                  <span className="absolute left-2 top-2 z-10 rounded-full bg-[var(--store-primary)] px-2 py-0.5 text-[11px] font-semibold text-white">
+                    {featured.badgeLabel}
+                  </span>
+                )}
+                <ProductCard product={p} className={featuredCardClass} />
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
       {/* Breadcrumbs */}
@@ -239,6 +409,15 @@ export default function UniversalTemplate({
       </div>
 
       <div className="border-t" />
+
+      {/* Rich text — blocks positioned above the product grid */}
+      {richTextAbove.length > 0 && (
+        <div className="mx-auto max-w-6xl space-y-8 px-6 py-8">
+          {richTextAbove.map((b) => (
+            <RichTextBlock key={b.id} config={b.config} />
+          ))}
+        </div>
+      )}
 
       {/* Main content: sidebar + products */}
       <div className="flex">
@@ -395,6 +574,15 @@ export default function UniversalTemplate({
           )}
         </div>
       </div>
+
+      {/* Rich text — blocks positioned below the product grid */}
+      {richTextBelow.length > 0 && (
+        <div className="mx-auto max-w-6xl space-y-8 px-6 py-8">
+          {richTextBelow.map((b) => (
+            <RichTextBlock key={b.id} config={b.config} />
+          ))}
+        </div>
+      )}
 
       {/* Footer */}
       {footer.enabled && (

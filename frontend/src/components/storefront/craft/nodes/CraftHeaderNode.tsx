@@ -1,6 +1,7 @@
 import { useNode } from "@craftjs/core";
 import { ChevronRight } from "lucide-react";
 import { useCustomizationEditor } from "@/stores/customization.editor.store";
+import { findSection } from "@/lib/customization/sections";
 import { LOGO_SIZE_PX } from "@/lib/customization/types";
 import { placeholderStore } from "@/constants/placeholders";
 import { useCraftEditorCtx } from "../CraftEditorContext";
@@ -13,7 +14,9 @@ export function CraftHeaderNode() {
   } = useNode((state) => ({ isSelected: state.events.selected }));
 
   const header = useCustomizationEditor((s) => s.present?.header);
-  const banner = useCustomizationEditor((s) => s.present?.banner);
+  const bannerSection = useCustomizationEditor((s) =>
+    findSection(s.present, "banner"),
+  );
   const { store } = useCraftEditorCtx();
 
   if (!header) return null;
@@ -49,7 +52,7 @@ export function CraftHeaderNode() {
         <div className="flex items-end gap-5 pt-5 pb-6">
           {header.showLogo && (
             <div
-              className={`shrink-0 overflow-hidden border-4 border-background shadow-md bg-muted ${LOGO_SIZE_PX[header.logoSize]} ${banner?.enabled ? "-mt-10" : ""}`}
+              className={`shrink-0 overflow-hidden border-4 border-background shadow-md bg-muted ${LOGO_SIZE_PX[header.logoSize]} ${bannerSection?.enabled ? "-mt-10" : ""}`}
               style={{ borderRadius: "var(--store-radius)" }}
             >
               <img

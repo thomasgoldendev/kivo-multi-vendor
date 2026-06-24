@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useCustomizationEditor } from "@/stores/customization.editor.store";
+import { findSection } from "@/lib/customization/sections";
 import { useCustomizationUnlocked } from "@/hooks/useCustomizationUnlocked";
 import { storeApi } from "@/api/store.api";
 import { getApiError } from "@/lib/api-error";
@@ -51,18 +52,23 @@ const FONTS: { value: FontFamily; label: string }[] = [
 ];
 
 export default function BannerForm() {
-  const banner = useCustomizationEditor((s) => s.present?.banner);
+  const bannerSection = useCustomizationEditor((s) =>
+    findSection(s.present, "banner"),
+  );
   const storeId = useCustomizationEditor((s) => s.storeId);
-  const setSection = useCustomizationEditor((s) => s.setSection);
+  const setSectionConfig = useCustomizationEditor((s) => s.setSectionConfig);
+  const toggleSection = useCustomizationEditor((s) => s.toggleSection);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const isPremium = useCustomizationUnlocked();
   const premiumGated = !isPremium;
 
-  if (!banner) return null;
+  if (!bannerSection) return null;
+
+  const banner = { ...bannerSection.config, enabled: bannerSection.enabled };
 
   const update = (patch: Partial<BannerConfig>) =>
-    setSection("banner", { ...banner, ...patch });
+    setSectionConfig(bannerSection.id, { ...bannerSection.config, ...patch });
 
   const handleFile = async (file: File) => {
     if (!storeId) return;
@@ -87,7 +93,7 @@ export default function BannerForm() {
       <SectionField label="Show banner">
         <Switch
           checked={banner.enabled}
-          onCheckedChange={(v) => update({ enabled: v })}
+          onCheckedChange={() => toggleSection(bannerSection.id)}
         />
       </SectionField>
 

@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { PrismaClient } from '../src/generated/prisma/client';
+import { Prisma, PrismaClient } from '../src/generated/prisma/client';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import { hashPassword } from 'better-auth/crypto';
 import { randomUUID } from 'crypto';
@@ -8,6 +8,9 @@ import { PRESETS } from '../src/common/customization/presets';
 
 const adapter = new PrismaMariaDb(buildDatabaseUrl());
 const prisma = new PrismaClient({ adapter });
+
+/** Cast a v2 customization object to the Prisma JSON column input type. */
+const asJson = (c: unknown): Prisma.InputJsonValue => c as Prisma.InputJsonValue;
 
 const PLAIN_PASSWORD = 'user12345';
 
@@ -401,7 +404,7 @@ async function main() {
         description: `${cfg.name} — your destination for ${FIELDS[cfg.field].category.toLowerCase()}. Curated, quality products at fair prices.`,
         currentStatus: 'ACTIVE',
         template: cfg.template,
-        customization: PRESETS[cfg.template],
+        customization: asJson(PRESETS[cfg.template]),
         userId: sellerIdByKey[cfg.owner],
       },
     });

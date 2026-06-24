@@ -109,6 +109,14 @@ export const productApi = {
     api
       .get<StoreCategory[]>(`/product/store-categories/${storeId}`)
       .then((r) => r.data),
+  getStoreFeatured: (storeId: number, ids: number[]) => {
+    if (ids.length === 0) return Promise.resolve<StoreCard[]>([]);
+    const params = new URLSearchParams();
+    params.set("ids", ids.join(","));
+    return api
+      .get<StoreCard[]>(`/product/by-store/${storeId}/featured?${params.toString()}`)
+      .then((r) => r.data);
+  },
   getAll: (
     page = 1,
     limit = 20,

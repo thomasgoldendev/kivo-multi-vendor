@@ -1,9 +1,11 @@
 import { useNode } from "@craftjs/core";
 import { useCustomizationEditor } from "@/stores/customization.editor.store";
+import { findSection } from "@/lib/customization/sections";
 import { GRID_COLS_CLASS, SIDEBAR_WIDTH_CLASS } from "@/lib/customization/types";
 import ProductCard from "@/components/ProductCard";
 import StoreFilterSidebar from "@/components/StoreFilterSidebar";
 import { useCraftEditorCtx } from "../CraftEditorContext";
+import { MOCK_PRODUCTS } from "../mockEditorData";
 import ProductGridForm from "../../editor/ProductGridForm";
 
 const MOCK_PRICE_BOUNDS = { min: 0, max: 500 };
@@ -15,11 +17,18 @@ export function CraftProductGridNode() {
     isSelected,
   } = useNode((state) => ({ isSelected: state.events.selected }));
 
-  const productGrid = useCustomizationEditor((s) => s.present?.productGrid);
+  const gridSection = useCustomizationEditor((s) =>
+    findSection(s.present, "productGrid"),
+  );
   const sidebar = useCustomizationEditor((s) => s.present?.sidebar);
   const { products, categories } = useCraftEditorCtx();
+  // Real catalog when the store has products; otherwise sample items so the
+  // grid styling still previews nicely for a brand-new (empty) store.
+  const previewProducts = products.length > 0 ? products : MOCK_PRODUCTS;
 
-  if (!productGrid) return null;
+  if (!gridSection) return null;
+
+  const productGrid = gridSection.config;
 
   const cardClass =
     productGrid.cardStyle === "flat"
@@ -68,16 +77,18 @@ export function CraftProductGridNode() {
       >
         <div className="mb-4 flex items-center justify-between">
           <p className="text-sm text-muted-foreground">
-            {products.length > 0 ? `${products.length} products` : "No products yet"}
+            {previewProducts.length > 0
+              ? `${previewProducts.length} products`
+              : "No products yet"}
           </p>
         </div>
-        {products.length === 0 ? (
+        {previewProducts.length === 0 ? (
           <div className="py-16 text-center text-sm text-muted-foreground border border-dashed rounded-lg">
             Products will appear here
           </div>
         ) : (
           <div className={`grid gap-5 ${GRID_COLS_CLASS[productGrid.columns]}`}>
-            {products.slice(0, productGrid.columns * 2).map((p) => (
+            {previewProducts.slice(0, productGrid.columns * 2).map((p) => (
               <ProductCard key={p.id} product={p} className={cardClass} />
             ))}
           </div>

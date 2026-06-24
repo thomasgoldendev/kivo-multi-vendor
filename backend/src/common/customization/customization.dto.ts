@@ -19,11 +19,18 @@ import type {
   BannerHeight,
   BannerOverlay,
   CardStyle,
+  FeaturedCardStyle,
+  FeaturedLayout,
   FilterMode,
   FontFamily,
   GridColumns,
+  HeroAnimation,
+  HeroLayout,
+  HeroOverlay,
   LogoSize,
   Radius,
+  RichTextColumns,
+  SectionType,
   SidebarWidth,
   SocialPlatform,
   TextAlign,
@@ -76,9 +83,7 @@ export class HeaderConfigDto {
 }
 
 export class BannerConfigDto {
-  @IsBoolean()
-  enabled!: boolean;
-
+  // `enabled` moved to the Section wrapper in v2.
   @IsOptional()
   @IsString()
   @MaxLength(500)
@@ -202,6 +207,150 @@ export class AnnouncementBarConfigDto {
   link!: string | null;
 }
 
+export class HeroConfigDto {
+  @IsString()
+  @MaxLength(120)
+  heading!: string;
+
+  @IsString()
+  @MaxLength(240)
+  subheading!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  imageUrl!: string | null;
+
+  @IsString()
+  @MaxLength(60)
+  ctaLabel!: string;
+
+  @IsString()
+  @MaxLength(300)
+  ctaHref!: string;
+
+  @IsIn(['centered', 'split', 'full-bleed'] as HeroLayout[])
+  layout!: HeroLayout;
+
+  @IsIn(['none', 'dark', 'light', 'gradient'] as HeroOverlay[])
+  overlay!: HeroOverlay;
+
+  @IsIn(FONTS)
+  headingFont!: FontFamily;
+
+  @IsHexColor()
+  headingColor!: string;
+
+  @IsIn(['none', 'fade', 'rise'] as HeroAnimation[])
+  animation!: HeroAnimation;
+}
+
+export class FeaturedProductsConfigDto {
+  @IsString()
+  @MaxLength(80)
+  heading!: string;
+
+  @IsArray()
+  @ArrayMaxSize(12)
+  @IsInt({ each: true })
+  productIds!: number[];
+
+  @IsIn(['grid', 'spotlight', 'carousel'] as FeaturedLayout[])
+  layout!: FeaturedLayout;
+
+  @IsIn(['basic', 'elevated', 'outline'] as FeaturedCardStyle[])
+  cardStyle!: FeaturedCardStyle;
+
+  @IsBoolean()
+  accentBadge!: boolean;
+
+  @IsString()
+  @MaxLength(40)
+  badgeLabel!: string;
+}
+
+export class RichTextConfigDto {
+  @IsString()
+  @MaxLength(5000)
+  contentMd!: string;
+
+  @IsIn(FONTS)
+  font!: FontFamily;
+
+  @IsHexColor()
+  textColor!: string;
+
+  @IsIn(['left', 'center', 'right'] as TextAlign[])
+  align!: TextAlign;
+
+  @IsBoolean()
+  dropCap!: boolean;
+
+  @IsInt()
+  @IsIn([1, 2] as RichTextColumns[])
+  columns!: RichTextColumns;
+}
+
+// ── Sections (v2) ──────────────────────────────────────────────────────────
+
+class SectionDto {
+  @IsString()
+  @MaxLength(64)
+  id!: string;
+
+  @IsBoolean()
+  enabled!: boolean;
+
+  @IsIn([
+    'banner',
+    'productGrid',
+    'hero',
+    'featuredProducts',
+    'richText',
+  ] as SectionType[])
+  type!: SectionType;
+}
+
+class BannerSectionDto extends SectionDto {
+  declare type: 'banner';
+
+  @ValidateNested()
+  @Type(() => BannerConfigDto)
+  config!: BannerConfigDto;
+}
+
+class ProductGridSectionDto extends SectionDto {
+  declare type: 'productGrid';
+
+  @ValidateNested()
+  @Type(() => ProductGridConfigDto)
+  config!: ProductGridConfigDto;
+}
+
+class HeroSectionDto extends SectionDto {
+  declare type: 'hero';
+
+  @ValidateNested()
+  @Type(() => HeroConfigDto)
+  config!: HeroConfigDto;
+}
+
+class FeaturedProductsSectionDto extends SectionDto {
+  declare type: 'featuredProducts';
+
+  @ValidateNested()
+  @Type(() => FeaturedProductsConfigDto)
+  config!: FeaturedProductsConfigDto;
+}
+
+class RichTextSectionDto extends SectionDto {
+  declare type: 'richText';
+
+  @ValidateNested()
+  @Type(() => RichTextConfigDto)
+  config!: RichTextConfigDto;
+}
+
 export class StoreCustomizationDto {
   @IsInt()
   @IsIn([CUSTOMIZATION_VERSION])
@@ -220,18 +369,34 @@ export class StoreCustomizationDto {
   header!: HeaderConfigDto;
 
   @ValidateNested()
-  @Type(() => BannerConfigDto)
-  banner!: BannerConfigDto;
-
-  @ValidateNested()
   @Type(() => SidebarConfigDto)
   sidebar!: SidebarConfigDto;
 
   @ValidateNested()
-  @Type(() => ProductGridConfigDto)
-  productGrid!: ProductGridConfigDto;
-
-  @ValidateNested()
   @Type(() => FooterConfigDto)
   footer!: FooterConfigDto;
+
+  @IsArray()
+  @ArrayMaxSize(20)
+  @ValidateNested({ each: true })
+  @Type(() => SectionDto, {
+    discriminator: {
+      property: 'type',
+      subTypes: [
+        { value: BannerSectionDto, name: 'banner' },
+        { value: ProductGridSectionDto, name: 'productGrid' },
+        { value: HeroSectionDto, name: 'hero' },
+        { value: FeaturedProductsSectionDto, name: 'featuredProducts' },
+        { value: RichTextSectionDto, name: 'richText' },
+      ],
+    },
+    keepDiscriminatorProperty: true,
+  })
+  sections!: (
+    | BannerSectionDto
+    | ProductGridSectionDto
+    | HeroSectionDto
+    | FeaturedProductsSectionDto
+    | RichTextSectionDto
+  )[];
 }

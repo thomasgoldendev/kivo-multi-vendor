@@ -1,6 +1,11 @@
 import { create } from "zustand";
-import type { StoreCustomization } from "@/lib/customization/types";
+import type {
+  Section,
+  SectionType,
+  StoreCustomization,
+} from "@/lib/customization/types";
 import { PRESETS, type PresetName } from "@/lib/customization/presets";
+import { createSection } from "@/lib/customization/sections";
 
 const MAX_HISTORY = 50;
 
@@ -15,6 +20,12 @@ interface EditorState {
   past: StoreCustomization[];
   /** Redo stack — newest first. */
   future: StoreCustomization[];
+  /**
+   * UI cursor for the currently-edited Rich text block. Rich text sections are
+   * repeatable, so the shared settings form needs to know which instance is
+   * active. Not part of the content history.
+   */
+  selectedRichTextId: string | null;
 
   /** Load fresh customization from the server. Resets history. */
   init: (storeId: number, c: StoreCustomization) => void;
@@ -27,6 +38,18 @@ interface EditorState {
   replaceAll: (c: StoreCustomization) => void;
   /** Apply a named preset on top of the current state. */
   applyPreset: (name: PresetName) => void;
+  /** Move a section to a new index. Pushes to past, clears future. */
+  reorderSection: (fromIndex: number, toIndex: number) => void;
+  /** Toggle a section's visibility by id. Pushes to past, clears future. */
+  toggleSection: (id: string) => void;
+  /** Replace a section's config by id. Pushes to past, clears future. */
+  setSectionConfig: (id: string, config: Section["config"]) => void;
+  /** Append a new section of the given type. Pushes to past, clears future. */
+  addSection: (type: SectionType) => void;
+  /** Remove a section by id. Pushes to past, clears future. */
+  removeSection: (id: string) => void;
+  /** Set the active Rich text block for the settings form (UI-only). */
+  selectRichText: (id: string | null) => void;
 
   undo: () => void;
   redo: () => void;
@@ -52,6 +75,7 @@ export const useCustomizationEditor = create<EditorState>((set, get) => ({
   initial: null,
   past: [],
   future: [],
+  selectedRichTextId: null,
 
   init: (storeId, c) =>
     set({
@@ -60,6 +84,7 @@ export const useCustomizationEditor = create<EditorState>((set, get) => ({
       initial: c,
       past: [],
       future: [],
+      selectedRichTextId: null,
     }),
 
   setSection: (key, value) =>
@@ -83,6 +108,93 @@ export const useCustomizationEditor = create<EditorState>((set, get) => ({
     const preset = PRESETS[name];
     get().replaceAll(preset);
   },
+
+  reorderSection: (fromIndex, toIndex) =>
+    set((s) => {
+      if (!s.present) return s;
+      const sections = [...s.present.sections];
+      if (
+        fromIndex < 0 ||
+        fromIndex >= sections.length ||
+        toIndex < 0 ||
+        toIndex >= sections.length ||
+        fromIndex === toIndex
+      ) {
+        return s;
+      }
+      const [moved] = sections.splice(fromIndex, 1);
+      sections.splice(toIndex, 0, moved);
+      return {
+        past: pushHistory(s.past, s.present),
+        present: { ...s.present, sections },
+        future: [],
+      };
+    }),
+
+  toggleSection: (id) =>
+    set((s) => {
+      if (!s.present) return s;
+      const sections = s.present.sections.map(
+        (sec): Section =>
+          sec.id === id ? { ...sec, enabled: !sec.enabled } : sec,
+      );
+      return {
+        past: pushHistory(s.past, s.present),
+        present: { ...s.present, sections },
+        future: [],
+      };
+    }),
+
+  setSectionConfig: (id, config) =>
+    set((s) => {
+      if (!s.present) return s;
+      const sections = s.present.sections.map((sec): Section =>
+        sec.id === id ? ({ ...sec, config } as Section) : sec,
+      );
+      return {
+        past: pushHistory(s.past, s.present),
+        present: { ...s.present, sections },
+        future: [],
+      };
+    }),
+
+  addSection: (type) =>
+    set((s) => {
+      if (!s.present) return s;
+      // Singletons: at most one of each catalog section type.
+      const isSingleton =
+        type === "hero" ||
+        type === "banner" ||
+        type === "productGrid" ||
+        type === "featuredProducts";
+      if (isSingleton && s.present.sections.some((sec) => sec.type === type)) {
+        return s;
+      }
+      return {
+        past: pushHistory(s.past, s.present),
+        present: {
+          ...s.present,
+          sections: [...s.present.sections, createSection(type)],
+        },
+        future: [],
+      };
+    }),
+
+  removeSection: (id) =>
+    set((s) => {
+      if (!s.present) return s;
+      const sections = s.present.sections.filter((sec) => sec.id !== id);
+      if (sections.length === s.present.sections.length) return s;
+      return {
+        past: pushHistory(s.past, s.present),
+        present: { ...s.present, sections },
+        future: [],
+        selectedRichTextId:
+          s.selectedRichTextId === id ? null : s.selectedRichTextId,
+      };
+    }),
+
+  selectRichText: (id) => set({ selectedRichTextId: id }),
 
   undo: () =>
     set((s) => {

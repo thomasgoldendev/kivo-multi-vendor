@@ -1,37 +1,25 @@
 import type { StoreCustomization } from "./types";
 import { PRESETS } from "./presets";
+import { upgradeCustomization } from "./upgrade";
 
 /**
- * Fill in any missing fields from a partial / legacy customization JSON
- * using DEFAULT as the baseline.
- *
- * Needed because:
- *  - Existing stores in the DB may predate later migrations and miss fields.
- *  - The backend DTO is strict — saving a partial blob would 400.
- *
- * We deliberately don't deep-merge nested objects beyond two levels because
- * the schema is shallow (one level of named sections under the root).
+ * Normalise a stored / legacy customization JSON into a complete, current-shape
+ * customization. First migrates to the v2 shape (see `upgradeCustomization`),
+ * then fills any missing chrome fields from DEFAULT so a partial blob never
+ * trips the strict backend DTO. Falls back to the default sections when the
+ * stored blob has none.
  */
-export function hydrateCustomization(
-  raw: unknown,
-): StoreCustomization {
-  const partial = (raw ?? {}) as Partial<StoreCustomization>;
-  const defaults = PRESETS.DEFAULT as unknown as StoreCustomization;
+export function hydrateCustomization(raw: unknown): StoreCustomization {
+  const upgraded = upgradeCustomization(raw);
+  const defaults = PRESETS.DEFAULT;
 
   return {
     version: defaults.version,
-    announcementBar: { ...defaults.announcementBar, ...(partial.announcementBar ?? {}) },
-    theme: { ...defaults.theme, ...(partial.theme ?? {}) },
-    header: { ...defaults.header, ...(partial.header ?? {}) },
-    banner: { ...defaults.banner, ...(partial.banner ?? {}) },
-    sidebar: { ...defaults.sidebar, ...(partial.sidebar ?? {}) },
-    productGrid: (() => {
-      // Destructure out any fields that have been removed from the schema so
-      // they are not sent back to the backend (forbidNonWhitelisted: true).
-      const { showVerifiedBadge: _removed, ...rest } =
-        (partial.productGrid ?? {}) as Record<string, unknown>;
-      return { ...defaults.productGrid, ...rest };
-    })(),
-    footer: { ...defaults.footer, ...(partial.footer ?? {}) },
+    announcementBar: { ...defaults.announcementBar, ...upgraded.announcementBar },
+    theme: { ...defaults.theme, ...upgraded.theme },
+    header: { ...defaults.header, ...upgraded.header },
+    sidebar: { ...defaults.sidebar, ...upgraded.sidebar },
+    footer: { ...defaults.footer, ...upgraded.footer },
+    sections: upgraded.sections.length > 0 ? upgraded.sections : defaults.sections,
   };
 }

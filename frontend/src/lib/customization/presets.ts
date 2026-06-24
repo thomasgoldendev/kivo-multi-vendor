@@ -1,10 +1,12 @@
 // Mirror of backend src/common/customization/presets.ts
 import type { StoreCustomization } from "./types";
-import { CUSTOMIZATION_VERSION } from "./types";
+import { upgradeCustomization } from "./upgrade";
 
-export const PRESETS = {
+// Preset definitions in the legacy fixed-object form. They are upgraded to the
+// current v2 shape below, so the migration stays the single source of truth.
+const LEGACY_PRESETS = {
   DEFAULT: {
-    version: CUSTOMIZATION_VERSION,
+    version: 1,
     announcementBar: {
       enabled: false,
       text: "",
@@ -60,7 +62,7 @@ export const PRESETS = {
   },
 
   MINIMAL: {
-    version: CUSTOMIZATION_VERSION,
+    version: 1,
     announcementBar: {
       enabled: false,
       text: "",
@@ -116,7 +118,7 @@ export const PRESETS = {
   },
 
   MODERN: {
-    version: CUSTOMIZATION_VERSION,
+    version: 1,
     announcementBar: {
       enabled: false,
       text: "",
@@ -172,7 +174,7 @@ export const PRESETS = {
   },
 
   CLASSIC: {
-    version: CUSTOMIZATION_VERSION,
+    version: 1,
     announcementBar: {
       enabled: false,
       text: "",
@@ -226,7 +228,14 @@ export const PRESETS = {
       socialLinks: [],
     },
   },
-} as const satisfies Record<string, StoreCustomization>;
+};
+
+export const PRESETS = {
+  DEFAULT: upgradeCustomization(LEGACY_PRESETS.DEFAULT),
+  MINIMAL: upgradeCustomization(LEGACY_PRESETS.MINIMAL),
+  MODERN: upgradeCustomization(LEGACY_PRESETS.MODERN),
+  CLASSIC: upgradeCustomization(LEGACY_PRESETS.CLASSIC),
+} satisfies Record<string, StoreCustomization>;
 
 export type PresetName = keyof typeof PRESETS;
 

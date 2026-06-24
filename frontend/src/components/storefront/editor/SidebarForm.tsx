@@ -1,3 +1,4 @@
+import { Lock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -149,7 +150,9 @@ export default function SidebarForm() {
                     className={locked ? "opacity-50" : ""}
                   >
                     {m.label}
-                    {locked && " 🔒"}
+                    {locked && (
+                      <Lock className="ml-1 inline-block h-2.5 w-2.5 align-middle" />
+                    )}
                   </SelectItem>
                 );
               })}
