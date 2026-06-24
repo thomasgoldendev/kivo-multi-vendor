@@ -30,6 +30,7 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -221,6 +222,14 @@ export default function AdminSidebar() {
   const { isPremium: isPremiumActive, isLoading: premiumLoading } =
     useIsPremium();
   const { platformName, logoUrl } = usePlatformSettings();
+  const { isMobile, setOpenMobile } = useSidebar();
+
+  // On mobile the sidebar is an off-canvas drawer; switching tabs doesn't change
+  // the route, so close it after a selection to reveal the content underneath.
+  const selectTab = (tab: AdminTab) => {
+    setActiveTab(tab);
+    if (isMobile) setOpenMobile(false);
+  };
 
   const filteredGroups = NAV_GROUPS.map((group) => ({
     ...group,
@@ -301,7 +310,7 @@ export default function AdminSidebar() {
                     <SidebarMenuButton
                       className={NAV_ROW}
                       isActive={activeTab === tab}
-                      onClick={() => setActiveTab(tab)}
+                      onClick={() => selectTab(tab)}
                     >
                       <Icon />
                       <span>{itemLabel}</span>
