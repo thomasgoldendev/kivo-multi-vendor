@@ -17,7 +17,7 @@ import { storeApi, type StoreSummary } from "@/api/store.api";
 import { productApi } from "@/api/product.api";
 import { getApiError } from "@/lib/api-error";
 import { PRESETS, type PresetName } from "@/lib/customization/presets";
-import { FREE_PRESETS } from "@/lib/customization/limits";
+import { FREE_PRESETS, clampToFreeTier } from "@/lib/customization/limits";
 import { useCustomizationUnlocked } from "@/hooks/useCustomizationUnlocked";
 import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import StoreThemeProvider from "@/components/storefront/StoreThemeProvider";
@@ -70,7 +70,22 @@ export default function CraftEditorShell({ store, pageData }: Props) {
   const reset = useCustomizationEditor((s) => s.reset);
   const init = useCustomizationEditor((s) => s.init);
   const applyPreset = useCustomizationEditor((s) => s.applyPreset);
+  const replaceAll = useCustomizationEditor((s) => s.replaceAll);
+  const initial = useCustomizationEditor((s) => s.initial);
   const isPremium = useCustomizationUnlocked();
+
+  // Premium accounts get the preset verbatim. Free accounts get a free-tier
+  // clamp of it (premium styling falls back to the current saved values) so the
+  // result is always savable — presets like MINIMAL carry premium values
+  // (e.g. a sharp radius) that field-level gating would otherwise reject.
+  const handleApplyPreset = (name: PresetName) => {
+    if (isPremium) {
+      applyPreset(name);
+      return;
+    }
+    const base = initial ?? present ?? PRESETS[name];
+    replaceAll(clampToFreeTier(PRESETS[name], base));
+  };
 
   // Guard against losing edits to a browser refresh / tab close / external nav.
   useUnsavedChangesWarning(isDirty);
@@ -130,7 +145,7 @@ export default function CraftEditorShell({ store, pageData }: Props) {
               </div>
 
               <div className="flex flex-wrap items-center justify-end gap-2">
-                <Select onValueChange={(v) => applyPreset(v as PresetName)} value="">
+                <Select onValueChange={(v) => handleApplyPreset(v as PresetName)} value="">
                   <SelectTrigger className="h-8 w-32 text-xs sm:w-36">
                     <SelectValue placeholder="Apply preset…" />
                   </SelectTrigger>
