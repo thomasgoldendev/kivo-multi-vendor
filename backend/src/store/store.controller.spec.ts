@@ -183,6 +183,44 @@ describe('StoreController (integration, mocked Prisma)', () => {
         .expect(400);
       expect(svc.updateCustomization).not.toHaveBeenCalled();
     });
+
+    const richText = (id: string) => ({
+      id,
+      type: 'richText',
+      enabled: true,
+      config: {
+        contentMd: '## About\n\nText',
+        font: 'inter',
+        textColor: '#111111',
+        align: 'left',
+        dropCap: false,
+        columns: 1,
+      },
+    });
+
+    it('accepts a v2 customization with multiple richText sections', async () => {
+      svc.updateCustomization.mockResolvedValue({ ok: true });
+      const body = validV2();
+      (body.sections as Array<Record<string, unknown>>).push(
+        richText('rt-1'),
+        richText('rt-2'),
+      );
+      await auth(request(http()).patch('/store/1/customization'))
+        .send(body)
+        .expect(200);
+      expect(svc.updateCustomization).toHaveBeenCalledTimes(1);
+    });
+
+    it('rejects a richText section with an invalid columns value', async () => {
+      const body = validV2();
+      const bad = richText('rt-1');
+      (bad.config as Record<string, unknown>).columns = 3;
+      (body.sections as Array<Record<string, unknown>>).push(bad);
+      await auth(request(http()).patch('/store/1/customization'))
+        .send(body)
+        .expect(400);
+      expect(svc.updateCustomization).not.toHaveBeenCalled();
+    });
   });
 
   describe('POST /store', () => {

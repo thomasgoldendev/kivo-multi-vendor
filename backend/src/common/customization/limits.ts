@@ -92,6 +92,14 @@ export const FREE_SECTION_CONSTRAINTS: Partial<
     { path: 'cardStyle', allowed: ['basic'] },
     { path: 'accentBadge', allowed: [false] },
   ],
+  // Content (contentMd) + alignment are free; custom typography, the
+  // decorative drop-cap, and multi-column flow are premium-only.
+  richText: [
+    { path: 'font', allowed: FREE_FONTS },
+    { path: 'textColor', allowed: FREE_PALETTE },
+    { path: 'dropCap', allowed: [false] },
+    { path: 'columns', allowed: [1] },
+  ],
 };
 
 function getAt(obj: unknown, path: string): unknown {

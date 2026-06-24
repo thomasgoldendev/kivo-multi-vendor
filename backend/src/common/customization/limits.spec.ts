@@ -5,6 +5,7 @@ import type {
   FeaturedProductsSection,
   HeroSection,
   ProductGridSection,
+  RichTextSection,
   StoreCustomization,
 } from './customization.types';
 
@@ -118,6 +119,22 @@ const featured = (c: StoreCustomization): FeaturedProductsSection =>
   c.sections.find(
     (s) => s.type === 'featuredProducts',
   ) as FeaturedProductsSection;
+
+const richTextSection = (id: string): RichTextSection => ({
+  id,
+  type: 'richText',
+  enabled: true,
+  config: {
+    contentMd: 'Hello',
+    font: 'inter',
+    textColor: FREE_PALETTE[1],
+    align: 'left',
+    dropCap: false,
+    columns: 1,
+  },
+});
+const richTextById = (c: StoreCustomization, id: string): RichTextSection =>
+  c.sections.find((s) => s.id === id) as RichTextSection;
 
 describe('findViolation (premium gating, v2 sections)', () => {
   it('returns null when nothing changed', () => {
@@ -277,6 +294,76 @@ describe('findViolation (premium gating, v2 sections)', () => {
   it('preserves an existing premium carousel layout on downgrade', () => {
     const current = withFeatured(base());
     featured(current).config.layout = 'carousel';
+    const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
+    expect(findViolation(current, next)).toBeNull();
+  });
+
+  // ── Rich text section gating (repeatable, per-instance by id) ────────────
+  it('lets a free account add a richText section with default styling', () => {
+    const current = base();
+    const next = base();
+    next.sections.push(richTextSection('rt-1'));
+    expect(findViolation(current, next)).toBeNull();
+  });
+
+  it('lets a free account edit the markdown content and alignment', () => {
+    const current = base();
+    current.sections.push(richTextSection('rt-1'));
+    const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
+    richTextById(next, 'rt-1').config.contentMd = '# New heading';
+    richTextById(next, 'rt-1').config.align = 'center';
+    expect(findViolation(current, next)).toBeNull();
+  });
+
+  it('rejects a premium font on a free richText section', () => {
+    const current = base();
+    current.sections.push(richTextSection('rt-1'));
+    const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
+    richTextById(next, 'rt-1').config.font = 'playfair';
+    expect(findViolation(current, next)?.path).toBe('richText.font');
+  });
+
+  it('rejects a custom text color outside the free palette', () => {
+    const current = base();
+    current.sections.push(richTextSection('rt-1'));
+    const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
+    richTextById(next, 'rt-1').config.textColor = '#abcabc';
+    expect(findViolation(current, next)?.path).toBe('richText.textColor');
+  });
+
+  it('rejects enabling the drop-cap on a free richText section', () => {
+    const current = base();
+    current.sections.push(richTextSection('rt-1'));
+    const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
+    richTextById(next, 'rt-1').config.dropCap = true;
+    expect(findViolation(current, next)?.path).toBe('richText.dropCap');
+  });
+
+  it('rejects a multi-column layout on a free richText section', () => {
+    const current = base();
+    current.sections.push(richTextSection('rt-1'));
+    const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
+    richTextById(next, 'rt-1').config.columns = 2;
+    expect(findViolation(current, next)?.path).toBe('richText.columns');
+  });
+
+  it('gates each richText instance independently by id (one premium, one free)', () => {
+    // Two blocks; the first is a premium block carried over from before, the
+    // second is free. Editing the free one stays allowed; the premium one is
+    // preserved because its value is unchanged.
+    const current = base();
+    current.sections.push(richTextSection('rt-1'));
+    current.sections.push(richTextSection('rt-2'));
+    richTextById(current, 'rt-1').config.columns = 2; // premium-era value
+    const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
+    richTextById(next, 'rt-2').config.contentMd = 'Edited free block';
+    expect(findViolation(current, next)).toBeNull();
+  });
+
+  it('preserves an existing premium drop-cap on downgrade', () => {
+    const current = base();
+    current.sections.push(richTextSection('rt-1'));
+    richTextById(current, 'rt-1').config.dropCap = true;
     const next = JSON.parse(JSON.stringify(current)) as StoreCustomization;
     expect(findViolation(current, next)).toBeNull();
   });

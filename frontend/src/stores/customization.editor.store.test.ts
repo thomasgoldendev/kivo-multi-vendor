@@ -13,6 +13,7 @@ const reset = () =>
     initial: null,
     past: [],
     future: [],
+    selectedRichTextId: null,
   });
 
 describe("useCustomizationEditor", () => {
@@ -211,6 +212,44 @@ describe("useCustomizationEditor", () => {
       const afterSecond = useCustomizationEditor.getState().present!.sections
         .length;
       expect(afterSecond).toBe(afterFirst);
+    });
+
+    it("allows multiple Rich text sections (repeatable, not capped)", () => {
+      const before = useCustomizationEditor.getState().present!.sections.length;
+      useCustomizationEditor.getState().addSection("richText");
+      useCustomizationEditor.getState().addSection("richText");
+      const sections = useCustomizationEditor.getState().present!.sections;
+      const richTextCount = sections.filter(
+        (s) => s.type === "richText",
+      ).length;
+      expect(sections).toHaveLength(before + 2);
+      expect(richTextCount).toBe(2);
+      // Each instance gets its own id.
+      const ids = sections
+        .filter((s) => s.type === "richText")
+        .map((s) => s.id);
+      expect(new Set(ids).size).toBe(2);
+    });
+  });
+
+  describe("selectRichText", () => {
+    beforeEach(() => useCustomizationEditor.getState().init(1, DEFAULT));
+
+    it("sets the selected rich text id (no history push)", () => {
+      useCustomizationEditor.getState().selectRichText("rt-9");
+      const s = useCustomizationEditor.getState();
+      expect(s.selectedRichTextId).toBe("rt-9");
+      expect(s.past).toEqual([]);
+    });
+
+    it("clears the cursor when the selected block is removed", () => {
+      useCustomizationEditor.getState().addSection("richText");
+      const rt = useCustomizationEditor
+        .getState()
+        .present!.sections.find((s) => s.type === "richText")!;
+      useCustomizationEditor.getState().selectRichText(rt.id);
+      useCustomizationEditor.getState().removeSection(rt.id);
+      expect(useCustomizationEditor.getState().selectedRichTextId).toBeNull();
     });
   });
 

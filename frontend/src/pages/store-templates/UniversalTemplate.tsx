@@ -36,7 +36,9 @@ import type {
   HeroSection,
   ProductGridConfig,
   ProductGridSection,
+  RichTextSection,
 } from "@/lib/customization/types";
+import RichTextBlock from "@/components/storefront/RichTextBlock";
 
 const SORT_OPTIONS = [
   { value: "newest", label: "Newest" },
@@ -130,6 +132,23 @@ export default function UniversalTemplate({
       : featured?.cardStyle === "outline"
         ? "group flex flex-col rounded-[var(--store-radius)] border-2 bg-card overflow-hidden hover:border-[var(--store-primary)] transition-colors"
         : "group flex flex-col bg-card overflow-hidden hover:opacity-90 transition";
+
+  // Repeatable Rich text blocks render either above or below the product grid,
+  // determined by each block's position relative to the grid in the sections
+  // array (so a seller can reorder them into place).
+  const gridIndex = customization.sections.findIndex(
+    (s) => s.type === "productGrid",
+  );
+  const richTextAbove = customization.sections.filter(
+    (s, i): s is RichTextSection =>
+      s.type === "richText" &&
+      s.enabled &&
+      (gridIndex === -1 || i < gridIndex),
+  );
+  const richTextBelow = customization.sections.filter(
+    (s, i): s is RichTextSection =>
+      s.type === "richText" && s.enabled && gridIndex !== -1 && i > gridIndex,
+  );
 
   const bannerImg =
     banner.imageUrl ?? store?.thumbnailUrl ?? store?.logoUrl ?? placeholderStore;
@@ -391,6 +410,15 @@ export default function UniversalTemplate({
 
       <div className="border-t" />
 
+      {/* Rich text — blocks positioned above the product grid */}
+      {richTextAbove.length > 0 && (
+        <div className="mx-auto max-w-6xl space-y-8 px-6 py-8">
+          {richTextAbove.map((b) => (
+            <RichTextBlock key={b.id} config={b.config} />
+          ))}
+        </div>
+      )}
+
       {/* Main content: sidebar + products */}
       <div className="flex">
         {sidebar.enabled && (
@@ -546,6 +574,15 @@ export default function UniversalTemplate({
           )}
         </div>
       </div>
+
+      {/* Rich text — blocks positioned below the product grid */}
+      {richTextBelow.length > 0 && (
+        <div className="mx-auto max-w-6xl space-y-8 px-6 py-8">
+          {richTextBelow.map((b) => (
+            <RichTextBlock key={b.id} config={b.config} />
+          ))}
+        </div>
+      )}
 
       {/* Footer */}
       {footer.enabled && (

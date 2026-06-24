@@ -5,6 +5,7 @@ import type { SortOption, StoreCard } from "@/api/product.api";
 import type {
   BannerSection,
   FeaturedProductsSection,
+  RichTextSection,
   StoreCustomization,
 } from "@/lib/customization/types";
 import { PRESETS } from "@/lib/customization/presets";
@@ -69,6 +70,24 @@ const card = (id: number, name: string): StoreCard => ({
   stock: 5,
 });
 
+const richText = (
+  id: string,
+  contentMd: string,
+  enabled = true,
+): RichTextSection => ({
+  id,
+  type: "richText",
+  enabled,
+  config: {
+    contentMd,
+    font: "inter",
+    textColor: "#111111",
+    align: "left",
+    dropCap: false,
+    columns: 1,
+  },
+});
+
 describe("UniversalTemplate (v2 sections)", () => {
   it("renders an enabled banner section's heading", () => {
     renderWith(withBanner(true));
@@ -122,5 +141,54 @@ describe("UniversalTemplate (v2 sections)", () => {
   it("omits the featured products section when disabled", () => {
     renderWith(withFeatured([101], false), [card(101, "Alpha Mug")]);
     expect(screen.queryByText("Staff picks")).not.toBeInTheDocument();
+  });
+
+  it("renders multiple richText blocks' markdown content", () => {
+    const c = JSON.parse(JSON.stringify(PRESETS.DEFAULT)) as StoreCustomization;
+    c.sections.push(
+      richText("rt-1", "# First block"),
+      richText("rt-2", "# Second block"),
+    );
+    renderWith(c);
+    expect(screen.getByText("First block")).toBeInTheDocument();
+    expect(screen.getByText("Second block")).toBeInTheDocument();
+  });
+
+  it("renders richText markdown but does not inject raw HTML or scripts", () => {
+    const c = JSON.parse(JSON.stringify(PRESETS.DEFAULT)) as StoreCustomization;
+    c.sections.push(
+      richText("rt-1", "# Welcome\n\n<script>window.__pwned = 1</script>"),
+    );
+    const { container } = renderWith(c);
+    expect(screen.getByText("Welcome")).toBeInTheDocument();
+    expect(container.querySelector("script")).toBeNull();
+  });
+
+  it("omits a richText block when it is disabled", () => {
+    const c = JSON.parse(JSON.stringify(PRESETS.DEFAULT)) as StoreCustomization;
+    c.sections.push(richText("rt-1", "Hidden prose", false));
+    renderWith(c);
+    expect(screen.queryByText("Hidden prose")).not.toBeInTheDocument();
+  });
+
+  it("places richText above or below the product grid by array position", () => {
+    const c = JSON.parse(JSON.stringify(PRESETS.DEFAULT)) as StoreCustomization;
+    const gridIndex = c.sections.findIndex((s) => s.type === "productGrid");
+    c.sections.splice(gridIndex, 0, richText("rt-above", "Above the grid"));
+    c.sections.push(richText("rt-below", "Below the grid"));
+    renderWith(c);
+
+    const above = screen.getByText("Above the grid");
+    const below = screen.getByText("Below the grid");
+    const anchor = screen.getByText("Sort by:");
+    // Above block precedes the grid toolbar; below block follows it.
+    expect(
+      above.compareDocumentPosition(anchor) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      below.compareDocumentPosition(anchor) &
+        Node.DOCUMENT_POSITION_PRECEDING,
+    ).toBeTruthy();
   });
 });

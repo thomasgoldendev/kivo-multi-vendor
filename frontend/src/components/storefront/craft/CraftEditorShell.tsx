@@ -26,6 +26,7 @@ import { CraftThemeNode } from "./nodes/CraftThemeNode";
 import { CraftBannerNode } from "./nodes/CraftBannerNode";
 import { CraftHeroNode } from "./nodes/CraftHeroNode";
 import { CraftFeaturedProductsNode } from "./nodes/CraftFeaturedProductsNode";
+import { CraftRichTextNode } from "./nodes/CraftRichTextNode";
 import { CraftHeaderNode } from "./nodes/CraftHeaderNode";
 import { CraftProductGridNode } from "./nodes/CraftProductGridNode";
 import { CraftSidebarNode } from "./nodes/CraftSidebarNode";
@@ -43,6 +44,7 @@ const RESOLVER = {
   CraftBannerNode,
   CraftHeroNode,
   CraftFeaturedProductsNode,
+  CraftRichTextNode,
   CraftHeaderNode,
   CraftProductGridNode,
   CraftSidebarNode,
@@ -182,6 +184,7 @@ export default function CraftEditorShell({ store, pageData }: Props) {
                       <Element is={CraftHeaderNode} />
                       <div className="border-t" />
                       <Element is={CraftProductGridNode} />
+                      <Element is={CraftRichTextNode} />
                       <Element is={CraftFooterNode} />
                       {/* Theme + Sidebar are invisible canvas nodes — selectable via Sections panel */}
                       <div className="hidden">

@@ -101,6 +101,20 @@ export interface FeaturedProductsConfig {
   badgeLabel: string;
 }
 
+export type RichTextColumns = 1 | 2;
+
+export interface RichTextConfig {
+  /** Markdown source; rendered through a sanitizer on the storefront. */
+  contentMd: string;
+  font: FontFamily;
+  textColor: string;
+  align: TextAlign;
+  /** Decorative drop-cap on the first letter — premium only. */
+  dropCap: boolean;
+  /** Multi-column flow — premium only. */
+  columns: RichTextColumns;
+}
+
 export interface SocialLink {
   platform: SocialPlatform;
   url: string;
@@ -131,7 +145,8 @@ export type SectionType =
   | 'banner'
   | 'productGrid'
   | 'hero'
-  | 'featuredProducts';
+  | 'featuredProducts'
+  | 'richText';
 
 interface SectionBase {
   /** Stable identity for list keys, reordering, and diff-based gating. */
@@ -159,11 +174,17 @@ export interface FeaturedProductsSection extends SectionBase {
   config: FeaturedProductsConfig;
 }
 
+export interface RichTextSection extends SectionBase {
+  type: 'richText';
+  config: RichTextConfig;
+}
+
 export type Section =
   | BannerSection
   | ProductGridSection
   | HeroSection
-  | FeaturedProductsSection;
+  | FeaturedProductsSection
+  | RichTextSection;
 
 export interface StoreCustomization {
   version: typeof CUSTOMIZATION_VERSION;

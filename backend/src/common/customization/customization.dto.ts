@@ -29,6 +29,7 @@ import type {
   HeroOverlay,
   LogoSize,
   Radius,
+  RichTextColumns,
   SectionType,
   SidebarWidth,
   SocialPlatform,
@@ -268,6 +269,28 @@ export class FeaturedProductsConfigDto {
   badgeLabel!: string;
 }
 
+export class RichTextConfigDto {
+  @IsString()
+  @MaxLength(5000)
+  contentMd!: string;
+
+  @IsIn(FONTS)
+  font!: FontFamily;
+
+  @IsHexColor()
+  textColor!: string;
+
+  @IsIn(['left', 'center', 'right'] as TextAlign[])
+  align!: TextAlign;
+
+  @IsBoolean()
+  dropCap!: boolean;
+
+  @IsInt()
+  @IsIn([1, 2] as RichTextColumns[])
+  columns!: RichTextColumns;
+}
+
 // ── Sections (v2) ──────────────────────────────────────────────────────────
 
 class SectionDto {
@@ -278,7 +301,13 @@ class SectionDto {
   @IsBoolean()
   enabled!: boolean;
 
-  @IsIn(['banner', 'productGrid', 'hero', 'featuredProducts'] as SectionType[])
+  @IsIn([
+    'banner',
+    'productGrid',
+    'hero',
+    'featuredProducts',
+    'richText',
+  ] as SectionType[])
   type!: SectionType;
 }
 
@@ -312,6 +341,14 @@ class FeaturedProductsSectionDto extends SectionDto {
   @ValidateNested()
   @Type(() => FeaturedProductsConfigDto)
   config!: FeaturedProductsConfigDto;
+}
+
+class RichTextSectionDto extends SectionDto {
+  declare type: 'richText';
+
+  @ValidateNested()
+  @Type(() => RichTextConfigDto)
+  config!: RichTextConfigDto;
 }
 
 export class StoreCustomizationDto {
@@ -350,6 +387,7 @@ export class StoreCustomizationDto {
         { value: ProductGridSectionDto, name: 'productGrid' },
         { value: HeroSectionDto, name: 'hero' },
         { value: FeaturedProductsSectionDto, name: 'featuredProducts' },
+        { value: RichTextSectionDto, name: 'richText' },
       ],
     },
     keepDiscriminatorProperty: true,
@@ -359,5 +397,6 @@ export class StoreCustomizationDto {
     | ProductGridSectionDto
     | HeroSectionDto
     | FeaturedProductsSectionDto
+    | RichTextSectionDto
   )[];
 }

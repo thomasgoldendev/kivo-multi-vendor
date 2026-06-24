@@ -3,6 +3,7 @@ import type {
   FeaturedProductsConfig,
   HeroConfig,
   ProductGridConfig,
+  RichTextConfig,
   Section,
   SectionType,
   StoreCustomization,
@@ -46,6 +47,16 @@ export const DEFAULT_FEATURED_PRODUCTS_CONFIG: FeaturedProductsConfig = {
   badgeLabel: "Featured",
 };
 
+/** Free-tier default for a freshly added Rich text section. */
+export const DEFAULT_RICH_TEXT_CONFIG: RichTextConfig = {
+  contentMd: "## About us\n\nTell your story here.",
+  font: "inter",
+  textColor: "#111111",
+  align: "left",
+  dropCap: false,
+  columns: 1,
+};
+
 /** Build a new section of the given type with default config and a fresh id. */
 export function createSection(type: SectionType): Section {
   const id = crypto.randomUUID();
@@ -58,6 +69,13 @@ export function createSection(type: SectionType): Section {
         type,
         enabled: true,
         config: { ...DEFAULT_FEATURED_PRODUCTS_CONFIG },
+      };
+    case "richText":
+      return {
+        id,
+        type,
+        enabled: true,
+        config: { ...DEFAULT_RICH_TEXT_CONFIG },
       };
     case "banner": {
       const def = findSection(PRESETS.DEFAULT, "banner");

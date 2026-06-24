@@ -20,6 +20,12 @@ interface EditorState {
   past: StoreCustomization[];
   /** Redo stack — newest first. */
   future: StoreCustomization[];
+  /**
+   * UI cursor for the currently-edited Rich text block. Rich text sections are
+   * repeatable, so the shared settings form needs to know which instance is
+   * active. Not part of the content history.
+   */
+  selectedRichTextId: string | null;
 
   /** Load fresh customization from the server. Resets history. */
   init: (storeId: number, c: StoreCustomization) => void;
@@ -42,6 +48,8 @@ interface EditorState {
   addSection: (type: SectionType) => void;
   /** Remove a section by id. Pushes to past, clears future. */
   removeSection: (id: string) => void;
+  /** Set the active Rich text block for the settings form (UI-only). */
+  selectRichText: (id: string | null) => void;
 
   undo: () => void;
   redo: () => void;
@@ -67,6 +75,7 @@ export const useCustomizationEditor = create<EditorState>((set, get) => ({
   initial: null,
   past: [],
   future: [],
+  selectedRichTextId: null,
 
   init: (storeId, c) =>
     set({
@@ -75,6 +84,7 @@ export const useCustomizationEditor = create<EditorState>((set, get) => ({
       initial: c,
       past: [],
       future: [],
+      selectedRichTextId: null,
     }),
 
   setSection: (key, value) =>
@@ -179,8 +189,12 @@ export const useCustomizationEditor = create<EditorState>((set, get) => ({
         past: pushHistory(s.past, s.present),
         present: { ...s.present, sections },
         future: [],
+        selectedRichTextId:
+          s.selectedRichTextId === id ? null : s.selectedRichTextId,
       };
     }),
+
+  selectRichText: (id) => set({ selectedRichTextId: id }),
 
   undo: () =>
     set((s) => {
