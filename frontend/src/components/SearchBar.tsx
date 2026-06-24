@@ -74,16 +74,25 @@ export default function SearchBar() {
 
   return (
     <>
-      {/* Trigger — looks like the original search pill */}
+      {/* Desktop trigger — the search pill */}
       <button
         onClick={() => setOpen(true)}
-        className="hidden sm:flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm text-muted-foreground bg-muted/40 w-44 hover:bg-muted/70 transition-colors"
+        className="hidden lg:flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm text-muted-foreground bg-muted/40 w-44 hover:bg-muted/70 transition-colors"
       >
         <SearchIcon className="h-3.5 w-3.5 shrink-0" />
         <span className="truncate">Search curated goods…</span>
-        <kbd className="ml-auto hidden sm:inline-flex h-5 items-center gap-0.5 rounded border bg-muted px-1.5 font-mono text-[10px] opacity-70">
+        <kbd className="ml-auto inline-flex h-5 items-center gap-0.5 rounded border bg-muted px-1.5 font-mono text-[10px] opacity-70">
           ⌘K
         </kbd>
+      </button>
+
+      {/* Mobile trigger — compact icon (the pill is too wide for a phone bar) */}
+      <button
+        onClick={() => setOpen(true)}
+        aria-label="Search products and stores"
+        className="flex md:hidden h-10 w-10 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+      >
+        <SearchIcon className="h-5 w-5" />
       </button>
 
       <CommandDialog
