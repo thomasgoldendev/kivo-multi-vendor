@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { placeholderStore } from "@/constants/placeholders";
+import SaleActiveDialog from "@/components/SaleActiveDialog";
 
 export default function SalePanel() {
   const role = useAuthStore((s) => s.user?.role);
@@ -37,6 +38,7 @@ function SalePanelContent() {
   const [discount, setDiscount] = useState(10);
   const [label, setLabel] = useState("");
   const [endsAt, setEndsAt] = useState("");
+  const [saleActiveOpen, setSaleActiveOpen] = useState(false);
 
   const selected = stores.find((s) => s.id === selectedId) ?? null;
 
@@ -63,7 +65,11 @@ function SalePanelContent() {
         saleLabel: label,
         saleEndsAt: endsAt ? new Date(endsAt).toISOString() : null,
       });
-      toast.success(enabled ? "Sale activated!" : "Sale disabled.");
+      if (enabled) {
+        setSaleActiveOpen(true);
+      } else {
+        toast.success("Sale disabled.");
+      }
     } catch (e) {
       toast.error(getApiError(e) ?? "Failed to save sale settings.");
     } finally {
@@ -191,6 +197,15 @@ function SalePanelContent() {
           </Button>
         </div>
       )}
+
+      <SaleActiveDialog
+        open={saleActiveOpen}
+        onOpenChange={setSaleActiveOpen}
+        discount={discount}
+        label={label}
+        storeName={selected?.name ?? null}
+        endsAt={endsAt}
+      />
     </div>
   );
 }

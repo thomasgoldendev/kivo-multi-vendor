@@ -9,95 +9,338 @@ import { PRESETS } from '../src/common/customization/presets';
 const adapter = new PrismaMariaDb(buildDatabaseUrl());
 const prisma = new PrismaClient({ adapter });
 
-/** Cast a customization object to the Prisma JSON column input type. */
+/** Cast a v2 customization object to the Prisma JSON column input type. */
 const asJson = (c: unknown): Prisma.InputJsonValue => c as Prisma.InputJsonValue;
 
-const PLAIN_PASSWORD = 'Password123';
+const PLAIN_PASSWORD = 'user12345';
+
+const round2 = (n: number): number => Math.round(n * 100) / 100;
+const slugify = (s: string): string =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+
+// ── Fields (each maps to a Category with subcategories + a small catalog) ──────
+// Stores are placed in these fields; a few fields hold two stores so they carry
+// the SAME items at different prices (the "better deal" case).
+interface CatalogItem {
+  name: string;
+  sub: string;
+  price: number; // baseline display price before the per-store multiplier
+}
+interface FieldDef {
+  category: string;
+  subcategories: string[];
+  catalog: CatalogItem[];
+}
+
+const FIELDS: Record<string, FieldDef> = {
+  Electronics: {
+    category: 'Electronics',
+    subcategories: ['Audio', 'Computers', 'Mobile', 'Accessories'],
+    catalog: [
+      { name: 'Wireless Earbuds', sub: 'Audio', price: 59 },
+      { name: 'Bluetooth Speaker', sub: 'Audio', price: 39 },
+      { name: '15" Laptop', sub: 'Computers', price: 749 },
+      { name: 'Mechanical Keyboard', sub: 'Accessories', price: 89 },
+      { name: 'USB-C Fast Charger', sub: 'Accessories', price: 24 },
+      { name: 'Smartphone Stand', sub: 'Mobile', price: 14 },
+    ],
+  },
+  Groceries: {
+    category: 'Groceries & Gourmet Food',
+    subcategories: ['Pantry', 'Beverages', 'Snacks', 'Bakery'],
+    catalog: [
+      { name: 'Organic Olive Oil', sub: 'Pantry', price: 16 },
+      { name: 'Arabica Coffee Beans', sub: 'Beverages', price: 19 },
+      { name: 'Dark Chocolate Bar', sub: 'Snacks', price: 4 },
+      { name: 'Sourdough Loaf', sub: 'Bakery', price: 6 },
+      { name: 'Wildflower Honey', sub: 'Pantry', price: 12 },
+      { name: 'Green Tea Box', sub: 'Beverages', price: 9 },
+    ],
+  },
+  Toys: {
+    category: 'Toys & Games',
+    subcategories: ['Building', 'Board Games', 'Plush', 'Outdoor'],
+    catalog: [
+      { name: 'Building Blocks Set', sub: 'Building', price: 29 },
+      { name: 'Strategy Board Game', sub: 'Board Games', price: 34 },
+      { name: 'Plush Teddy Bear', sub: 'Plush', price: 19 },
+      { name: 'Remote Control Car', sub: 'Outdoor', price: 39 },
+      { name: 'Wooden Puzzle', sub: 'Building', price: 14 },
+      { name: 'Jump Rope', sub: 'Outdoor', price: 7 },
+    ],
+  },
+  Fishing: {
+    category: 'Fishing & Outdoors',
+    subcategories: ['Rods & Reels', 'Lures', 'Tackle', 'Camping'],
+    catalog: [
+      { name: 'Spinning Fishing Rod', sub: 'Rods & Reels', price: 49 },
+      { name: 'Baitcasting Reel', sub: 'Rods & Reels', price: 69 },
+      { name: 'Soft Plastic Lure Pack', sub: 'Lures', price: 12 },
+      { name: 'Tackle Box', sub: 'Tackle', price: 24 },
+      { name: 'Braided Fishing Line', sub: 'Tackle', price: 9 },
+      { name: 'Folding Camp Chair', sub: 'Camping', price: 29 },
+    ],
+  },
+  Beauty: {
+    category: 'Beauty & Personal Care',
+    subcategories: ['Skincare', 'Haircare', 'Fragrance', 'Tools'],
+    catalog: [
+      { name: 'Vitamin C Serum', sub: 'Skincare', price: 22 },
+      { name: 'Argan Hair Oil', sub: 'Haircare', price: 17 },
+      { name: 'Eau de Parfum', sub: 'Fragrance', price: 45 },
+      { name: 'Gentle Facial Cleanser', sub: 'Skincare', price: 13 },
+      { name: 'Ionic Hair Dryer', sub: 'Tools', price: 39 },
+      { name: 'Makeup Brush Set', sub: 'Tools', price: 24 },
+    ],
+  },
+  Home: {
+    category: 'Home & Kitchen',
+    subcategories: ['Cookware', 'Dining', 'Storage', 'Decor'],
+    catalog: [
+      { name: 'Non-Stick Fry Pan', sub: 'Cookware', price: 27 },
+      { name: "Chef's Knife", sub: 'Cookware', price: 34 },
+      { name: 'Ceramic Dinner Set', sub: 'Dining', price: 49 },
+      { name: 'Glass Storage Jars', sub: 'Storage', price: 19 },
+      { name: 'Scented Candle', sub: 'Decor', price: 12 },
+      { name: 'Woven Throw Blanket', sub: 'Decor', price: 24 },
+    ],
+  },
+  Books: {
+    category: 'Books & Stationery',
+    subcategories: ['Fiction', 'Non-Fiction', 'Notebooks', 'Writing'],
+    catalog: [
+      { name: 'Bestselling Novel', sub: 'Fiction', price: 14 },
+      { name: 'Productivity Guide', sub: 'Non-Fiction', price: 18 },
+      { name: 'Leather Journal', sub: 'Notebooks', price: 16 },
+      { name: 'Fountain Pen', sub: 'Writing', price: 22 },
+      { name: 'Hardcover Sketchbook', sub: 'Notebooks', price: 11 },
+      { name: 'Sticky Notes Pack', sub: 'Writing', price: 5 },
+    ],
+  },
+  Fashion: {
+    category: 'Fashion & Apparel',
+    subcategories: ['Men', 'Women', 'Footwear', 'Accessories'],
+    catalog: [
+      { name: 'Cotton T-Shirt', sub: 'Men', price: 15 },
+      { name: 'Denim Jacket', sub: 'Women', price: 49 },
+      { name: 'Running Sneakers', sub: 'Footwear', price: 59 },
+      { name: 'Leather Belt', sub: 'Accessories', price: 22 },
+      { name: 'Wool Scarf', sub: 'Accessories', price: 18 },
+      { name: 'Summer Dress', sub: 'Women', price: 39 },
+    ],
+  },
+  Sports: {
+    category: 'Sports & Fitness',
+    subcategories: ['Strength', 'Cardio', 'Yoga', 'Apparel'],
+    catalog: [
+      { name: 'Adjustable Dumbbell', sub: 'Strength', price: 79 },
+      { name: 'Yoga Mat', sub: 'Yoga', price: 24 },
+      { name: 'Speed Jump Rope', sub: 'Cardio', price: 12 },
+      { name: 'Resistance Bands Set', sub: 'Strength', price: 19 },
+      { name: 'Foam Roller', sub: 'Yoga', price: 22 },
+      { name: 'Compression Leggings', sub: 'Apparel', price: 29 },
+    ],
+  },
+  Garden: {
+    category: 'Garden & Plants',
+    subcategories: ['Plants', 'Tools', 'Pots', 'Care'],
+    catalog: [
+      { name: 'Indoor Succulent', sub: 'Plants', price: 9 },
+      { name: 'Pruning Shears', sub: 'Tools', price: 17 },
+      { name: 'Ceramic Plant Pot', sub: 'Pots', price: 14 },
+      { name: 'Organic Fertilizer', sub: 'Care', price: 11 },
+      { name: 'Watering Can', sub: 'Tools', price: 13 },
+      { name: 'Hanging Planter', sub: 'Pots', price: 19 },
+    ],
+  },
+  Automotive: {
+    category: 'Automotive',
+    subcategories: ['Car Care', 'Accessories', 'Tools', 'Electronics'],
+    catalog: [
+      { name: 'Car Wash Shampoo', sub: 'Car Care', price: 12 },
+      { name: 'Microfiber Towel Pack', sub: 'Car Care', price: 14 },
+      { name: 'Phone Car Mount', sub: 'Accessories', price: 16 },
+      { name: 'Tire Pressure Gauge', sub: 'Tools', price: 9 },
+      { name: 'Portable Jump Starter', sub: 'Electronics', price: 69 },
+      { name: 'Dash Cam', sub: 'Electronics', price: 59 },
+    ],
+  },
+};
+
+// ── Users ──────────────────────────────────────────────────────────────────
+interface SellerDef {
+  key: string;
+  name: string;
+  email: string;
+  premium: boolean;
+}
+const SELLERS: SellerDef[] = [
+  { key: 'p1', name: 'Nora El Amrani', email: 'nora@cheebo.app', premium: true },
+  { key: 'p2', name: 'Karim Haddad', email: 'karim@cheebo.app', premium: true },
+  { key: 'p3', name: 'Sophie Laurent', email: 'sophie@cheebo.app', premium: true },
+  { key: 'f1', name: 'Tom Becker', email: 'tom@cheebo.app', premium: false },
+  { key: 'f2', name: 'Aïcha Bouzid', email: 'aicha@cheebo.app', premium: false },
+  { key: 'f3', name: 'Diego Fernández', email: 'diego@cheebo.app', premium: false },
+  { key: 'f4', name: 'Mei Lin', email: 'mei@cheebo.app', premium: false },
+  { key: 'f5', name: 'Yusuf Demir', email: 'yusuf@cheebo.app', premium: false },
+  { key: 'f6', name: 'Hannah Schmidt', email: 'hannah@cheebo.app', premium: false },
+  { key: 'f7', name: 'Liam O’Connor', email: 'liam@cheebo.app', premium: false },
+];
+
+const CUSTOMER_NAMES = [
+  'Ava Thompson',
+  'Noah Williams',
+  'Mia Garcia',
+  'Ethan Patel',
+  'Layla Hassan',
+  'Lucas Martin',
+  'Zoe Andersson',
+  'Omar Farouk',
+  'Chloe Dubois',
+  'Daniel Kim',
+];
+
+// ── Stores (15) ──────────────────────────────────────────────────────────────
+// Premium-owned stores carry more than 10 products; free-owned stores 10 or
+// fewer. Paired fields (Electronics, Groceries, Toys, Fishing) hold two stores
+// that share items at different prices via `mult`.
+interface StoreCfg {
+  name: string;
+  field: keyof typeof FIELDS;
+  owner: string;
+  count: number;
+  mult: number;
+  template: 'DEFAULT' | 'MINIMAL' | 'MODERN' | 'CLASSIC';
+}
+const STORES: StoreCfg[] = [
+  { name: 'VoltEdge Electronics', field: 'Electronics', owner: 'p1', count: 12, mult: 1.0, template: 'MODERN' },
+  { name: 'PlugPoint Tech', field: 'Electronics', owner: 'f1', count: 8, mult: 0.85, template: 'CLASSIC' },
+  { name: 'Harvest Pantry', field: 'Groceries', owner: 'p1', count: 12, mult: 1.0, template: 'MINIMAL' },
+  { name: 'Daily Grocer', field: 'Groceries', owner: 'f2', count: 8, mult: 0.9, template: 'CLASSIC' },
+  { name: 'WonderToys', field: 'Toys', owner: 'p2', count: 12, mult: 0.95, template: 'MODERN' },
+  { name: 'PlayBox', field: 'Toys', owner: 'f3', count: 8, mult: 1.1, template: 'DEFAULT' },
+  { name: 'DeepCast Outfitters', field: 'Fishing', owner: 'p2', count: 11, mult: 1.05, template: 'MODERN' },
+  { name: 'Riverside Tackle', field: 'Fishing', owner: 'f4', count: 8, mult: 0.9, template: 'CLASSIC' },
+  { name: 'Lumina Beauty', field: 'Beauty', owner: 'p1', count: 11, mult: 1.0, template: 'MINIMAL' },
+  { name: 'HearthHome', field: 'Home', owner: 'p2', count: 12, mult: 1.0, template: 'MODERN' },
+  { name: 'PageTurner Books', field: 'Books', owner: 'p3', count: 11, mult: 1.0, template: 'CLASSIC' },
+  { name: 'Urban Thread', field: 'Fashion', owner: 'p3', count: 12, mult: 1.0, template: 'MODERN' },
+  { name: 'PeakFit Sports', field: 'Sports', owner: 'f5', count: 9, mult: 1.0, template: 'CLASSIC' },
+  { name: 'GreenThumb Garden', field: 'Garden', owner: 'f6', count: 7, mult: 1.0, template: 'DEFAULT' },
+  { name: 'AutoCare Hub', field: 'Automotive', owner: 'f7', count: 8, mult: 1.0, template: 'CLASSIC' },
+];
+
+const TAG_POOL = [
+  'Premium',
+  'Best Seller',
+  'New Arrival',
+  'Eco-Friendly',
+  'Durable',
+  'Top Rated',
+  'Budget-Friendly',
+  'Gift Idea',
+  'Imported',
+  'Handmade',
+  'Limited Edition',
+  'Great Value',
+];
+
+// Round-1+ variant suffixes used when a store needs more products than the
+// field's base catalog has, so larger (premium) stores stay distinct.
+const VARIANTS = ['Pro', 'Max', 'Plus', 'Lite', 'Mini', 'Deluxe'];
+
+const hashStr = (s: string): number =>
+  [...s].reduce((acc, c) => acc + c.charCodeAt(0), 0);
+
+async function clearExistingData(): Promise<void> {
+  // Break the Product <-> ProductImage thumbnail cycle, then delete in FK order.
+  await prisma.product.updateMany({ data: { thumbnailId: null } });
+  await prisma.orderItems.deleteMany();
+  await prisma.order.deleteMany();
+  await prisma.featuredProduct.deleteMany();
+  await prisma.featuredStore.deleteMany();
+  await prisma.productImage.deleteMany();
+  await prisma.product.deleteMany();
+  await prisma.storeStatusLog.deleteMany();
+  await prisma.store.deleteMany();
+  await prisma.subcategory.deleteMany();
+  await prisma.category.deleteMany();
+  await prisma.productTag.deleteMany();
+  await prisma.notification.deleteMany();
+  await prisma.sellerApplication.deleteMany();
+  await prisma.session.deleteMany();
+  await prisma.account.deleteMany();
+  await prisma.user.deleteMany();
+}
 
 async function main() {
   console.log('🌱 Seeding database...');
+  await clearExistingData();
+  console.log('  ✓ Cleared existing data');
 
   const PASSWORD_HASH = await hashPassword(PLAIN_PASSWORD);
 
   // ── Users ──────────────────────────────────────────────────────────
   const adminId = randomUUID();
-  const sarahId = randomUUID();
-  const jamesId = randomUUID();
-  const emilyId = randomUUID();
-  const marcusId = randomUUID();
-  const oliviaId = randomUUID();
+  await prisma.user.create({
+    data: {
+      id: adminId,
+      name: 'Admin',
+      email: 'admin@cheebo.app',
+      emailVerified: true,
+      role: 'ADMIN',
+      phone: '+216-50-000-000',
+    },
+  });
 
-  const users = await Promise.all([
-    prisma.user.create({
+  const sellerIdByKey: Record<string, string> = {};
+  for (const s of SELLERS) {
+    const id = randomUUID();
+    sellerIdByKey[s.key] = id;
+    await prisma.user.create({
       data: {
-        id: adminId,
-        name: 'Admin',
-        email: 'admin@cheebo.app',
-        emailVerified: true,
-        role: 'ADMIN',
-        phone: '+1-555-000-0000',
-      },
-    }),
-    prisma.user.create({
-      data: {
-        id: sarahId,
-        name: 'Sarah Mitchell',
-        email: 'sarah@example.com',
+        id,
+        name: s.name,
+        email: s.email,
         emailVerified: true,
         role: 'SELLER',
-        phone: '+1-555-100-0001',
-        isPremium: true,
-        premiumExpiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 365),
+        isPremium: s.premium,
+        premiumExpiresAt: s.premium
+          ? new Date(Date.now() + 1000 * 60 * 60 * 24 * 365)
+          : null,
       },
-    }),
-    prisma.user.create({
-      data: {
-        id: jamesId,
-        name: 'James Rodriguez',
-        email: 'james@example.com',
-        emailVerified: true,
-        role: 'SELLER',
-        phone: '+1-555-200-0002',
-      },
-    }),
-    prisma.user.create({
-      data: {
-        id: emilyId,
-        name: 'Emily Chen',
-        email: 'emily@example.com',
-        emailVerified: true,
-        role: 'SELLER',
-        phone: '+1-555-300-0003',
-      },
-    }),
-    prisma.user.create({
-      data: {
-        id: marcusId,
-        name: 'Marcus Johnson',
-        email: 'marcus@example.com',
-        emailVerified: true,
-        role: 'SELLER',
-        phone: '+1-555-400-0004',
-      },
-    }),
-    prisma.user.create({
-      data: {
-        id: oliviaId,
-        name: 'Olivia Brown',
-        email: 'olivia@example.com',
-        emailVerified: true,
-        role: 'SELLER',
-        phone: '+1-555-500-0005',
-      },
-    }),
-  ]);
+    });
+  }
 
-  console.log(`  ✓ Created ${users.length} users`);
+  const customerIds: string[] = [];
+  for (let i = 0; i < CUSTOMER_NAMES.length; i++) {
+    const id = randomUUID();
+    customerIds.push(id);
+    await prisma.user.create({
+      data: {
+        id,
+        name: CUSTOMER_NAMES[i],
+        email: `customer${i + 1}@cheebo.app`,
+        emailVerified: true,
+        role: 'CUSTOMER',
+      },
+    });
+  }
 
-  // ── BetterAuth Accounts (credential provider) ─────────────────────
+  const allUserIds = [
+    adminId,
+    ...Object.values(sellerIdByKey),
+    ...customerIds,
+  ];
+  console.log(`  ✓ Created ${allUserIds.length} users (1 admin, 10 sellers, 10 customers)`);
+
+  // ── BetterAuth credential accounts (all share PLAIN_PASSWORD) ────────
   const now = new Date();
-  const accounts = await Promise.all(
-    [adminId, sarahId, jamesId, emilyId, marcusId, oliviaId].map((userId) =>
+  await Promise.all(
+    allUserIds.map((userId) =>
       prisma.account.create({
         data: {
           id: randomUUID(),
@@ -111,888 +354,208 @@ async function main() {
       }),
     ),
   );
+  console.log(`  ✓ Created ${allUserIds.length} auth accounts`);
 
-  console.log(`  ✓ Created ${accounts.length} auth accounts`);
+  // ── Categories & Subcategories (one per field) ──────────────────────
+  const subIdByField: Record<string, Record<string, number>> = {};
+  for (const [fieldKey, field] of Object.entries(FIELDS)) {
+    const category = await prisma.category.create({
+      data: {
+        name: field.category,
+        subcategories: { create: field.subcategories.map((name) => ({ name })) },
+      },
+      include: { subcategories: true },
+    });
+    subIdByField[fieldKey] = Object.fromEntries(
+      category.subcategories.map((s) => [s.name, s.id]),
+    );
+  }
+  console.log(`  ✓ Created ${Object.keys(FIELDS).length} fields (categories) with subcategories`);
 
-  // ── Stores ─────────────────────────────────────────────────────────
-  const [
-    pawsome,
-    whiskersWags,
-    aquaWorld,
-    featheredFriends,
-    happyTails,
-    pocketPets,
-    groomingDen,
-  ] = await Promise.all([
-    // Sarah's store (premium user → gets a premium template)
-    prisma.store.create({
-      data: {
-        name: 'Pawsome Pet Foods',
-        slug: 'pawsome-pet-foods',
-        customization: asJson(PRESETS.MODERN),
-        description:
-          'Premium nutrition for your furry companions. We offer hand-picked, organic, and vet-approved meals for dogs and cats of all breeds and ages.',
-        currentStatus: 'ACTIVE',
-        template: 'MODERN',
-        userId: sarahId,
-      },
+  // ── Tags ─────────────────────────────────────────────────────────────
+  const tagIdByName: Record<string, number> = {};
+  await Promise.all(
+    TAG_POOL.map(async (name) => {
+      const t = await prisma.productTag.create({ data: { name } });
+      tagIdByName[name] = t.id;
     }),
-    // James's stores
-    prisma.store.create({
-      data: {
-        name: 'Whiskers & Wags',
-        slug: 'whiskers-and-wags',
-        customization: asJson(PRESETS.CLASSIC),
-        description:
-          'Stylish accessories and cozy essentials for cats and dogs. From designer collars to plush beds, we make pets look and feel their best.',
-        currentStatus: 'ACTIVE',
-        userId: jamesId,
-      },
-    }),
-    prisma.store.create({
-      data: {
-        name: 'Aqua World',
-        slug: 'aqua-world',
-        customization: asJson(PRESETS.CLASSIC),
-        description:
-          'Everything for the aquatic pet enthusiast. Tropical fish supplies, premium aquariums, live plants, and water care products.',
-        currentStatus: 'ACTIVE',
-        userId: jamesId,
-      },
-    }),
-    // Emily's store
-    prisma.store.create({
-      data: {
-        name: 'Feathered Friends',
-        slug: 'feathered-friends',
-        customization: asJson(PRESETS.CLASSIC),
-        description:
-          'Your one-stop shop for bird care. Quality seeds, spacious cages, enrichment toys, and health supplements for parrots, canaries, and more.',
-        currentStatus: 'ACTIVE',
-        userId: emilyId,
-      },
-    }),
-    // Marcus's stores
-    prisma.store.create({
-      data: {
-        name: 'Happy Tails Toys',
-        slug: 'happy-tails-toys',
-        customization: asJson(PRESETS.CLASSIC),
-        description:
-          'Fun, durable, and safe toys to keep your pets entertained for hours. Interactive puzzles, chew toys, feather wands, and more.',
-        currentStatus: 'ACTIVE',
-        userId: marcusId,
-      },
-    }),
-    prisma.store.create({
-      data: {
-        name: 'Pocket Pets Paradise',
-        slug: 'pocket-pets-paradise',
-        customization: asJson(PRESETS.CLASSIC),
-        description:
-          'Specialized care supplies for hamsters, guinea pigs, rabbits, and ferrets. Cozy habitats, balanced diets, and enrichment essentials.',
-        currentStatus: 'PENDING',
-        userId: marcusId,
-      },
-    }),
-    // Olivia's store
-    prisma.store.create({
-      data: {
-        name: 'The Grooming Den',
-        slug: 'the-grooming-den',
-        customization: asJson(PRESETS.CLASSIC),
-        description:
-          'Professional-grade grooming tools and products for dogs, cats, and small animals. Shampoos, brushes, nail kits, and spa treatments.',
-        currentStatus: 'ACTIVE',
-        userId: oliviaId,
-      },
-    }),
-  ]);
+  );
+  // Two tags per product; the first is fixed per subcategory so same-subcategory
+  // items share a tag (powers the tag-overlap alternative suggestions).
+  const tagsForProduct = (subName: string, idx: number) => {
+    const a = TAG_POOL[hashStr(subName) % TAG_POOL.length];
+    const b = TAG_POOL[(hashStr(subName) + 1 + idx) % TAG_POOL.length];
+    const names = a === b ? [a] : [a, b];
+    return { connect: names.map((n) => ({ id: tagIdByName[n] })) };
+  };
+  console.log(`  ✓ Created ${TAG_POOL.length} product tags`);
 
-  console.log('  ✓ Created 7 stores');
-
-  // ── Store Status Logs ──────────────────────────────────────────────
-  const activeStores = [
-    pawsome,
-    whiskersWags,
-    aquaWorld,
-    featheredFriends,
-    happyTails,
-    groomingDen,
-  ];
-
-  await Promise.all([
-    // All active stores get two logs: initial pending, then activation
-    ...activeStores.flatMap((store) => [
-      prisma.storeStatusLog.create({
-        data: {
-          storeId: store.id,
-          status: 'PENDING',
-          title: 'Store submitted for review',
-          description: 'Store application received and awaiting admin review.',
-          isResolved: true,
-          resolvedAt: now,
-        },
-      }),
-      prisma.storeStatusLog.create({
-        data: {
-          storeId: store.id,
-          status: 'ACTIVE',
-          reason: 'STORE_ACTIVATION',
-          title: 'Store approved',
-          description:
-            'Store has been reviewed and approved by the admin team.',
-          isResolved: true,
-          resolvedAt: now,
-        },
-      }),
-    ]),
-    // Pocket Pets Paradise is still pending
-    prisma.storeStatusLog.create({
+  // ── Stores ───────────────────────────────────────────────────────────
+  interface SeededStore {
+    id: number;
+    cfg: StoreCfg;
+  }
+  const stores: SeededStore[] = [];
+  for (const cfg of STORES) {
+    const store = await prisma.store.create({
       data: {
-        storeId: pocketPets.id,
+        name: cfg.name,
+        slug: slugify(cfg.name),
+        description: `${cfg.name} — your destination for ${FIELDS[cfg.field].category.toLowerCase()}. Curated, quality products at fair prices.`,
+        currentStatus: 'ACTIVE',
+        template: cfg.template,
+        customization: asJson(PRESETS[cfg.template]),
+        userId: sellerIdByKey[cfg.owner],
+      },
+    });
+    stores.push({ id: store.id, cfg });
+
+    await prisma.storeStatusLog.create({
+      data: {
+        storeId: store.id,
         status: 'PENDING',
         title: 'Store submitted for review',
         description: 'Store application received and awaiting admin review.',
-        isResolved: false,
+        isResolved: true,
+        resolvedAt: now,
       },
-    }),
-  ]);
+    });
+    await prisma.storeStatusLog.create({
+      data: {
+        storeId: store.id,
+        status: 'ACTIVE',
+        reason: 'STORE_ACTIVATION',
+        title: 'Store approved',
+        description: 'Store has been reviewed and approved by the admin team.',
+        isResolved: true,
+        resolvedAt: now,
+      },
+    });
+  }
+  console.log(`  ✓ Created ${stores.length} stores (+ status logs)`);
 
-  console.log('  ✓ Created store status logs');
+  // ── Products ───────────────────────────────────────────────────────────
+  interface SeededProduct {
+    id: number;
+    name: string;
+    displayPrice: number;
+    storeId: number;
+  }
+  const productsByStore: Record<number, SeededProduct[]> = {};
+  let productTotal = 0;
 
-  // ── Categories & Subcategories ─────────────────────────────────────
-  const [dogSupplies, catSupplies, birdSupplies, fishAquatics, smallAnimals] =
-    await Promise.all([
-      prisma.category.create({
-        data: {
-          name: 'Dog Supplies',
-          subcategories: {
-            create: [
-              { name: 'Dog Food' },
-              { name: 'Dog Toys' },
-              { name: 'Dog Accessories' },
-              { name: 'Dog Grooming' },
-              { name: 'Dog Health' },
-            ],
-          },
-        },
-        include: { subcategories: true },
-      }),
-      prisma.category.create({
-        data: {
-          name: 'Cat Supplies',
-          subcategories: {
-            create: [
-              { name: 'Cat Food' },
-              { name: 'Cat Toys' },
-              { name: 'Cat Accessories' },
-              { name: 'Cat Grooming' },
-              { name: 'Cat Health' },
-            ],
-          },
-        },
-        include: { subcategories: true },
-      }),
-      prisma.category.create({
-        data: {
-          name: 'Bird Supplies',
-          subcategories: {
-            create: [
-              { name: 'Bird Food' },
-              { name: 'Cages & Aviaries' },
-              { name: 'Bird Toys' },
-              { name: 'Bird Health' },
-            ],
-          },
-        },
-        include: { subcategories: true },
-      }),
-      prisma.category.create({
-        data: {
-          name: 'Fish & Aquatics',
-          subcategories: {
-            create: [
-              { name: 'Fish Food' },
-              { name: 'Aquariums & Tanks' },
-              { name: 'Aquarium Decorations' },
-              { name: 'Water Care' },
-            ],
-          },
-        },
-        include: { subcategories: true },
-      }),
-      prisma.category.create({
-        data: {
-          name: 'Small Animals',
-          subcategories: {
-            create: [
-              { name: 'Small Animal Food' },
-              { name: 'Habitats & Cages' },
-              { name: 'Small Animal Toys' },
-            ],
-          },
-        },
-        include: { subcategories: true },
-      }),
-    ]);
+  for (const { id: storeId, cfg } of stores) {
+    const field = FIELDS[cfg.field];
+    const subId = subIdByField[cfg.field];
+    const created: SeededProduct[] = [];
 
-  console.log('  ✓ Created 5 categories with subcategories');
+    for (let i = 0; i < cfg.count; i++) {
+      const base = field.catalog[i % field.catalog.length];
+      const round = Math.floor(i / field.catalog.length);
+      const name =
+        round === 0
+          ? base.name
+          : `${base.name} ${VARIANTS[(round - 1) % VARIANTS.length]}`;
+      const tierMul = 1 + round * 0.4;
+      const displayPrice = round2(base.price * cfg.mult * tierMul);
+      const price = round2(displayPrice * 0.78);
 
-  // Helper to find subcategory by name
-  const allSubcats = [
-    ...dogSupplies.subcategories,
-    ...catSupplies.subcategories,
-    ...birdSupplies.subcategories,
-    ...fishAquatics.subcategories,
-    ...smallAnimals.subcategories,
-  ];
-  const sub = (name: string) => allSubcats.find((s) => s.name === name)!;
+      const product = await prisma.product.create({
+        data: {
+          name,
+          description: `${name} available at ${cfg.name}. Dependable ${field.category.toLowerCase()} at a fair price.`,
+          price,
+          displayPrice,
+          stock: 25 + ((i * 17 + storeId * 7) % 175),
+          status: 'AVAILABLE',
+          verificationStatus: 'APPROVED',
+          adminReviewed: true,
+          storeId,
+          subcategoryId: subId[base.sub],
+          tags: tagsForProduct(base.sub, i),
+        },
+      });
+      created.push({
+        id: product.id,
+        name,
+        displayPrice,
+        storeId,
+      });
+    }
+    productsByStore[storeId] = created;
+    productTotal += created.length;
+  }
+  console.log(`  ✓ Created ${productTotal} products across ${stores.length} stores`);
 
-  // ── Product Tags ───────────────────────────────────────────────────
-  const tags = await Promise.all(
-    [
-      'Organic',
-      'Grain-Free',
-      'Eco-Friendly',
-      'Handmade',
-      'Vet-Approved',
-      'Puppy',
-      'Kitten',
-      'Senior Pet',
-      'Interactive',
-      'Durable',
-      'Waterproof',
-      'Hypoallergenic',
-      'Natural',
-      'Premium',
-      'Budget-Friendly',
-    ].map((name) => prisma.productTag.create({ data: { name } })),
+  // ── Orders (a few per customer, for order history / recommendations) ──
+  let orderCount = 0;
+  for (let i = 0; i < 8; i++) {
+    const customerId = customerIds[i % customerIds.length];
+    const store = stores[i % stores.length];
+    const storeProducts = productsByStore[store.id];
+    if (!storeProducts || storeProducts.length === 0) continue;
+
+    const picked = [
+      storeProducts[i % storeProducts.length],
+      storeProducts[(i + 1) % storeProducts.length],
+    ];
+    const items = picked.map((p) => ({
+      productId: p.id,
+      quantity: 1 + (i % 2),
+      unitPrice: p.displayPrice,
+      subtotal: round2(p.displayPrice * (1 + (i % 2))),
+    }));
+    const total = round2(items.reduce((sum, it) => sum + it.subtotal, 0));
+
+    await prisma.order.create({
+      data: {
+        userId: customerId,
+        storeId: store.id,
+        status: i % 3 === 0 ? 'DELIVERED' : i % 3 === 1 ? 'SHIPPED' : 'PENDING',
+        city: 'Tunis',
+        state: 'Tunis',
+        country: 'Tunisia',
+        zipCode: '1000',
+        streetAddress: `${10 + i} Avenue Habib Bourguiba`,
+        totalAmount: total,
+        orderItems: { create: items },
+      },
+    });
+    orderCount++;
+  }
+  console.log(`  ✓ Created ${orderCount} orders with items`);
+
+  // ── Featured products & stores (homepage) ──────────────────────────────
+  const featuredProductIds = stores
+    .slice(0, 6)
+    .map((s) => productsByStore[s.id]?.[0]?.id)
+    .filter((id): id is number => typeof id === 'number');
+  await Promise.all(
+    featuredProductIds.map((productId, idx) =>
+      prisma.featuredProduct.create({
+        data: { productId, position: idx + 1 },
+      }),
+    ),
   );
-
-  console.log(`  ✓ Created ${tags.length} product tags`);
-
-  const tag = (name: string) => tags.find((t) => t.name === name)!;
-
-  // ── Products ───────────────────────────────────────────────────────
-
-  // --- Pawsome Pet Foods (Sarah) ---
-  const pawsomeProducts = await Promise.all([
-    prisma.product.create({
-      data: {
-        name: 'Organic Chicken & Rice Dog Food',
-        description:
-          'Premium organic dog food made with free-range chicken and whole grain rice. Rich in protein and essential nutrients for adult dogs.',
-        price: 39.99,
-        displayPrice: 49.99,
-        stock: 150,
-        storeId: pawsome.id,
-        subcategoryId: sub('Dog Food').id,
-        tags: {
-          connect: [
-            { id: tag('Organic').id },
-            { id: tag('Grain-Free').id },
-            { id: tag('Vet-Approved').id },
-          ],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Puppy Growth Formula',
-        description:
-          'Specially formulated for puppies up to 12 months. Contains DHA for brain development and calcium for strong bones.',
-        price: 34.99,
-        displayPrice: 44.99,
-        stock: 200,
-        storeId: pawsome.id,
-        subcategoryId: sub('Dog Food').id,
-        tags: {
-          connect: [
-            { id: tag('Puppy').id },
-            { id: tag('Vet-Approved').id },
-            { id: tag('Premium').id },
-          ],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Senior Dog Vitality Blend',
-        description:
-          'Gentle nutrition for senior dogs with joint-supporting glucosamine and easy-to-digest ingredients.',
-        price: 42.99,
-        displayPrice: 54.99,
-        stock: 80,
-        storeId: pawsome.id,
-        subcategoryId: sub('Dog Food').id,
-        tags: {
-          connect: [
-            { id: tag('Senior Pet').id },
-            { id: tag('Vet-Approved').id },
-          ],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Wild Salmon Cat Feast',
-        description:
-          'Grain-free cat food crafted with wild-caught salmon. Packed with omega-3 fatty acids for a shiny coat.',
-        price: 29.99,
-        displayPrice: 37.99,
-        stock: 120,
-        storeId: pawsome.id,
-        subcategoryId: sub('Cat Food').id,
-        tags: {
-          connect: [
-            { id: tag('Grain-Free').id },
-            { id: tag('Natural').id },
-            { id: tag('Premium').id },
-          ],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Kitten Starter Pack',
-        description:
-          'Nutrient-dense kitten food for the first year of life. Small kibble size perfect for tiny mouths.',
-        price: 24.99,
-        displayPrice: 32.99,
-        stock: 175,
-        storeId: pawsome.id,
-        subcategoryId: sub('Cat Food').id,
-        tags: {
-          connect: [{ id: tag('Kitten').id }, { id: tag('Vet-Approved').id }],
-        },
-      },
-    }),
-  ]);
-
-  // --- Whiskers & Wags (James) ---
-  const whiskersProducts = await Promise.all([
-    prisma.product.create({
-      data: {
-        name: 'Leather Adjustable Dog Collar',
-        description:
-          'Handcrafted genuine leather dog collar with brushed nickel hardware. Available in sizes S to XL.',
-        price: 18.99,
-        displayPrice: 27.99,
-        stock: 300,
-        storeId: whiskersWags.id,
-        subcategoryId: sub('Dog Accessories').id,
-        tags: {
-          connect: [
-            { id: tag('Handmade').id },
-            { id: tag('Premium').id },
-            { id: tag('Durable').id },
-          ],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Cozy Cloud Pet Bed – Large',
-        description:
-          'Ultra-soft memory foam pet bed with removable, machine-washable cover. Fits dogs up to 80 lbs.',
-        price: 49.99,
-        displayPrice: 69.99,
-        stock: 60,
-        storeId: whiskersWags.id,
-        subcategoryId: sub('Dog Accessories').id,
-        tags: {
-          connect: [{ id: tag('Premium').id }, { id: tag('Eco-Friendly').id }],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Cat Window Hammock',
-        description:
-          'Sturdy suction-cup window perch for cats. Supports up to 30 lbs and gives your kitty the perfect sunbathing spot.',
-        price: 15.99,
-        displayPrice: 22.99,
-        stock: 200,
-        storeId: whiskersWags.id,
-        subcategoryId: sub('Cat Accessories').id,
-        tags: {
-          connect: [
-            { id: tag('Durable').id },
-            { id: tag('Budget-Friendly').id },
-          ],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Reflective Safety Harness',
-        description:
-          'No-pull dog harness with reflective stitching for nighttime walks. Padded chest plate for comfort.',
-        price: 22.99,
-        displayPrice: 34.99,
-        stock: 150,
-        storeId: whiskersWags.id,
-        subcategoryId: sub('Dog Accessories').id,
-        tags: {
-          connect: [{ id: tag('Waterproof').id }, { id: tag('Durable').id }],
-        },
-      },
-    }),
-  ]);
-
-  // --- Aqua World (James) ---
-  const aquaProducts = await Promise.all([
-    prisma.product.create({
-      data: {
-        name: 'Tropical Fish Flake Mix',
-        description:
-          'Color-enhancing flake food for tropical freshwater fish. Fortified with vitamins and minerals.',
-        price: 8.99,
-        displayPrice: 12.99,
-        stock: 500,
-        storeId: aquaWorld.id,
-        subcategoryId: sub('Fish Food').id,
-        tags: {
-          connect: [{ id: tag('Premium').id }, { id: tag('Natural').id }],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: '20-Gallon Starter Aquarium Kit',
-        description:
-          'Complete aquarium setup with LED lighting, filtration system, heater, and thermometer. Perfect for beginners.',
-        price: 89.99,
-        displayPrice: 119.99,
-        stock: 25,
-        storeId: aquaWorld.id,
-        subcategoryId: sub('Aquariums & Tanks').id,
-        tags: { connect: [{ id: tag('Budget-Friendly').id }] },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Coral Reef Decoration Set',
-        description:
-          "Realistic artificial coral reef ornaments. Safe, non-toxic materials that won't alter water chemistry.",
-        price: 19.99,
-        displayPrice: 29.99,
-        stock: 100,
-        storeId: aquaWorld.id,
-        subcategoryId: sub('Aquarium Decorations').id,
-        tags: { connect: [{ id: tag('Eco-Friendly').id }] },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Water Conditioner & Dechlorinator',
-        description:
-          'Instantly neutralizes chlorine, chloramines, and heavy metals. Safe for all freshwater and saltwater tanks.',
-        price: 11.99,
-        displayPrice: 15.99,
-        stock: 350,
-        storeId: aquaWorld.id,
-        subcategoryId: sub('Water Care').id,
-        tags: { connect: [{ id: tag('Vet-Approved').id }] },
-      },
-    }),
-  ]);
-
-  // --- Feathered Friends (Emily) ---
-  const birdProducts = await Promise.all([
-    prisma.product.create({
-      data: {
-        name: 'Tropical Seed & Fruit Blend',
-        description:
-          'Premium seed mix with dried mango, papaya, and sunflower seeds. Ideal for parrots and cockatiels.',
-        price: 14.99,
-        displayPrice: 19.99,
-        stock: 250,
-        storeId: featheredFriends.id,
-        subcategoryId: sub('Bird Food').id,
-        tags: {
-          connect: [{ id: tag('Organic').id }, { id: tag('Natural').id }],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Canary Song Seed Mix',
-        description:
-          'Specially formulated blend to support vocal health in canaries and finches.',
-        price: 9.99,
-        displayPrice: 13.99,
-        stock: 400,
-        storeId: featheredFriends.id,
-        subcategoryId: sub('Bird Food').id,
-        tags: {
-          connect: [
-            { id: tag('Natural').id },
-            { id: tag('Budget-Friendly').id },
-          ],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Spacious Flight Cage',
-        description:
-          'Large wrought-iron flight cage (32"×21"×62") with multiple perches, feeding cups, and a play top.',
-        price: 129.99,
-        displayPrice: 179.99,
-        stock: 15,
-        storeId: featheredFriends.id,
-        subcategoryId: sub('Cages & Aviaries').id,
-        tags: {
-          connect: [{ id: tag('Premium').id }, { id: tag('Durable').id }],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Foraging Puzzle Toy',
-        description:
-          'Interactive foraging toy that challenges birds mentally. Hides treats inside sliding compartments.',
-        price: 12.99,
-        displayPrice: 17.99,
-        stock: 180,
-        storeId: featheredFriends.id,
-        subcategoryId: sub('Bird Toys').id,
-        tags: {
-          connect: [
-            { id: tag('Interactive').id },
-            { id: tag('Eco-Friendly').id },
-          ],
-        },
-      },
-    }),
-  ]);
-
-  // --- Happy Tails Toys (Marcus) ---
-  const toyProducts = await Promise.all([
-    prisma.product.create({
-      data: {
-        name: 'Indestructible Rubber Ball',
-        description:
-          'Ultra-tough rubber ball for aggressive chewers. Bounces unpredictably for extra fun. Non-toxic materials.',
-        price: 9.99,
-        displayPrice: 14.99,
-        stock: 500,
-        storeId: happyTails.id,
-        subcategoryId: sub('Dog Toys').id,
-        tags: {
-          connect: [
-            { id: tag('Durable').id },
-            { id: tag('Budget-Friendly').id },
-          ],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Tug-of-War Rope Toy',
-        description:
-          'Heavy-duty braided cotton rope for interactive play. Also helps clean teeth during chewing.',
-        price: 7.99,
-        displayPrice: 11.99,
-        stock: 350,
-        storeId: happyTails.id,
-        subcategoryId: sub('Dog Toys').id,
-        tags: {
-          connect: [
-            { id: tag('Durable').id },
-            { id: tag('Interactive').id },
-            { id: tag('Eco-Friendly').id },
-          ],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Interactive Treat Puzzle',
-        description:
-          'Keep your dog mentally stimulated with this 3-level treat-dispensing puzzle. Adjustable difficulty.',
-        price: 19.99,
-        displayPrice: 28.99,
-        stock: 120,
-        storeId: happyTails.id,
-        subcategoryId: sub('Dog Toys').id,
-        tags: {
-          connect: [{ id: tag('Interactive').id }, { id: tag('Premium').id }],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Feather Wand Cat Toy',
-        description:
-          "Retractable feather wand with interchangeable attachments. Triggers your cat's natural hunting instincts.",
-        price: 6.99,
-        displayPrice: 9.99,
-        stock: 400,
-        storeId: happyTails.id,
-        subcategoryId: sub('Cat Toys').id,
-        tags: {
-          connect: [
-            { id: tag('Interactive').id },
-            { id: tag('Budget-Friendly').id },
-          ],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Catnip Mouse Set (5-pack)',
-        description:
-          'Five adorable plush mice filled with premium organic catnip. Machine washable for long-lasting fun.',
-        price: 8.99,
-        displayPrice: 12.99,
-        stock: 250,
-        storeId: happyTails.id,
-        subcategoryId: sub('Cat Toys').id,
-        tags: {
-          connect: [
-            { id: tag('Organic').id },
-            { id: tag('Budget-Friendly').id },
-          ],
-        },
-      },
-    }),
-  ]);
-
-  // --- Pocket Pets Paradise (Marcus) – store is PENDING, no products yet ---
-
-  // --- The Grooming Den (Olivia) ---
-  const groomProducts = await Promise.all([
-    prisma.product.create({
-      data: {
-        name: 'Oatmeal & Aloe Dog Shampoo',
-        description:
-          'Soothing shampoo for dogs with sensitive skin. Natural oatmeal and aloe vera formula, soap-free.',
-        price: 11.99,
-        displayPrice: 16.99,
-        stock: 300,
-        storeId: groomingDen.id,
-        subcategoryId: sub('Dog Grooming').id,
-        tags: {
-          connect: [
-            { id: tag('Natural').id },
-            { id: tag('Hypoallergenic').id },
-          ],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Professional Deshedding Tool',
-        description:
-          'Stainless steel deshedding brush that reduces shedding by up to 90%. Works on dogs and cats.',
-        price: 24.99,
-        displayPrice: 34.99,
-        stock: 180,
-        storeId: groomingDen.id,
-        subcategoryId: sub('Dog Grooming').id,
-        tags: {
-          connect: [{ id: tag('Premium').id }, { id: tag('Durable').id }],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Cat Grooming Glove',
-        description:
-          'Gentle silicone grooming glove that removes loose fur while petting your cat. Machine washable.',
-        price: 8.99,
-        displayPrice: 13.99,
-        stock: 220,
-        storeId: groomingDen.id,
-        subcategoryId: sub('Cat Grooming').id,
-        tags: {
-          connect: [
-            { id: tag('Eco-Friendly').id },
-            { id: tag('Budget-Friendly').id },
-          ],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Pet Nail Clipper Kit',
-        description:
-          'Professional-grade nail clipper with safety guard, nail file, and styptic powder. For dogs and cats.',
-        price: 14.99,
-        displayPrice: 21.99,
-        stock: 160,
-        storeId: groomingDen.id,
-        subcategoryId: sub('Dog Grooming').id,
-        tags: {
-          connect: [{ id: tag('Vet-Approved').id }, { id: tag('Premium').id }],
-        },
-      },
-    }),
-    prisma.product.create({
-      data: {
-        name: 'Lavender Calming Spray',
-        description:
-          'All-natural calming spray with lavender and chamomile. Reduces anxiety during grooming sessions.',
-        price: 9.99,
-        displayPrice: 14.99,
-        stock: 275,
-        storeId: groomingDen.id,
-        subcategoryId: sub('Dog Health').id,
-        tags: {
-          connect: [
-            { id: tag('Natural').id },
-            { id: tag('Hypoallergenic').id },
-            { id: tag('Vet-Approved').id },
-          ],
-        },
-      },
-    }),
-  ]);
-
-  const allProducts = [
-    ...pawsomeProducts,
-    ...whiskersProducts,
-    ...aquaProducts,
-    ...birdProducts,
-    ...toyProducts,
-    ...groomProducts,
-  ];
-
-  console.log(`  ✓ Created ${allProducts.length} products`);
-
-  // ── Orders ─────────────────────────────────────────────────────────
-  // A few sample orders from the admin acting as a customer
-
-  await prisma.order.create({
-    data: {
-      userId: adminId,
-      storeId: pawsome.id,
-      status: 'DELIVERED',
-      city: 'Portland',
-      state: 'Oregon',
-      country: 'United States',
-      zipCode: '97201',
-      streetAddress: '123 NW Couch St',
-      notes: 'Leave at front door',
-      totalAmount: 94.98,
-      orderItems: {
-        create: [
-          {
-            productId: pawsomeProducts[0].id, // Organic Chicken Dog Food
-            quantity: 1,
-            unitPrice: 49.99,
-            subtotal: 49.99,
-          },
-          {
-            productId: pawsomeProducts[3].id, // Wild Salmon Cat Feast
-            quantity: 1,
-            unitPrice: 37.99,
-            subtotal: 37.99,
-          },
-        ],
-      },
-    },
-  });
-
-  await prisma.order.create({
-    data: {
-      userId: adminId,
-      storeId: happyTails.id,
-      status: 'SHIPPED',
-      city: 'Seattle',
-      state: 'Washington',
-      country: 'United States',
-      zipCode: '98101',
-      streetAddress: '456 Pike St',
-      totalAmount: 38.97,
-      orderItems: {
-        create: [
-          {
-            productId: toyProducts[0].id, // Rubber Ball
-            quantity: 2,
-            unitPrice: 14.99,
-            subtotal: 29.98,
-          },
-          {
-            productId: toyProducts[3].id, // Feather Wand
-            quantity: 1,
-            unitPrice: 9.99,
-            subtotal: 9.99,
-          },
-        ],
-      },
-    },
-  });
-
-  await prisma.order.create({
-    data: {
-      userId: adminId,
-      storeId: groomingDen.id,
-      status: 'PENDING',
-      city: 'Denver',
-      state: 'Colorado',
-      country: 'United States',
-      zipCode: '80202',
-      streetAddress: '789 Larimer St',
-      notes: 'Apartment 4B, buzz #402',
-      totalAmount: 51.98,
-      orderItems: {
-        create: [
-          {
-            productId: groomProducts[0].id, // Oatmeal Shampoo
-            quantity: 1,
-            unitPrice: 16.99,
-            subtotal: 16.99,
-          },
-          {
-            productId: groomProducts[1].id, // Deshedding Tool
-            quantity: 1,
-            unitPrice: 34.99,
-            subtotal: 34.99,
-          },
-        ],
-      },
-    },
-  });
-
-  console.log('  ✓ Created 3 orders with items');
-
-  // ── Featured Products & Stores ─────────────────────────────────────
-  await Promise.all([
-    prisma.featuredProduct.create({
-      data: { productId: pawsomeProducts[0].id, position: 1 },
-    }),
-    prisma.featuredProduct.create({
-      data: { productId: whiskersProducts[1].id, position: 2 },
-    }),
-    prisma.featuredProduct.create({
-      data: { productId: toyProducts[2].id, position: 3 },
-    }),
-    prisma.featuredProduct.create({
-      data: { productId: groomProducts[1].id, position: 4 },
-    }),
-    prisma.featuredStore.create({ data: { storeId: pawsome.id, position: 1 } }),
-    prisma.featuredStore.create({
-      data: { storeId: happyTails.id, position: 2 },
-    }),
-    prisma.featuredStore.create({
-      data: { storeId: groomingDen.id, position: 3 },
-    }),
-  ]);
-
+  await Promise.all(
+    stores.slice(0, 4).map((s, idx) =>
+      prisma.featuredStore.create({
+        data: { storeId: s.id, position: idx + 1 },
+      }),
+    ),
+  );
   console.log('  ✓ Created featured products and stores');
 
   console.log('\n✅ Seed completed successfully!');
-  console.log('\n📋 Login credentials (all use password "Password123"):');
-  console.log('   Admin:  admin@cheebo.app');
-  console.log('   Seller: sarah@example.com');
-  console.log('   Seller: james@example.com');
-  console.log('   Seller: emily@example.com');
-  console.log('   Seller: marcus@example.com');
-  console.log('   Seller: olivia@example.com');
+  console.log(`\n📋 Login credentials (all accounts use password "${PLAIN_PASSWORD}"):`);
+  console.log('   ── Admin ──');
+  console.log('   admin@cheebo.app');
+  console.log('   ── Premium sellers (multiple stores, 10+ products) ──');
+  SELLERS.filter((s) => s.premium).forEach((s) => console.log(`   ${s.email}`));
+  console.log('   ── Free sellers (single store) ──');
+  SELLERS.filter((s) => !s.premium).forEach((s) => console.log(`   ${s.email}`));
+  console.log('   ── Customers ──');
+  console.log('   customer1@cheebo.app … customer10@cheebo.app');
 }
 
 main()

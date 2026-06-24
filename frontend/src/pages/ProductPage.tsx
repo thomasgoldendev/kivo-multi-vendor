@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import ProductSuggestions from "@/components/ProductSuggestions";
 import {
   Empty,
   EmptyHeader,
@@ -161,11 +162,30 @@ export default function ProductPage() {
             <h1 className="text-3xl font-bold leading-tight">{product.name}</h1>
 
             {/* Price */}
-            <div className="flex items-baseline gap-3">
-              <span className="text-2xl font-semibold text-primary">
-                {product.displayPrice.toFixed(2)} TND
-              </span>
-            </div>
+            {product.salePrice != null &&
+            product.salePrice < product.displayPrice ? (
+              <div className="flex items-baseline gap-3">
+                <span className="text-2xl font-semibold text-red-500">
+                  {product.salePrice.toFixed(2)} TND
+                </span>
+                <span className="text-lg text-muted-foreground line-through">
+                  {product.displayPrice.toFixed(2)} TND
+                </span>
+                <span className="rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white">
+                  -
+                  {Math.round(
+                    (1 - product.salePrice / product.displayPrice) * 100,
+                  )}
+                  %
+                </span>
+              </div>
+            ) : (
+              <div className="flex items-baseline gap-3">
+                <span className="text-2xl font-semibold text-primary">
+                  {product.displayPrice.toFixed(2)} TND
+                </span>
+              </div>
+            )}
 
             {/* Stock */}
             <p className="flex items-center gap-1.5 text-sm font-medium">
@@ -258,6 +278,8 @@ export default function ProductPage() {
             )}
           </div>
         </div>
+
+        <ProductSuggestions productId={id} />
       </main>
     </div>
   );

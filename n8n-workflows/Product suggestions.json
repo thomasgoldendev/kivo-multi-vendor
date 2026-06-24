@@ -1,0 +1,211 @@
+{
+  "name": "Product suggestions",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cheebo-suggest",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -320,
+        0
+      ],
+      "id": "b7e1d2a0-1111-4a2b-8c3d-0e1f2a3b4c5d",
+      "name": "Webhook",
+      "webhookId": "c4f5a6b7-2222-4c3d-9e4f-1a2b3c4d5e6f",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "m0gIyhphvAjucASz",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Viewed product (suggest cheaper same-item and substitute alternatives for this):\n- id: {{ $json.body.id }}\n- name: {{ $json.body.name }}\n- description: {{ $json.body.description }}\n- category: {{ $json.body.category }}\n- tags: {{ $json.body.tags }}\n- price: {{ $json.body.price }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You recommend cross-store product suggestions for Cheebo, a multi-vendor e-commerce marketplace. You have read-only access to the catalog through the MySQL tool. Given the viewed product, reason over the catalog (product NAME and DESCRIPTION, not just tags) and choose:\n1. betterDeal: the id of a DIFFERENT product that is the SAME item (same kind/brand/model) sold cheaper than the viewed product, or null if none exists.\n2. alternatives: up to 4 ids of substitute products of the same kind a buyer might pick instead.\n\n## Database (MySQL, read-only)\n- Product(id, name, description, price, displayPrice, stock, status ['AVAILABLE'|'UNAVAILABLE'], isBanned, verificationStatus ['PENDING'|'APPROVED'|'REJECTED'], subcategoryId, storeId)\n- Subcategory(id, name, categoryId)\n- Category(id, name)\n- Product tags live in the join table `_ProductTags` (column A = Product.id, column B = ProductTag.id); ProductTag(id, name). The viewed product's tags are also given above, so you rarely need this join.\n\n## Rules\n1. ONLY run SELECT queries. Never INSERT, UPDATE, DELETE, DROP, or any DDL.\n2. Only consider products that are status = 'AVAILABLE' AND isBanned = false AND verificationStatus = 'APPROVED' AND stock > 0.\n3. Never include the viewed product's own id in either field.\n4. betterDeal must have displayPrice strictly below the viewed product's price and be the same item; otherwise return null.\n5. alternatives are substitutes of the same kind; prefer the same subcategory; exclude the viewed product and the betterDeal id; at most 4.\n6. Only return ids that actually exist in the database; add LIMIT 50 to exploratory queries.\n7. Respond strictly through the structured output parser as {\"betterDeal\": number|null, \"alternatives\": number[]} — ids only, no prose."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -40,
+        0
+      ],
+      "id": "a1b2c3d4-3333-4d5e-8f60-2b3c4d5e6f70",
+      "name": "Suggest"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -120,
+        220
+      ],
+      "id": "e2f3a4b5-4444-4e6f-9071-3c4d5e6f7081",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Lgn8GBOiIQdPIrUF",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        40,
+        220
+      ],
+      "id": "f3a4b5c6-5555-4f70-8182-4d5e6f708192",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "djIv99vepslhXXeQ",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $fromAI('query', 'A read-only MySQL SELECT query against the cheebo catalog. Only SELECT statements are allowed.') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "position": [
+        200,
+        220
+      ],
+      "id": "a4b5c6d7-6666-4081-9293-5e6f70819203",
+      "name": "Query catalog (read-only)",
+      "credentials": {
+        "mySql": {
+          "id": "M4JqIk34rqJM75l4",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\"type\":\"object\",\"properties\":{\"betterDeal\":{\"type\":[\"integer\",\"null\"],\"description\":\"Product id of a cheaper same item, or null\"},\"alternatives\":{\"type\":\"array\",\"items\":{\"type\":\"integer\"},\"description\":\"Product ids of substitute alternatives\"}},\"required\":[\"betterDeal\",\"alternatives\"]}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        420
+      ],
+      "id": "b5c6d7e8-7777-4192-8304-6f7081920314",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        320,
+        0
+      ],
+      "id": "c6d7e8f9-8888-4203-9415-708192031425",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Suggest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Suggest": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Suggest",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Query catalog (read-only)": {
+      "ai_tool": [
+        [
+          {
+            "node": "Suggest",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Suggest",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}
