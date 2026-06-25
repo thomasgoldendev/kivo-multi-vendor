@@ -8,6 +8,17 @@ over each file with an allow-list of `${...}` placeholders
 untouched. See the substitution step in
 [../.github/workflows/deploy.yml](../.github/workflows/deploy.yml).
 
+`n8n import:workflow` upserts **by `id`**, so every file here must carry a
+stable top-level `"id"`. A file without one gets a fresh random id on each
+deploy and is re-imported as a brand-new duplicate (and duplicates that share a
+webhook path block each other from activating). The init step also runs
+`n8n update:workflow --all --active=true`, so a workflow with `"active": true`
+self-publishes on deploy with no manual toggle.
+
+> One-time cleanup: if earlier deploys already created duplicates in the live
+> `n8n_data` volume, delete the stale copies in the n8n UI once (or reset the
+> volume). The stable ids prevent any new duplicates from then on.
+
 | Workflow | Webhook path | Purpose |
 | --- | --- | --- |
 | `Cheebo DB Chat.json` | `cheebo-ai-chat` | Natural-language database assistant (Gemini/Groq + MySQL tool). |
