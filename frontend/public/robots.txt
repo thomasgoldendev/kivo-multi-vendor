@@ -1,0 +1,32 @@
+# robots.txt — Market (multi-vendor marketplace)
+# Public catalogue pages are open to crawlers; private, account, and
+# transactional areas are kept out of search results.
+
+User-agent: *
+Allow: /
+
+# Account & dashboard
+Disallow: /dashboard
+Disallow: /craft-editor/
+Disallow: /my-account
+
+# Cart & checkout flow
+Disallow: /cart
+Disallow: /checkout
+Disallow: /order-success
+
+# Premium upgrade flow
+Disallow: /upgrade
+Disallow: /upgrade-success
+
+# Authentication
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /email-verified
+
+# Seller onboarding form (the public rules page stays indexable)
+Disallow: /become-a-seller/apply
+
+Sitemap: https://demo.nadimjebali.engineer/sitemap.xml
