@@ -111,6 +111,24 @@ describe('ProductService (queries & media)', () => {
       );
     });
 
+    it('scopes to a single store when storeId is supplied', async () => {
+      await service.findAllPaginated(
+        { page: 1, limit: 10 },
+        'seller-1',
+        false,
+        undefined,
+        7,
+      );
+      expect(prisma.product.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            storeId: 7,
+            store: { userId: 'seller-1' },
+          }) as object,
+        }),
+      );
+    });
+
     it('shows only approved, unbanned products to the public', async () => {
       await service.findAllPaginated({ page: 1, limit: 10 });
       expect(prisma.product.findMany).toHaveBeenCalledWith(

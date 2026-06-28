@@ -13,6 +13,9 @@ export type ProductSummary = {
   price: number;
   displayPrice: number;
   salePrice: number | null;
+  saleEnabled: boolean;
+  saleDiscountPercent: number;
+  saleEndsAt: string | null;
   stock: number;
   status: ProductStatus;
   isBanned: boolean;
@@ -139,6 +142,7 @@ export const productApi = {
     sort: SortOption = "newest",
     search?: string,
     verificationStatus?: VerificationStatus,
+    storeId?: number,
   ) =>
     api
       .get<PaginatedResult<ProductSummary>>("/product/dashboard", {
@@ -148,6 +152,7 @@ export const productApi = {
           sort,
           ...(search ? { search } : {}),
           ...(verificationStatus ? { verificationStatus } : {}),
+          ...(storeId ? { storeId } : {}),
         },
       })
       .then((r) => r.data),
@@ -252,6 +257,17 @@ export const productApi = {
   ) => api.patch<Product>(`/product/${id}`, data).then((r) => r.data),
   remove: (id: number) =>
     api.delete<Product>(`/product/${id}`).then((r) => r.data),
+  setSale: (
+    id: number,
+    data: {
+      saleEnabled: boolean;
+      saleDiscountPercent: number;
+      saleEndsAt: string | null;
+    },
+  ) =>
+    api
+      .patch<{ ok: true }>(`/product/${id}/sale`, data)
+      .then((r) => r.data),
   ban: (id: number) =>
     api.patch<Product>(`/product/${id}/ban`).then((r) => r.data),
   unban: (id: number) =>

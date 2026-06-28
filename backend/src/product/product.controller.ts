@@ -77,6 +77,7 @@ export class ProductController {
       userId,
       includeBanned,
       query.verificationStatus,
+      query.storeId,
     );
   }
 

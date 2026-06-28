@@ -18,6 +18,8 @@ export const adminKeys = {
     search: string,
     verificationStatus?: VerificationStatus,
   ) => ["admin", "products", page, search, verificationStatus] as const,
+  saleProducts: (storeId: number, page: number, search: string) =>
+    ["seller", "sale-products", storeId, page, search] as const,
   stores: (page: number, search: string, status?: StoreStatus) =>
     ["admin", "stores", page, search, status] as const,
   orders: (page: number, search: string) =>
@@ -57,6 +59,28 @@ export function useAdminProducts(
         search || undefined,
         verificationStatus,
       ),
+  });
+}
+
+/** A seller's products for one store, used by the per-product sale manager. */
+export function useSaleProducts(
+  storeId: number | null,
+  page: number,
+  search: string,
+  pageSize = 8,
+) {
+  return useQuery({
+    queryKey: adminKeys.saleProducts(storeId ?? 0, page, search),
+    queryFn: () =>
+      productApi.getDashboard(
+        page,
+        pageSize,
+        "newest",
+        search || undefined,
+        undefined,
+        storeId ?? undefined,
+      ),
+    enabled: storeId != null,
   });
 }
 

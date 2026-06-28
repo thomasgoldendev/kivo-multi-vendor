@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { placeholderStore } from "@/constants/placeholders";
 import SaleActiveDialog from "@/components/SaleActiveDialog";
+import ProductSalesSection from "./ProductSalesSection";
 
 export default function SalePanel() {
   const role = useAuthStore((s) => s.user?.role);
@@ -78,7 +79,8 @@ function SalePanelContent() {
   };
 
   return (
-    <div className="space-y-6 max-w-xl">
+    <div className="space-y-10">
+      <div className="space-y-6 max-w-xl">
       <div>
         <h2 className="text-xl font-semibold flex items-center gap-2">
           <Tag className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -197,6 +199,9 @@ function SalePanelContent() {
           </Button>
         </div>
       )}
+      </div>
+
+      {selectedId && <ProductSalesSection storeId={selectedId} />}
 
       <SaleActiveDialog
         open={saleActiveOpen}

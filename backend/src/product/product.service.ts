@@ -252,11 +252,13 @@ export class ProductService {
     userId?: string,
     includeBanned = false,
     verificationStatus?: VerificationStatus,
+    storeId?: number,
   ): Promise<PaginatedResult<any>> {
     const skip = (page - 1) * limit;
     const orderBy = this.buildOrderBy(sort);
     const where: Prisma.ProductWhereInput = {};
     if (search) where.name = { contains: search };
+    if (storeId) where.storeId = storeId;
     if (userId) {
       where.store = { userId };
     } else if (includeBanned) {
