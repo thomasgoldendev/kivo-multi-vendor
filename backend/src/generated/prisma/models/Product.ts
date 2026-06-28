@@ -31,6 +31,7 @@ export type ProductAvgAggregateOutputType = {
   price: number | null
   displayPrice: number | null
   stock: number | null
+  saleDiscountPercent: number | null
   subcategoryId: number | null
   thumbnailId: number | null
   storeId: number | null
@@ -41,6 +42,7 @@ export type ProductSumAggregateOutputType = {
   price: number | null
   displayPrice: number | null
   stock: number | null
+  saleDiscountPercent: number | null
   subcategoryId: number | null
   thumbnailId: number | null
   storeId: number | null
@@ -60,6 +62,9 @@ export type ProductMinAggregateOutputType = {
   aiReviewed: boolean | null
   aiReviewNote: string | null
   adminReviewed: boolean | null
+  saleEnabled: boolean | null
+  saleDiscountPercent: number | null
+  saleEndsAt: Date | null
   subcategoryId: number | null
   thumbnailId: number | null
   createdAt: Date | null
@@ -81,6 +86,9 @@ export type ProductMaxAggregateOutputType = {
   aiReviewed: boolean | null
   aiReviewNote: string | null
   adminReviewed: boolean | null
+  saleEnabled: boolean | null
+  saleDiscountPercent: number | null
+  saleEndsAt: Date | null
   subcategoryId: number | null
   thumbnailId: number | null
   createdAt: Date | null
@@ -102,6 +110,9 @@ export type ProductCountAggregateOutputType = {
   aiReviewed: number
   aiReviewNote: number
   adminReviewed: number
+  saleEnabled: number
+  saleDiscountPercent: number
+  saleEndsAt: number
   subcategoryId: number
   thumbnailId: number
   createdAt: number
@@ -116,6 +127,7 @@ export type ProductAvgAggregateInputType = {
   price?: true
   displayPrice?: true
   stock?: true
+  saleDiscountPercent?: true
   subcategoryId?: true
   thumbnailId?: true
   storeId?: true
@@ -126,6 +138,7 @@ export type ProductSumAggregateInputType = {
   price?: true
   displayPrice?: true
   stock?: true
+  saleDiscountPercent?: true
   subcategoryId?: true
   thumbnailId?: true
   storeId?: true
@@ -145,6 +158,9 @@ export type ProductMinAggregateInputType = {
   aiReviewed?: true
   aiReviewNote?: true
   adminReviewed?: true
+  saleEnabled?: true
+  saleDiscountPercent?: true
+  saleEndsAt?: true
   subcategoryId?: true
   thumbnailId?: true
   createdAt?: true
@@ -166,6 +182,9 @@ export type ProductMaxAggregateInputType = {
   aiReviewed?: true
   aiReviewNote?: true
   adminReviewed?: true
+  saleEnabled?: true
+  saleDiscountPercent?: true
+  saleEndsAt?: true
   subcategoryId?: true
   thumbnailId?: true
   createdAt?: true
@@ -187,6 +206,9 @@ export type ProductCountAggregateInputType = {
   aiReviewed?: true
   aiReviewNote?: true
   adminReviewed?: true
+  saleEnabled?: true
+  saleDiscountPercent?: true
+  saleEndsAt?: true
   subcategoryId?: true
   thumbnailId?: true
   createdAt?: true
@@ -295,6 +317,9 @@ export type ProductGroupByOutputType = {
   aiReviewed: boolean
   aiReviewNote: string | null
   adminReviewed: boolean
+  saleEnabled: boolean
+  saleDiscountPercent: number
+  saleEndsAt: Date | null
   subcategoryId: number
   thumbnailId: number | null
   createdAt: Date
@@ -339,6 +364,9 @@ export type ProductWhereInput = {
   aiReviewed?: Prisma.BoolFilter<"Product"> | boolean
   aiReviewNote?: Prisma.StringNullableFilter<"Product"> | string | null
   adminReviewed?: Prisma.BoolFilter<"Product"> | boolean
+  saleEnabled?: Prisma.BoolFilter<"Product"> | boolean
+  saleDiscountPercent?: Prisma.IntFilter<"Product"> | number
+  saleEndsAt?: Prisma.DateTimeNullableFilter<"Product"> | Date | string | null
   subcategoryId?: Prisma.IntFilter<"Product"> | number
   thumbnailId?: Prisma.IntNullableFilter<"Product"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
@@ -367,6 +395,9 @@ export type ProductOrderByWithRelationInput = {
   aiReviewed?: Prisma.SortOrder
   aiReviewNote?: Prisma.SortOrderInput | Prisma.SortOrder
   adminReviewed?: Prisma.SortOrder
+  saleEnabled?: Prisma.SortOrder
+  saleDiscountPercent?: Prisma.SortOrder
+  saleEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   subcategoryId?: Prisma.SortOrder
   thumbnailId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -400,6 +431,9 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   aiReviewed?: Prisma.BoolFilter<"Product"> | boolean
   aiReviewNote?: Prisma.StringNullableFilter<"Product"> | string | null
   adminReviewed?: Prisma.BoolFilter<"Product"> | boolean
+  saleEnabled?: Prisma.BoolFilter<"Product"> | boolean
+  saleDiscountPercent?: Prisma.IntFilter<"Product"> | number
+  saleEndsAt?: Prisma.DateTimeNullableFilter<"Product"> | Date | string | null
   subcategoryId?: Prisma.IntFilter<"Product"> | number
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Product"> | Date | string
@@ -427,6 +461,9 @@ export type ProductOrderByWithAggregationInput = {
   aiReviewed?: Prisma.SortOrder
   aiReviewNote?: Prisma.SortOrderInput | Prisma.SortOrder
   adminReviewed?: Prisma.SortOrder
+  saleEnabled?: Prisma.SortOrder
+  saleDiscountPercent?: Prisma.SortOrder
+  saleEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   subcategoryId?: Prisma.SortOrder
   thumbnailId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -456,6 +493,9 @@ export type ProductScalarWhereWithAggregatesInput = {
   aiReviewed?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
   aiReviewNote?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
   adminReviewed?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
+  saleEnabled?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
+  saleDiscountPercent?: Prisma.IntWithAggregatesFilter<"Product"> | number
+  saleEndsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Product"> | Date | string | null
   subcategoryId?: Prisma.IntWithAggregatesFilter<"Product"> | number
   thumbnailId?: Prisma.IntNullableWithAggregatesFilter<"Product"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Product"> | Date | string
@@ -476,6 +516,9 @@ export type ProductCreateInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -501,6 +544,9 @@ export type ProductUncheckedCreateInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -525,6 +571,9 @@ export type ProductUpdateInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -550,6 +599,9 @@ export type ProductUncheckedUpdateInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -575,6 +627,9 @@ export type ProductCreateManyInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -595,6 +650,9 @@ export type ProductUpdateManyMutationInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -613,6 +671,9 @@ export type ProductUncheckedUpdateManyInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -660,6 +721,9 @@ export type ProductCountOrderByAggregateInput = {
   aiReviewed?: Prisma.SortOrder
   aiReviewNote?: Prisma.SortOrder
   adminReviewed?: Prisma.SortOrder
+  saleEnabled?: Prisma.SortOrder
+  saleDiscountPercent?: Prisma.SortOrder
+  saleEndsAt?: Prisma.SortOrder
   subcategoryId?: Prisma.SortOrder
   thumbnailId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -672,6 +736,7 @@ export type ProductAvgOrderByAggregateInput = {
   price?: Prisma.SortOrder
   displayPrice?: Prisma.SortOrder
   stock?: Prisma.SortOrder
+  saleDiscountPercent?: Prisma.SortOrder
   subcategoryId?: Prisma.SortOrder
   thumbnailId?: Prisma.SortOrder
   storeId?: Prisma.SortOrder
@@ -691,6 +756,9 @@ export type ProductMaxOrderByAggregateInput = {
   aiReviewed?: Prisma.SortOrder
   aiReviewNote?: Prisma.SortOrder
   adminReviewed?: Prisma.SortOrder
+  saleEnabled?: Prisma.SortOrder
+  saleDiscountPercent?: Prisma.SortOrder
+  saleEndsAt?: Prisma.SortOrder
   subcategoryId?: Prisma.SortOrder
   thumbnailId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -712,6 +780,9 @@ export type ProductMinOrderByAggregateInput = {
   aiReviewed?: Prisma.SortOrder
   aiReviewNote?: Prisma.SortOrder
   adminReviewed?: Prisma.SortOrder
+  saleEnabled?: Prisma.SortOrder
+  saleDiscountPercent?: Prisma.SortOrder
+  saleEndsAt?: Prisma.SortOrder
   subcategoryId?: Prisma.SortOrder
   thumbnailId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -724,6 +795,7 @@ export type ProductSumOrderByAggregateInput = {
   price?: Prisma.SortOrder
   displayPrice?: Prisma.SortOrder
   stock?: Prisma.SortOrder
+  saleDiscountPercent?: Prisma.SortOrder
   subcategoryId?: Prisma.SortOrder
   thumbnailId?: Prisma.SortOrder
   storeId?: Prisma.SortOrder
@@ -954,6 +1026,9 @@ export type ProductCreateWithoutFeaturedProductInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -978,6 +1053,9 @@ export type ProductUncheckedCreateWithoutFeaturedProductInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -1017,6 +1095,9 @@ export type ProductUpdateWithoutFeaturedProductInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1041,6 +1122,9 @@ export type ProductUncheckedUpdateWithoutFeaturedProductInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1064,6 +1148,9 @@ export type ProductCreateWithoutOrderItemsInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -1088,6 +1175,9 @@ export type ProductUncheckedCreateWithoutOrderItemsInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -1127,6 +1217,9 @@ export type ProductUpdateWithoutOrderItemsInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1151,6 +1244,9 @@ export type ProductUncheckedUpdateWithoutOrderItemsInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1174,6 +1270,9 @@ export type ProductCreateWithoutImagesInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -1198,6 +1297,9 @@ export type ProductUncheckedCreateWithoutImagesInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -1226,6 +1328,9 @@ export type ProductCreateWithoutThumbnailInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -1250,6 +1355,9 @@ export type ProductUncheckedCreateWithoutThumbnailInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   subcategoryId: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1289,6 +1397,9 @@ export type ProductUpdateWithoutImagesInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1313,6 +1424,9 @@ export type ProductUncheckedUpdateWithoutImagesInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1347,6 +1461,9 @@ export type ProductUpdateWithoutThumbnailInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1371,6 +1488,9 @@ export type ProductUncheckedUpdateWithoutThumbnailInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1394,6 +1514,9 @@ export type ProductCreateWithoutTagsInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -1418,6 +1541,9 @@ export type ProductUncheckedCreateWithoutTagsInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -1466,6 +1592,9 @@ export type ProductScalarWhereInput = {
   aiReviewed?: Prisma.BoolFilter<"Product"> | boolean
   aiReviewNote?: Prisma.StringNullableFilter<"Product"> | string | null
   adminReviewed?: Prisma.BoolFilter<"Product"> | boolean
+  saleEnabled?: Prisma.BoolFilter<"Product"> | boolean
+  saleDiscountPercent?: Prisma.IntFilter<"Product"> | number
+  saleEndsAt?: Prisma.DateTimeNullableFilter<"Product"> | Date | string | null
   subcategoryId?: Prisma.IntFilter<"Product"> | number
   thumbnailId?: Prisma.IntNullableFilter<"Product"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
@@ -1486,6 +1615,9 @@ export type ProductCreateWithoutStoreInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategory: Prisma.SubcategoryCreateNestedOneWithoutProductsInput
@@ -1510,6 +1642,9 @@ export type ProductUncheckedCreateWithoutStoreInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -1559,6 +1694,9 @@ export type ProductCreateWithoutSubcategoryInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   thumbnail?: Prisma.ProductImageCreateNestedOneWithoutThumbnailOfProductInput
@@ -1583,6 +1721,9 @@ export type ProductUncheckedCreateWithoutSubcategoryInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   thumbnailId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1632,6 +1773,9 @@ export type ProductUpdateWithoutTagsInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1656,6 +1800,9 @@ export type ProductUncheckedUpdateWithoutTagsInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1680,6 +1827,9 @@ export type ProductUncheckedUpdateManyWithoutTagsInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1701,6 +1851,9 @@ export type ProductCreateManyStoreInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   subcategoryId: number
   thumbnailId?: number | null
   createdAt?: Date | string
@@ -1720,6 +1873,9 @@ export type ProductUpdateWithoutStoreInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategory?: Prisma.SubcategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1744,6 +1900,9 @@ export type ProductUncheckedUpdateWithoutStoreInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1768,6 +1927,9 @@ export type ProductUncheckedUpdateManyWithoutStoreInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subcategoryId?: Prisma.IntFieldUpdateOperationsInput | number
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1788,6 +1950,9 @@ export type ProductCreateManySubcategoryInput = {
   aiReviewed?: boolean
   aiReviewNote?: string | null
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: number
+  saleEndsAt?: Date | string | null
   thumbnailId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1807,6 +1972,9 @@ export type ProductUpdateWithoutSubcategoryInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   thumbnail?: Prisma.ProductImageUpdateOneWithoutThumbnailOfProductNestedInput
@@ -1831,6 +1999,9 @@ export type ProductUncheckedUpdateWithoutSubcategoryInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1855,6 +2026,9 @@ export type ProductUncheckedUpdateManyWithoutSubcategoryInput = {
   aiReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   aiReviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminReviewed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleDiscountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  saleEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   thumbnailId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1924,6 +2098,9 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   aiReviewed?: boolean
   aiReviewNote?: boolean
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: boolean
+  saleEndsAt?: boolean
   subcategoryId?: boolean
   thumbnailId?: boolean
   createdAt?: boolean
@@ -1955,6 +2132,9 @@ export type ProductSelectScalar = {
   aiReviewed?: boolean
   aiReviewNote?: boolean
   adminReviewed?: boolean
+  saleEnabled?: boolean
+  saleDiscountPercent?: boolean
+  saleEndsAt?: boolean
   subcategoryId?: boolean
   thumbnailId?: boolean
   createdAt?: boolean
@@ -1962,7 +2142,7 @@ export type ProductSelectScalar = {
   storeId?: boolean
 }
 
-export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "displayPrice" | "stock" | "status" | "isBanned" | "verificationStatus" | "verificationNote" | "aiReviewed" | "aiReviewNote" | "adminReviewed" | "subcategoryId" | "thumbnailId" | "createdAt" | "updatedAt" | "storeId", ExtArgs["result"]["product"]>
+export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "displayPrice" | "stock" | "status" | "isBanned" | "verificationStatus" | "verificationNote" | "aiReviewed" | "aiReviewNote" | "adminReviewed" | "saleEnabled" | "saleDiscountPercent" | "saleEndsAt" | "subcategoryId" | "thumbnailId" | "createdAt" | "updatedAt" | "storeId", ExtArgs["result"]["product"]>
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subcategory?: boolean | Prisma.SubcategoryDefaultArgs<ExtArgs>
   thumbnail?: boolean | Prisma.Product$thumbnailArgs<ExtArgs>
@@ -1999,6 +2179,9 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     aiReviewed: boolean
     aiReviewNote: string | null
     adminReviewed: boolean
+    saleEnabled: boolean
+    saleDiscountPercent: number
+    saleEndsAt: Date | null
     subcategoryId: number
     thumbnailId: number | null
     createdAt: Date
@@ -2393,6 +2576,9 @@ export interface ProductFieldRefs {
   readonly aiReviewed: Prisma.FieldRef<"Product", 'Boolean'>
   readonly aiReviewNote: Prisma.FieldRef<"Product", 'String'>
   readonly adminReviewed: Prisma.FieldRef<"Product", 'Boolean'>
+  readonly saleEnabled: Prisma.FieldRef<"Product", 'Boolean'>
+  readonly saleDiscountPercent: Prisma.FieldRef<"Product", 'Int'>
+  readonly saleEndsAt: Prisma.FieldRef<"Product", 'DateTime'>
   readonly subcategoryId: Prisma.FieldRef<"Product", 'Int'>
   readonly thumbnailId: Prisma.FieldRef<"Product", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Product", 'DateTime'>

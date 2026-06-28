@@ -23,6 +23,7 @@ import {
 import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { UpdateProductSaleDto } from './dto/update-product-sale.dto';
 import { VerifyProductDto } from './dto/verify-product.dto';
 import { ProductDashboardQueryDto } from './dto/product-dashboard-query.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
@@ -332,6 +333,21 @@ export class ProductController {
     @CurrentUser() user: { id: string; role: string },
   ) {
     return this.productService.update(+id, updateProductDto, user);
+  }
+
+  @Patch(':id/sale')
+  @ApiOperation({
+    summary: 'Set or clear a product sale',
+    description:
+      'Enables or disables a percentage sale on a single product. Restricted to the owning seller or an administrator.',
+  })
+  @ApiParam({ name: 'id', type: Number, description: 'Product ID' })
+  setSale(
+    @Param('id') id: string,
+    @Body() dto: UpdateProductSaleDto,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.productService.setSale(+id, dto, user);
   }
 
   @Delete(':id')

@@ -202,6 +202,9 @@ export class OrderService {
         status: true,
         isBanned: true,
         storeId: true,
+        saleEnabled: true,
+        saleDiscountPercent: true,
+        saleEndsAt: true,
         store: {
           select: {
             saleEnabled: true,
@@ -247,6 +250,7 @@ export class OrderService {
 
       const unitPrice = computeUnitPrice(
         product.displayPrice,
+        product,
         product.store,
         now,
       );

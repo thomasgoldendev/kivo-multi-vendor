@@ -141,6 +141,25 @@ describe('ProductService (queries & media)', () => {
       const res = await service.search('lamp', 5);
       expect(res[0]).toHaveProperty('salePrice');
     });
+
+    it('applies a product-only sale price when the store has no sale', async () => {
+      prisma.product.findMany.mockResolvedValueOnce([
+        {
+          id: 1,
+          name: 'Lamp',
+          displayPrice: 100,
+          storeId: 5,
+          saleEnabled: true,
+          saleDiscountPercent: 30,
+          saleEndsAt: null,
+        },
+      ]);
+      prisma.store.findMany.mockResolvedValueOnce([
+        { id: 5, saleEnabled: false, saleDiscountPercent: 0, saleEndsAt: null },
+      ]);
+      const res = await service.search('lamp', 5);
+      expect(res[0].salePrice).toBe(70);
+    });
   });
 
   describe('category/store queries', () => {
@@ -184,6 +203,28 @@ describe('ProductService (queries & media)', () => {
       );
       const row = res.data[0] as { salePrice: number };
       expect(row.salePrice).toBe(90);
+    });
+
+    it('findByStoreCards applies a product-only sale when the store has none', async () => {
+      prisma.product.findMany.mockResolvedValueOnce([
+        {
+          id: 1,
+          name: 'X',
+          displayPrice: 100,
+          stock: 3,
+          saleEnabled: true,
+          saleDiscountPercent: 30,
+          saleEndsAt: null,
+        },
+      ]);
+      prisma.store.findUnique.mockResolvedValueOnce({
+        saleEnabled: false,
+        saleDiscountPercent: 0,
+        saleEndsAt: null,
+      });
+      const res = await service.findByStoreCards(5, { page: 1, limit: 10 });
+      const row = res.data[0] as { salePrice: number | null };
+      expect(row.salePrice).toBe(70);
     });
 
     it('findStoreCardsByIds scopes to the store + ids and attaches sale pricing', async () => {

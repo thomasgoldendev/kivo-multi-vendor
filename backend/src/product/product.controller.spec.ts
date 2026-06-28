@@ -54,6 +54,7 @@ interface ServiceMock {
   setBanned: jest.Mock;
   aiReview: jest.Mock;
   getSuggestions: jest.Mock;
+  setSale: jest.Mock;
 }
 
 describe('ProductController (integration, mocked Prisma)', () => {
@@ -71,6 +72,7 @@ describe('ProductController (integration, mocked Prisma)', () => {
       setBanned: jest.fn(),
       aiReview: jest.fn(),
       getSuggestions: jest.fn(),
+      setSale: jest.fn(),
     };
 
     const moduleRef: TestingModule = await Test.createTestingModule({
@@ -197,6 +199,47 @@ describe('ProductController (integration, mocked Prisma)', () => {
       ];
       expect(callArgs[0]).toMatchObject(validBody);
       expect(callArgs[1]).toEqual({ id: 'u1', role: 'SELLER' });
+    });
+  });
+
+  describe('PATCH /product/:id/sale', () => {
+    const saleBody = {
+      saleEnabled: true,
+      saleDiscountPercent: 20,
+      saleEndsAt: null,
+    };
+
+    it('forwards to the service when authenticated and body is valid', async () => {
+      svc.setSale.mockResolvedValueOnce({ ok: true });
+
+      const res = await request(http())
+        .patch('/product/7/sale')
+        .set('x-test-user-id', 'u1')
+        .set('x-test-role', 'SELLER')
+        .send(saleBody)
+        .expect(200);
+
+      expect(res.body).toEqual({ ok: true });
+      expect(svc.setSale).toHaveBeenCalledTimes(1);
+      const args = svc.setSale.mock.calls[0] as [
+        number,
+        typeof saleBody,
+        { id: string; role: string },
+      ];
+      expect(args[0]).toBe(7);
+      expect(args[1]).toMatchObject(saleBody);
+      expect(args[2]).toEqual({ id: 'u1', role: 'SELLER' });
+    });
+
+    it('rejects a discount over 90 with 400 via the ValidationPipe', async () => {
+      await request(http())
+        .patch('/product/7/sale')
+        .set('x-test-user-id', 'u1')
+        .set('x-test-role', 'SELLER')
+        .send({ saleEnabled: true, saleDiscountPercent: 99, saleEndsAt: null })
+        .expect(400);
+
+      expect(svc.setSale).not.toHaveBeenCalled();
     });
   });
 

@@ -12,6 +12,9 @@ model Product {
   aiReviewed           Boolean            @default(false)
   aiReviewNote         String?
   adminReviewed        Boolean            @default(false)
+  saleEnabled          Boolean            @default(false)
+  saleDiscountPercent  Int                @default(0)
+  saleEndsAt           DateTime?
   subcategoryId Int
   thumbnailId   Int?     @unique
   createdAt     DateTime @default(now())

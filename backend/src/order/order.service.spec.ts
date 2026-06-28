@@ -334,6 +334,44 @@ describe('OrderService — checkout (create)', () => {
     expect(lastCreatedOrder().totalAmount).toBe(75);
   });
 
+  it('applies a product-level sale when the store has none', async () => {
+    tx.product.findMany.mockResolvedValue([
+      product({
+        displayPrice: 100,
+        saleEnabled: true,
+        saleDiscountPercent: 30,
+        saleEndsAt: null,
+        store: { saleEnabled: false, saleDiscountPercent: 0, saleEndsAt: null },
+      }),
+    ]);
+
+    await service.create(
+      { ...baseDto, items: [{ productId: 1, quantity: 1 }] } as never,
+      USER,
+    );
+
+    expect(lastCreatedOrder().totalAmount).toBe(70);
+  });
+
+  it('charges the larger of a product and store sale', async () => {
+    tx.product.findMany.mockResolvedValue([
+      product({
+        displayPrice: 100,
+        saleEnabled: true,
+        saleDiscountPercent: 10,
+        saleEndsAt: null,
+        store: { saleEnabled: true, saleDiscountPercent: 40, saleEndsAt: null },
+      }),
+    ]);
+
+    await service.create(
+      { ...baseDto, items: [{ productId: 1, quantity: 1 }] } as never,
+      USER,
+    );
+
+    expect(lastCreatedOrder().totalAmount).toBe(60);
+  });
+
   it('rejects when a product does not exist', async () => {
     tx.product.findMany.mockResolvedValue([]);
     await expect(

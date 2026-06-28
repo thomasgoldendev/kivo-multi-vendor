@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { UpdateProductSaleDto } from './dto/update-product-sale.dto';
 import { VerifyProductDto } from './dto/verify-product.dto';
 import { AiReviewDto, AiDecision } from 'src/common/dto/ai-review.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -25,7 +26,11 @@ import {
 } from './suggestions.helpers';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
-import { computeUnitPrice, isSaleActive } from 'src/common/pricing';
+import {
+  computeUnitPrice,
+  isSaleActive,
+  type SaleInfo,
+} from 'src/common/pricing';
 import { NotificationService } from 'src/notification/notification.service';
 import { NOTIFICATION_EVENTS } from 'src/notification/notification.events';
 
@@ -78,7 +83,13 @@ export class ProductService {
 
   /** Batch-fetch store sale settings and attach salePrice to each product. */
   private async applySalePrices<
-    T extends { storeId: number; displayPrice: number },
+    T extends {
+      storeId: number;
+      displayPrice: number;
+      saleEnabled?: boolean;
+      saleDiscountPercent?: number;
+      saleEndsAt?: Date | null;
+    },
   >(products: T[]): Promise<(T & { salePrice: number | null })[]> {
     if (!products.length) return [];
     const storeIds = [...new Set(products.map((p) => p.storeId))];
@@ -94,11 +105,17 @@ export class ProductService {
     const saleMap = new Map(stores.map((s) => [s.id, s]));
     const now = new Date();
     return products.map((p) => {
-      const s = saleMap.get(p.storeId);
+      const store = saleMap.get(p.storeId);
+      const productSale: SaleInfo = {
+        saleEnabled: p.saleEnabled ?? false,
+        saleDiscountPercent: p.saleDiscountPercent ?? 0,
+        saleEndsAt: p.saleEndsAt ?? null,
+      };
+      const active = isSaleActive(productSale, now) || isSaleActive(store, now);
       return {
         ...p,
-        salePrice: isSaleActive(s, now)
-          ? computeUnitPrice(p.displayPrice, s, now)
+        salePrice: active
+          ? computeUnitPrice(p.displayPrice, productSale, store, now)
           : null,
       };
     });
@@ -265,6 +282,9 @@ export class ProductService {
       aiReviewed: true,
       aiReviewNote: true,
       adminReviewed: true,
+      saleEnabled: true,
+      saleDiscountPercent: true,
+      saleEndsAt: true,
       storeId: true,
       subcategoryId: true,
       store: { select: { id: true, slug: true, name: true } },
@@ -318,6 +338,9 @@ export class ProductService {
         name: true,
         displayPrice: true,
         storeId: true,
+        saleEnabled: true,
+        saleDiscountPercent: true,
+        saleEndsAt: true,
         thumbnail: { select: { url: true } },
         store: { select: { id: true, slug: true, name: true } },
       },
@@ -340,9 +363,10 @@ export class ProductService {
     const now = new Date();
     const withSale = {
       ...product,
-      salePrice: isSaleActive(product.store, now)
-        ? computeUnitPrice(product.displayPrice, product.store, now)
-        : null,
+      salePrice:
+        isSaleActive(product, now) || isSaleActive(product.store, now)
+          ? computeUnitPrice(product.displayPrice, product, product.store, now)
+          : null,
     };
 
     return withSale;
@@ -859,6 +883,9 @@ export class ProductService {
       name: true,
       displayPrice: true,
       stock: true,
+      saleEnabled: true,
+      saleDiscountPercent: true,
+      saleEndsAt: true,
       thumbnail: { select: { url: true } },
     } satisfies Prisma.ProductSelect;
     const [data, total, store] = await Promise.all([
@@ -880,19 +907,21 @@ export class ProductService {
       }),
     ]);
 
-    const saleActive =
-      store?.saleEnabled &&
-      store.saleDiscountPercent > 0 &&
-      (!store.saleEndsAt || new Date(store.saleEndsAt) > new Date());
-
-    const withSale = data.map((p) => ({
-      ...p,
-      salePrice: saleActive
-        ? Math.round(
-            p.displayPrice * (1 - store.saleDiscountPercent / 100) * 100,
-          ) / 100
-        : null,
-    }));
+    const now = new Date();
+    const withSale = data.map((p) => {
+      const productSale: SaleInfo = {
+        saleEnabled: p.saleEnabled ?? false,
+        saleDiscountPercent: p.saleDiscountPercent ?? 0,
+        saleEndsAt: p.saleEndsAt ?? null,
+      };
+      const active = isSaleActive(productSale, now) || isSaleActive(store, now);
+      return {
+        ...p,
+        salePrice: active
+          ? computeUnitPrice(p.displayPrice, productSale, store, now)
+          : null,
+      };
+    });
 
     return {
       data: withSale,
@@ -925,6 +954,9 @@ export class ProductService {
       name: true,
       displayPrice: true,
       stock: true,
+      saleEnabled: true,
+      saleDiscountPercent: true,
+      saleEndsAt: true,
       thumbnail: { select: { url: true } },
     } satisfies Prisma.ProductSelect;
     const [data, store] = await Promise.all([
@@ -948,19 +980,21 @@ export class ProductService {
       }),
     ]);
 
-    const saleActive =
-      store?.saleEnabled &&
-      store.saleDiscountPercent > 0 &&
-      (!store.saleEndsAt || new Date(store.saleEndsAt) > new Date());
-
-    return data.map((p) => ({
-      ...p,
-      salePrice: saleActive
-        ? Math.round(
-            p.displayPrice * (1 - store.saleDiscountPercent / 100) * 100,
-          ) / 100
-        : null,
-    }));
+    const now = new Date();
+    return data.map((p) => {
+      const productSale: SaleInfo = {
+        saleEnabled: p.saleEnabled ?? false,
+        saleDiscountPercent: p.saleDiscountPercent ?? 0,
+        saleEndsAt: p.saleEndsAt ?? null,
+      };
+      const active = isSaleActive(productSale, now) || isSaleActive(store, now);
+      return {
+        ...p,
+        salePrice: active
+          ? computeUnitPrice(p.displayPrice, productSale, store, now)
+          : null,
+      };
+    });
   }
 
   async update(
@@ -983,6 +1017,31 @@ export class ProductService {
     });
 
     return product;
+  }
+
+  /**
+   * Set or clear a single product's sale. Only the owning store's seller or an
+   * administrator may change it. The effective price is then the better of this
+   * product sale and any store-wide sale (see computeUnitPrice).
+   */
+  async setSale(
+    id: number,
+    dto: UpdateProductSaleDto,
+    user: { id: string; role: string },
+  ): Promise<{ ok: true }> {
+    const existing = await this.findOne(id);
+    this.assertOwnership(existing, user);
+
+    await this.prismaService.product.update({
+      where: { id },
+      data: {
+        saleEnabled: dto.saleEnabled,
+        saleDiscountPercent: dto.saleDiscountPercent,
+        saleEndsAt: dto.saleEndsAt ? new Date(dto.saleEndsAt) : null,
+      },
+    });
+
+    return { ok: true };
   }
 
   async remove(

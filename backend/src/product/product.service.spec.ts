@@ -278,4 +278,36 @@ describe('ProductService — ownership enforcement', () => {
     await service.remove(1, OWNER);
     expect(del).toHaveBeenCalledTimes(1);
   });
+
+  it('rejects setSale from a non-owner seller with ForbiddenException', async () => {
+    await expect(
+      service.setSale(
+        1,
+        { saleEnabled: true, saleDiscountPercent: 20, saleEndsAt: null },
+        OTHER,
+      ),
+    ).rejects.toMatchObject({ status: 403 });
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('lets the owning seller set a product sale', async () => {
+    await service.setSale(
+      1,
+      { saleEnabled: true, saleDiscountPercent: 20, saleEndsAt: null },
+      OWNER,
+    );
+    expect(update).toHaveBeenCalledWith({
+      where: { id: 1 },
+      data: { saleEnabled: true, saleDiscountPercent: 20, saleEndsAt: null },
+    });
+  });
+
+  it('lets an admin set a product sale on any product', async () => {
+    await service.setSale(
+      1,
+      { saleEnabled: false, saleDiscountPercent: 0, saleEndsAt: null },
+      ADMIN,
+    );
+    expect(update).toHaveBeenCalledTimes(1);
+  });
 });
