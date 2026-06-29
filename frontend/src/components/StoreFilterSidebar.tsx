@@ -31,6 +31,11 @@ interface StoreFilterSidebarProps {
   priceRange?: [number, number];
   onPriceRangeChange?: (range: [number, number]) => void;
   className?: string;
+  /**
+   * Render just the filter panel (no `hidden lg:block` wrapper, no sticky
+   * positioning) for embedding inside a mobile drawer. Default false.
+   */
+  embedded?: boolean;
 }
 
 /** Single subcategory row, styled per the active filterMode. */
@@ -116,6 +121,7 @@ export default function StoreFilterSidebar({
   priceRange,
   onPriceRangeChange,
   className,
+  embedded = false,
 }: StoreFilterSidebarProps) {
   const isSelected = (subId: number) =>
     Array.isArray(selectedSubcategory)
@@ -173,7 +179,11 @@ export default function StoreFilterSidebar({
       </div>
     ) : (
       <div
-        className="sticky top-20 max-h-[calc(100vh-5rem)] overflow-y-auto border-r px-4 py-6 space-y-6"
+        className={
+          embedded
+            ? "space-y-6"
+            : "sticky top-20 max-h-[calc(100vh-5rem)] overflow-y-auto border-r px-4 py-6 space-y-6"
+        }
         style={innerBackground ? { background: innerBackground } : undefined}
       >
         <div className="flex items-center justify-between">
@@ -256,6 +266,9 @@ export default function StoreFilterSidebar({
         )}
       </div>
     );
+
+  // Embedded (mobile drawer): the panel only, no responsive/sticky wrapper.
+  if (embedded) return inner;
 
   return (
     <aside className={`hidden lg:block shrink-0 ${className ?? ""}`}>

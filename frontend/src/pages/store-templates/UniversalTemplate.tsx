@@ -8,6 +8,7 @@ import type { PaginatedResult } from "@/types";
 import ProductCard from "@/components/ProductCard";
 import { placeholderStore } from "@/constants/placeholders";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import StoreFilterSidebar from "@/components/StoreFilterSidebar";
 import {
   Select,
@@ -16,11 +17,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSanitize from "rehype-sanitize";
 import { Link } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, SlidersHorizontal } from "lucide-react";
 import { useCustomization } from "@/components/storefront/customizationContext";
 import {
   BANNER_HEIGHT_CLASS,
@@ -167,6 +175,15 @@ export default function UniversalTemplate({
       : productGrid.cardStyle === "border"
         ? "group flex flex-col rounded-[var(--store-radius)] border bg-card overflow-hidden hover:border-[var(--store-primary)] transition-colors"
         : "group flex flex-col rounded-[var(--store-radius)] bg-card overflow-hidden shadow-md hover:shadow-lg transition-shadow";
+
+  // Active-filter count powers the mobile "Filters" drawer badge.
+  const priceFiltered = Boolean(
+    priceBounds &&
+      priceRange &&
+      (priceRange[0] > priceBounds.min || priceRange[1] < priceBounds.max),
+  );
+  const activeFilterCount = selectedSubcategory.length + (priceFiltered ? 1 : 0);
+  const hasFilter = activeFilterCount > 0;
 
   return (
     <>
@@ -419,11 +436,12 @@ export default function UniversalTemplate({
         </div>
       )}
 
-      {/* Main content: sidebar + products */}
-      <div className="flex">
+      {/* Main content: sidebar + products. Stacks on mobile; the filter
+          sidebar is desktop-only and moves into a drawer below the lg break. */}
+      <div className="flex flex-col lg:flex-row">
         {sidebar.enabled && (
           <div
-            className={SIDEBAR_WIDTH_CLASS[sidebar.width]}
+            className={`hidden shrink-0 lg:block ${SIDEBAR_WIDTH_CLASS[sidebar.width]}`}
             style={{
               background: sidebar.background,
               color: sidebar.textColor,
@@ -455,19 +473,69 @@ export default function UniversalTemplate({
           }
         >
           {/* Toolbar */}
-          <div className="mb-6 flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">
-              {result
-                ? `Showing ${Math.min((page - 1) * 20 + 1, result.meta.total)}–${Math.min(page * 20, result.meta.total)} of ${result.meta.total} products`
-                : "Loading…"}
-            </p>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="text-sm text-muted-foreground">Sort by:</span>
+              {sidebar.enabled && (
+                <Sheet>
+                  <SheetTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="lg:hidden"
+                    >
+                      <SlidersHorizontal
+                        className="mr-2 h-4 w-4"
+                        aria-hidden="true"
+                      />
+                      Filters
+                      {hasFilter && (
+                        <Badge variant="secondary" className="ml-2">
+                          {activeFilterCount}
+                        </Badge>
+                      )}
+                    </Button>
+                  </SheetTrigger>
+                  <SheetContent side="left" className="w-80 max-w-[85vw]">
+                    <SheetHeader>
+                      <SheetTitle>Filters</SheetTitle>
+                    </SheetHeader>
+                    <div className="overflow-y-auto px-4 pb-6">
+                      <StoreFilterSidebar
+                        embedded
+                        categories={categories}
+                        selectedSubcategory={selectedSubcategory}
+                        onSubcategoryChange={onSubcategoryChange}
+                        onClearFilters={onClearFilters}
+                        filterMode={sidebar.filterMode}
+                        showCategoryCounts={sidebar.showCategoryCounts}
+                        showPriceRange={sidebar.showPriceRange}
+                        priceBounds={priceBounds}
+                        priceRange={priceRange}
+                        onPriceRangeChange={onPriceRangeChange}
+                      />
+                    </div>
+                  </SheetContent>
+                </Sheet>
+              )}
+              <p
+                className="text-sm text-muted-foreground"
+                aria-live="polite"
+              >
+                {result
+                  ? `Showing ${Math.min((page - 1) * 20 + 1, result.meta.total)}–${Math.min(page * 20, result.meta.total)} of ${result.meta.total} products`
+                  : "Loading…"}
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="hidden text-sm text-muted-foreground sm:inline">
+                Sort by:
+              </span>
               <Select
                 value={sort}
                 onValueChange={(v) => onSortChange(v as SortOption)}
               >
-                <SelectTrigger className="w-44">
+                <SelectTrigger className="w-40 sm:w-44" aria-label="Sort products">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
