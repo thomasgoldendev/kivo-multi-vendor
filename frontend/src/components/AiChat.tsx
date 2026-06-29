@@ -2,7 +2,6 @@ import { useRef, useState, useEffect } from "react";
 import {
   SendIcon,
   BotIcon,
-  UserIcon,
   Loader2Icon,
   AlertCircleIcon,
   SparklesIcon,
@@ -10,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { chatApi } from "@/api/chat.api";
+import ChatMessage from "@/components/ChatMessage";
 
 type Message = {
   role: "user" | "assistant";
@@ -80,7 +80,7 @@ export default function AiChat({ hideHeader = false }: { hideHeader?: boolean })
 
   if (unavailable) {
     return (
-      <div className="flex flex-col h-125 rounded-xl border bg-card shadow-sm items-center justify-center text-center px-6">
+      <div className="flex flex-col h-full min-h-0 bg-card items-center justify-center text-center px-6">
         <AlertCircleIcon className="h-10 w-10 text-muted-foreground mb-3" />
         <h3 className="text-sm font-semibold">AI Assistant Unavailable</h3>
         <p className="text-xs text-muted-foreground mt-1">
@@ -103,7 +103,7 @@ export default function AiChat({ hideHeader = false }: { hideHeader?: boolean })
   }
 
   return (
-    <div className="flex flex-col h-125 rounded-xl border bg-card shadow-sm">
+    <div className="flex flex-col h-full min-h-0 bg-card">
       {/* Header */}
       {!hideHeader && (
         <div className="flex items-center gap-2 border-b px-4 py-3">
@@ -118,7 +118,7 @@ export default function AiChat({ hideHeader = false }: { hideHeader?: boolean })
       )}
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
+      <div className="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-3">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground">
             <BotIcon className="h-10 w-10 mb-2 opacity-30" />
@@ -144,30 +144,7 @@ export default function AiChat({ hideHeader = false }: { hideHeader?: boolean })
           </div>
         )}
         {messages.map((msg, i) => (
-          <div
-            key={i}
-            className={`flex gap-2 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-          >
-            {msg.role === "assistant" && (
-              <div className="shrink-0 mt-0.5 h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center">
-                <BotIcon className="h-3.5 w-3.5 text-primary" />
-              </div>
-            )}
-            <div
-              className={`max-w-[80%] rounded-lg px-3 py-2 text-sm whitespace-pre-wrap ${
-                msg.role === "user"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted"
-              }`}
-            >
-              {msg.content.trim()}
-            </div>
-            {msg.role === "user" && (
-              <div className="shrink-0 mt-0.5 h-6 w-6 rounded-full bg-muted flex items-center justify-center">
-                <UserIcon className="h-3.5 w-3.5" />
-              </div>
-            )}
-          </div>
+          <ChatMessage key={i} role={msg.role} content={msg.content} />
         ))}
         {loading && (
           <div className="flex gap-2">
