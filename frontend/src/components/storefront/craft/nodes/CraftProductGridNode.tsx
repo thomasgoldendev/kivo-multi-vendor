@@ -34,8 +34,8 @@ export function CraftProductGridNode() {
     productGrid.cardStyle === "flat"
       ? "group flex flex-col bg-card overflow-hidden hover:opacity-90 transition"
       : productGrid.cardStyle === "border"
-        ? "group flex flex-col border bg-card overflow-hidden hover:shadow-sm transition"
-        : "group flex flex-col rounded-[var(--store-radius)] border bg-card overflow-hidden hover:shadow-md transition-shadow";
+        ? "group flex flex-col rounded-[var(--store-radius)] border bg-card overflow-hidden hover:border-[var(--store-primary)] transition-colors"
+        : "group flex flex-col rounded-[var(--store-radius)] bg-card overflow-hidden shadow-md hover:shadow-lg transition-shadow";
 
   return (
     <div
