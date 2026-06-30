@@ -62,3 +62,6 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 /uploads/stores/*
 !uploads/products/.gitkeep
 !uploads/stores/.gitkeep
+
+# Local seed image source (matched by the image importer; never committed)
+prisma/seed-assets/

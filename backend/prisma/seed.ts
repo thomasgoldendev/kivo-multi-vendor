@@ -5,14 +5,28 @@ import { hashPassword } from 'better-auth/crypto';
 import { randomUUID } from 'crypto';
 import { buildDatabaseUrl } from '../src/common/database-url';
 import { PRESETS } from '../src/common/customization/presets';
+import { attachSeedImages } from './seed-images';
 
 const adapter = new PrismaMariaDb(buildDatabaseUrl());
 const prisma = new PrismaClient({ adapter });
 
 /** Cast a v2 customization object to the Prisma JSON column input type. */
-const asJson = (c: unknown): Prisma.InputJsonValue => c as Prisma.InputJsonValue;
+const asJson = (c: unknown): Prisma.InputJsonValue =>
+  c as Prisma.InputJsonValue;
 
-const PLAIN_PASSWORD = 'user12345';
+// Per-user credentials: the password and login email are both derived from the
+// user's first name (e.g. "Nora Hassan" -> password "nora12345", email
+// "nora@example.com"). First names are unique across the seed so passwords are
+// distinct. The admin is the exception — it uses the deployment's ADMIN_* env.
+const firstNameOf = (fullName: string): string =>
+  fullName
+    .split(' ')[0]
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+const passwordFor = (fullName: string): string =>
+  `${firstNameOf(fullName)}12345`;
+const emailFor = (fullName: string): string =>
+  `${firstNameOf(fullName)}@example.com`;
 
 const round2 = (n: number): number => Math.round(n * 100) / 100;
 const slugify = (s: string): string =>
@@ -171,23 +185,32 @@ const FIELDS: Record<string, FieldDef> = {
 };
 
 // ── Users ──────────────────────────────────────────────────────────────────
+// 15 sellers + 5 customers = 20 users. The admin is created separately from the
+// deployment's ADMIN_* env. `key` is the internal owner reference used by STORES
+// (it matches each seller's first name, which also drives email and password).
 interface SellerDef {
   key: string;
   name: string;
-  email: string;
   premium: boolean;
 }
+// Premium sellers own more than one store; free sellers own exactly one (the
+// free tier is capped at a single store).
 const SELLERS: SellerDef[] = [
-  { key: 'p1', name: 'Nora El Amrani', email: 'nora@cheebo.app', premium: true },
-  { key: 'p2', name: 'Karim Haddad', email: 'karim@cheebo.app', premium: true },
-  { key: 'p3', name: 'Sophie Laurent', email: 'sophie@cheebo.app', premium: true },
-  { key: 'f1', name: 'Tom Becker', email: 'tom@cheebo.app', premium: false },
-  { key: 'f2', name: 'Aïcha Bouzid', email: 'aicha@cheebo.app', premium: false },
-  { key: 'f3', name: 'Diego Fernández', email: 'diego@cheebo.app', premium: false },
-  { key: 'f4', name: 'Mei Lin', email: 'mei@cheebo.app', premium: false },
-  { key: 'f5', name: 'Yusuf Demir', email: 'yusuf@cheebo.app', premium: false },
-  { key: 'f6', name: 'Hannah Schmidt', email: 'hannah@cheebo.app', premium: false },
-  { key: 'f7', name: 'Liam O’Connor', email: 'liam@cheebo.app', premium: false },
+  { key: 'nora', name: 'Nora Hassan', premium: true },
+  { key: 'karim', name: 'Karim Haddad', premium: true },
+  { key: 'sophie', name: 'Sophie Laurent', premium: true },
+  { key: 'diego', name: 'Diego Fernandez', premium: true },
+  { key: 'tom', name: 'Tom Becker', premium: false },
+  { key: 'aicha', name: 'Aicha Bouzid', premium: false },
+  { key: 'mei', name: 'Mei Lin', premium: false },
+  { key: 'yusuf', name: 'Yusuf Demir', premium: false },
+  { key: 'hannah', name: 'Hannah Schmidt', premium: false },
+  { key: 'liam', name: 'Liam Connor', premium: false },
+  { key: 'omar', name: 'Omar Farouk', premium: false },
+  { key: 'chloe', name: 'Chloe Dubois', premium: false },
+  { key: 'daniel', name: 'Daniel Kim', premium: false },
+  { key: 'layla', name: 'Layla Ahmed', premium: false },
+  { key: 'lucas', name: 'Lucas Martin', premium: false },
 ];
 
 const CUSTOMER_NAMES = [
@@ -195,18 +218,14 @@ const CUSTOMER_NAMES = [
   'Noah Williams',
   'Mia Garcia',
   'Ethan Patel',
-  'Layla Hassan',
-  'Lucas Martin',
   'Zoe Andersson',
-  'Omar Farouk',
-  'Chloe Dubois',
-  'Daniel Kim',
 ];
 
-// ── Stores (15) ──────────────────────────────────────────────────────────────
-// Premium-owned stores carry more than 10 products; free-owned stores 10 or
-// fewer. Paired fields (Electronics, Groceries, Toys, Fishing) hold two stores
-// that share items at different prices via `mult`.
+// ── Stores (20) ──────────────────────────────────────────────────────────────
+// 9 premium-owned stores (the 4 premium sellers own 3/2/2/2) + 11 free-owned
+// stores (one each). Premium stores carry more than 10 products; free stores 10
+// or fewer. Most fields hold two stores that share items at different prices via
+// `mult`, which powers the "better deal" product suggestions.
 interface StoreCfg {
   name: string;
   field: keyof typeof FIELDS;
@@ -216,21 +235,168 @@ interface StoreCfg {
   template: 'DEFAULT' | 'MINIMAL' | 'MODERN' | 'CLASSIC';
 }
 const STORES: StoreCfg[] = [
-  { name: 'VoltEdge Electronics', field: 'Electronics', owner: 'p1', count: 12, mult: 1.0, template: 'MODERN' },
-  { name: 'PlugPoint Tech', field: 'Electronics', owner: 'f1', count: 8, mult: 0.85, template: 'CLASSIC' },
-  { name: 'Harvest Pantry', field: 'Groceries', owner: 'p1', count: 12, mult: 1.0, template: 'MINIMAL' },
-  { name: 'Daily Grocer', field: 'Groceries', owner: 'f2', count: 8, mult: 0.9, template: 'CLASSIC' },
-  { name: 'WonderToys', field: 'Toys', owner: 'p2', count: 12, mult: 0.95, template: 'MODERN' },
-  { name: 'PlayBox', field: 'Toys', owner: 'f3', count: 8, mult: 1.1, template: 'DEFAULT' },
-  { name: 'DeepCast Outfitters', field: 'Fishing', owner: 'p2', count: 11, mult: 1.05, template: 'MODERN' },
-  { name: 'Riverside Tackle', field: 'Fishing', owner: 'f4', count: 8, mult: 0.9, template: 'CLASSIC' },
-  { name: 'Lumina Beauty', field: 'Beauty', owner: 'p1', count: 11, mult: 1.0, template: 'MINIMAL' },
-  { name: 'HearthHome', field: 'Home', owner: 'p2', count: 12, mult: 1.0, template: 'MODERN' },
-  { name: 'PageTurner Books', field: 'Books', owner: 'p3', count: 11, mult: 1.0, template: 'CLASSIC' },
-  { name: 'Urban Thread', field: 'Fashion', owner: 'p3', count: 12, mult: 1.0, template: 'MODERN' },
-  { name: 'PeakFit Sports', field: 'Sports', owner: 'f5', count: 9, mult: 1.0, template: 'CLASSIC' },
-  { name: 'GreenThumb Garden', field: 'Garden', owner: 'f6', count: 7, mult: 1.0, template: 'DEFAULT' },
-  { name: 'AutoCare Hub', field: 'Automotive', owner: 'f7', count: 8, mult: 1.0, template: 'CLASSIC' },
+  // Premium sellers — multiple stores each.
+  {
+    name: 'VoltEdge Tech',
+    field: 'Electronics',
+    owner: 'nora',
+    count: 12,
+    mult: 1.0,
+    template: 'MODERN',
+  },
+  {
+    name: 'DeepCast Outfitters',
+    field: 'Fishing',
+    owner: 'nora',
+    count: 11,
+    mult: 1.05,
+    template: 'MODERN',
+  },
+  {
+    name: 'Lumina Beauty',
+    field: 'Beauty',
+    owner: 'nora',
+    count: 11,
+    mult: 1.0,
+    template: 'MINIMAL',
+  },
+  {
+    name: 'WonderToys',
+    field: 'Toys',
+    owner: 'karim',
+    count: 12,
+    mult: 0.95,
+    template: 'MODERN',
+  },
+  {
+    name: 'HearthHome',
+    field: 'Home',
+    owner: 'karim',
+    count: 12,
+    mult: 1.0,
+    template: 'MODERN',
+  },
+  {
+    name: 'PageTurner Books',
+    field: 'Books',
+    owner: 'sophie',
+    count: 11,
+    mult: 1.0,
+    template: 'CLASSIC',
+  },
+  {
+    name: 'Urban Thread',
+    field: 'Fashion',
+    owner: 'sophie',
+    count: 12,
+    mult: 1.0,
+    template: 'MODERN',
+  },
+  {
+    name: 'PeakFit Gym',
+    field: 'Sports',
+    owner: 'diego',
+    count: 11,
+    mult: 1.0,
+    template: 'MODERN',
+  },
+  {
+    name: 'AutoCare Hub',
+    field: 'Automotive',
+    owner: 'diego',
+    count: 11,
+    mult: 1.0,
+    template: 'CLASSIC',
+  },
+  // Free sellers — a single store each.
+  {
+    name: 'PlugPoint Tech',
+    field: 'Electronics',
+    owner: 'tom',
+    count: 8,
+    mult: 0.85,
+    template: 'CLASSIC',
+  },
+  {
+    name: 'Daily Grocer',
+    field: 'Groceries',
+    owner: 'aicha',
+    count: 8,
+    mult: 0.9,
+    template: 'CLASSIC',
+  },
+  {
+    name: 'Riverside Tackle',
+    field: 'Fishing',
+    owner: 'mei',
+    count: 8,
+    mult: 0.9,
+    template: 'CLASSIC',
+  },
+  {
+    name: 'IronWorks Fitness',
+    field: 'Sports',
+    owner: 'yusuf',
+    count: 9,
+    mult: 1.0,
+    template: 'CLASSIC',
+  },
+  {
+    name: 'GreenThumb Garden',
+    field: 'Garden',
+    owner: 'hannah',
+    count: 7,
+    mult: 1.0,
+    template: 'DEFAULT',
+  },
+  {
+    name: 'RoadReady Auto',
+    field: 'Automotive',
+    owner: 'liam',
+    count: 8,
+    mult: 0.95,
+    template: 'CLASSIC',
+  },
+  {
+    name: 'Harvest Pantry',
+    field: 'Groceries',
+    owner: 'omar',
+    count: 8,
+    mult: 1.0,
+    template: 'DEFAULT',
+  },
+  {
+    name: 'GlowRoom Beauty',
+    field: 'Beauty',
+    owner: 'chloe',
+    count: 9,
+    mult: 0.95,
+    template: 'MINIMAL',
+  },
+  {
+    name: 'PlayBox',
+    field: 'Toys',
+    owner: 'daniel',
+    count: 8,
+    mult: 1.1,
+    template: 'DEFAULT',
+  },
+  {
+    name: 'Cozy Corner Home',
+    field: 'Home',
+    owner: 'layla',
+    count: 8,
+    mult: 0.9,
+    template: 'CLASSIC',
+  },
+  {
+    name: 'Chapter & Verse',
+    field: 'Books',
+    owner: 'lucas',
+    count: 8,
+    mult: 0.95,
+    template: 'DEFAULT',
+  },
 ];
 
 const TAG_POOL = [
@@ -277,25 +443,38 @@ async function clearExistingData(): Promise<void> {
 }
 
 async function main() {
-  console.log('🌱 Seeding database...');
+  console.log('Seeding database...');
   await clearExistingData();
-  console.log('  ✓ Cleared existing data');
+  console.log('  Cleared existing data');
 
-  const PASSWORD_HASH = await hashPassword(PLAIN_PASSWORD);
+  const now = new Date();
 
-  // ── Users ──────────────────────────────────────────────────────────
+  // ── Admin (credentials come from the deployment's ADMIN_* env) ───────
+  const adminEmail = process.env.ADMIN_EMAIL;
+  const adminName = process.env.ADMIN_NAME;
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminEmail || !adminName || !adminPassword) {
+    throw new Error(
+      'ADMIN_EMAIL, ADMIN_NAME and ADMIN_PASSWORD must be set to seed the admin account',
+    );
+  }
+
+  // Collect (userId -> plaintext password) so each account gets its own hash.
+  const credentials: { userId: string; password: string }[] = [];
+
   const adminId = randomUUID();
   await prisma.user.create({
     data: {
       id: adminId,
-      name: 'Admin',
-      email: 'admin@cheebo.app',
+      name: adminName,
+      email: adminEmail,
       emailVerified: true,
       role: 'ADMIN',
-      phone: '+216-50-000-000',
     },
   });
+  credentials.push({ userId: adminId, password: adminPassword });
 
+  // ── Sellers (4 premium with multiple stores, 11 free with one) ───────
   const sellerIdByKey: Record<string, string> = {};
   for (const s of SELLERS) {
     const id = randomUUID();
@@ -304,7 +483,7 @@ async function main() {
       data: {
         id,
         name: s.name,
-        email: s.email,
+        email: emailFor(s.name),
         emailVerified: true,
         role: 'SELLER',
         isPremium: s.premium,
@@ -313,48 +492,47 @@ async function main() {
           : null,
       },
     });
+    credentials.push({ userId: id, password: passwordFor(s.name) });
   }
 
+  // ── Customers ─────────────────────────────────────────────────────────
   const customerIds: string[] = [];
-  for (let i = 0; i < CUSTOMER_NAMES.length; i++) {
+  for (const name of CUSTOMER_NAMES) {
     const id = randomUUID();
     customerIds.push(id);
     await prisma.user.create({
       data: {
         id,
-        name: CUSTOMER_NAMES[i],
-        email: `customer${i + 1}@cheebo.app`,
+        name,
+        email: emailFor(name),
         emailVerified: true,
         role: 'CUSTOMER',
       },
     });
+    credentials.push({ userId: id, password: passwordFor(name) });
   }
 
-  const allUserIds = [
-    adminId,
-    ...Object.values(sellerIdByKey),
-    ...customerIds,
-  ];
-  console.log(`  ✓ Created ${allUserIds.length} users (1 admin, 10 sellers, 10 customers)`);
-
-  // ── BetterAuth credential accounts (all share PLAIN_PASSWORD) ────────
-  const now = new Date();
-  await Promise.all(
-    allUserIds.map((userId) =>
-      prisma.account.create({
-        data: {
-          id: randomUUID(),
-          accountId: userId,
-          providerId: 'credential',
-          userId,
-          password: PASSWORD_HASH,
-          createdAt: now,
-          updatedAt: now,
-        },
-      }),
-    ),
+  console.log(
+    `  Created ${credentials.length} users (1 admin, ${SELLERS.length} sellers, ${CUSTOMER_NAMES.length} customers)`,
   );
-  console.log(`  ✓ Created ${allUserIds.length} auth accounts`);
+
+  // ── BetterAuth credential accounts (one hashed password per user) ────
+  // Hash sequentially: 20+ concurrent scrypt hashes spike CPU/memory enough to
+  // disrupt a small (2 vCPU / 2 GB) host.
+  for (const { userId, password } of credentials) {
+    await prisma.account.create({
+      data: {
+        id: randomUUID(),
+        accountId: userId,
+        providerId: 'credential',
+        userId,
+        password: await hashPassword(password),
+        createdAt: now,
+        updatedAt: now,
+      },
+    });
+  }
+  console.log(`  Created ${credentials.length} auth accounts`);
 
   // ── Categories & Subcategories (one per field) ──────────────────────
   const subIdByField: Record<string, Record<string, number>> = {};
@@ -362,7 +540,9 @@ async function main() {
     const category = await prisma.category.create({
       data: {
         name: field.category,
-        subcategories: { create: field.subcategories.map((name) => ({ name })) },
+        subcategories: {
+          create: field.subcategories.map((name) => ({ name })),
+        },
       },
       include: { subcategories: true },
     });
@@ -370,7 +550,9 @@ async function main() {
       category.subcategories.map((s) => [s.name, s.id]),
     );
   }
-  console.log(`  ✓ Created ${Object.keys(FIELDS).length} fields (categories) with subcategories`);
+  console.log(
+    `  Created ${Object.keys(FIELDS).length} fields (categories) with subcategories`,
+  );
 
   // ── Tags ─────────────────────────────────────────────────────────────
   const tagIdByName: Record<string, number> = {};
@@ -388,7 +570,7 @@ async function main() {
     const names = a === b ? [a] : [a, b];
     return { connect: names.map((n) => ({ id: tagIdByName[n] })) };
   };
-  console.log(`  ✓ Created ${TAG_POOL.length} product tags`);
+  console.log(`  Created ${TAG_POOL.length} product tags`);
 
   // ── Stores ───────────────────────────────────────────────────────────
   interface SeededStore {
@@ -432,7 +614,7 @@ async function main() {
       },
     });
   }
-  console.log(`  ✓ Created ${stores.length} stores (+ status logs)`);
+  console.log(`  Created ${stores.length} stores (+ status logs)`);
 
   // ── Products ───────────────────────────────────────────────────────────
   interface SeededProduct {
@@ -485,7 +667,9 @@ async function main() {
     productsByStore[storeId] = created;
     productTotal += created.length;
   }
-  console.log(`  ✓ Created ${productTotal} products across ${stores.length} stores`);
+  console.log(
+    `  Created ${productTotal} products across ${stores.length} stores`,
+  );
 
   // ── Orders (a few per customer, for order history / recommendations) ──
   let orderCount = 0;
@@ -523,7 +707,7 @@ async function main() {
     });
     orderCount++;
   }
-  console.log(`  ✓ Created ${orderCount} orders with items`);
+  console.log(`  Created ${orderCount} orders with items`);
 
   // ── Featured products & stores (homepage) ──────────────────────────────
   const featuredProductIds = stores
@@ -544,23 +728,33 @@ async function main() {
       }),
     ),
   );
-  console.log('  ✓ Created featured products and stores');
+  console.log('  Created featured products and stores');
 
-  console.log('\n✅ Seed completed successfully!');
-  console.log(`\n📋 Login credentials (all accounts use password "${PLAIN_PASSWORD}"):`);
-  console.log('   ── Admin ──');
-  console.log('   admin@cheebo.app');
-  console.log('   ── Premium sellers (multiple stores, 10+ products) ──');
-  SELLERS.filter((s) => s.premium).forEach((s) => console.log(`   ${s.email}`));
-  console.log('   ── Free sellers (single store) ──');
-  SELLERS.filter((s) => !s.premium).forEach((s) => console.log(`   ${s.email}`));
-  console.log('   ── Customers ──');
-  console.log('   customer1@cheebo.app … customer10@cheebo.app');
+  // ── Curated images (avatars, store logos/banners, product images) ──────
+  console.log('  Attaching curated images...');
+  await attachSeedImages(prisma);
+
+  console.log('\nSeed completed successfully!');
+  console.log('\nLogin credentials (password = first name + "12345"):');
+  console.log('   -- Admin (from ADMIN_* env) --');
+  console.log(`   ${adminEmail}`);
+  console.log('   -- Premium sellers (multiple stores) --');
+  SELLERS.filter((s) => s.premium).forEach((s) =>
+    console.log(`   ${emailFor(s.name)}  /  ${passwordFor(s.name)}`),
+  );
+  console.log('   -- Free sellers (single store) --');
+  SELLERS.filter((s) => !s.premium).forEach((s) =>
+    console.log(`   ${emailFor(s.name)}  /  ${passwordFor(s.name)}`),
+  );
+  console.log('   -- Customers --');
+  CUSTOMER_NAMES.forEach((name) =>
+    console.log(`   ${emailFor(name)}  /  ${passwordFor(name)}`),
+  );
 }
 
 main()
   .catch((e) => {
-    console.error('❌ Seed failed:', e);
+    console.error('Seed failed:', e);
     process.exit(1);
   })
   .finally(async () => {
