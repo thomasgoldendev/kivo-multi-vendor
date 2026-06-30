@@ -5,6 +5,7 @@ import { PrismaClient } from '../generated/prisma/client';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import { createAuthMiddleware, APIError } from 'better-auth/api';
 import { sendEmail } from './mailer';
+import { getPlatformName } from '../common/platform-name';
 import { buildDatabaseUrl } from '../common/database-url';
 
 const adapter = new PrismaMariaDb(buildDatabaseUrl());
@@ -78,13 +79,14 @@ export const auth = betterAuth({
       Number(process.env.RESET_PASSWORD_TOKEN_EXPIRES_IN) || 60 * 60,
     sendResetPassword: async ({ user, url }) => {
       console.log(`[auth] Sending password reset email to ${user.email}`);
+      const platformName = await getPlatformName(prisma);
       await sendEmail({
         to: user.email,
-        subject: 'Reset your Cheebo password',
+        subject: `Reset your ${platformName} password`,
         html: `
           <div style="font-family:sans-serif;max-width:480px;margin:auto;padding:32px">
             <h2 style="margin-bottom:8px">Reset your password</h2>
-            <p style="color:#555">We received a request to reset your Cheebo password. Click the button below to choose a new one.</p>
+            <p style="color:#555">We received a request to reset your ${platformName} password. Click the button below to choose a new one.</p>
             <a href="${url}" style="display:inline-block;margin-top:16px;padding:12px 24px;background:#000;color:#fff;border-radius:6px;text-decoration:none;font-weight:600">
               Reset Password
             </a>
@@ -100,18 +102,19 @@ export const auth = betterAuth({
     expiresIn: Number(process.env.EMAIL_VERIFICATION_EXPIRES_IN) || 60 * 15,
     sendVerificationEmail: async ({ user, url }) => {
       console.log(`[auth] Sending verification email to ${user.email}`);
+      const platformName = await getPlatformName(prisma);
       await sendEmail({
         to: user.email,
-        subject: 'Verify your Cheebo account',
+        subject: `Verify your ${platformName} account`,
         html: `
           <div style="font-family:sans-serif;max-width:480px;margin:auto;padding:32px">
-            <h2 style="margin-bottom:8px">Welcome to Cheebo!</h2>
+            <h2 style="margin-bottom:8px">Welcome to ${platformName}!</h2>
             <p style="color:#555">Thanks for signing up. Click the button below to verify your email address.</p>
             <a href="${url}" style="display:inline-block;margin-top:16px;padding:12px 24px;background:#000;color:#fff;border-radius:6px;text-decoration:none;font-weight:600">
               Verify Email
             </a>
             <p style="margin-top:24px;font-size:12px;color:#999">
-              If you did not create a Cheebo account, you can safely ignore this email.
+              If you did not create a ${platformName} account, you can safely ignore this email.
             </p>
           </div>
         `,

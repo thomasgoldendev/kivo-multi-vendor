@@ -8,6 +8,7 @@ import { CreateOrderDto } from './dto/create-order.dto';
 import { OrderItemInputDto } from './dto/order-item-input.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { getPlatformName } from 'src/common/platform-name';
 import { Order, Prisma } from 'src/generated/prisma/client';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
@@ -481,6 +482,8 @@ export class OrderService {
       statusMessages[status] ??
       `Your order status has been updated to ${status}.`;
 
+    const platformName = await getPlatformName(this.prismaService);
+
     const html = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
         <h2 style="color: #333;">Order #${orderId} — Status Update</h2>
@@ -504,13 +507,13 @@ export class OrderService {
             </td>
           </tr>
         </table>
-        <p style="color: #666; font-size: 13px;">Thank you for shopping with Cheebo!</p>
+        <p style="color: #666; font-size: 13px;">Thank you for shopping with ${platformName}!</p>
       </div>
     `;
 
     await sendEmail({
       to,
-      subject: `Cheebo — Order #${orderId} is now ${status}`,
+      subject: `${platformName} — Order #${orderId} is now ${status}`,
       html,
     });
   }
