@@ -17,6 +17,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuthStore } from "@/stores/auth.store";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 // Recharts needs literal color values; we point them at the theme's chart
 // tokens (var(--chart-N)) so the palette stays on-brand and theme-aware in
@@ -42,7 +43,7 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-2xl font-bold">{value}</p>
+        <p className="text-xl font-bold tabular-nums sm:text-2xl">{value}</p>
       </CardContent>
     </Card>
   );
@@ -67,6 +68,7 @@ function SectionCard({
 
 function StoreAnalyticsPanelContent() {
   const { data, isLoading, isError } = useSellerAnalytics();
+  const isMobile = useIsMobile();
 
   if (isLoading) {
     return (
@@ -103,7 +105,7 @@ function StoreAnalyticsPanelContent() {
 
   if (stores.length === 0) {
     return (
-      <div className="space-y-6 p-6">
+      <div className="space-y-6">
         <h2 className="text-xl font-semibold">My Stores Analytics</h2>
         <div className="flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed py-16 text-center text-muted-foreground">
           <p className="text-base font-medium text-foreground">No stores yet</p>
@@ -122,7 +124,7 @@ function StoreAnalyticsPanelContent() {
 
   if (!hasData) {
     return (
-      <div className="space-y-6 p-6">
+      <div className="space-y-6">
         <h2 className="text-xl font-semibold">My Stores Analytics</h2>
         <div className="flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed py-16 text-center text-muted-foreground">
           <p className="text-base font-medium text-foreground">
@@ -137,7 +139,7 @@ function StoreAnalyticsPanelContent() {
   }
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <div>
         <h2 className="text-xl font-semibold">My Stores Analytics</h2>
         <p className="text-sm text-muted-foreground">
@@ -161,7 +163,7 @@ function StoreAnalyticsPanelContent() {
       </div>
 
       <Tabs defaultValue="revenue">
-        <TabsList>
+        <TabsList className="max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="revenue">Revenue (7 days)</TabsTrigger>
           <TabsTrigger value="status">Orders by Status</TabsTrigger>
           <TabsTrigger value="products">Top Products</TabsTrigger>
@@ -176,7 +178,17 @@ function StoreAnalyticsPanelContent() {
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={safeRevenueLastSevenDays}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="date" tick={{ fontSize: 12 }} />
+                <XAxis
+                  dataKey="date"
+                  tick={{ fontSize: 12 }}
+                  tickFormatter={(d) =>
+                    new Date(d).toLocaleDateString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                    })
+                  }
+                  minTickGap={16}
+                />
                 <YAxis
                   tickFormatter={(v) => `${v} TND`}
                   tick={{ fontSize: 12 }}
@@ -205,9 +217,12 @@ function StoreAnalyticsPanelContent() {
                   nameKey="status"
                   cx="50%"
                   cy="50%"
-                  outerRadius={110}
-                  label={({ status, percent }) =>
-                    `${status} (${(percent * 100).toFixed(0)}%)`
+                  outerRadius={isMobile ? 92 : 110}
+                  label={
+                    isMobile
+                      ? false
+                      : ({ status, percent }) =>
+                          `${status} (${(percent * 100).toFixed(0)}%)`
                   }
                 >
                   {safeOrdersByStatus.map((_, i) => (
@@ -235,8 +250,13 @@ function StoreAnalyticsPanelContent() {
                 <YAxis
                   dataKey="name"
                   type="category"
-                  width={140}
+                  width={isMobile ? 96 : 140}
                   tick={{ fontSize: 12 }}
+                  tickFormatter={(v: string) =>
+                    v.length > (isMobile ? 12 : 20)
+                      ? v.slice(0, isMobile ? 12 : 20) + "…"
+                      : v
+                  }
                 />
                 <Tooltip
                   formatter={(v: number, name: string) =>

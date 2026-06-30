@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuthStore } from "@/stores/auth.store";
 import { BarChart3Icon } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 // Recharts needs literal color strings; we reference the theme chart tokens
 // (defined per-theme in index.css) so the palette tracks light/dark.
@@ -66,6 +67,7 @@ function SectionCard({
 
 function AnalyticsPanelContent() {
   const { data, isLoading } = useAdminAnalytics();
+  const isMobile = useIsMobile();
 
   if (isLoading) {
     return (
@@ -141,13 +143,15 @@ function AnalyticsPanelContent() {
           <Card>
             <CardContent className="pt-6">
               <p className="text-sm text-muted-foreground">Orders Today</p>
-              <p className="text-3xl font-bold">{overview.totalOrdersToday}</p>
+              <p className="text-2xl font-bold sm:text-3xl">
+                {overview.totalOrdersToday}
+              </p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-6">
               <p className="text-sm text-muted-foreground">Revenue Today</p>
-              <p className="text-3xl font-bold">
+              <p className="text-2xl font-bold tabular-nums sm:text-3xl">
                 {formatCurrency(overview.totalRevenueToday)}
               </p>
             </CardContent>
@@ -155,7 +159,9 @@ function AnalyticsPanelContent() {
           <Card>
             <CardContent className="pt-6">
               <p className="text-sm text-muted-foreground">Total Users</p>
-              <p className="text-3xl font-bold">{overview.totalUsers}</p>
+              <p className="text-2xl font-bold sm:text-3xl">
+                {overview.totalUsers}
+              </p>
             </CardContent>
           </Card>
         </div>
@@ -220,9 +226,12 @@ function AnalyticsPanelContent() {
                     nameKey="status"
                     cx="50%"
                     cy="50%"
-                    outerRadius={70}
-                    label={({ status, percent }) =>
-                      `${status} ${(percent * 100).toFixed(0)}%`
+                    outerRadius={isMobile ? 88 : 70}
+                    label={
+                      isMobile
+                        ? false
+                        : ({ status, percent }) =>
+                            `${status} ${(percent * 100).toFixed(0)}%`
                     }
                     labelLine={false}
                   >
@@ -246,7 +255,7 @@ function AnalyticsPanelContent() {
         </h3>
 
         <Tabs defaultValue="allTime">
-          <TabsList>
+          <TabsList className="max-w-full justify-start overflow-x-auto">
             <TabsTrigger value="today">Today</TabsTrigger>
             <TabsTrigger value="week">This Week</TabsTrigger>
             <TabsTrigger value="month">This Month</TabsTrigger>
@@ -283,10 +292,12 @@ function AnalyticsPanelContent() {
                       <YAxis
                         dataKey="name"
                         type="category"
-                        width={130}
+                        width={isMobile ? 96 : 130}
                         tick={{ fontSize: 11 }}
                         tickFormatter={(v: string) =>
-                          v.length > 18 ? v.slice(0, 18) + "…" : v
+                          v.length > (isMobile ? 12 : 18)
+                    ? v.slice(0, isMobile ? 12 : 18) + "…"
+                    : v
                         }
                       />
                       <Tooltip formatter={(v: number) => [v, "Units Sold"]} />
@@ -328,10 +339,12 @@ function AnalyticsPanelContent() {
                 <YAxis
                   dataKey="name"
                   type="category"
-                  width={130}
+                  width={isMobile ? 96 : 130}
                   tick={{ fontSize: 11 }}
                   tickFormatter={(v: string) =>
-                    v.length > 18 ? v.slice(0, 18) + "…" : v
+                    v.length > (isMobile ? 12 : 18)
+                    ? v.slice(0, isMobile ? 12 : 18) + "…"
+                    : v
                   }
                 />
                 <Tooltip
