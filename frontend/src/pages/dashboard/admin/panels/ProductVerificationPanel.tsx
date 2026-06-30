@@ -119,20 +119,12 @@ export default function ProductVerificationPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold">Product Verification</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Review products against guidelines and approve, reject, or hold them.
-          </p>
-        </div>
-        <Input
-          aria-label="Search products"
-          placeholder="Search products..."
-          className="w-60"
-          onChange={(e) => debouncedSearch(e.target.value)}
-        />
-      </div>
+      <Input
+        aria-label="Search products"
+        placeholder="Search products..."
+        className="w-full sm:w-60"
+        onChange={(e) => debouncedSearch(e.target.value)}
+      />
 
       {/* Filter tabs */}
       <div className="flex gap-1 border-b pb-1" role="tablist" aria-label="Filter by status">
