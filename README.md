@@ -52,7 +52,6 @@ A full-stack marketplace where independent sellers open their own storefronts an
 ├── backend/          NestJS API (Prisma, auth, payments, products, orders, ...)
 ├── frontend/         React + Vite client (shopper, seller, and admin UIs)
 ├── n8n-workflows/    Automation workflows (AI suggestions, verification, chat)
-├── n8n-credentials/  n8n credential templates
 ├── terraform/        Infrastructure as code
 ├── docker-compose.yml
 └── Caddyfile         Reverse proxy configuration
