@@ -11,7 +11,7 @@ terraform {
     endpoints = {
       s3 = "https://fra1.digitaloceanspaces.com"
     }
-    bucket                      = "cheebo"
+    bucket                      = "kivo"
     key                         = "terraform/terraform.tfstate"
     region                      = "us-east-1"
     skip_credentials_validation = true
@@ -26,16 +26,16 @@ provider "digitalocean" {
   token = var.do_token
 }
 
-# The DNS zone is shared with other sites (e.g. the apex portfolio), so
-# Terraform must NOT own it: a data source references the existing zone
-# read-only and can never create or destroy it — every record Terraform does
-# not explicitly manage below (apex, www, the portfolio) is left untouched.
+# The DNS zone may be shared with other records, so Terraform must NOT own
+# it: a data source references the existing zone read-only and can never
+# create or destroy it — every record Terraform does not explicitly manage
+# below is left untouched.
 data "digitalocean_domain" "root" {
   count = var.root_domain != "" ? 1 : 0
   name  = var.root_domain
 }
 
-# The single A record the app is served at, e.g. demo.nadimjebali.engineer.
+# The single A record the app is served at, e.g. demo.example.com.
 # Only managed for a subdomain; serving at the apex (app_subdomain == "") is
 # left to manual DNS so Terraform never competes for the apex record.
 resource "digitalocean_record" "app" {
@@ -43,24 +43,24 @@ resource "digitalocean_record" "app" {
   domain = data.digitalocean_domain.root[0].name
   type   = "A"
   name   = var.app_subdomain
-  value  = digitalocean_droplet.cheebo.ipv4_address
+  value  = digitalocean_droplet.kivo.ipv4_address
   ttl    = 300
 }
 
-resource "digitalocean_vpc" "cheebo" {
-  name     = "cheebo-vpc"
+resource "digitalocean_vpc" "kivo" {
+  name     = "kivo-vpc"
   region   = var.region
   ip_range = "192.168.1.0/24"
 }
 
-resource "digitalocean_droplet" "cheebo" {
+resource "digitalocean_droplet" "kivo" {
   name      = var.droplet_name
   region    = var.region
   size      = var.droplet_size
   image     = "ubuntu-24-04-x64"
   ssh_keys  = [var.ssh_key_fingerprint]
-  vpc_uuid  = digitalocean_vpc.cheebo.id
-  tags      = ["cheebo"]
+  vpc_uuid  = digitalocean_vpc.kivo.id
+  tags      = ["kivo"]
 
   user_data = <<-EOF
     #!/bin/bash

@@ -18,7 +18,7 @@ export class SettingsService {
     ]);
     return {
       logoUrl: logo?.value ?? null,
-      platformName: name?.value ?? 'Cheebo',
+      platformName: name?.value ?? 'Kivo',
     };
   }
 

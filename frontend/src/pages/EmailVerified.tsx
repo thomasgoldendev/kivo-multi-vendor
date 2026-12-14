@@ -18,7 +18,7 @@ export default function EmailVerified() {
         to="/"
         className="text-xl font-bold tracking-tight text-foreground transition-opacity hover:opacity-80"
       >
-        Cheebo
+        Kivo
       </Link>
       <Card className="w-full max-w-sm">
         <CardHeader className="items-center text-center">
@@ -29,11 +29,11 @@ export default function EmailVerified() {
             <CheckCircle2Icon className="size-6" />
           </div>
           <CardTitle className="text-xl">Email verified!</CardTitle>
-          <CardDescription>Your Cheebo account is now active.</CardDescription>
+          <CardDescription>Your Kivo account is now active.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground text-center">
-            You can now log in and start using Cheebo.
+            You can now log in and start using Kivo.
           </p>
           <Button className="w-full" onClick={() => navigate("/")}>
             Go to Home

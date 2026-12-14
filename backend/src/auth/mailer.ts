@@ -25,7 +25,7 @@ export async function sendEmail({
 
   try {
     const info = await transporter.sendMail({
-      from: process.env.SMTP_FROM ?? '"Cheebo" <no-reply@cheebo.app>',
+      from: process.env.SMTP_FROM ?? '"Kivo" <no-reply@kivo.app>',
       to,
       subject,
       html,

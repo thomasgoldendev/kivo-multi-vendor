@@ -76,7 +76,7 @@ purely-presentational components).
   `useStores` (search-vs-getAll branch + `getNextPageParam` pagination on the
   infinite query), `useAuthStoreSync` (mirrors the better-auth session into the
   auth store — field mapping, `isPremium` default, pending no-op, clear-on-empty),
-  and `usePlatformSettings` (the `"Cheebo"`/null fallbacks).
+  and `usePlatformSettings` (the `"Kivo"`/null fallbacks).
 - `StoreCard` component (props-driven, no new seam — render + `MemoryRouter`,
   like `ProductCard`): the `isSaleActive` rule (enabled AND positive discount
   AND not expired), `resolveUrl` (absolute http passes through vs bare/nested

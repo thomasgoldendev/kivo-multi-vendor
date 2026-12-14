@@ -5,7 +5,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useResizablePanel } from "@/hooks/useResizablePanel";
 
-const PANEL_STORAGE_KEY = "cheebo-ai-chat-size";
+const PANEL_STORAGE_KEY = "kivo-ai-chat-size";
 const DEFAULT_SIZE = { width: 384, height: 540 };
 const MIN_SIZE = { width: 320, height: 380 };
 // Coarse safety net for the persisted size; the precise fit (leaving room for

@@ -42,7 +42,7 @@ jobs:
         env:
           TF_VAR_do_token: ${{ secrets.DO_TOKEN }}
           TF_VAR_ssh_key_fingerprint: ${{ vars.DO_SSH_KEY_FINGERPRINT }}
-          TF_VAR_droplet_name: ${{ vars.DROPLET_NAME || 'cheebo' }}
+          TF_VAR_droplet_name: ${{ vars.DROPLET_NAME || 'kivo' }}
           TF_VAR_region: ${{ vars.DO_REGION || 'fra1' }}
           TF_VAR_droplet_size: ${{ vars.DROPLET_SIZE || 's-2vcpu-4gb-120gb-intel' }}
           AWS_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY }}

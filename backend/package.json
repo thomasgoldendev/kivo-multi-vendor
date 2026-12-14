@@ -1,8 +1,7 @@
 {
-  "name": "backend",
+  "name": "kivo-backend",
   "version": "0.0.1",
-  "description": "",
-  "author": "",
+  "description": "Kivo API",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {

@@ -1,10 +1,10 @@
 ---
-name: cheebo-frontend-feature
-description: "Add a new frontend feature to the Cheebo React/Vite app. Use when creating new API modules, TanStack Query hooks, Zustand stores, pages, or components. Covers: axios API module pattern, React Query v5, Zustand v5, React Router v7 routes, shadcn/ui components, Tailwind CSS v4, react-hook-form + zod forms, TypeScript types."
+name: kivo-frontend-feature
+description: "Add a new frontend feature to the Kivo React/Vite app. Use when creating new API modules, TanStack Query hooks, Zustand stores, pages, or components. Covers: axios API module pattern, React Query v5, Zustand v5, React Router v7 routes, shadcn/ui components, Tailwind CSS v4, react-hook-form + zod forms, TypeScript types."
 argument-hint: "Describe the feature (e.g. 'review list page with ratings')"
 ---
 
-# Cheebo Frontend Feature Skill
+# Kivo Frontend Feature Skill
 
 ## Tech Stack
 - **React 18** + **TypeScript** + **Vite**
@@ -89,7 +89,7 @@ Do not re-create these:
 | Store | State |
 |---|---|
 | `useAuthStore` | `{ user: AuthUser\|null, isAuthenticated }` — `setUser`, `clearUser` |
-| `useCartStore` | `{ items: CartItem[] }` — `addItem`, `removeItem`, `updateQuantity`, `clearCart` — persisted to `localStorage["cheebo-cart"]` |
+| `useCartStore` | `{ items: CartItem[] }` — `addItem`, `removeItem`, `updateQuantity`, `clearCart` — persisted to `localStorage["kivo-cart"]` |
 | `useAdminStore` | `{ activeTab: AdminTab }` — 14 panel names — `setActiveTab` |
 | `useCategoryStore` | `{ categories: CategoryWithSubs[], loaded }` — lazy `load()` deduped |
 
@@ -262,7 +262,7 @@ For **persisted** stores (like cart), add the `persist` middleware:
 ```ts
 import { persist } from 'zustand/middleware';
 export const useReviewStore = create<ReviewState>()(
-  persist((set) => ({ ... }), { name: 'cheebo-reviews' })
+  persist((set) => ({ ... }), { name: 'kivo-reviews' })
 );
 ```
 

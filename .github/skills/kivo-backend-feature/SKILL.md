@@ -1,10 +1,10 @@
 ---
-name: cheebo-backend-feature
-description: "Add a new NestJS feature module to the Cheebo backend. Use when creating new API endpoints, controllers, services, DTOs, or Prisma-backed resources. Covers: REST controller patterns, service layer with PrismaService, pagination, transactions, guards, DTOs with class-validator, file uploads, error handling."
+name: kivo-backend-feature
+description: "Add a new NestJS feature module to the Kivo backend. Use when creating new API endpoints, controllers, services, DTOs, or Prisma-backed resources. Covers: REST controller patterns, service layer with PrismaService, pagination, transactions, guards, DTOs with class-validator, file uploads, error handling."
 argument-hint: "Describe the feature (e.g. 'review module with CRUD endpoints')"
 ---
 
-# Cheebo Backend Feature Skill
+# Kivo Backend Feature Skill
 
 ## Tech Stack
 - **NestJS** with Prisma ORM (MySQL/MariaDB) — client generated at `src/generated/prisma`
@@ -24,12 +24,12 @@ argument-hint: "Describe the feature (e.g. 'review module with CRUD endpoints')"
 |---|---|
 | Host | `localhost` |
 | Port | `3306` |
-| Database | `cheebo` |
+| Database | `kivo` |
 | Username | `root` |
 | Password | `root` |
 | Driver | MariaDB |
 
-**Connection string format**: `mariadb://root:root@localhost:3306/cheebo`
+**Connection string format**: `mariadb://root:root@localhost:3306/kivo`
 
 > `buildDatabaseUrl()` in `src/common/database-url.ts` assembles the URL from `DB_*` env vars.
 > It must use the `mariadb://` scheme — **not** `mysql://` — or `@prisma/adapter-mariadb` will throw a parse error.
@@ -37,7 +37,7 @@ argument-hint: "Describe the feature (e.g. 'review module with CRUD endpoints')"
 **Seed**: `npx tsx prisma/seed.ts` (requires `import 'dotenv/config'` at the top to load `.env`)
 
 Seed credentials (all use password `Password123`):
-- Admin: `admin@cheebo.app`
+- Admin: `admin@kivo.app`
 - Sellers: `sarah@example.com`, `james@example.com`, `emily@example.com`, `marcus@example.com`, `olivia@example.com`
 
 **Migrations**: `pnpm prisma migrate deploy` (applies all migrations from `prisma/migrations/`)

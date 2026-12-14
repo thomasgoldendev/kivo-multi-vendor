@@ -177,7 +177,7 @@ describe('ProductService — getSuggestions (live workflow)', () => {
   let fetchMock: jest.Mock;
 
   const ORIGINAL_ENV = { ...process.env };
-  const WEBHOOK_URL = 'http://n8n.test/webhook/cheebo-suggest';
+  const WEBHOOK_URL = 'http://n8n.test/webhook/kivo-suggest';
   const store = { id: 3, slug: 'store-c', name: 'Store C' };
 
   const viewed = {

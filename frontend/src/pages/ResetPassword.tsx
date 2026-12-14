@@ -65,7 +65,7 @@ export default function ResetPassword() {
         to="/"
         className="text-xl font-bold tracking-tight text-foreground transition-opacity hover:opacity-80"
       >
-        Cheebo
+        Kivo
       </Link>
       <Card className="w-full max-w-sm">
         <CardHeader

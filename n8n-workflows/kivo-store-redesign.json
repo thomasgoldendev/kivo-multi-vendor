@@ -1,10 +1,10 @@
 {
-  "name": "Cheebo – Store AI Redesign",
+  "name": "Kivo – Store AI Redesign",
   "nodes": [
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "cheebo-store-redesign",
+        "path": "kivo-store-redesign",
         "responseMode": "responseNode",
         "options": {}
       },
@@ -16,7 +16,7 @@
         32,
         -48
       ],
-      "webhookId": "cheebo-store-redesign"
+      "webhookId": "kivo-store-redesign"
     },
     {
       "parameters": {
@@ -101,7 +101,7 @@
       ]
     }
   ],
-  "id": "cheeboRedesign01",
+  "id": "kivoRedesign01",
   "pinData": {},
   "connections": {
     "Webhook1": {

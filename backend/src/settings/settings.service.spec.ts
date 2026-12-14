@@ -26,7 +26,7 @@ describe('SettingsService', () => {
       prisma.setting.findUnique.mockResolvedValue(null);
       expect(await service.getSettings()).toEqual({
         logoUrl: null,
-        platformName: 'Cheebo',
+        platformName: 'Kivo',
       });
     });
 
@@ -52,8 +52,8 @@ describe('SettingsService', () => {
 
   it('setPlatformName upserts the name setting', async () => {
     prisma.setting.upsert.mockResolvedValue({});
-    const res = await service.setPlatformName('Cheebo Pro');
-    expect(res).toEqual({ platformName: 'Cheebo Pro' });
+    const res = await service.setPlatformName('Kivo Pro');
+    expect(res).toEqual({ platformName: 'Kivo Pro' });
     expect(prisma.setting.upsert).toHaveBeenCalledWith(
       expect.objectContaining({ where: { key: 'platformName' } }),
     );

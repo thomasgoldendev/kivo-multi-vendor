@@ -21,11 +21,11 @@ const wrapper = ({ children }: { children: ReactNode }) => {
 describe("usePlatformSettings", () => {
   beforeEach(() => getSettings.mockReset());
 
-  it('falls back to the "Cheebo" name and a null logo before data loads', () => {
+  it('falls back to the "Kivo" name and a null logo before data loads', () => {
     getSettings.mockResolvedValue({ logoUrl: "/x.png", platformName: "MyShop" });
     const { result } = renderHook(() => usePlatformSettings(), { wrapper });
     // Assert the synchronous first render, before the query resolves.
-    expect(result.current.platformName).toBe("Cheebo");
+    expect(result.current.platformName).toBe("Kivo");
     expect(result.current.logoUrl).toBeNull();
   });
 

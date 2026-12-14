@@ -86,7 +86,7 @@ export default function Register() {
           to="/"
           className="text-xl font-bold tracking-tight text-foreground transition-opacity hover:opacity-80"
         >
-          Cheebo
+          Kivo
         </Link>
         <Card className="w-full max-w-sm">
           <CardHeader className="items-center text-center">
@@ -152,12 +152,12 @@ export default function Register() {
         to="/"
         className="text-xl font-bold tracking-tight text-foreground transition-opacity hover:opacity-80"
       >
-        Cheebo
+        Kivo
       </Link>
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <CardTitle className="text-xl">Create your account</CardTitle>
-          <CardDescription>Sign up for Cheebo</CardDescription>
+          <CardDescription>Sign up for Kivo</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleRegister} className="space-y-4" noValidate>

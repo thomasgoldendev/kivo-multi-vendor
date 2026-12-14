@@ -62,6 +62,6 @@ export const useCartStore = create<CartState>()(
 
       clearCart: () => set({ items: [] }),
     }),
-    { name: "cheebo-cart" },
+    { name: "kivo-cart" },
   ),
 );

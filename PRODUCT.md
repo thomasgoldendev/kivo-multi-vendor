@@ -1,4 +1,4 @@
-# Product
+# Kivo
 
 ## Register
 

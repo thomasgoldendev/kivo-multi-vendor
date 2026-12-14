@@ -10,7 +10,7 @@ export function usePlatformSettings() {
 
   return {
     logoUrl: data?.logoUrl ?? null,
-    platformName: data?.platformName ?? "Cheebo",
+    platformName: data?.platformName ?? "Kivo",
     isLoading,
   };
 }

@@ -1,4 +1,4 @@
-# robots.txt — Market (multi-vendor marketplace)
+# robots.txt — Kivo (multi-vendor marketplace)
 # Public catalogue pages are open to crawlers; private, account, and
 # transactional areas are kept out of search results.
 
@@ -29,4 +29,4 @@ Disallow: /email-verified
 # Seller onboarding form (the public rules page stays indexable)
 Disallow: /become-a-seller/apply
 
-Sitemap: https://demo.nadimjebali.engineer/sitemap.xml
+Sitemap: https://example.com/sitemap.xml

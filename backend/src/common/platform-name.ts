@@ -4,7 +4,7 @@ import type { PrismaClient } from '../generated/prisma/client';
 const PLATFORM_NAME_KEY = 'platformName';
 
 /** Name used before an admin sets one, or if the lookup fails. */
-export const DEFAULT_PLATFORM_NAME = 'Cheebo';
+export const DEFAULT_PLATFORM_NAME = 'Kivo';
 
 /**
  * Reads the admin-configurable platform name used in user-facing copy such as

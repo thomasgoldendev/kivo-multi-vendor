@@ -300,7 +300,7 @@ export default function CheckoutPage() {
 
                 <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
                   <ShieldCheckIcon className="h-3.5 w-3.5 shrink-0" />
-                  Payments are processed securely by Stripe. Cheebo never sees
+                  Payments are processed securely by Stripe. Kivo never sees
                   your card details.
                 </p>
               </form>

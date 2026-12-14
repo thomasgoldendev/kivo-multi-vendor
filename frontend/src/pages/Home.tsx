@@ -245,7 +245,7 @@ export default function Home() {
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
             {/* Brand */}
             <div>
-              <p className="text-base font-bold">Cheebo</p>
+              <p className="text-base font-bold">Kivo</p>
               <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">
                 A curated marketplace of products from trusted, independent
                 sellers — all in one place.
@@ -306,7 +306,7 @@ export default function Home() {
           <Separator className="my-8" />
 
           <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">
-            <span>© 2026 Cheebo. All rights reserved.</span>
+            <span>© 2026 Kivo. All rights reserved.</span>
             <span>English · TND</span>
           </div>
         </div>

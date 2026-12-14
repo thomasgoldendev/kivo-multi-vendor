@@ -77,7 +77,7 @@ function SettingsPanelContent() {
               id="platform-name"
               value={nameValue || (isLoading ? "" : platformName)}
               onChange={(e) => setNameValue(e.target.value)}
-              placeholder="e.g. Cheebo"
+              placeholder="e.g. Kivo"
               maxLength={60}
               disabled={isLoading || namePending}
             />

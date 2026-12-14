@@ -50,7 +50,7 @@ export default function ForgotPassword() {
         to="/"
         className="text-xl font-bold tracking-tight text-foreground transition-opacity hover:opacity-80"
       >
-        Cheebo
+        Kivo
       </Link>
       <Card className="w-full max-w-sm">
         <CardHeader className={sent ? "items-center text-center" : "text-center"}>

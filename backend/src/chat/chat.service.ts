@@ -8,7 +8,7 @@ export class ChatService {
   constructor() {
     this.webhookUrl =
       process.env.N8N_WEBHOOK_URL ??
-      'http://localhost:5678/webhook/cheebo-ai-chat';
+      'http://localhost:5678/webhook/kivo-ai-chat';
     this.webhookSecret = process.env.N8N_WEBHOOK_SECRET ?? '';
   }
 

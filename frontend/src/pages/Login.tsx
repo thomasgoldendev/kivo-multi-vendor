@@ -53,12 +53,12 @@ export default function Login() {
         to="/"
         className="text-xl font-bold tracking-tight text-foreground transition-opacity hover:opacity-80"
       >
-        Cheebo
+        Kivo
       </Link>
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <CardTitle className="text-xl">Welcome back</CardTitle>
-          <CardDescription>Sign in to your Cheebo account</CardDescription>
+          <CardDescription>Sign in to your Kivo account</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4" noValidate>
@@ -107,7 +107,7 @@ export default function Login() {
         </CardContent>
         <CardFooter className="justify-center border-t pt-6 text-sm text-muted-foreground">
           <span>
-            New to Cheebo?{" "}
+            New to Kivo?{" "}
             <Link
               to="/register"
               className="font-medium text-primary underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"

@@ -5,7 +5,7 @@ export function buildDatabaseUrl(): string {
   const port = process.env.DB_PORT ?? '3306';
   const user = process.env.DB_USER ?? 'root';
   const password = process.env.DB_PASSWORD ?? '';
-  const name = process.env.DB_NAME ?? 'cheebo';
+  const name = process.env.DB_NAME ?? 'kivo';
 
   return `mariadb://${user}:${password}@${host}:${port}/${name}`;
 }

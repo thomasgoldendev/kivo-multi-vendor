@@ -1,7 +1,7 @@
 do_token            = "YOUR_DO_TOKEN"
 ssh_key_fingerprint = "aa:bb:cc:dd:ee:ff:00:11:22:33:44:55:66:77:88:99"
 
-droplet_name = "cheebo"
+droplet_name = "kivo"
 region       = "fra1"
 droplet_size = "s-2vcpu-4gb-120gb-intel"
 

@@ -7,7 +7,7 @@ export class ChatMessageDto {
   @IsNotEmpty()
   message: string;
 
-  @ApiPropertyOptional({ example: 'cheebo-1714000000000-abc1234' })
+  @ApiPropertyOptional({ example: 'kivo-1714000000000-abc1234' })
   @IsOptional()
   @IsString()
   sessionId?: string;

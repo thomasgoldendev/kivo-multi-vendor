@@ -37,7 +37,7 @@ export default function AiChat({ hideHeader = false }: { hideHeader?: boolean })
   const bottomRef = useRef<HTMLDivElement>(null);
   const failCount = useRef(0);
   const sessionId = useRef<string>(
-    `cheebo-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+    `kivo-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
   );
 
   useEffect(() => {

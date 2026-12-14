@@ -21,12 +21,12 @@ self-publishes on deploy with no manual toggle.
 
 | Workflow | Webhook path | Purpose |
 | --- | --- | --- |
-| `Cheebo DB Chat.json` | `cheebo-ai-chat` | Natural-language database assistant (Gemini/Groq + MySQL tool). |
-| `Products_Stores verification.json` | `cheebo-ai-verify` | AI content moderation; calls back `PATCH /:type/:id/ai-review`. |
-| `cheebo-store-redesign.json` | `cheebo-store-redesign` | AI storefront redesign. |
-| `Product suggestions.json` | `cheebo-suggest` | Live product suggestions (Gemini/Groq + read-only MySQL tool + structured output). |
+| `Kivo DB Chat.json` | `kivo-ai-chat` | Natural-language database assistant (Gemini/Groq + MySQL tool). |
+| `Products_Stores verification.json` | `kivo-ai-verify` | AI content moderation; calls back `PATCH /:type/:id/ai-review`. |
+| `kivo-store-redesign.json` | `kivo-store-redesign` | AI storefront redesign. |
+| `Product suggestions.json` | `kivo-suggest` | Live product suggestions (Gemini/Groq + read-only MySQL tool + structured output). |
 
-## Product suggestions (`cheebo-suggest`)
+## Product suggestions (`kivo-suggest`)
 
 Flow: **Webhook → Suggest (AI + read-only MySQL tool + Structured Output Parser) → Respond**.
 

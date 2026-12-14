@@ -1,6 +1,6 @@
 # Design
 
-Visual system for the multi-vendor marketplace. The source of truth is
+Visual system for Kivo, the multi-vendor marketplace. The source of truth is
 [`frontend/src/index.css`](frontend/src/index.css) (Tailwind v4 `@theme` + shadcn
 tokens). This file documents intent; the CSS is canonical. Every value here is
 verified against WCAG AA in both light and dark.

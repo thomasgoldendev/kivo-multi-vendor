@@ -53,8 +53,8 @@ async function bootstrap() {
   const swaggerPath = process.env.SWAGGER_PATH ?? 'swagger';
   if (process.env.NODE_ENV !== 'production' && swaggerPath) {
     const config = new DocumentBuilder()
-      .setTitle('Cheebo API')
-      .setDescription('The Cheebo backend API documentation')
+      .setTitle('Kivo API')
+      .setDescription('The Kivo backend API documentation')
       .setVersion('1.0')
       .build();
 

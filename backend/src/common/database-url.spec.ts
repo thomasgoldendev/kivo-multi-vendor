@@ -17,7 +17,7 @@ describe('buildDatabaseUrl', () => {
   });
 
   it('falls back to sensible defaults when nothing is set', () => {
-    expect(buildDatabaseUrl()).toBe('mariadb://root:@localhost:3306/cheebo');
+    expect(buildDatabaseUrl()).toBe('mariadb://root:@localhost:3306/kivo');
   });
 
   it('assembles the URL from the individual DB_* parts', () => {
@@ -25,10 +25,10 @@ describe('buildDatabaseUrl', () => {
     process.env.DB_PORT = '3307';
     process.env.DB_USER = 'app';
     process.env.DB_PASSWORD = 'secret';
-    process.env.DB_NAME = 'cheebo_prod';
+    process.env.DB_NAME = 'kivo_prod';
 
     expect(buildDatabaseUrl()).toBe(
-      'mariadb://app:secret@mariadb:3307/cheebo_prod',
+      'mariadb://app:secret@mariadb:3307/kivo_prod',
     );
   });
 });

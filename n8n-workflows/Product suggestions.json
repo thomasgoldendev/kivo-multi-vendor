@@ -5,7 +5,7 @@
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "cheebo-suggest",
+        "path": "kivo-suggest",
         "authentication": "headerAuth",
         "responseMode": "responseNode",
         "options": {}
@@ -32,7 +32,7 @@
         "text": "=Viewed product (suggest cheaper same-item and substitute alternatives for this):\n- id: {{ $json.body.id }}\n- name: {{ $json.body.name }}\n- description: {{ $json.body.description }}\n- category: {{ $json.body.category }}\n- tags: {{ $json.body.tags }}\n- price: {{ $json.body.price }}",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "You recommend cross-store product suggestions for Cheebo, a multi-vendor e-commerce marketplace. You have read-only access to the catalog through the MySQL tool. Given the viewed product, reason over the catalog (product NAME and DESCRIPTION, not just tags) and choose:\n1. betterDeal: the id of a DIFFERENT product that is the SAME item (same kind/brand/model) sold cheaper than the viewed product, or null if none exists.\n2. alternatives: up to 4 ids of substitute products of the same kind a buyer might pick instead.\n\n## Database (MySQL, read-only)\n- Product(id, name, description, price, displayPrice, stock, status ['AVAILABLE'|'UNAVAILABLE'], isBanned, verificationStatus ['PENDING'|'APPROVED'|'REJECTED'], subcategoryId, storeId)\n- Subcategory(id, name, categoryId)\n- Category(id, name)\n- Product tags live in the join table `_ProductTags` (column A = Product.id, column B = ProductTag.id); ProductTag(id, name). The viewed product's tags are also given above, so you rarely need this join.\n\n## Rules\n1. ONLY run SELECT queries. Never INSERT, UPDATE, DELETE, DROP, or any DDL.\n2. Only consider products that are status = 'AVAILABLE' AND isBanned = false AND verificationStatus = 'APPROVED' AND stock > 0.\n3. Never include the viewed product's own id in either field.\n4. betterDeal must have displayPrice strictly below the viewed product's price and be the same item; otherwise return null.\n5. alternatives are substitutes of the same kind; prefer the same subcategory; exclude the viewed product and the betterDeal id; at most 4.\n6. Only return ids that actually exist in the database; add LIMIT 50 to exploratory queries.\n7. Respond strictly through the structured output parser as {\"betterDeal\": number|null, \"alternatives\": number[]} — ids only, no prose."
+          "systemMessage": "You recommend cross-store product suggestions for Kivo, a multi-vendor e-commerce marketplace. You have read-only access to the catalog through the MySQL tool. Given the viewed product, reason over the catalog (product NAME and DESCRIPTION, not just tags) and choose:\n1. betterDeal: the id of a DIFFERENT product that is the SAME item (same kind/brand/model) sold cheaper than the viewed product, or null if none exists.\n2. alternatives: up to 4 ids of substitute products of the same kind a buyer might pick instead.\n\n## Database (MySQL, read-only)\n- Product(id, name, description, price, displayPrice, stock, status ['AVAILABLE'|'UNAVAILABLE'], isBanned, verificationStatus ['PENDING'|'APPROVED'|'REJECTED'], subcategoryId, storeId)\n- Subcategory(id, name, categoryId)\n- Category(id, name)\n- Product tags live in the join table `_ProductTags` (column A = Product.id, column B = ProductTag.id); ProductTag(id, name). The viewed product's tags are also given above, so you rarely need this join.\n\n## Rules\n1. ONLY run SELECT queries. Never INSERT, UPDATE, DELETE, DROP, or any DDL.\n2. Only consider products that are status = 'AVAILABLE' AND isBanned = false AND verificationStatus = 'APPROVED' AND stock > 0.\n3. Never include the viewed product's own id in either field.\n4. betterDeal must have displayPrice strictly below the viewed product's price and be the same item; otherwise return null.\n5. alternatives are substitutes of the same kind; prefer the same subcategory; exclude the viewed product and the betterDeal id; at most 4.\n6. Only return ids that actually exist in the database; add LIMIT 50 to exploratory queries.\n7. Respond strictly through the structured output parser as {\"betterDeal\": number|null, \"alternatives\": number[]} — ids only, no prose."
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
@@ -86,7 +86,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "{{ $fromAI('query', 'A read-only MySQL SELECT query against the cheebo catalog. Only SELECT statements are allowed.') }}",
+        "query": "{{ $fromAI('query', 'A read-only MySQL SELECT query against the kivo catalog. Only SELECT statements are allowed.') }}",
         "options": {}
       },
       "type": "n8n-nodes-base.mySqlTool",

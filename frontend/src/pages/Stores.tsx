@@ -168,7 +168,7 @@ export default function Stores() {
         <div className="mx-auto max-w-7xl px-6 py-12">
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
             <div>
-              <p className="text-base font-bold">Cheebo</p>
+              <p className="text-base font-bold">Kivo</p>
               <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-xs">
                 A curated selection of quality pet products, brought to you by
                 trusted sellers and specialized boutiques.
@@ -227,7 +227,7 @@ export default function Stores() {
           <Separator className="my-8" />
 
           <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">
-            <span>© 2026 Cheebo. All rights reserved.</span>
+            <span>© 2026 Kivo. All rights reserved.</span>
             <span>English · TND</span>
           </div>
         </div>
