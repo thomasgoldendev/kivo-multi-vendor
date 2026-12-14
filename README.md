@@ -2,6 +2,16 @@
 
 A full-stack marketplace where independent sellers open their own storefronts and shoppers buy across all of them in a single cart and a single checkout. The platform serves three audiences — shoppers, sellers, and admins — from one coherent design system across desktop and mobile, in both light and dark themes.
 
+## Screenshots
+
+| Catalog | Product page |
+| --- | --- |
+| ![Product catalog with category filters](docs/screenshots/products.jpg) | ![Product page with stock, seller, and a cheaper listing from another store](docs/screenshots/product.jpg) |
+
+![Cart holding items from three different sellers](docs/screenshots/cart.jpg)
+
+*One cart across multiple stores — shipping and tax are calculated over the whole basket.*
+
 ## Features
 
 ### Shoppers
